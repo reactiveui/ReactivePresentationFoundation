@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-// Adapted from dotnet/wpf v10.0.0; retained source and license:
-// validation/COHORTS.md (cohort NavigationProgressEventArgsParityV1479); license: third-party/dotnet-wpf/LICENSE.TXT.
+// Adapted from dotnet/wpf v10.0.0;
+// license: third-party/dotnet-wpf/LICENSE.TXT.
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Navigation;

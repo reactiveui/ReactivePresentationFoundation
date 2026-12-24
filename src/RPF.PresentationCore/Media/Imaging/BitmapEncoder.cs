@@ -10,7 +10,7 @@ namespace System.Windows.Media.Imaging;
 /// <remarks>
 /// PNG, BMP, GIF, TIFF and baseline JPEG are encoded natively. Windows Media Photo (JPEG XR) is
 /// encoded by <see cref="WmpBitmapEncoder"/> with the managed port of the jxrlib encoder.
-/// Frame metadata of JPEG, TIFF, PNG and GIF frames is embedded (see docs/bitmap-metadata-queries.md); thumbnails and color contexts are not.
+/// Frame metadata of JPEG, TIFF, PNG and GIF frames is embedded (see docs/graphics/images-and-bitmaps.md); thumbnails and color contexts are not.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1496", Justification = "WPF declares BitmapEncoder abstract.")]
 public abstract class BitmapEncoder : DispatcherObject

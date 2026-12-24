@@ -6,76 +6,36 @@ https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d/src/
 
 Collation and Duplexing originate in PrintConfig/PrintSchema.cs.
 PrintTicketScope originates in PrintConfig/PTManager.cs.
-The other 25 enum contracts and their exact paths appear in the retained enum
-evidence/source-map.tsv. The 11 relevant upstream enum files, including
-ref/ReachFramework.cs, remain retained byte-for-byte in the enum evidence.
+The other enum contracts originate in the PrintConfig sources and
+ref/ReachFramework.cs at the same pinned commit.
 
 PageMediaSize and PageResolution originate in
-PrintConfig/PrtTicket_Public_Simple.cs at the same pinned commit. The complete
-source archive has SHA-256
-468c6d66698d00c1e7fbb42c777cfb3c2f6d9af59c4742a4c6fe6ea4d151ecac;
-that source member has SHA-256
-469cb15e6155e69b6cdfa5bce9550d928ecd46fd981c0d7e6d90ca23d5b0c9e5.
-The page-setting-carrier evidence retains those authority pins and reviewed
-candidate hashes. Final admission must add bound build, test, coverage,
-metadata, package, and independent-review receipts before publication.
+PrintConfig/PrtTicket_Public_Simple.cs at the same pinned commit.
 
 PackagingProgressEventArgs and PackagingProgressEventHandler originate in
-Packaging/XpsInterleavingPolicy.cs at the same pinned commit. The complete
-source file has SHA-256
-0f1d37a5a86537a1a4844cfc3925f3e21935debce765721f2b781a300e99c196
-and remains retained in the simple-event-carrier evidence.
+Packaging/XpsInterleavingPolicy.cs at the same pinned commit.
 
 XpsSerializationCompletedEventArgs,
 XpsSerializationCompletedEventHandler,
 XpsSerializationProgressChangedEventArgs, and
 XpsSerializationProgressChangedEventHandler originate in
 Serialization/manager/XpsSerializationManagerAsync.cs at the same pinned
-commit. The complete source file has SHA-256
-4e07dd2791e731eec8b3d7324b30f8fcbf9123bc0b0bd78c131dfeceddd26e9a
-and remains retained in the BCL passive-event-payload evidence.
+commit.
 
 XpsResourceStream originates in
-Serialization/manager/XpsPackagingPolicy.cs at the same pinned commit. The
-complete source file has SHA-256
-2babd8ec9222be228049f6edaef464ecfcffc8c63113ae9a4f76e1cfbcd67bb2;
-the retained declaration excerpt has SHA-256
-2aeb718dd37f1eb29cfd297296706bae55340fce76f806f6b8fe77717cb8e847.
-Its source and reference evidence remain retained under
-validation/COHORTS.md (cohort ReachXpsResourceStreamParityV3757); license: third-party/dotnet-wpf/LICENSE.TXT.
+Serialization/manager/XpsPackagingPolicy.cs at the same pinned commit.
+License: third-party/dotnet-wpf/LICENSE.TXT.
 
 SpotLocation originates in Packaging/XPSSignatureDefinition.cs at the same
-pinned commit. The complete source file has SHA-256
-223111edd597dca466c07a545b56b1c95df5017ade4f1262697bafcc8664e695;
-the retained complete selected-class excerpt has SHA-256
-ac84b19d8422afa7ec7eed338c5926ca6c13274a2ed5a6397ccd52d4b13a589c.
-Its source, reference, runtime-metadata, license, and review pins are recorded in
-validation/COHORTS.md (cohort ReachSpotLocationParityV3766). The proposed adaptation is passive
-mutable storage and imports no XPS package, signature, signing, printing,
-rendering, native, or Windows operation.
+pinned commit.
 
 The .NET Foundation licenses adapted source under the MIT license. The complete
 upstream license is reproduced in DOTNET-WPF-LICENSE.txt. LICENSE contains the
 complete repository license for RPF contributions. Each adapted product source
 retains the upstream license notice and the repository contributor copyright
-and license. Retained full upstream source files are evidence only and are not
-compiled or shipped as product source.
-
-Reference authority: Microsoft.WindowsDesktop.App.Ref 10.0.13 ReachFramework.dll,
-SHA-256 e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482.
-Genuine runtime authority: Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.13
-ReachFramework.dll, SHA-256
-cf1d5720787ef5b35271db8a2b4a22cdbe7a6f7dba28ca69e293c8e1fe89d921.
+and license.
 
 Pinned implementation source declares ComVisible(false) on ConflictStatus,
 BaseDevModeType and PrintTicketScope; reference declarations omit those three
 attributes. The enum implementation preserves the implementation-source
-attributes. PageMediaSize and PageResolution have no type custom attributes in
-the pinned reference and runtime inventories. Their product source uses
-conditional analyzer suppressions; final metadata admission rejects any emitted
-suppression or nullable-reference attributes on the two carrier declarations.
-
-Source inspection and metadata comparison establish only the scoped managed
-contracts recorded in each validation dossier. They do not establish printer,
-PrintTicket, PrintCapabilities, XPS backend, native Windows, or whole-WPF
-behavior.
+attributes.

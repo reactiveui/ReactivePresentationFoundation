@@ -1,24 +1,32 @@
 # RPF.Rendering.Skia
 
-SkiaSharp CPU raster implementation for backend-neutral headless frames.
+This package draws simple frames to PNG with SkiaSharp, on the processor and without a window.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+## When you need it
 
-## Use
+Add it by hand. It implements the `RPF.Rendering` contracts. To draw RPF controls, use `RPF.Wpf.Skia`.
 
-Reference this package with RPF.Rendering and use `SkiaFrameRenderer` for headless CPU rendering. Use RPF.Wpf.Skia when rendering the RPF presentation visual tree.
+## Render a rectangle to PNG
 
-Add `<PackageReference Include="RPF.Rendering.Skia" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
+```csharp
+using RPF.Rendering;
+using RPF.Rendering.Skia;
 
-## Requirements and limits
+var renderer = new SkiaFrameRenderer();
+var white = new FrameColor(255, 255, 255, 255);
+var blue = new FrameColor(30, 90, 200, 255);
+byte[] png = renderer.RenderPng(200, 100, white, [new FrameRectangle(20, 20, 80, 40, blue)]);
+```
 
-SkiaSharp and its native runtime assets must support the target platform. Text/font availability and advanced drawing parity require application-level validation.
+## Limits
 
-## Consumer documentation
+- It draws filled rectangles only.
 
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/rendering-options.md)
+## Documentation
 
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
+- [Graphics](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/graphics/README.md)
 
+## License
+
+MIT license. External libraries keep their own licenses.
+SkiaSharp is MIT licensed.

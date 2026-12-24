@@ -1,13 +1,19 @@
-# Component assembly resolver Native AOT fixture
+# BitmapComponentResolverAot
 
-This focused TUnit fixture links the production component assembly resolver,
-statically roots a component assembly through its marker type, and opens a
-generated resource after resolving its version-qualified identity. It does not
-establish Native AOT support for unrooted assemblies or the full bitmap pipeline.
+Checks that a component assembly resolves by its versioned name under Native AOT.
+The test then opens a generated resource from that assembly.
 
-For example, on Linux x64:
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/BitmapComponentResolverAot -c Release -r linux-x64
-validation/BitmapComponentResolverAot/bin/Release/net10.0/linux-x64/publish/BitmapComponentResolverAot
+dotnet publish validation/BitmapComponentResolverAot/BitmapComponentResolverAot.csproj -c Release -r linux-x64 -o artifacts/BitmapComponentResolverAot
+artifacts/BitmapComponentResolverAot/BitmapComponentResolverAot --progress off
 ```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

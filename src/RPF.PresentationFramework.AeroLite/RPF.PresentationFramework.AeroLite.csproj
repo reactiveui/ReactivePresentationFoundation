@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationFramework.AeroLite</AssemblyName>
     <PackageId>RPF.PresentationFramework.AeroLite</PackageId>
-    <Description>Portable AeroLite theme enumeration contracts with canonical PresentationFramework.AeroLite ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationFramework.AeroLite assembly: the AeroLite theme, a flat form of Aero.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

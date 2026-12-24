@@ -1,7 +1,19 @@
-# Collection-view literal registration
+# CollectionViewLiteralAot
 
-This isolated TUnit fixture source-links the collection-view type registry and uses a stub view to check that a directly initialized boxed integer is registered without relying on other registrations. The registered-only switch is enabled at publish time. It does not exercise the complete view or folder dialog.
+Checks that a directly written boxed integer is registered for a collection view.
+It uses a stand-in view, not the whole control.
 
-Run `dotnet test validation/CollectionViewLiteralAot/CollectionViewLiteralAot.csproj -c Release -p:PublishAot=false` for the managed fixture. For Linux Native AOT, publish for `linux-x64` with `IlcTreatWarningsAsErrors=true` and run the published executable.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
 
-The separate `CollectionViewLiteralManaged` fixture exercises the real RPF view, and `CollectionViewLiteralWpfOracle` runs the same assertions against WPF on Windows. Both check integer and enum representatives in a non-generic source.
+## Run it
+
+Run from the repository root.
+
+```sh
+dotnet publish validation/CollectionViewLiteralAot/CollectionViewLiteralAot.csproj -c Release -r linux-x64 -o artifacts/CollectionViewLiteralAot
+artifacts/CollectionViewLiteralAot/CollectionViewLiteralAot --progress off
+```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

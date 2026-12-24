@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><PackageId>RPF.Wpf.Compatibility</PackageId></PropertyGroup>
+  <PropertyGroup>
+    <PackageId>RPF.Wpf.Compatibility</PackageId>
+    <Description>Loads an application compiled against Microsoft's WPF and runs it on portable RPF, for the APIs and compiled markup that RPF supports.</Description>
+  </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <!-- Facade suppresses its assembly output; a normal project reference retains its NuGet dependency. -->

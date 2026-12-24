@@ -5,7 +5,7 @@
     <AssemblyName>System.Printing</AssemblyName>
     <RootNamespace>RPF.System.Printing</RootNamespace>
     <IsPackable>false</IsPackable>
-    <Description>The complete System.Printing assembly: the first-stage contracts plus the members that need PresentationFramework.</Description>
+    <Description>Builds the System.Printing assembly with the members that need PresentationFramework, for the RPF.System.Printing package.</Description>
     <GenerateWpfApi>false</GenerateWpfApi>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

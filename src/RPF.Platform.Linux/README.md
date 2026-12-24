@@ -1,11 +1,23 @@
 # RPF.Platform.Linux
 
-Managed Linux window, input and clipboard services for the RPF presentation host using Wayland. This library connects RPF.Platform, RPF.Wayland and the shared input packet layer.
+This package gives portable RPF apps their windows, input and clipboard on Linux, through Wayland.
 
-RPF is a development preview. Use matching RPF package versions. Runtime window tests require a Wayland compositor and its native client dependencies; compiling the portable target framework does not establish desktop-session support.
+## When you need it
 
-## Desktop colors
+`ReactiveUI.RPF.Sdk` adds it to portable executable projects and calls it at startup. You write no setup code.
 
-`LinuxWpfBootstrap.Initialize()` installs the GTK 3 desktop palette on the application UI thread when GTK and a graphical display are available. This RPF integration shares GTK initialization and thread ownership with native file dialogs. It uses a bounded dispatcher timer to deliver GTK theme changes; native work never runs on a timer-pool thread. Nested modal dialogs retain their existing GTK event pump. Dispatcher shutdown stops the palette timer and releases the hidden theme widget.
+It takes desktop colors from GTK 3 when GTK is installed. Without GTK, RPF uses its own colors.
 
-Named theme colors supply window, control, text, selection, menu, tooltip and caption roles. Themes may omit symbols; those roles retain the standard RPF fallback. The palette describes the installed GTK 3 theme, including when running on KDE; it does not claim to reproduce every KDE color role or the GTK 4/libadwaita accent palette. GTK is optional: applications without GTK or a display retain their existing fallback colors. An explicitly installed `PresentationRuntime.SystemColorSource` takes precedence.
+## Limits
+
+- You need a Wayland session. There is no X11 window support.
+- RPF does not draw title bars. A compositor without server-side decorations, such as GNOME, shows windows without one. Use `WindowChrome` to draw your own.
+
+## Documentation
+
+- [Linux](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/linux.md)
+- [Set up Linux](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/linux-setup.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.

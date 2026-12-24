@@ -1,5 +1,19 @@
 # GIF fixture
 
-`random16.gif` is a 128 by 128 GIF saved by Windows GDI+ from opaque pixels generated with `Random(1234)`. For each sampled value `v` in 0 through 15, the source RGB components were `17*v`, `17*((7*v)%16)` and `17*((11*v)%16)`. GDI+ quantizes the saved palette. WPF 10.0.13 converts the decoded image to BGRA32 with SHA-256 `98E5397FA9605C8B1185634A182B82F16A3C54E6107122A5609DD275378BC98F`.
+`random16.gif` is a 128 by 128 image for the GIF decoder tests.
+Windows GDI+ saved it from opaque pixels made with `Random(1234)`.
 
-The varied indices exercise GIF LZW code-width growth and dictionary resets. The contract tests compare the decoded pixels with the WPF result on all platforms.
+Each sampled value `v` from 0 to 15 gives these source colors:
+
+- red is `17*v`
+- green is `17*((7*v)%16)`
+- blue is `17*((11*v)%16)`
+
+The varied colors make the decoder grow and reset its LZW code table.
+**LZW** is the compression method that GIF uses.
+
+## Run it
+
+Run the parent project's tests. See [BitmapSourcePixelOracle](../README.md).
+
+A failure means the decoded pixels differ from the WPF pixels.

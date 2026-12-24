@@ -1,16 +1,19 @@
-# XAML private-access type lookup
+# XamlPrivateAccessAot
 
-The focused fixture checks exact assembly and nested-type identity with the private-access reflection fallback disabled.
-Register a type with `RPF.XamlPrivateAccessTypeRegistry.Register(typeof(T))` before elevated writer access needs it,
-and set `RPF.XamlPrivateAccessReflectionFallbackEnabled` to `false` at publish time for registered-only lookup.
-The ordinary default retains the existing WPF-compatible reflection behavior, including in a trimmed application unless
-the application explicitly disables the switch at publish time. The fallback uses assembly reflection and is not safe to
-assume compatible with trimming: named types and their required members may have been removed. Registration covers a type in its declaring assembly;
-forwarded private-access types are not supported by this registered-only path. Preserving the type identity alone
-does not preserve the private constructors, methods or properties needed for invocation.
-Collectible registered types are held weakly and must remain alive while used. A live conflicting registration or
-a retired collectible name cannot be replaced, preventing a later type from taking over an existing access name.
-Noncanonical generic type-name spellings are not supported by this registered-only lookup.
+Checks type lookup for XAML private access with the reflection fallback off.
+It uses `RPF.XamlPrivateAccessTypeRegistry`.
 
-The companion `XamlPrivateAccessManaged` fixture exercises actual writer authorization under registered-only
-lookup, including an exact grant and rejected grants. Neither fixture establishes full writer Native AOT support.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
+
+```sh
+dotnet publish validation/XamlPrivateAccessAot/XamlPrivateAccessAot.csproj -c Release -r linux-x64 -o artifacts/XamlPrivateAccessAot
+artifacts/XamlPrivateAccessAot/XamlPrivateAccessAot --progress off
+```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

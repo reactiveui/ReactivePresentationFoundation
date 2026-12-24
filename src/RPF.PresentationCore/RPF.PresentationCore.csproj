@@ -5,6 +5,7 @@
     <GenerateWpfApi>true</GenerateWpfApi>
     <AssemblyName>PresentationCore</AssemblyName>
     <PackageId>RPF.PresentationCore</PackageId>
+    <Description>RPF's implementation of the WPF PresentationCore assembly: visuals, input, drawing, imaging and media.</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />

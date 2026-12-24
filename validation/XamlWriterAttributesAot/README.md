@@ -1,11 +1,20 @@
-# XAML writer type-attribute checks
+# XamlWriterAttributesAot
 
-This source-linked fixture sets `RPF.XamlWriterAttributeReflectionFallbackEnabled` to `false` and checks registered type attributes, direct TypeDescriptor registration, and type-provider addition and removal. Its early-provider case also records a limitation: on the tested runtime, installing a provider before registration can create unregistered reflection metadata that later registration does not upgrade. Ordinary `TypeDescriptor.GetAttributes` still observes that provider, while the registered-only lookup throws.
+Checks how the XAML writer reads type attributes with the reflection fallback off.
+A type provider added before registration can hide later metadata. One test covers this limit.
 
-On Fedora 45, all three cases passed in a strict Linux x64 Native AOT publish with fresh native analysis. The companion managed fixture verifies that the default lookup does not initialize unrelated type registrations, and checks its probe by intentionally initializing the registry afterward. These fixtures isolate the attribute helper; they do not establish full writer or application Native AOT support. Windows and macOS execution remain unverified.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
 
 ```sh
-dotnet publish validation/XamlWriterAttributesAot/XamlWriterAttributesAot.csproj -c Release -r linux-x64 --self-contained true
-./validation/XamlWriterAttributesAot/bin/Release/net10.0/linux-x64/publish/XamlWriterAttributesAot
+dotnet publish validation/XamlWriterAttributesAot/XamlWriterAttributesAot.csproj -c Release -r linux-x64 -o artifacts/XamlWriterAttributesAot
+artifacts/XamlWriterAttributesAot/XamlWriterAttributesAot --progress off
 dotnet run --project validation/XamlWriterAttributesAot/Jit/XamlWriterAttributesJit.csproj -c Release
 ```
+
+The last command checks the default path on the normal runtime.
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

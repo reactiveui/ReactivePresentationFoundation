@@ -1,21 +1,19 @@
-# Application.Current measurements
+# ApplicationCurrentMeasurements
 
-This reusable .NET 10 C# benchmark constructs exactly one genuine Application on its owner thread and never resets singleton, dispatcher or resource-publication state. It records separate setup, application construction, explicit activation, warm lookup and retained lookup intervals. The [showcase initialization workspace](../../samples/OperationsDashboard/README.md) observes the live `Application.Current`, main window and dispatcher. The [application construction contract](../../docs/application-construction-lifetime.md) explains publication after construction and the completed factory result's cleanup boundary. The separately attributed validation record preserves three historical old/new repetitions unchanged; those results do not validate the current after-construction source revision.
+This measures the time and memory of creating one `Application` and then reading `Application.Current` many times. It exercises `Application` and `PresentationRuntime.ActivateApplication` in `RPF.PresentationFramework`.
 
-From the repository root, build the source-project sample with the repository-selected SDK and a .NET 10 runtime:
+## Run it
+
+This is a plain console program, not a BenchmarkDotNet project. It targets `net10.0` only. It takes a label, the source checkout that it runs against, and a new output file.
 
 ```sh
-dotnet restore benchmarks/ApplicationCurrentMeasurements/ApplicationCurrentMeasurements.csproj
-dotnet build benchmarks/ApplicationCurrentMeasurements/ApplicationCurrentMeasurements.csproj -c Release --no-restore -p:TargetFrameworks=net10.0
-dotnet benchmarks/ApplicationCurrentMeasurements/bin/Release/net10.0/ApplicationCurrentMeasurements.dll current /absolute/path/to/this-runtime-source /absolute/path/to/fresh-current.json
+dotnet run --project benchmarks/ApplicationCurrentMeasurements -c Release -f net10.0 -- current /absolute/path/to/rpf /absolute/path/to/result.json
 ```
 
-The project defaults RpfSourceRoot to the repository root two levels above its own directory. An explicit `-p:RpfSourceRoot=/absolute/path/to/isolated-runtime-source` override selects another actual source checkout, recorded separately as compile metadata. Run arguments are LABEL, RUNTIME_SOURCE_ROOT and NEW_OUTPUT.json; the runtime source root must identify the actual selected sources for the deployed runtime bundle. Output is exclusive and must be fresh. Failures write JSON directly to the standard error stream. Keep this sample's three authored files at their compile-time source paths so its exact source hashes can be read after copying the executable.
+The output file must not exist yet. Set `-p:RpfSourceRoot=/absolute/path/to/rpf` to build against another checkout.
 
-For old/new comparisons, copy the identical measurement DLL, deps.json and runtimeconfig.json into complete compatible runtime bundles while preserving each bundle's tested runtime dependencies. Do not copy the build output's runtime DLLs over the baseline. Supply separately retained original/candidate runtime source roots to each fresh process, and retain the unchanged measurement hashes, exact build logs, full source/build closure and actual deployed dependencies. The measured definition is unchanged between bundles; loaded-module FullName/MVID/SHA-256 and source fingerprints are recorded separately and do not by themselves prove source/binary correspondence.
+## What to look for
 
-The sequence initializes instrumentation outside intervals; separately measures owner Dispatcher lookup and the retained one-million-reference array; measures one genuine Application constructor; measures one explicit PresentationRuntime.ActivateApplication call; warms 1,000 Current reads using the same helper; and measures 1,000,000 reads stored in the existing array and compared by reference with the constructed instance. Explicit activation publishes the completed application in the current contract. No Current lookup occurs before that activation. Shutdown, JSON formatting, source/module hashing and final reporting happen outside every measured interval, while retained references stay alive through reporting.
+A regression is more elapsed time for the same step, or more allocated bytes in the repeated reads. Run several fresh processes, because one run is noisy.
 
-Raw observations include current-thread managed-byte deltas, Stopwatch ticks/frequency, owner thread and reference-match count. Setup contains the large retention allocation separately from constructor and lookup work. Lookup timing includes the helper, loop, reference checks and array stores. The singleton constructor cannot be repeatedly warmed in one process: its one construction observation includes cold type/JIT/registration effects after dispatcher setup. The 1,000 warm reads do not guarantee completed JIT tiering; scheduling, tiering and GC pauses can affect measured time. Process startup is outside the intervals. Use fresh processes and preserve raw repetitions; one run does not establish a stable performance ranking.
-
-The source scope is five selected runtime C# files listed in Program.ReadSources plus the project, program and guide, rather than a complete repository/build snapshot; the imported build props are not included in those hashes. The current guide differs from the historical guide and its hash is reported accordingly. This managed benchmark starts no Window, native host or event loop. It makes no native-memory, WPF-equivalence, platform-support, rendering, MSRV or object-size claim.
+See [measure performance](../../docs/contribute/measure-performance.md).

@@ -1,12 +1,19 @@
-# Special-method registration Native AOT fixture
+# DescriptorSpecialMethodAot
 
-This source-linked TUnit fixture checks registration and current `TypeDescriptionProvider` projection with public and nonpublic method lookup. It uses the actual WindowsBase registry implementation and exception; it does not exercise the complete descriptor implementation or establish its Native AOT support.
+Checks registration and lookup of public and nonpublic special methods on descriptors.
+It uses the real registry but not the whole descriptor.
 
-The strict Native AOT fixture passed on Fedora Linux WSL; its managed test run also passed on Windows. Native macOS has not been tested.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
 
-On Linux with the Native AOT toolchain installed:
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/DescriptorSpecialMethodAot/DescriptorSpecialMethodAot.csproj -c Release -r linux-x64 --self-contained true
-validation/DescriptorSpecialMethodAot/bin/Release/net10.0/linux-x64/publish/DescriptorSpecialMethodAot
+dotnet publish validation/DescriptorSpecialMethodAot/DescriptorSpecialMethodAot.csproj -c Release -r linux-x64 -o artifacts/DescriptorSpecialMethodAot
+artifacts/DescriptorSpecialMethodAot/DescriptorSpecialMethodAot --progress off
 ```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

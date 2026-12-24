@@ -1,10 +1,18 @@
-# Nullable Boolean converter Native AOT check
+# NullableBoolConverterAot
 
-This source-linked TUnit fixture publishes `NullableBoolConverter` with strict trim and Native AOT analysis. It checks true and empty-string conversion, the three standard values, the public constructor's reflected attributes, and a custom Boolean `TypeDescriptionProvider`.
+Checks `NullableBoolConverter`, including its standard values and a custom type provider.
 
-On Fedora 45, the managed fixture and a .NET 10 Native AOT executable both passed. The same fixture reported `IL2026` for the required `NullableConverter` base constructor before the metadata preservation and narrowly targeted suppression were added. The type and default `BooleanConverter` are preserved explicitly; an application's custom provider remains responsible for preserving its own code and metadata. The fixture does not establish Native AOT support for the full folder dialog, Windows runtime behavior or visual parity.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/NullableBoolConverterAot/NullableBoolConverterAot.csproj -c Release -r linux-x64
-validation/NullableBoolConverterAot/bin/Release/net10.0/linux-x64/publish/NullableBoolConverterAot
+dotnet publish validation/NullableBoolConverterAot/NullableBoolConverterAot.csproj -c Release -r linux-x64 -o artifacts/NullableBoolConverterAot
+artifacts/NullableBoolConverterAot/NullableBoolConverterAot --progress off
 ```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

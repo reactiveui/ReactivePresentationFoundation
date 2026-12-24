@@ -1,5 +1,0 @@
-# Mapper namespace map export
-
-The mapper schema context now exports ordered namespace-map arrays for the presentation loader, following dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Explicit entries are cloned with their captured internal assembly paths. Processing instructions use the mapper's current registered path, and append after explicit entries for the same namespace. Exported entries are independent objects.
-
-Ordinary CLR namespace URIs observed during schema fallback remain omitted: this preserves the pinned source's `<=` guards in `SplitClrNsUri`, including when an assembly path is registered. `XamlNamespaceMapExportTests` covers explicit/processing-instruction ordering, path ownership, clone identity, and this CLR URI behavior. No public API is added by the export helper.

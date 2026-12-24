@@ -1,5 +1,27 @@
 # RPF.Accessibility
 
-Mirrors the RPF UI Automation peer tree into a compact table for platform accessibility backends to read from other threads. Platform adapters provide the operating-system accessibility protocol.
+This package copies RPF's UI Automation tree into a compact table. UI Automation is the tree that describes your UI to screen readers. Linux and other platform bridges read the table from their own threads.
 
-RPF is a development preview. Use matching RPF package versions. Accessibility behavior requires validation with the intended platform adapter and assistive technology; the mirror alone does not establish full accessibility support.
+## When you need it
+
+You do not add it yourself. `RPF.Platform` and `RPF.Linux.AtSpi` bring it in.
+
+The type you may set is `AccessibilityOptions`, the base of the Linux bridge options:
+
+```csharp
+using RPF.Linux.AtSpi;
+
+var options = new AtSpiBridgeOptions { ApplicationName = "Notes" };
+```
+
+## Limits
+
+- The package on its own does not talk to a screen reader.
+
+## Documentation
+
+- [Accessibility](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/accessibility.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.

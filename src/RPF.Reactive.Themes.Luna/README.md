@@ -1,17 +1,34 @@
 # RPF.Reactive.Themes.Luna
 
-Typed observables of the properties of the WPF Luna theme (`PresentationFramework.Luna`), for portable RPF and native Microsoft WPF.
+This package adds typed observables for the properties of the Luna theme types in `Microsoft.Windows.Themes`. An observable is a stream of values you can subscribe to.
 
-Each dependency property `X` of a theme type, such as the chrome and decorator types in `Microsoft.Windows.Themes`, gives `ObserveX()`, which emits the current value and then each change. The members are generated at build time on ReactiveUI.Primitives without reflection, so they are safe for trimming and Native AOT, and they sit in the namespace of the observed type:
+## When you need it
+
+Add it by hand when you style with the Luna theme types. The SDK does not include it.
+
+```xml
+<PackageReference Include="RPF.Reactive.Themes.Luna" Version="VERSION" />
+```
+
+`VERSION` is your RPF package version.
+
+## Watch a theme property
 
 ```csharp
 using Microsoft.Windows.Themes;
 
-IObservable<bool> pressed = chrome.ObserveRenderPressed();
+IObservable<bool> values = chrome.ObserveRenderPressed();
 ```
 
-The WPF theme assemblies declare the same type names, so each theme has its own package; reference the one that matches the theme assembly the application uses. On the native WPF targets the package compiles against that theme only.
+## Limits
 
-See [reactive programming](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/consumer/reactive-programming.md) for the conventions shared with `RPF.Reactive`.
+- The theme assemblies declare the same type names. Add only the package that matches the theme you use.
 
-Verified on Linux. Not verified on Windows or macOS.
+## Documentation
+
+- [Reactive packages](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/reactive/packages.md)
+- [Themes](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/themes.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.

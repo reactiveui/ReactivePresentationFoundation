@@ -1,5 +1,36 @@
 # RPF.Gpu
 
-GPU-backed SkiaSharp context support using managed bindings for Vulkan, Direct3D 12 and Metal. Available backends depend on the operating system, installed drivers and native libraries.
+This package creates SkiaSharp drawing contexts on the graphics card, through Vulkan, Direct3D 12 or Metal.
 
-RPF is a development preview. Keep RPF and SkiaSharp package versions aligned with the repository package set, and validate rendering on the target hardware. See the repository README for build instructions.
+## When you need it
+
+You do not add it for an RPF app. `RPF.Platform` brings it in. Add it by hand to draw off screen with SkiaSharp.
+
+## Create a surface
+
+```csharp
+using RPF.Gpu;
+using SkiaSharp;
+
+using var gpu = GpuContextFactory.TryCreate(allowSoftware: false);
+if (gpu is not null)
+{
+    using var surface = gpu.CreateSurface(640, 480);
+    surface.Canvas.Clear(SKColors.White);
+    gpu.Context.Flush();
+}
+```
+
+`TryCreate` returns `null` when no graphics backend can start.
+
+## Limits
+
+- The backends you get depend on the operating system and its graphics drivers.
+
+## Documentation
+
+- [Graphics](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/graphics/README.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.

@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.chrispulman.rpf.designer</id>
     <name>RPF XAML Designer</name>
-    <vendor url="https://github.com/ChrisPulman/ReactivePresentationFoundation">Chris Pulman</vendor>
+    <vendor url="https://github.com/reactiveui/ReactivePresentationFoundation">Chris Pulman</vendor>
 
     <description><![CDATA[
         <p>A visual designer for <b>Reactive Presentation Foundation (RPF)</b> XAML in JetBrains Rider on Windows, Linux and macOS.</p>

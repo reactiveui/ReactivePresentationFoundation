@@ -1,26 +1,33 @@
 # RPF.Core
 
-Portable reactive property storage used by RPF's dependency-property engine.
+This package holds reactive property storage and the run-time parts of compiled bindings. RPF's dependency properties are built on it.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+## When you need it
 
-## Use
+You do not add it yourself. It comes with the RPF UI packages. Add it by hand only to use the store without any UI.
 
-Reference this package when building integrations around `ReactiveProperty`, `ReactivePropertyChange` and `ReactivePropertyStore` in the `RPF.Core` namespace. Most application projects receive it through the presentation packages.
+## Store a value and watch it
 
-Add `<PackageReference Include="RPF.Core" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
+```csharp
+using ReactiveUI.Primitives;
+using RPF.Core;
 
-## Requirements and limits
+var title = new ReactiveProperty<string>("Title", "Untitled");
+var store = new ReactivePropertyStore();
 
-The core has no Skia or native-window dependency. Property storage does not supply a UI dispatcher or a complete WPF object model.
+using var subscription = store.ObserveValue(title).Subscribe(static value => Console.WriteLine(value));
+store.SetValue(title, "Notes");
+```
 
-The library enables Native AOT and trimming compatibility analysis on .NET 10 and 11. Its source-generated TUnit suite can be published and executed as a native Linux executable. This applies to the core library; the portable WPF package graph has separate assembly-ownership and publishing requirements.
+## Limits
 
-## Consumer documentation
+- The store is not a dispatcher and has no visual tree. It is not a replacement for `DependencyObject`.
 
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
+## Documentation
 
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
+- [Reactive property store](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/reactive/reactive-property-store.md)
+- [Compiled bindings](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/data/compiled-bindings.md)
 
+## License
+
+MIT license. External libraries keep their own licenses.

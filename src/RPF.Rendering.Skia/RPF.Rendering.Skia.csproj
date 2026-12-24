@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Optional SkiaSharp 4 CPU raster backend for RPF.</Description>
+    <Description>SkiaSharp implementation of the RPF.Rendering frame renderer: draws filled rectangles to PNG on the CPU, without a window.</Description>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>

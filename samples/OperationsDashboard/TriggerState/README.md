@@ -1,19 +1,9 @@
-# Trigger state workspace
+# Trigger states
 
-This dashboard workspace uses ordinary WPF XAML and C# for Microsoft WPF and Portable RPF. It exercises advanced state resolution:
+This screen shows how triggers change the look of a control when a value changes, and which value wins when several apply.
 
-- a `Style` derived with `BasedOn`;
-- property `MultiTrigger`, `DataTrigger`, and ordered `MultiDataTrigger` conditions;
-- nested `INotifyPropertyChanged` observation and explicit TwoWay bindings;
-- complete `DataContext` replacement and retirement of the old source graph;
-- local dependency-property value precedence and restoration after `ClearValue`;
-- a `ControlTemplate` property trigger that addresses a named template child;
-- template namescope lookup through `ControlTemplate.FindName`.
+It uses a `Style` with `BasedOn`, `MultiTrigger`, `DataTrigger`, `MultiDataTrigger`, control template triggers and `ClearValue`.
 
-Build or run the Operations Dashboard with `-p:RPFBackend=WindowsWpf` for Microsoft WPF on Windows, or `-p:RPFBackend=Portable` for packaged RPF on Windows and Linux. The source-backed wrapper in `validation/COHORTS.md (cohort TriggerStateParitySample); license: third-party/dotnet-wpf/LICENSE.TXT` compiles the dashboard workspace against the current runtime projects.
+The [Operations Dashboard](../README.md) links these files. Choose **Trigger states** there. Set `RPF_TRIGGER_PARITY_SCENARIO=full` to run every step automatically.
 
-Set `RPF_TRIGGER_PARITY_SCENARIO=full` before launch, or pass `--full`, to execute every transition after the Window loads. A successful final receipt reports `PASS`, `stage=6`, `state=replaced-acknowledged`, `style=True`, `bindings=True`, and `template=True`; the separate template receipt reports the disabled named target at `0.35` opacity.
-
-The scenario is platform-neutral. Event-triggered Storyboards, key-frame animation markup, COM/OLE, HWND hosting, registry access, and Windows shell integration are outside this sample. EventTrigger/Storyboard markup is not presented as portable parity until the corresponding RPF compiler/runtime surface exists; the operating-system integrations remain Windows-only.
-
-The historical four-host validation matrix, analyzer receipts, and initial/final screenshots were recorded in a dated validation record that has been removed from the tree; it remains in Git history.
+See [styles and triggers](../../../docs/fundamentals/styles-and-triggers.md).

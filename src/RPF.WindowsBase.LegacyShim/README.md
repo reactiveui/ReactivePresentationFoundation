@@ -1,11 +1,21 @@
 # RPF.WindowsBase
 
-Compatibility package preserving the old unsigned `RPF.WindowsBase.dll` identity, version 0.0.0.0. The implementation now lives in `RPF.WindowsBase.Canonical` (`WindowsBase.dll`); this source project is `RPF.WindowsBase.LegacyShim`.
+This package keeps the old unsigned `RPF.WindowsBase.dll` for assemblies compiled against it. It forwards their types to `RPF.WindowsBase.Canonical` and `RPF.PresentationFramework`.
 
-Existing consumers may retain `<PackageReference Include="RPF.WindowsBase" Version="YOUR_ARTIFACT_VERSION" />` with the exact matching feed version. The shim depends on canonical WindowsBase and PresentationFramework. It has zero accessible implementation definitions and 90 raw exported names: 87 resolve to canonical WindowsBase and three (`CornerRadius`, `Thickness`, `PropertyPath`) to PresentationFramework. The 90 rows include 88 Forwarder-bit rows and two nested zero-flag carriers.
+## When you need it
 
-New headless foundation consumers should reference `RPF.WindowsBase.Canonical`; ordinary XAML applications should use `ReactiveUI.RPF.Sdk`. Remove stale private copies of the former implementation DLL and validate precompiled callers separately. Old strong WindowsBase references to the three PresentationFramework types require rebuilding; the unsigned shim routes remain supported by the bounded replay evidence.
+Only for existing binaries or references that name it. `ReactiveUI.RPF.Sdk` projects get it through `RPF.WindowsBase.Facade`.
 
-RPF is a development preview. Keep package versions aligned. Scoped legacy caller results do not establish compatibility with every serialized assembly-qualified name, reflection dispatch pattern, WPF API or platform. See [foundation migration](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/foundation-ownership.md) for current evidence and actual main build/759-test results, completed bounded context binding and mechanical archive checks; fresh archive review V2901 and scoped managed acceptance pass.
+New projects use `RPF.WindowsBase.Canonical`.
 
-The package includes the repository MIT LICENSE and product icon; external dependencies retain their own licenses.
+## Limits
+
+- Code compiled against the old strong-named `WindowsBase` that uses `CornerRadius`, `Thickness` or `PropertyPath` must be rebuilt.
+
+## Documentation
+
+- [Migrate a WPF app](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/migrate-a-wpf-app.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.

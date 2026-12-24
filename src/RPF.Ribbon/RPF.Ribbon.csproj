@@ -4,6 +4,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>System.Windows.Controls.Ribbon</AssemblyName>
     <PackageId>RPF.Ribbon</PackageId>
+    <Description>RPF's implementation of the WPF System.Windows.Controls.Ribbon assembly: the ribbon, a tabbed toolbar.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />

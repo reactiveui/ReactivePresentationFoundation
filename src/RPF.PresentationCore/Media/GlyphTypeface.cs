@@ -21,7 +21,7 @@ namespace System.Windows.Media;
 /// Italic simulation shears outlines. Bold simulation widens each advance by 1/50 em (the one value observed from DirectWrite), reports the
 /// bold weight and emboldens the outline by an algorithm that is RPF's own; the side bearings are those of the regular face.
 /// A named instance of a variable font keeps the unrounded outline of its variations and reports its design metrics in integer design units, as DirectWrite
-/// does (see docs/glyph-outlines.md); additional font sources remain incomplete.
+/// does (see docs/graphics/text-and-fonts.md); additional font sources remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize

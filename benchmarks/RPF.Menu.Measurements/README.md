@@ -1,24 +1,19 @@
-# Scoped menu measurements and shared lab rasters
+# RPF.Menu.Measurements
 
-This C# runner measures current portable menu construction, retained layout, checked-state updates, header layout and complete nested owned-popup open/close cycles. Each named workload first performs 64 warmup operations. Construction measures 64 operations at four, 32 and 128 items; retained layout workloads measure 4,096 operations each; nested popup open/close measures 128 complete cycles after warmup. Reported managed bytes cover the complete named operation on the owner thread. Monotonic ticks are observations under the current machine load, with no baseline ranking or speedup claim.
+This measures `Menu` construction, layout, checked state changes, header changes and opening nested popups. It also saves pictures of a shared sample window.
 
-The retained-layout workload repeats public Measure/Arrange calls on the same already-valid slot after warmup; it measures the cached layout path. Checked-layout changes the checkable dependency property before those calls. Header-layout alternates two retained strings and performs the resulting invalidated layout. Construction includes the Menu and all plain checkable MenuItem objects; command notification and real popup ownership are measured separately. A zero cached-layout result does not imply zero allocation for a fresh or invalidated layout.
+## Run it
 
-The runner also raises a finite 256-event command burst on a real worker thread. It records actual worker/owner/query thread identities, coalesced query count and separate allocation phases. Owner bytes include thread construction/start, dispatch and state observations; worker bytes cover only its notification loop. A subsequent click callback attempts recursive activation, and the runner verifies exactly one execution on the actual owner thread; this activation is outside the notification-allocation intervals. A separate forced-collection probe checks a real closed owner, retired item and closed popup while an external command publisher remains alive. Forced collections occur outside allocation measurements after queued owner notifications are drained.
-
-The runner references a portable consumer library that links the actual `MainWindow*.cs`, `InteractionWindow.xaml.cs` and `MediaViewportLabWindow*.cs` from DesktopControlLab. The current RPF XAML compiler generates the actual `InteractionWindow.xaml` partial class. OperationsDashboard already links the same files through its existing wildcard, including the new menu file. The runner constructs that real shared `MainWindow`, saves its arranged root and actual independent nested popup roots as PNGs, toggles its real checkable action and verifies an in-place pixel difference and complete host shutdown. Both shared-source libraries import the sample's established consumer build policy; the measurement runner and all product/test projects retain the full repository analyzers. No sample-wide source cleanup or broad warning suppression is introduced.
-
-Run three fresh processes after a strict Release build, using a different output directory each time:
+This is a plain console program that targets `net10.0`. It takes one output folder.
 
 ```sh
-dotnet build benchmarks/RPF.Menu.Measurements/RPF.Menu.Measurements.csproj -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -m:1 -p:UseSharedCompilation=false --disable-build-servers
-dotnet benchmarks/RPF.Menu.Measurements/bin/Release/net10.0/RPF.Menu.Measurements.dll artifacts/menu-run1
-dotnet benchmarks/RPF.Menu.Measurements/bin/Release/net10.0/RPF.Menu.Measurements.dll artifacts/menu-run2
-dotnet benchmarks/RPF.Menu.Measurements/bin/Release/net10.0/RPF.Menu.Measurements.dll artifacts/menu-run3
+dotnet run --project benchmarks/RPF.Menu.Measurements -c Release -f net10.0 -- /absolute/output-folder
 ```
 
-`measurement.json` contains the actual process ID, runtime/OS/architecture, workload counts, bytes, elapsed ticks and thread/lifetime/example results. Five `shared-lab.*.png` files contain CPU Skia output: the closed full lab, Lab submenu, nested Run submenu, and checked/unchecked View submenu. Deterministic `IPopupWindowHost` geometry provides actual independently owned windows without an OS display server. No native media or viewport operation is invoked by the capture.
+The folder receives `measurement.json` and PNG images of the menus.
 
-The genuine Microsoft WPF compile at `validation/MenuSharedLab/MenuSharedLab.Wpf.csproj` links the same 14 shared XAML/C# source files. It establishes source compilation only and is not executed on Linux. These observations do not establish Microsoft WPF pixel parity, physical pointer/keyboard input, native host behavior, displayed FPS, packaged SDK execution or Windows/macOS runtime behavior.
+## What to look for
 
-The [source SDK fixture](../../validation/MenuSharedLab/README.md) additionally exercises actual `ReactiveUI.RPF.Sdk` import targets and evaluated `Page` generation. Its thin probe links these exact runner sources while referencing the SDK-generated library. The validation receipt distinguishes three fresh source-SDK process observations from the separate direct-compiler consumer check. The real activity action must collapse exactly one previously visible owner visual as well as update its check mark in place.
+A regression is more bytes or ticks for the same workload. A cached layout should allocate nothing.
+
+See [measure performance](../../docs/contribute/measure-performance.md).

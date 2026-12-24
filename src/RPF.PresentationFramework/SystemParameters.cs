@@ -8,7 +8,7 @@ using System.Windows.Controls.Primitives;
 namespace System.Windows;
 
 /// <summary>Exposes portable system presentation settings and resource keys.</summary>
-/// <remarks>Values come from the desktop where RPF can read the setting and are the Windows 96-DPI defaults where it cannot; see docs/system-parameters.md.</remarks>
+/// <remarks>Values come from the desktop where RPF can read the setting and are the Windows 96-DPI defaults where it cannot; see docs/platform/system-settings.md.</remarks>
 public static class SystemParameters
 {
     /// <summary>A portable default component value.</summary>

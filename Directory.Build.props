@@ -24,7 +24,8 @@
     <Product>Reactive Presentation Foundation</Product>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageIcon>rpf-icon.png</PackageIcon>
-    <RepositoryUrl>https://github.com/ChrisPulman/ReactivePresentationFoundation</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/reactiveui/ReactivePresentationFoundation</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/reactiveui/ReactivePresentationFoundation</RepositoryUrl>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
     <Features>$(Features);runtime-async=on</Features>

@@ -10,7 +10,7 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides real-time spell checking functionality for text editing controls such as <see cref="TextBox"/> and <see cref="RichTextBox"/>.</summary>
 /// <remarks>
-/// RPF checks spelling with a managed engine that reads Hunspell dictionaries (see docs/spell-check.md). A language that has no dictionary is not
+/// RPF checks spelling with a managed engine that reads Hunspell dictionaries (see docs/documents/spell-check.md). A language that has no dictionary is not
 /// checked, as in WPF for a language that has no speller.
 /// </remarks>
 public sealed class SpellCheck

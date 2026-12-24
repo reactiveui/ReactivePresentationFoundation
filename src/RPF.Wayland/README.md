@@ -1,5 +1,19 @@
 # RPF.Wayland
 
-Managed Wayland wire-protocol client with protocol objects and shared RPF input packet support. RPF.Platform.Linux uses this layer to implement Linux window services.
+This package is a C# client for the Wayland protocol, which Linux desktops use to show windows.
 
-RPF is a development preview. Use matching RPF packages. A compatible Wayland compositor and native platform dependencies are required for live desktop validation. See the repository README for build instructions.
+## When you need it
+
+You do not add it yourself. `RPF.Platform.Linux` brings it in. Its one public type is `WaylandProtocolException`.
+
+## Limits
+
+- The compositor (the program that puts windows on screen) must offer `wl_compositor`, `wl_shm` and `xdg_wm_base`. Without them RPF throws `WaylandProtocolException`.
+
+## Documentation
+
+- [Linux](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/linux.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.

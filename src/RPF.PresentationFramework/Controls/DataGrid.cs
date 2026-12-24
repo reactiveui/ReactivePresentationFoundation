@@ -15,7 +15,7 @@ namespace System.Windows.Controls;
 /// <remarks>
 /// The grid generates a <see cref="DataGridRow"/> container for each item and a cell for each visible column.
 /// With <see cref="EnableColumnVirtualization"/> the cells and the headers are realized only for the frozen columns and the columns in view.
-/// See docs/datagrid.md for the new item row, column reordering and row validation.
+/// See docs/controls/data-grid.md for the new item row, column reordering and row validation.
 /// </remarks>
 public partial class DataGrid : MultiSelector
 {

@@ -1,16 +1,19 @@
-# Standard color profile Native AOT fixture
+# StandardColorProfileAot
 
-This fixture links the production fallback-profile builder, matrix-profile parser,
-and focused TUnit tests. It verifies that those components can be published and
-executed with Native AOT; it does not establish Native AOT support for the full
-presentation framework or bitmap color conversion.
+Checks the fallback color profile builder and the matrix profile parser.
+A **matrix profile** maps device colors with a 3 by 3 matrix and tone curves.
 
-For example, on Linux x64:
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/StandardColorProfileAot -c Release -r linux-x64
-validation/StandardColorProfileAot/bin/Release/net10.0/linux-x64/publish/StandardColorProfileAot
+dotnet publish validation/StandardColorProfileAot/StandardColorProfileAot.csproj -c Release -r linux-x64 -o artifacts/StandardColorProfileAot
+artifacts/StandardColorProfileAot/StandardColorProfileAot --progress off
 ```
 
-The Windows color-management assertion runs only on Windows. On Linux the tests
-verify the generated profile structure and managed sRGB conversion.
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

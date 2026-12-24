@@ -15,7 +15,7 @@ namespace System.Windows.Documents;
 /// and navigates to a numbered page or a named element. Content positions are opaque RPF values that identify the child
 /// reference and its position; WPF's sequence text pointer is internal, so no caller can tell them apart.
 /// The text container, rubber band selector and automation text pattern use the same fixed-document model as
-/// <see cref="FixedDocument"/>. See docs/fixed-document-text.md.
+/// <see cref="FixedDocument"/>. See docs/documents/fixed-documents-and-xps.md.
 /// </remarks>
 [ContentProperty(nameof(References))]
 public partial class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IFixedNavigate, IUriContext

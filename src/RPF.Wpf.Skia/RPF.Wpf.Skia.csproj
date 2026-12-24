@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>CPU rendering of first-party presentation visuals with SkiaSharp.</Description>
+    <Description>Draws RPF visuals with SkiaSharp, and provides text measurement, image decoding and hit testing.</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />

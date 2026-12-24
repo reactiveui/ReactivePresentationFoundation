@@ -305,7 +305,7 @@ public sealed partial class FreezableTests
     [Arguments(FrozenCurrentCopy)]
     public async Task CloneCallbacksCanMutateSourceGraph(string kind)
     {
-        // Retained WPF source: validation/COHORTS.md (cohort InheritanceContextParityV1136); license: third-party/dotnet-wpf/LICENSE.TXT,
+        // WPF source (license: third-party/dotnet-wpf/LICENSE.TXT),
         // WritePreamble (610-619) and CloneCoreCommon (876 onward): copying does not reserve sources.
         var source = new GraphNode { Value = 1, First = new() { Value = DistinctChildValue } };
         source.CopyCallback = _ => source.First!.Value = ReplacementValue;

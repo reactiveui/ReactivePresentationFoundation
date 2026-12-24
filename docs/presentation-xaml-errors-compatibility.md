@@ -1,5 +1,0 @@
-# Presentation XAML exception policy
-
-The internal presentation helper follows dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Critical exception classification unwraps nested target-invocation exceptions. Rewrapping checks whether a presentation parse exception lacks a supplied base URI. Wrapping unwraps one inner exception, preserves existing presentation parse exceptions, and fills coordinates only when both stored coordinates are zero. XML and XAML exceptions retain their own coordinates. Ordinary exceptions without line information do not acquire a base URI.
-
-`PresentationXamlErrorTests` exercises these branches. Its narrow CA2201 suppression allows constructing runtime-reserved exception types to verify WPF's classifier; the test does not throw those exceptions. Public Markup.XamlReader overloads are not implemented by this helper.

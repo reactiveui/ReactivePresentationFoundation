@@ -1,24 +1,24 @@
 # RPF.Native
 
-Optional first-party geometry helpers, implemented in managed code.
+This package holds small geometry helpers, written in C#. It has no native files.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+## When you need it
 
-## Use
+Most apps do not. Set `RPFIncludeNativeGeometry` to `true` and `ReactiveUI.RPF.Sdk` adds it to a portable executable project.
 
-For a ReactiveUI.RPF.Sdk portable project, set `<RPFIncludeNativeGeometry>true</RPFIncludeNativeGeometry>` to include the geometry runtime, or explicitly reference this package when calling its native ABI. Most desktop applications do not need to enable it.
+## Test a point against a rectangle
 
-Add `<PackageReference Include="RPF.Native" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
+```csharp
+using RPF.Native;
 
-## Requirements and limits
+// 1: inside. 0: outside. A negative size or a value that is not finite gives an error code.
+int result = NativeGeometry.Contains(0, 0, 100, 50, 10, 10);
+```
 
-The package is plain managed code and runs wherever .NET runs. It carries no native assets.
+## Documentation
 
-## Consumer documentation
+- [Project options](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/project-options.md)
 
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
+## License
 
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
-
+MIT license. External libraries keep their own licenses.

@@ -10,8 +10,7 @@ namespace RPF.Presentation.Tests;
 /// <remarks>
 /// Logic_PendAssignmentToParentCollection queues all siblings after the first pending add;
 /// ExecutePendingAdds replays those entries in insertion order. Expectations derive from
-/// validation/COHORTS.md (cohort XamlMarkupReceiverParityV1172); license: third-party/dotnet-wpf/LICENSE.TXT,
-/// dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+/// dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d; license: third-party/dotnet-wpf/LICENSE.TXT.
 /// These are source-derived checks rather than native runtime receipts.
 /// </remarks>
 public sealed partial class XamlNameFixupGraphParityTests

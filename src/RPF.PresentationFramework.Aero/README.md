@@ -1,11 +1,31 @@
 # RPF.PresentationFramework.Aero
 
-Portable definition of `Microsoft.Windows.Themes.ScrollGlyph` in the canonical `PresentationFramework.Aero` assembly. Its seven literals retain the pinned WPF values, including `VerticalGripper = 5` and `HorizontalGripper = 6`.
+This package is the Aero theme: the Windows Vista and 7 look for controls.
 
-This development preview supplies the enum contracts, the chrome types of the theme and its theme dictionary. Rendering and operating-system integration of the chromes are verified on Linux only. Package publication and SDK delivery require verification of the final release artifacts.
+## When you need it
 
-The physical identity is `PresentationFramework.Aero, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity and provides no Microsoft signature or provenance. Other theme assemblies also declare `ScrollGlyph`; assembly-qualified ownership is significant, and referencing several owners can make a source use ambiguous.
+`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
 
-The declaration adapts .NET Foundation source from dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, corresponding to pinned WPF 10.0.13. Attribution is in [NOTICE.txt](NOTICE.txt); the complete upstream MIT license is in [DOTNET-WPF-LICENSE.txt](DOTNET-WPF-LICENSE.txt), and the repository license is in [LICENSE](LICENSE).
+## Use the theme
 
-The assembly also holds the theme dictionary of WPF for this theme, which the code generator in `tools/ThemeDictionaryGenerator` writes from the XAML of dotnet/wpf v11.0.0 into `Themes/Aero` (see [Theme styles](../../docs/theme-styles.md)). Applications merge it as `<ResourceDictionary Source="/PresentationFramework.Aero;component/themes/..."/>`, and the system theme selects it. It is verified on Linux only.
+```csharp
+var theme = new ResourceDictionary
+{
+    Source = new Uri("/PresentationFramework.Aero;component/themes/Aero.NormalColor.xaml", UriKind.Relative),
+};
+Application.Current.Resources.MergedDictionaries.Add(theme);
+```
+
+## Limits
+
+- Several theme packages declare the same type names in `Microsoft.Windows.Themes`, such as `ScrollGlyph`. Naming such a type can be ambiguous.
+
+## Documentation
+
+- [Themes](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/themes.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
+Parts adapt source from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

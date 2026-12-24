@@ -5,7 +5,7 @@ namespace System.Windows.Media.Effects;
 
 #nullable disable annotations
 
-/// <summary>Applies a pixel shader to the content that an effect is applied to. The shader runs in software on every platform: see docs/shader-effects.md.</summary>
+/// <summary>Applies a pixel shader to the content that an effect is applied to. The shader runs in software on every platform: see docs/graphics/effects.md.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF exposes an abstract shader effect base whose contract is supplied by the framework.")]
 public abstract partial class ShaderEffect : Effect
 {

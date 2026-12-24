@@ -1,24 +1,21 @@
 # RPF.Viewport
 
-Managed software-rasterizer provider for portable Viewport3D scenes.
+This package draws `Viewport3D` 3D scenes in portable RPF apps. It renders on the processor.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+## When you need it
 
-## Use
+`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Set `RPFEnableViewport3D` to `false` to leave it out. You write ordinary `Viewport3D` XAML or C#.
 
-ReactiveUI.RPF.Sdk enables this provider for portable executable projects by default. Set `<RPFEnableViewport3D>false</RPFEnableViewport3D>` to omit it. No native assets are needed. Use the supported scene and camera APIs described in the viewport guide.
+## Limits
 
-Add `<PackageReference Include="RPF.Viewport" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
+- Large scenes can be slow, because the graphics card is not used.
+- Materials must use an opaque `SolidColorBrush`. Other brushes raise an error. Use `Viewport2DVisual3D` to put controls or images on a surface.
+- It does not sort see-through surfaces or smooth jagged edges.
 
-## Requirements and limits
+## Documentation
 
-Rendering runs on the CPU and needs no graphics adapter. Supported scene features are bounded; transparency sorting, arbitrary brushes and zero-copy Skia interoperation are outside the documented slice.
+- [Viewport3D](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/controls/viewport-3d.md)
 
-## Consumer documentation
+## License
 
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/native-viewport.md)
-
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
-
+MIT license. External libraries keep their own licenses.

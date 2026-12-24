@@ -2,6 +2,7 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
     <PackageId>RPF.WindowsBase.Facade</PackageId>
+    <Description>A package with no assembly that depends on RPF.WindowsBase, so that older references to this package ID keep working.</Description>
     <AssemblyName>RPF.WindowsBase.Facade</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>

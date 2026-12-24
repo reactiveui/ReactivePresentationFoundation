@@ -4,8 +4,7 @@
 
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-// Adapted from validation/COHORTS.md (cohort VirtualizationCacheLengthParityV253); license: third-party/dotnet-wpf/LICENSE.TXT.
-// See validation/COHORTS.md (cohort VirtualizationCacheLengthParityV253) and third-party/dotnet-wpf/LICENSE.TXT.
+// Adapted from dotnet/wpf; license: third-party/dotnet-wpf/LICENSE.TXT.
 using System.ComponentModel;
 using System.ComponentModel.Design.Serialization;
 using System.Diagnostics.CodeAnalysis;

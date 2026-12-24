@@ -6,7 +6,7 @@
     <RootNamespace>RPF.ReachFramework</RootNamespace>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>The complete ReachFramework assembly: the first-stage contracts plus the members that need PresentationFramework or System.Printing.</Description>
+    <Description>Builds the ReachFramework assembly with the members that need PresentationFramework or System.Printing, for the RPF.ReachFramework package.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

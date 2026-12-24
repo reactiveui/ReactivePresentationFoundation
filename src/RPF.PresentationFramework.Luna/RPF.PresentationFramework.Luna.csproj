@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationFramework.Luna</AssemblyName>
     <PackageId>RPF.PresentationFramework.Luna</PackageId>
-    <Description>Portable Luna theme enumeration contracts with canonical PresentationFramework.Luna ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationFramework.Luna assembly: the Luna theme, the Windows XP look in blue, olive green or silver.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

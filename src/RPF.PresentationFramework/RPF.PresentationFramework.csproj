@@ -5,6 +5,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>PresentationFramework</AssemblyName>
     <PackageId>RPF.PresentationFramework</PackageId>
+    <Description>RPF's implementation of the WPF PresentationFramework assembly: applications, windows, controls, layout, data binding, styles and templates.</Description>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>

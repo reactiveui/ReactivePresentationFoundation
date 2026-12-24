@@ -11,7 +11,7 @@ namespace RPF.Media.Tests;
 /// <summary>
 /// Checks the managed JPEG XR decoder against the reference decoder of jxrlib. The fixtures in Fixtures/JpegXr were encoded from a synthetic pattern
 /// with a tool built from the jxrlib C sources; the expected hashes are the SHA-256 of the pixels the jxrlib decoder writes for each file
-/// (see Fixtures/JpegXr/PROVENANCE.txt and the JpegXrReferenceDecodeV1 cohort in validation/COHORTS.md).
+/// (see Fixtures/JpegXr/PROVENANCE.txt).
 /// </summary>
 [NotInParallel]
 public sealed class JpegXrDecoderTests

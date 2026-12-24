@@ -1,5 +1,19 @@
-# DataGrid enum values
+# DataGridEnumValuesAot
 
-This source-linked fixture tests the typed enum-value factory with Native AOT. It checks exact array identity, ordering with signed values and aliases, independent arrays, repeated registration and missing registration. Set `RPFGridForceRegistered=true` at publish time to explicitly disable the dynamic fallback switch. On Fedora 45 the strict Native AOT executable passed both cases with the default switch and with the switch disabled; a separate managed fixture passed the default reflection-compatible fallback. The real DataGrid fixture also generated nullable and non-nullable enum columns with registered values.
+Checks the typed factory that lists enum values for data grid columns.
+Add `-p:RPFGridForceRegistered=true` to turn the dynamic fallback off.
 
-The registration is explicit: call `RPF.DataGridEnumValuesRegistration<TEnum>.Register()` for each enum used by an auto-generated column. When dynamic code is unavailable, registration is required even if the fallback switch has not been disabled. These checks do not establish full DataGrid or application Native AOT support. Windows runtime and visual parity remain unverified.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
+
+```sh
+dotnet publish validation/DataGridEnumValuesAot/DataGridEnumValuesAot.csproj -c Release -r linux-x64 -o artifacts/DataGridEnumValuesAot
+artifacts/DataGridEnumValuesAot/DataGridEnumValuesAot --progress off
+```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

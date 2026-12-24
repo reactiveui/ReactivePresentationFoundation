@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks);$(RPFWindowsTargetFrameworks)</TargetFrameworks>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWPF Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</UseWPF>
-    <Description>Portable and native WPF observable property and dispatcher adapters.</Description>
+    <Description>Typed observables of the dependency properties and events of WPF, and a dispatcher scheduler, on portable RPF and native WPF.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RPF.Reactive.Ribbon" />

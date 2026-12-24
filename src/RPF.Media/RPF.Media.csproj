@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>Managed FFmpeg and desktop-audio media provider.</Description>
+    <Description>Audio and video playback for MediaElement in portable RPF apps. Needs FFmpeg 6.1 to 9 shared libraries, which are not included.</Description>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>

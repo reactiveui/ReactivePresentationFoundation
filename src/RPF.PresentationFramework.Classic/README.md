@@ -1,11 +1,27 @@
 # RPF.PresentationFramework.Classic
 
-Portable definition of the 17-member `Microsoft.Windows.Themes.ClassicBorderStyle` enumeration in the canonical `PresentationFramework.Classic` assembly. Member order and values retain the pinned WPF contract.
+This package is the Classic theme, the gray Windows look. RPF uses it when the system is in high contrast mode.
 
-This development preview supplies the enum contracts, the chrome types of the theme and its theme dictionary. Rendering and operating-system integration of the chromes are verified on Linux only. Package publication and SDK delivery require verification of the final release artifacts.
+## When you need it
 
-The physical identity is `PresentationFramework.Classic, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity and provides no Microsoft signature or provenance.
+`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
 
-The declaration adapts .NET Foundation source from dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, corresponding to pinned WPF 10.0.13. Attribution is in [NOTICE.txt](NOTICE.txt); the complete upstream MIT license is in [DOTNET-WPF-LICENSE.txt](DOTNET-WPF-LICENSE.txt), and the repository license is in [LICENSE](LICENSE).
+## Use the theme
 
-The assembly also holds the theme dictionary of WPF for this theme, which the code generator in `tools/ThemeDictionaryGenerator` writes from the XAML of dotnet/wpf v11.0.0 into `Themes/Classic` (see [Theme styles](../../docs/theme-styles.md)). Applications merge it as `<ResourceDictionary Source="/PresentationFramework.Classic;component/themes/..."/>`, and the system theme selects it. It is verified on Linux only.
+```csharp
+var theme = new ResourceDictionary
+{
+    Source = new Uri("/PresentationFramework.Classic;component/themes/Classic.xaml", UriKind.Relative),
+};
+Application.Current.Resources.MergedDictionaries.Add(theme);
+```
+
+## Documentation
+
+- [Themes](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/themes.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
+Parts adapt source from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

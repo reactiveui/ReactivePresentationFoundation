@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from WPF's TextDecorationCollectionConverter.cs, licensed to the .NET
 // Foundation under one or more agreements and distributed under the MIT license.
-// The original source is retained in validation/COHORTS.md (cohort TextDecorationConverterParityV994); license: third-party/dotnet-wpf/LICENSE.TXT.
+// Original source from dotnet/wpf; license: third-party/dotnet-wpf/LICENSE.TXT.
 #nullable disable
 using System.ComponentModel;
 using System.ComponentModel.Design.Serialization;

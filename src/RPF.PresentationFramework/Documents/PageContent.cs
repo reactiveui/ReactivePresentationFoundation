@@ -20,7 +20,7 @@ namespace System.Windows.Documents;
 /// credentials for local, intranet and trusted zone hosts; the Windows calls compile but were not run, and the HTTPS runtime is
 /// unverified. Registered package streams are disposed on failed conversion and disposal exceptions propagate, where WPF retains the
 /// streams on the tested failure paths. HTML and XBAP conversion are not part of the loader. The WPF application-level property and
-/// resource inheritance boundary is applied. See docs/fixed-document-sources.md.
+/// resource inheritance boundary is applied. See docs/documents/fixed-documents-and-xps.md.
 /// </remarks>
 [ContentProperty(nameof(Child))]
 public sealed partial class PageContent : FrameworkElement, IAddChild, IUriContext

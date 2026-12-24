@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>UIAutomationProvider</AssemblyName>
     <PackageId>RPF.UIAutomationProvider</PackageId>
-    <Description>Portable UI Automation provider enumeration and interface contracts with canonical UIAutomationProvider ownership.</Description>
+    <Description>RPF's implementation of the WPF UIAutomationProvider assembly: the interfaces that controls implement to describe themselves to UI Automation.</Description>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>

@@ -1,5 +1,16 @@
 # RPF.Platform.Input
 
-Platform-neutral input packets, ordered input queues and key codes shared by RPF window backends. This library supports backend implementation; applications normally consume input through the presentation framework.
+This package holds the input packets, input queue and key codes that RPF's window backends share.
 
-RPF is a development preview. Use a matching set of RPF packages from a release artifact or the repository's local package feed. See the repository README for build and platform validation instructions.
+## When you need it
+
+You do not add it yourself. `RPF.Platform` brings it in. It has no public API for apps. Read input through WPF events instead.
+
+## Documentation
+
+- [Input](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/input.md)
+- [Platforms](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/README.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
