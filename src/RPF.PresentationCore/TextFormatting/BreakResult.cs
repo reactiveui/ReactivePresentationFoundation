@@ -10,4 +10,11 @@ namespace System.Windows.Media.TextFormatting;
 /// <param name="ReachedEnd">Whether the line consumed all fetched content without a terminator and without a break.</param>
 /// <param name="DependentLength">The number of characters after the line end that the decision to end the line depended on.</param>
 /// <param name="Hyphen">The hyphen to append to the line when it ends at a hyphenation opportunity, or null.</param>
-internal readonly record struct BreakResult(List<LineSegment> Segments, bool IsTerminated, bool ReachedEnd = false, int DependentLength = 0, List<LineSegment>? Hyphen = null);
+/// <param name="IsTruncated">Whether an emergency break split the line.</param>
+internal readonly record struct BreakResult(
+    List<LineSegment> Segments,
+    bool IsTerminated,
+    bool ReachedEnd = false,
+    int DependentLength = 0,
+    List<LineSegment>? Hyphen = null,
+    bool IsTruncated = false);

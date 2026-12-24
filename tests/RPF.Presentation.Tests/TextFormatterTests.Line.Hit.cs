@@ -175,8 +175,8 @@ public sealed partial class TextFormatterTests
         await Assert.That(bounds[0].FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
         await Assert.That(bounds[0].Rectangle.X).IsEqualTo(letter).Within(LineTolerance);
         await Assert.That(bounds[0].Rectangle.Width).IsEqualTo(run).Within(LineTolerance);
-        await Assert.That(line.GetDistanceFromCharacterHit(new(1, 0))).IsEqualTo(letter + run).Within(LineTolerance);
-        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength, 1))).IsEqualTo(letter).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(1, 0))).IsEqualTo(letter + run - (1 / LineIdeal)).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength, 1))).IsEqualTo(letter - (1 / LineIdeal)).Within(LineTolerance);
         await Assert.That(line.GetCharacterHitFromDistance(letter + (letter * Quarter))).IsEqualTo(new(PairLength, 1));
         var split = line.GetTextBounds(0, PairLength);
         await Assert.That(split.Count).IsEqualTo(PairLength);

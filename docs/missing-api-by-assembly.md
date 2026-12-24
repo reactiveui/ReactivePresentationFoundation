@@ -64,7 +64,7 @@ The 12 types below account for **30 open code items**. Parentheses give the item
 - `System.Windows.Media.GlyphRun` (2) — Match WPF curve normalization and the outlines for sideways oblique and simulated bold glyphs.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Correct [JPEG XR CMYK display conversion](cmyk-display-investigation.md).
-- `System.Windows.Media.TextFormatting.TextLine` (2) — Match ordinary line widths and caret distances for soft hyphens, word joiners and zero-width joiners. Correct the 1/300 DIP shift within reversed Hebrew runs. Verify [hit testing](text-formatter-minmax-hard-line.md), metrics, dependent lengths, collapse and continuation against WPF.
+- `System.Windows.Media.TextFormatting.TextLine` (2) — Match Arial kerning before a zero-width joiner and glyph run boundaries after a soft hyphen followed by a space. Resolve [word-joiner dependency differences](text-formatter-minmax-hard-line.md#ordinary-lines) at emergency breaks. Reversed caret edges, ordinary metrics, continuation and collapse match the tested WPF cases.
 
 ### Needs a Windows or macOS host (5 entries)
 

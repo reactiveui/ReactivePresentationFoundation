@@ -36,28 +36,30 @@ public sealed partial class TextFormatterTests
     /// <summary>The lengths of the lines of the paragraph that holds a line break after the first hard line.</summary>
     private static readonly int[] HardLineLengths = [6, 11, 6, 6];
 
-    /// <summary>A line that ends at a break opportunity depends on the first character of the next line, which the line breaking rules looked at.</summary>
+    /// <summary>A line that ends at a break opportunity depends on the characters through the first overflowing letter.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ALineEndedAtABreakDependsOnTheNextCharacter()
+    public async Task ALineEndedAtABreakDependsThroughTheFirstNonFittingLetter()
     {
         var letter = LineAdvance("A");
         var source = new ScriptSource().Add("AAAA BBBB", new LineRun()).End();
         using var line = FormatTextLine(source, 0, letter * DependentLineLetters, new());
         await Assert.That(line.Length).IsEqualTo(DependentLineLength);
-        await Assert.That(line.DependentLength).IsEqualTo(1);
+        await Assert.That(line.DependentLength).IsEqualTo(PairLength);
     }
 
-    /// <summary>A line that ends at the end of the text, at a terminator or at an emergency break depends on nothing after it.</summary>
+    /// <summary>An emergency break depends on the overflowing character. A completed line has no dependency.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task LinesWithoutABreakOpportunityDependOnNothing()
+    public async Task EmergencyBreakDependsOnTheOverflowingCharacter()
     {
         var letter = LineAdvance("A");
         var source = new ScriptSource().Add("AAAAAAAA", new LineRun()).End();
         using var emergency = FormatTextLine(source, 0, letter * EmergencyLineLetters, new());
         using var last = FormatTextLine(source, 0, WideParagraph, new());
-        await Assert.That(emergency.DependentLength).IsEqualTo(0);
+        await Assert.That(emergency.DependentLength).IsEqualTo(1);
+        await Assert.That(emergency.IsTruncated).IsTrue();
+        await Assert.That(last.IsTruncated).IsFalse();
         await Assert.That(last.DependentLength).IsEqualTo(0);
     }
 

@@ -88,10 +88,10 @@ public sealed partial class TextFormatterTests
         var source = new ScriptSource().Add(BidiMixed, new LineRun()).End();
         using var line = FormatTextLine(source, 0, RtlParagraph, RightToLeftParagraph());
         var letter = LineAdvance("A");
-        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength, 0))).IsEqualTo(letter * (PairLength + LatinLetters)).Within(LineTolerance);
-        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength, 1))).IsEqualTo(letter * (PairLength + 1)).Within(LineTolerance);
-        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength + 1, 0))).IsEqualTo(letter * (PairLength + 1)).Within(LineTolerance);
-        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength + 1, 1))).IsEqualTo(letter * PairLength).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength, 0))).IsEqualTo((letter * (PairLength + LatinLetters)) - (1 / LineIdeal)).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength, 1))).IsEqualTo((letter * (PairLength + 1)) - (1 / LineIdeal)).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength + 1, 0))).IsEqualTo((letter * (PairLength + 1)) - (1 / LineIdeal)).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(PairLength + 1, 1))).IsEqualTo((letter * PairLength) - (1 / LineIdeal)).Within(LineTolerance);
         var bounds = line.GetTextBounds(PairLength, LatinLetters);
         await Assert.That(bounds.Count).IsEqualTo(1);
         await Assert.That(bounds[0].Rectangle.X).IsEqualTo(letter * PairLength).Within(LineTolerance);
@@ -145,6 +145,33 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.Extent).IsGreaterThan(0.0);
         await Assert.That(line.OverhangLeading + line.OverhangTrailing).IsLessThan(line.Width);
         await Assert.That(line.OverhangLeading).IsGreaterThanOrEqualTo(-GeometryTolerance);
+    }
+
+    /// <summary>WPF offsets both edges of runs opposing the paragraph flow by one ideal unit.</summary>
+    /// <param name="direction">The paragraph flow.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(FlowDirection.LeftToRight)]
+    [Arguments(FlowDirection.RightToLeft)]
+    public async Task ReverseRunDistancesPrecedeTheirVisualEdges(FlowDirection direction)
+    {
+        var reverse = direction == FlowDirection.LeftToRight ? Hebrew : Latin;
+        var forward = direction == FlowDirection.LeftToRight ? Latin : Hebrew;
+        var text = forward + reverse + forward;
+        var source = new ScriptSource().Add(text, new LineRun()).End();
+        using var line = FormatTextLine(source, 0, RtlParagraph, new LineParagraph { Direction = direction });
+        var start = forward.Length * LineAdvance("A");
+        var end = start + (reverse.Length * LineAdvance("A"));
+        for (var index = 0; index < reverse.Length; index++)
+        {
+            await Assert.That(line.GetDistanceFromCharacterHit(new(forward.Length + index, 0)))
+                .IsEqualTo(end - (index * LineAdvance("A")) - (1 / LineIdeal)).Within(LineTolerance);
+            await Assert.That(line.GetDistanceFromCharacterHit(new(forward.Length + index, 1)))
+                .IsEqualTo(end - ((index + 1) * LineAdvance("A")) - (1 / LineIdeal)).Within(LineTolerance);
+        }
+
+        await Assert.That(line.GetDistanceFromCharacterHit(new(text.Length, 0)))
+            .IsEqualTo(line.Width).Within(LineTolerance);
     }
 
     /// <summary>Creates a right-to-left paragraph.</summary>

@@ -51,7 +51,10 @@ internal sealed partial class PortableTextLine
         }
 
         var trailing = characterHit.TrailingLength != 0 || (characterHit.FirstCharacterIndex > entry.Index && IsContinuation(entry, characterHit.FirstCharacterIndex));
-        return _layout.Units.ToReal(trailing ? entry.TrailingEdge : entry.LeadingEdge);
+
+        // Native WPF reports reverse-run caret distances one ideal unit before the visual edge.
+        var edge = trailing ? entry.TrailingEdge : entry.LeadingEdge;
+        return _layout.Units.ToReal(IsReversedText(entry) ? edge - 1 : edge);
     }
 
     /// <inheritdoc/>
@@ -159,6 +162,11 @@ internal sealed partial class PortableTextLine
     private static CharacterHit EdgeHit(CaretEntry entry, bool nearEdge) =>
         nearEdge != entry.Reversed ? new(entry.Index, 0) : new(entry.Index, entry.Length);
 
+    /// <summary>Identifies text flowing against the paragraph direction.</summary>
+    /// <param name="entry">The caret stop.</param>
+    /// <returns>Whether the text runs in reverse.</returns>
+    private bool IsReversedText(in CaretEntry entry) => entry.Reversed && entry.Segment >= 0 && _layout.Segments[entry.Segment].Kind == LineSegmentKind.Text;
+
     /// <summary>Identifies positions inside a shaped cluster that follow the base character's advance.</summary>
     /// <param name="entry">The cluster containing the hit.</param>
     /// <param name="index">The source position inside the cluster.</param>
@@ -172,7 +180,7 @@ internal sealed partial class PortableTextLine
 
         var offset = index - segment.Index;
         var character = segment.Text[offset];
-        return char.IsLowSurrogate(character) || character == '\u200C' ||
+        return char.IsLowSurrogate(character) || character is '\u200C' or '\u200D' ||
             char.GetUnicodeCategory(segment.Text, offset) is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.EnclosingMark;
     }
 

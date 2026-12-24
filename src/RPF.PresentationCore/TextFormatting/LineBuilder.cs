@@ -16,7 +16,7 @@ internal static partial class LineBuilder
     /// <param name="result">The segments of the line.</param>
     /// <param name="initialScopes">The modifier scopes open at the start of the line.</param>
     /// <returns>The layout.</returns>
-    internal static LineLayout Build(LineContext context, BreakResult result, TextModifier[] initialScopes)
+    internal static LineLayout Build(LineContext context, in BreakResult result, TextModifier[] initialScopes)
     {
         var segments = result.Segments;
         var paragraphLevel = context.IsRightToLeft ? Bidi.RightToLeftLevel : Bidi.LeftToRightLevel;
@@ -44,6 +44,7 @@ internal static partial class LineBuilder
             Marker = context.Marker,
             Symbol = symbol,
             DependentLength = result.DependentLength,
+            IsTruncated = result.IsTruncated,
             SymbolWidth = symbolWidth,
         };
         foreach (var segment in segments)
@@ -143,7 +144,7 @@ internal static partial class LineBuilder
     /// <param name="trailing">The trailing white space of the line.</param>
     /// <param name="used">The width the line takes before justification, including a hyphen.</param>
     /// <returns>The added width in ideal units.</returns>
-    private static int JustifyWidth(LineContext context, BreakResult result, TrailingInfo trailing, int used)
+    private static int JustifyWidth(LineContext context, in BreakResult result, TrailingInfo trailing, int used)
     {
         var justify = context.Paragraph.TextAlignment == TextAlignment.Justify && !result.IsTerminated && context.AvailableWidth != int.MaxValue;
         return justify ? Justify(result.Segments, trailing, context.AvailableWidth - used, context.ForcedLength.HasValue) : 0;

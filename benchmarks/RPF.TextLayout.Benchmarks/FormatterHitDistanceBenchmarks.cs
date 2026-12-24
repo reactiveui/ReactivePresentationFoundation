@@ -28,7 +28,7 @@ public class FormatterHitDistanceBenchmarks
     private CharacterHit[] _hits = [];
 
     /// <summary>Gets or sets the input kind.</summary>
-    [Params("Latin", "Combining", "Rtl")]
+    [Params("Latin", "Combining", "Rtl", "Zwj")]
     public string Input { get; set; } = "Latin";
 
     /// <summary>Formats and warms the line and representative interior and terminal hits.</summary>
@@ -38,6 +38,7 @@ public class FormatterHitDistanceBenchmarks
         var text = Input switch
         {
             "Combining" => "A\u0301B\u0301C\u0301D\u0301",
+            "Zwj" => "A\u200dBC\u200dDE\u200dF",
             "Rtl" => "\u05d0\u05d1\u05d2\u05d3\u05d4\u05d5\u05d6\u05d7",
             _ => "ABCDEFGH",
         };

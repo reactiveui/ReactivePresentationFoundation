@@ -46,9 +46,12 @@ internal static class LinePreparer
         {
             var level = piece.BidiStart + start < levels.Length ? levels[piece.BidiStart + start] : paragraphLevel;
             var end = start + 1;
-            while (end < piece.Text.Length && piece.BidiStart + end < levels.Length && levels[piece.BidiStart + end] == level)
+            if (!IsControl(piece.Text[start]))
             {
-                end++;
+                while (end < piece.Text.Length && piece.BidiStart + end < levels.Length && levels[piece.BidiStart + end] == level && !IsControl(piece.Text[end]))
+                {
+                    end++;
+                }
             }
 
             ShapePart(context, segments, (piece, shapeText), start, end - start, level);
@@ -69,7 +72,21 @@ internal static class LinePreparer
         var whole = start == 0 && length == piece.Text.Length;
         var text = whole ? piece.Text : piece.Text.Substring(start, length);
         var properties = piece.Properties!;
-        var shaped = LineShaping.Shape(whole ? source.ShapeText : source.ShapeText.Substring(start, length), properties, Bidi.IsRightToLeft(level), context.Units);
+        if (length == 1 && IsControl(text[0]))
+        {
+            var control = ShapeControl(text[0], properties, level);
+            segments.Add(new(LineSegmentKind.Text, piece.Run, piece.Index + start, length, properties)
+            {
+                Text = text,
+                Shaped = control,
+                Effects = piece.Effects,
+                Level = level,
+            });
+            return;
+        }
+
+        var input = ReferenceEquals(piece.Text, source.ShapeText) ? text : source.ShapeText.Substring(start, length);
+        var shaped = LineShaping.Shape(input, properties, Bidi.IsRightToLeft(level), context.Units);
         var offset = 0;
         foreach (var run in shaped)
         {
@@ -85,4 +102,23 @@ internal static class LinePreparer
             offset += run.Length;
         }
     }
+
+    /// <summary>Preserves an invisible source position without a missing-glyph advance.</summary>
+    /// <param name="value">The control.</param>
+    /// <param name="properties">The text properties.</param>
+    /// <param name="level">The embedding level.</param>
+    /// <returns>The zero-width control run.</returns>
+    private static ShapedRunData ShapeControl(char value, TextRunProperties properties, byte level)
+    {
+        _ = TextFaceResolver.TryResolve(properties.Typeface, out var face);
+        GlyphData? glyphs = value != '\u00AD' && face is not null && face.CharacterToGlyphMap.TryGetValue(' ', out var space)
+            ? new GlyphData([space], [0], [0])
+            : null;
+        return new(face, 1, Bidi.IsRightToLeft(level), [0], [0], glyphs);
+    }
+
+    /// <summary>Identifies standalone invisible controls with source positions of their own.</summary>
+    /// <param name="value">The source character.</param>
+    /// <returns>Whether to keep the control separate from the surrounding glyphs.</returns>
+    private static bool IsControl(char value) => value is '\u00AD' or '\u200B' or '\u2060' or '\uFEFF';
 }

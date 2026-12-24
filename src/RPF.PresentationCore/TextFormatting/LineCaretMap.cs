@@ -113,7 +113,7 @@ internal sealed class LineCaretMap
                 var first = shaped.GetClusterStart(cluster);
                 var length = shaped.GetClusterStart(cluster + 1) - first;
                 var edge = reversed ? left + segment.Width - distance - width : left + distance;
-                entries.Add(new(segment.Index + first, length, edge, edge + width, segment.Level, index, true, reversed));
+                AddCluster(entries, segment, new(segment.Index + first, length, edge, edge + width, segment.Level, index, true, reversed));
                 distance += width;
             }
 
@@ -127,5 +127,36 @@ internal sealed class LineCaretMap
         }
 
         entries.Add(new(segment.Index, segment.Length, left, left + (navigable ? segment.Width : 0), segment.Level, index, navigable, segment.IsRightToLeft != layout.IsRightToLeft));
+    }
+
+    /// <summary>Distributes simple letter advances between attached joiners.</summary>
+    /// <param name="entries">The caret map.</param>
+    /// <param name="segment">The shaped segment.</param>
+    /// <param name="entry">The cluster bounds.</param>
+    private static void AddCluster(List<CaretEntry> entries, LineSegment segment, in CaretEntry entry)
+    {
+        const int HalfDivisor = 2;
+        var first = entry.Index - segment.Index;
+        var length = entry.Length;
+        var edge = entry.Left;
+        var width = entry.Right - edge;
+        var reversed = entry.Reversed;
+        var index = entry.Segment;
+        if (length > 1 && char.IsAsciiLetterOrDigit(segment.Text[first]) && !segment.Text.AsSpan(first + 1, length - 1).ContainsAnyExcept('\u200D'))
+        {
+            // Simple letters share their advance with attached joiners. Keep complex clusters atomic.
+            var previous = 0;
+            for (var part = 0; part < length; part++)
+            {
+                var next = (int)((((long)width * (part + 1)) + (length / HalfDivisor)) / length);
+                var leftEdge = reversed ? edge + width - next : edge + previous;
+                entries.Add(new(segment.Index + first + part, 1, leftEdge, leftEdge + next - previous, segment.Level, index, true, reversed));
+                previous = next;
+            }
+        }
+        else
+        {
+            entries.Add(entry);
+        }
     }
 }

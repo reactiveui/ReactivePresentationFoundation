@@ -34,11 +34,16 @@ internal sealed class FaceRunShaper : IRunShaper
             return false;
         }
 
+        if (TryShapeSimple(text, (primary, properties.FontRenderingEmSize), rightToLeft, units, output))
+        {
+            return true;
+        }
+
         var first = output.Count;
         var segment = new Segment(primary);
         foreach (var rune in text.EnumerateRunes())
         {
-            var attaches = segment.ClusterCount > 0 && IsCombining(rune);
+            var attaches = segment.Attaches(rune);
             if (attaches && IsVariationSelector(rune.Value))
             {
                 segment.AttachSelector(rune, units, properties.FontRenderingEmSize, Caches.GetValue(segment.Face, static key => new(key)));
@@ -46,15 +51,16 @@ internal sealed class FaceRunShaper : IRunShaper
             }
 
             var face = attaches ? segment.Face : ChooseFace(primary, segment.Face, properties, rune);
-            if (!ReferenceEquals(face, segment.Face))
+            if (segment.StartsNewRun(face, rune))
             {
                 segment.AddTo(output, rightToLeft, false);
                 segment = new(face);
             }
 
             var cache = Caches.GetValue(face, static key => new(key));
-            var glyph = cache.GetGlyph(rune.Value);
-            var ideal = attaches ? 0 : units.ToIdealAdvance(cache.GetAdvance(glyph) * properties.FontRenderingEmSize);
+            var joiner = rune.Value == '\u200D';
+            var glyph = cache.GetGlyph(GlyphCharacter(rune));
+            var ideal = attaches || joiner ? 0 : units.ToIdealAdvance(cache.GetAdvance(glyph) * properties.FontRenderingEmSize);
             segment.Add(rune, glyph, ideal, attaches);
         }
 
@@ -62,16 +68,110 @@ internal sealed class FaceRunShaper : IRunShaper
         return true;
     }
 
+    /// <summary>Writes single-face ASCII and simple joined clusters directly into final-size glyph arrays.</summary>
+    /// <param name="text">The source text.</param>
+    /// <param name="font">The resolved face and rendering size.</param>
+    /// <param name="rightToLeft">Whether the text flows right to left.</param>
+    /// <param name="units">The formatting units.</param>
+    /// <param name="output">The shaped runs.</param>
+    /// <returns>Whether the entire source uses the simple path.</returns>
+    private static bool TryShapeSimple(string text, (GlyphTypeface Face, double Size) font, bool rightToLeft, in LineUnits units, List<ShapedRunData> output)
+    {
+        var cache = Caches.GetValue(font.Face, static key => new(key));
+        if (text.Length == 0 || !IsSimple(text, cache))
+        {
+            return false;
+        }
+
+        var start = 0;
+        while (start < text.Length)
+        {
+            var end = start + 1;
+            var count = 1;
+            while (end < text.Length)
+            {
+                if (text[end] != '\u200D')
+                {
+                    if (text[end - 1] == '\u200D' && char.IsAsciiLetterOrDigit(text[end]))
+                    {
+                        break;
+                    }
+
+                    count++;
+                }
+
+                end++;
+            }
+
+            output.Add(ShapeSimple(text.AsSpan(start, end - start), count, font, rightToLeft, units, cache));
+            start = end;
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks that the primary face covers every simple character before emitting any runs.</summary>
+    /// <param name="text">The source text.</param>
+    /// <param name="cache">The face metrics.</param>
+    /// <returns>Whether fallback and complex cluster handling can be skipped.</returns>
+    private static bool IsSimple(string text, FaceAdvanceCache cache)
+    {
+        foreach (var value in text)
+        {
+            if (value != '\u200D' && (!char.IsAscii(value) || !cache.HasGlyph(value)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Shapes a simple run with one glyph per character.</summary>
+    /// <param name="text">The run text.</param>
+    /// <param name="count">The number of clusters.</param>
+    /// <param name="font">The resolved face and rendering size.</param>
+    /// <param name="rightToLeft">Whether the text flows right to left.</param>
+    /// <param name="units">The formatting units.</param>
+    /// <param name="cache">The face metrics.</param>
+    /// <returns>The shaped run.</returns>
+    private static ShapedRunData ShapeSimple(ReadOnlySpan<char> text, int count, (GlyphTypeface Face, double Size) font, bool rightToLeft, in LineUnits units, FaceAdvanceCache cache)
+    {
+        var starts = new int[count];
+        var widths = new int[count];
+        var glyphs = new ushort[text.Length];
+        var advances = new double[text.Length];
+        var clusters = new int[text.Length];
+        var cluster = -1;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var joiner = text[i] == '\u200D';
+            var glyph = cache.GetGlyph(joiner ? ' ' : text[i]);
+            if (!joiner || i == 0)
+            {
+                cluster++;
+                starts[cluster] = i;
+                var advance = joiner ? 0 : units.ToIdealAdvance(cache.GetAdvance(glyph) * font.Size);
+                widths[cluster] = advance;
+                advances[i] = advance / LineUnits.IdealPerDip;
+            }
+
+            glyphs[i] = glyph;
+            clusters[i] = cluster;
+        }
+
+        return new(font.Face, text.Length, rightToLeft, starts, widths, new GlyphData(glyphs, advances, clusters));
+    }
+
+    /// <summary>Maps a joiner to a blank glyph while preserving the original source character.</summary>
+    /// <param name="rune">The source character.</param>
+    /// <returns>The character to look up.</returns>
+    private static int GlyphCharacter(Rune rune) => rune.Value == '\u200D' ? ' ' : rune.Value;
+
     /// <summary>Determines whether a code point is a variation selector: a standardized or ideographic one, or one of Mongolian.</summary>
     /// <param name="codePoint">The code point.</param>
     /// <returns>Whether it selects a variant of the character before it.</returns>
     private static bool IsVariationSelector(int codePoint) => codePoint is >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF or >= 0x180B and <= 0x180D;
-
-    /// <summary>Determines whether a code point attaches to the cluster before it.</summary>
-    /// <param name="rune">The code point.</param>
-    /// <returns>Whether it is a combining mark, joiner or variation selector.</returns>
-    private static bool IsCombining(Rune rune) => Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark
-        or UnicodeCategory.SpacingCombiningMark || rune.Value is 0x200D or 0x200C;
 
     /// <summary>Chooses the face of a character: the typeface when it has a glyph for it, else the face the composite font fallback gives, else the typeface.</summary>
     /// <param name="primary">The face of the typeface.</param>
@@ -137,8 +237,19 @@ internal sealed class FaceRunShaper : IRunShaper
         /// <summary>Gets the face of the segment.</summary>
         internal GlyphTypeface Face => face;
 
-        /// <summary>Gets the number of clusters.</summary>
-        internal int ClusterCount => _starts.Count;
+        /// <summary>Gets or sets a value indicating whether the current cluster contains a joiner.</summary>
+        private bool HasJoiner { get; set; }
+
+        /// <summary>Checks whether the next character joins the current cluster.</summary>
+        /// <param name="rune">The next character.</param>
+        /// <returns>Whether a cluster exists and the character attaches.</returns>
+        internal bool Attaches(Rune rune) => _starts.Count > 0 && IsCombining(rune);
+
+        /// <summary>Checks for a face change or a return to simple text after a joined cluster.</summary>
+        /// <param name="next">The selected face.</param>
+        /// <param name="rune">The next character.</param>
+        /// <returns>Whether the character starts another glyph run.</returns>
+        internal bool StartsNewRun(GlyphTypeface next, Rune rune) => !ReferenceEquals(next, face) || (HasJoiner && rune.IsAscii && Rune.IsLetterOrDigit(rune));
 
         /// <summary>Adds a character.</summary>
         /// <param name="rune">The character.</param>
@@ -147,6 +258,7 @@ internal sealed class FaceRunShaper : IRunShaper
         /// <param name="attaches">Whether the character joins the cluster before it.</param>
         internal void Add(Rune rune, ushort glyph, int ideal, bool attaches)
         {
+            HasJoiner = rune.Value == '\u200D' || (attaches && HasJoiner);
             _baseCharacter = attaches ? NoBase : rune.Value;
             _baseGlyphIndex = _glyphs.Count;
             _baseIdeal = ideal;
@@ -195,5 +307,11 @@ internal sealed class FaceRunShaper : IRunShaper
 
             output.Add(new(face, _length, rightToLeft, [.. _starts], [.. _widths], new GlyphData([.. _glyphs], [.. _advances], [.. _glyphClusters])));
         }
+
+        /// <summary>Determines whether a code point attaches to the cluster before it.</summary>
+        /// <param name="rune">The code point.</param>
+        /// <returns>Whether it is a combining mark, joiner or variation selector.</returns>
+        private static bool IsCombining(Rune rune) => Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark
+            or UnicodeCategory.SpacingCombiningMark || rune.Value is 0x200D or 0x200C;
     }
 }

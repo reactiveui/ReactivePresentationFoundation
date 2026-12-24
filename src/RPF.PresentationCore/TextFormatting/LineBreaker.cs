@@ -269,9 +269,13 @@ internal sealed partial class LineBreaker
             return;
         }
 
+        if (IsDiscretionary(segment, cluster) && (long)_x + LineBuilder.SumWidths(GetHyphen(_segments[segment - 1])) > _available)
+        {
+            return;
+        }
+
         _lastBreak = (segment, cluster);
         _lastHyphen = null;
-        _lastDependent = LookAhead(segment, cluster);
     }
 
     /// <summary>Decides what to do when a cluster does not fit.</summary>
@@ -282,12 +286,13 @@ internal sealed partial class LineBreaker
     {
         if (_lastBreak is { } lastBreak)
         {
-            return Take(lastBreak.Segment, lastBreak.Cluster, false, _lastDependent, _lastHyphen);
+            var dependent = _lastHyphen is null ? Dependency(lastBreak, segment, cluster) : _lastDependent;
+            return TakeOpportunity(lastBreak.Segment, lastBreak.Cluster, dependent, _lastHyphen);
         }
 
         if (_context.Wrapping == TextWrapping.Wrap)
         {
-            return Take(segment, cluster, false);
+            return Take(segment, cluster, false, Dependency((segment, cluster), segment, cluster)) with { IsTruncated = true };
         }
 
         _overflowPending = true;
