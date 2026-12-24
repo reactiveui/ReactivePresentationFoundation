@@ -10,6 +10,7 @@
     <DefineConstants>$(DefineConstants);WPF_ORACLE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tests/RPF.Media.Tests/ColorConvertedBitmapLayoutTests.cs" Link="ColorConvertedBitmapLayoutTests.cs" />
     <Compile Include="../../tests/RPF.Media.Tests/ColorConvertedBitmapExtensionSchemeTests.cs" Link="ColorConvertedBitmapExtensionSchemeTests.cs" />
     <Compile Include="../../tests/RPF.Media.Tests/FakeFtpServer.cs" Link="FakeFtpServer.cs" />
     <ProjectReference Include="../BitmapComponentResources/BitmapComponentResources.csproj" />

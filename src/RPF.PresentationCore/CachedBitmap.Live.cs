@@ -19,6 +19,9 @@ public sealed partial class CachedBitmap
     /// <summary>Whether an on-demand writeable source has yet to supply the first pixel read.</summary>
     private volatile bool _awaitingPixels;
 
+    /// <summary>Temporary observer for a frozen on-demand cache before its first pixel read.</summary>
+    private EventHandler? _pendingChange;
+
     /// <inheritdoc/>
     internal override byte[]? GetCopyPixelsOverride(Int32Rect region)
     {
@@ -60,10 +63,53 @@ public sealed partial class CachedBitmap
         }
     }
 
+    /// <summary>Arranges dispatcher-side publication for frozen caches of mutable pixels.</summary>
+    internal override void PrepareFrozenSource()
+    {
+        if (_source is WriteableBitmap source)
+        {
+            if (_awaitingPixels)
+            {
+                SetDeferredSnapshot(Prepare(source, _createOptions, BitmapCacheOption.OnDemand));
+                if (!source.IsFrozen)
+                {
+                    _pendingChange = new WeakSourceObserver(this).OnChanged;
+                    source.Changed += _pendingChange;
+                }
+            }
+            else if (_liveStale)
+            {
+                EnsureImageCreated();
+            }
+        }
+    }
+
+    /// <summary>Publishes updated pixels on the source dispatcher before a frozen cache is read elsewhere.</summary>
+    private void SourceChanged()
+    {
+        if (!IsFrozen || _source is not WriteableBitmap source)
+        {
+            _liveStale = true;
+            return;
+        }
+
+        lock (_liveGate)
+        {
+            if (_live is not null)
+            {
+                SetDeferredSnapshot(source);
+            }
+            else if (_awaitingPixels)
+            {
+                SetDeferredSnapshot(Prepare(source, _createOptions, BitmapCacheOption.OnDemand));
+            }
+        }
+    }
+
     /// <summary>Captures the current writeable pixels only when a consumer requests pixel data.</summary>
     private void RealizeWriteablePixels()
     {
-        if (!_awaitingPixels || _source is not { } source || !source.CheckAccess())
+        if (!_awaitingPixels || _source is not { } source)
         {
             return;
         }
@@ -72,9 +118,30 @@ public sealed partial class CachedBitmap
         {
             if (_awaitingPixels)
             {
-                SetDeferredSnapshot(Prepare(source, _createOptions, BitmapCacheOption.OnDemand));
+                CompleteFirstRead(source);
+
                 _awaitingPixels = false;
             }
+        }
+    }
+
+    /// <summary>Ends the temporary subscription once the first pixel read owns the snapshot.</summary>
+    /// <param name="source">The writeable source.</param>
+    private void CompleteFirstRead(BitmapSource source)
+    {
+        if (_pendingChange is { } pending)
+        {
+            // Off-dispatcher readers leave removal to the next source notification.
+            if (source.CheckAccess() && !source.IsFrozen)
+            {
+                source.Changed -= pending;
+            }
+
+            _pendingChange = null;
+        }
+        else if (source.CheckAccess())
+        {
+            SetDeferredSnapshot(Prepare(source, _createOptions, BitmapCacheOption.OnDemand));
         }
     }
 
@@ -105,13 +172,13 @@ public sealed partial class CachedBitmap
         /// <summary>Marks the bitmap stale, or removes the subscription when the bitmap is gone.</summary>
         /// <param name="sender">The changed source.</param>
         /// <param name="args">The change data.</param>
-        private void OnChanged(object? sender, EventArgs args)
+        internal void OnChanged(object? sender, EventArgs args)
         {
-            if (_target.TryGetTarget(out var bitmap))
+            if (_target.TryGetTarget(out var bitmap) && (bitmap._live is not null || bitmap._awaitingPixels))
             {
-                bitmap._liveStale = true;
+                bitmap.SourceChanged();
             }
-            else if (sender is BitmapSource source)
+            else if (sender is BitmapSource { IsFrozen: false } source)
             {
                 source.Changed -= OnChanged;
             }

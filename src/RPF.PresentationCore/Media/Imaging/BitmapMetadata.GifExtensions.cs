@@ -144,4 +144,31 @@ public partial class BitmapMetadata
 
         throw new ArgumentException(UnknownFieldError);
     }
+
+    /// <summary>Initializes a standalone logical screen on the first valid field write.</summary>
+    /// <param name="field">The requested screen field.</param>
+    /// <param name="value">The field value.</param>
+    private void SetScreenField(string field, object value)
+    {
+        var (name, valid) = LogicalScreenField(field, value);
+        if (!valid)
+        {
+            throw new ArgumentException("The value has the wrong type for this metadata field.");
+        }
+
+        if (_node.Values.Count == 0)
+        {
+            _node.Values.Add(SignatureField, new byte[SignatureSize]);
+            _node.Values.Add("Width", (ushort)0);
+            _node.Values.Add("Height", (ushort)0);
+            _node.Values.Add("GlobalColorTableFlag", false);
+            _node.Values.Add("ColorResolution", (byte)0);
+            _node.Values.Add("SortFlag", false);
+            _node.Values.Add("GlobalColorTableSize", (byte)0);
+            _node.Values.Add("BackgroundColorIndex", (byte)0);
+            _node.Values.Add("PixelAspectRatio", (byte)0);
+        }
+
+        _node.Values[name] = value;
+    }
 }

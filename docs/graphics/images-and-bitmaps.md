@@ -229,9 +229,13 @@ if (decoder.Frames[0].Metadata is BitmapMetadata metadata)
 | PNG | Returns `null`. | Throws `NotSupportedException`. |
 | GIF | Throws `NotSupportedException`. | Throws `NotSupportedException`. |
 
+For GIF files, use `/imgdesc/Width` on container metadata or `/Width` on an image descriptor. A new image descriptor or logical screen (`logscrdesc`) has no fields until the first valid write. That write fills in the other fields with defaults. After initialization, an unknown field raises `ArgumentException`. A nested query on a standalone descriptor returns no value.
+
 ## Advanced: color profiles
 
 A color profile says what the numbers in a picture mean on a real device. RPF applies the profile embedded in a JPEG, PNG or TIFF file as it loads. Set `CreateOptions = BitmapCreateOptions.IgnoreColorProfile` to skip that. `ColorConvertedBitmap` converts between two profiles.
+
+For a `CachedBitmap`, choose `BitmapCreateOptions.PreservePixelFormat` to keep the original pixel values and layout. Choose `IgnoreColorProfile` to skip the profile but still allow conversion to a rendering format.
 
 ## Limits
 
@@ -288,6 +292,10 @@ TIFF reading accepts no compression, PackBits, LZW, Deflate, CCITT and JPEG. A f
 
 A download finishes on the dispatcher thread that started it. `DownloadCompleted`, `DownloadProgress` and `DownloadFailed` arrive on the thread of each listening bitmap. A frozen bitmap is safe to share between threads.
 
+When you cache a `WriteableBitmap`, `BitmapCacheOption.OnLoad` captures the pixels immediately. `OnDemand` captures them on the first pixel read. `None` follows later writes. Freezing the cache lets another thread read it. It does not freeze the source.
+
+With `BitmapCreateOptions.DelayCreation`, a download can finish before the decoder reads the image. Handle decoding errors when you first access the frames, even after `DownloadCompleted`.
+
 ### Performance
 
 - `DecodePixelWidth` decodes a smaller copy, so it saves memory.
@@ -303,6 +311,7 @@ A download finishes on the dispatcher thread that started it. `DownloadCompleted
 - Animated GIF frames are readable, but other multi-frame files are limited to TIFF and ICO.
 - `DecodePixelWidth` scaling picks the nearest pixel.
 - Web pictures are not cached on disk.
+- Windows uses the Windows Imaging Component (WIC) for supported color conversions. On Linux and macOS, the managed converter can round channels or clip wide-gamut colors differently.
 
 ### Source
 
