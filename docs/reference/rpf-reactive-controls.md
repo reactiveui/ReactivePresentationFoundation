@@ -24,6 +24,9 @@ panel.ObserveHasContent()
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md) shows.
+
 | Extension class | Extends | Property observables | Event observables |
 | --- | --- | --- | --- |
 | `ControlObservables` | `Control` | `ObserveBackground`, `ObserveBorderBrush`, `ObserveBorderThickness`, `ObserveFontFamily`, `ObserveFontSize`, `ObserveFontStretch`, `ObserveFontStyle`, `ObserveFontWeight`, `ObserveForeground`, `ObserveHorizontalContentAlignment`, `ObserveIsTabStop`, `ObservePadding`, `ObserveTabIndex`, `ObserveTemplate`, `ObserveVerticalContentAlignment` | `ObserveMouseDoubleClick`, `ObservePreviewMouseDoubleClick` |

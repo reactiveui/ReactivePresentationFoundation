@@ -58,6 +58,9 @@ checkBox.ObserveIsChecked()
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](subscriptions-and-lifetime.md) shows.
+
 Here `_subscriptions` is a group that disposes them together. See [Subscriptions and lifetime](subscriptions-and-lifetime.md).
 
 You receive the effective value. The effective value is the value the property has now, whether your code, XAML, a binding or a style set it.

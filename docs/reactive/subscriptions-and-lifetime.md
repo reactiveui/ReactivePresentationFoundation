@@ -40,6 +40,14 @@ sequenceDiagram
 
 A `MultipleDisposable` is a list of subscriptions that you dispose together. `DisposeWith` adds a subscription to it.
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** It throws `MissingMethodException` when the app runs. Add the subscription to the group with `Add` instead:
+>
+> ```csharp
+> _subscriptions.Add(nameBox.ObserveText()
+>     .Subscribe(text => preview.Text = text));
+> ```
+
 ```csharp
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;

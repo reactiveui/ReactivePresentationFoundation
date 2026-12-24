@@ -68,7 +68,7 @@ Calls from another thread throw `InvalidOperationException`.
 | `Opacity`, `OpacityMask` | property | `Opacity`: `double`<br>`OpacityMask`: `Brush` | See-through settings. Opacity defaults to 1. |
 | `BitmapEffect`, `BitmapEffectInput` | property | `BitmapEffect`: `BitmapEffect`<br>`BitmapEffectInput`: `BitmapEffectInput` | Limit: obsolete. They change nothing. |
 | `ContentBounds`, `DescendantBounds` | property | `Rect` (read-only) | The 2D area covered. |
-| `HitTest` | method | `HitTestResult? HitTest(Point point)`<br>`void HitTest(HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters hitTestParameters)` | Finds what is under a point. A geometry test throws `NotSupportedException`. `HitTest` throws `InvalidOperationException` while RPF is computing bounds. |
+| `HitTest` | method | `HitTestResult? HitTest(Point point)`<br>`void HitTest(HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters hitTestParameters)` | Finds what is under a point. A geometry test throws `NotSupportedException`. `HitTest` throws `InvalidOperationException` while RPF is computing bounds. `HitTest` throws `ArgumentOutOfRangeException` when your filter callback returns an unknown value for a 3D item. |
 | `HitTestCore` | protected method | `GeometryHitTestResult HitTestCore(GeometryHitTestParameters hitTestParameters)` | Throws `NotSupportedException` for geometry. |
 | `RenderDrawing` | method | `void RenderDrawing(DrawingContext context)` | Draws the scene. Throws `ArgumentNullException` for `null`. |
 

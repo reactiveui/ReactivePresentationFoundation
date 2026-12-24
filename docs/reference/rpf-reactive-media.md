@@ -32,6 +32,9 @@ fill.ObserveColor()
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md) shows.
+
 | Extension class | Extends | Property observables | Event observables |
 | --- | --- | --- | --- |
 | `BrushObservables` | `Brush` | `ObserveOpacity`, `ObserveRelativeTransform`, `ObserveTransform` | None |

@@ -21,6 +21,9 @@ link.ObserveClick()
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md) shows.
+
 | Extension class | Extends | Property observables | Event observables |
 | --- | --- | --- | --- |
 | `TextElementObservables` | `TextElement` | `ObserveBackground`, `ObserveFontFamily`, `ObserveFontSize`, `ObserveFontStretch`, `ObserveFontStyle`, `ObserveFontWeight`, `ObserveForeground`, `ObserveTextEffects`<br>Attached: `ObserveFontFamily`, `ObserveFontSize`, `ObserveFontStretch`, `ObserveFontStyle`, `ObserveFontWeight`, `ObserveForeground` | None |

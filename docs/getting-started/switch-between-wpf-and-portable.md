@@ -54,6 +54,7 @@ The same works for `dotnet build`, `dotnet test` and `dotnet publish`.
     <TargetFramework>net11.0</TargetFramework>
     <TargetFramework Condition="'$(RPFBackend)' == 'WindowsWpf'">net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
 ```

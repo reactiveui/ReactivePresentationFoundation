@@ -602,7 +602,7 @@ The attached position methods throw `ArgumentNullException` for a `null` element
 | `GetSelectedStrokes`, `GetSelectedElements` | method | `GetSelectedStrokes`: `()` returns `StrokeCollection`<br>`GetSelectedElements`: `()` returns `ReadOnlyCollection<UIElement>` | What is selected. |
 | `GetSelectionBounds` | method | `()` returns `Rect` | The rectangle around the selection. |
 | `HitTestSelection` | method | `(Point point)` returns `InkCanvasSelectionHitResult` | Which part of the selection box is at a point. |
-| `CopySelection`, `CutSelection` | method | `()` | Copy or cut the selection to the clipboard. |
+| `CopySelection`, `CutSelection` | method | `()` | Copy or cut the selection to the clipboard. Both throw `InvalidOperationException` for a selected element that cannot be copied as XAML, such as a `MediaElement`, a `Frame` or a generic type. |
 | `CanPaste` | method | `()` returns `bool` | Whether the clipboard holds a format the canvas accepts. |
 | `Paste` | method | `()`<br>`(Point point)` | Pastes the clipboard content, optionally at a point. A non-finite point throws `ArgumentException`. |
 | `PreferredPasteFormats` | property | `IEnumerable<InkCanvasClipboardFormat>` | The clipboard formats to accept, in order of preference. |

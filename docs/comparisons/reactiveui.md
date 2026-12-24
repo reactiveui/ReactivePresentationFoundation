@@ -207,6 +207,9 @@ public partial class MainWindow : Window
 }
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md) shows.
+
 Start ReactiveUI once, before you use it. ReactiveUI and `ToRpfSequencer` use the same `ISequencer` interface. So you can pass the [sequencer](../reactive/scheduling.md) in your `Application` class:
 
 ```csharp

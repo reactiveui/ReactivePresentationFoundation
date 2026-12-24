@@ -77,11 +77,15 @@ The first line of a project file names its SDK. A normal .NET project says `Micr
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
 ```
 
 Replace `VERSION` with the version of the `ReactiveUI.RPF.Sdk` package you have. `UseWPF` turns on XAML and the UI libraries.
+
+> [!IMPORTANT]
+> **Limit: a portable app needs `ImplicitUsings`.** The startup code that the SDK adds does not build without it. Keep `<ImplicitUsings>enable</ImplicitUsings>` in every app project.
 
 > [!WARNING]
 > **Watch out: no `PackageReference` for the SDK.** The `Sdk` attribute is enough. The SDK then adds the runtime packages for you.

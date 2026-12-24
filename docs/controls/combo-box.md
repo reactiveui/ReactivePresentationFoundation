@@ -9,12 +9,21 @@ It takes less space than a list.
 ## Offer a choice
 
 ```xml
-<ComboBox x:Name="ColorBox" SelectedIndex="0">
+<ComboBox x:Name="ColorBox">
     <ComboBoxItem Content="Red" />
     <ComboBoxItem Content="Green" />
     <ComboBoxItem Content="Blue" />
 </ComboBox>
 ```
+
+Choose the first item in the constructor, after `InitializeComponent()`:
+
+```csharp
+ColorBox.SelectedIndex = 0;
+```
+
+> [!IMPORTANT]
+> **Limit: set `SelectedIndex` after the items exist.** A `SelectedIndex` set before the items are added selects nothing. This includes `SelectedIndex="0"` on a `ComboBox` that lists its items in XAML.
 
 ![An open combo box. The closed box at the top shows Red, and the drop-down list below holds Red, Green and Blue, with Red highlighted as the selected item.](../images/controls/combo-box-drop-down.jpg)
 

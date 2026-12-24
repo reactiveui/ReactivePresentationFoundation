@@ -98,6 +98,7 @@ Choose the list by backend instead:
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
     <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net10.0-windows;net11.0-windows</TargetFrameworks>
     <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>

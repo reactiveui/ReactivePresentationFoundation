@@ -38,7 +38,7 @@ A WPF project usually starts like this:
 </Project>
 ```
 
-Change only the first line:
+Change the first line, and add `ImplicitUsings`:
 
 ```xml
 <Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
@@ -46,6 +46,7 @@ Change only the first line:
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
 ```
@@ -53,6 +54,9 @@ Change only the first line:
 Replace `VERSION` with your `ReactiveUI.RPF.Sdk` package version. See [Install the SDK](installation.md) if the SDK is not found.
 
 Keep `UseWPF`. Keep the `-windows` part of the target framework for now.
+
+> [!IMPORTANT]
+> **Limit: a portable app needs `ImplicitUsings`.** The startup code that the SDK adds does not build without it. The setting adds `using` lines such as `System.IO` to every file. If a name such as `Path` becomes ambiguous, write its full name.
 
 ## Run it both ways
 

@@ -19,6 +19,8 @@ A `BehaviorSignal<T>` is a [signal](combine-streams.md) that you can also push v
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
+namespace MyApp;
+
 public sealed class SignUpViewModel : IDisposable
 {
     private readonly BehaviorSignal<string> _userName = new(string.Empty);
@@ -42,11 +44,29 @@ The view is the window or control that the user sees. Connect it in two directio
 - Send what the user does to the view model.
 - Show what the view model reports.
 
+`SignUpWindow.xaml`:
+
+```xml
+<Window x:Class="MyApp.SignUpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sign up" Width="300" Height="160">
+    <StackPanel Margin="16">
+        <TextBox x:Name="UserName" />
+        <Button x:Name="SignUp" Content="Sign up" />
+    </StackPanel>
+</Window>
+```
+
+`SignUpWindow.xaml.cs`:
+
 ```csharp
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using System.Windows;
 using System.Windows.Controls;
+
+namespace MyApp;
 
 public partial class SignUpWindow : Window
 {
@@ -74,6 +94,9 @@ public partial class SignUpWindow : Window
     }
 }
 ```
+
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](subscriptions-and-lifetime.md) shows.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Roboto, Helvetica, Arial, sans-serif", "fontSize": "15px", "primaryColor": "#DCE9FF", "primaryBorderColor": "#3A7BFF", "primaryTextColor": "#0B2447", "secondaryColor": "#E3F2E8", "secondaryBorderColor": "#7FA88C", "secondaryTextColor": "#12301C", "tertiaryColor": "#F3E5F5", "tertiaryBorderColor": "#7A3DFF", "tertiaryTextColor": "#2E1437", "lineColor": "#7B8699", "textColor": "#1B1F27", "noteBkgColor": "#FFF4D6", "noteBorderColor": "#C9A94F", "noteTextColor": "#3A2A00", "actorBkg": "#DCE9FF", "actorBorder": "#3A7BFF", "actorTextColor": "#0B2447", "signalColor": "#7B8699", "signalTextColor": "#1B1F27", "labelBoxBkgColor": "#F1F3F8", "labelBoxBorderColor": "#A7AEBB", "edgeLabelBackground": "#F7F9FC", "clusterBkg": "#F7F9FC", "clusterBorder": "#C9D1DE"}}}%%
