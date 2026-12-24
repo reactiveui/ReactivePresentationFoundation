@@ -99,7 +99,7 @@ public sealed partial class CachedBitmap : BitmapSource
     /// <returns>The bitmap whose pixels are cached.</returns>
     private static BitmapSource Prepare(BitmapSource source, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
     {
-        if (cacheOption == BitmapCacheOption.None)
+        if (cacheOption == BitmapCacheOption.None || (createOptions & BitmapCreateOptions.PreservePixelFormat) != 0)
         {
             return source;
         }
@@ -110,7 +110,7 @@ public sealed partial class CachedBitmap : BitmapSource
             current = ColorProfileConversion.Convert(source, ColorProfileConversion.FirstContext(frame.ColorContexts));
         }
 
-        return (createOptions & BitmapCreateOptions.PreservePixelFormat) == 0 ? ToRenderingFormat(current) : current;
+        return ToRenderingFormat(current);
     }
 
     /// <summary>Forwards the pending download without making the cache itself a downloader.</summary>

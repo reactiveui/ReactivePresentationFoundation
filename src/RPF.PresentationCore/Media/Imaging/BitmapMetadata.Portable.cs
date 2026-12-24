@@ -185,6 +185,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         "8bimiptc" => "8bimiptc",
         GraphicsControlSchema => GraphicsControlSchema,
         ImageDescriptorSchema => ImageDescriptorSchema,
+        LogicalScreenSchema => LogicalScreenSchema,
         _ => throw new ArgumentException("The metadata format short name is not recognized."),
     };
 

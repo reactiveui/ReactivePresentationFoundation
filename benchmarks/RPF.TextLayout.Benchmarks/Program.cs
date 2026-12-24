@@ -43,7 +43,7 @@ internal static class Program
     /// <summary>Checks whether the argument selects a trace workload.</summary>
     /// <param name="args">The command arguments.</param>
     /// <returns>Whether a profiling workload was requested.</returns>
-    private static bool IsProfile(string[] args) => args is ["--minmax-profile" or "--formatter-paragraph-profile" or "--formatter-control-profile"];
+    private static bool IsProfile(string[] args) => args is ["--minmax-profile" or "--formatter-paragraph-profile" or "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile"];
 
     /// <summary>Runs the selected trace workload.</summary>
     /// <param name="kind">The profile argument.</param>
@@ -51,6 +51,8 @@ internal static class Program
     {
         var result = kind switch
         {
+            "--wic-layout-profile" => WicLayoutBenchmarks.Profile(),
+            "--imaging-profile" => ImagingCachedBitmapBenchmarks.Profile(),
             "--minmax-profile" => MinMaxHardLineBenchmarks.Profile(),
             "--formatter-control-profile" => FormatterControlBenchmarks.Profile(),
             _ => FormatterParagraphBenchmarks.Profile(),

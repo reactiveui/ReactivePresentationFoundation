@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.Versioning;
+using System.Windows.Media;
 
 namespace RPF.Presentation.Native;
 
@@ -27,8 +28,14 @@ internal static unsafe class WicColorTransform
     /// <summary>The slot of <c>Initialize</c> in <c>IWICColorTransform</c>.</summary>
     private const int InitializeSlot = 8;
 
-    /// <summary>The bytes in a pixel of <see cref="Bgra"/>.</summary>
-    private const int BytesPerPixel = 4;
+    /// <summary>The number of bits in a byte.</summary>
+    private const int BitsPerByte = 8;
+
+    /// <summary>The WIC three-channel packed BGR format.</summary>
+    private static readonly Guid Bgr24 = new("6fddc324-4e03-4bfe-b185-3d77768dc90c");
+
+    /// <summary>The WIC padded BGR format.</summary>
+    private static readonly Guid Bgr32 = new("6fddc324-4e03-4bfe-b185-3d77768dc90e");
 
     /// <summary>The <c>GUID_WICPixelFormat32bppBGRA</c> format.</summary>
     private static readonly Guid Bgra = new("6fddc324-4e03-4bfe-b185-3d77768dc90f");
@@ -36,16 +43,16 @@ internal static unsafe class WicColorTransform
     /// <summary>The WIC premultiplied destination preserves channel precision until after alpha scaling.</summary>
     private static readonly Guid Pbgra = new("6fddc324-4e03-4bfe-b185-3d77768dc910");
 
-    /// <summary>Converts straight 32 bit BGRA pixels from one profile to another.</summary>
+    /// <summary>Converts packed BGR or straight BGRA pixels from one profile to another.</summary>
     /// <param name="sourceProfile">The ICC profile of the source.</param>
     /// <param name="destinationProfile">The ICC profile of the destination.</param>
     /// <param name="pixels">The tightly packed pixels.</param>
     /// <param name="width">The width in pixels.</param>
     /// <param name="height">The height in pixels.</param>
-    /// <param name="premultiply">Whether WIC should associate alpha during conversion.</param>
+    /// <param name="formats">The input and output pixel layouts.</param>
     /// <param name="result">Receives the converted pixels.</param>
     /// <returns>Whether Windows converted the pixels; false when the component is not available or refuses the profiles, so that the caller converts them itself.</returns>
-    internal static bool TryConvert(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels, int width, int height, bool premultiply, out byte[] result)
+    internal static bool TryConvert(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels, int width, int height, (PixelFormat Source, PixelFormat Target) formats, out byte[] result)
     {
         result = [];
         var factory = WicCom.CreateFactory(out bool apartmentEntered);
@@ -61,12 +68,12 @@ internal static unsafe class WicColorTransform
                 return false;
             }
 
-            var stride = width * BytesPerPixel;
+            var stride = pixels.Length / height;
+            var input = NativeFormat(formats.Source);
             fixed (byte* first = pixels)
-            fixed (Guid* format = &Bgra)
             {
                 var create = (delegate* unmanaged[MemberFunction]<nint, uint, uint, Guid*, uint, uint, byte*, nint*, int>)WicCom.Method(factory, CreateBitmapFromMemorySlot);
-                if (create(factory, (uint)width, (uint)height, format, (uint)stride, (uint)pixels.Length, first, &bitmap) < 0)
+                if (create(factory, (uint)width, (uint)height, &input, (uint)stride, (uint)pixels.Length, first, &bitmap) < 0)
                 {
                     return false;
                 }
@@ -83,14 +90,15 @@ internal static unsafe class WicColorTransform
                 }
 
                 var initialize = (delegate* unmanaged[MemberFunction]<nint, nint, nint, nint, Guid*, int>)WicCom.Method(transform, InitializeSlot);
-                Guid destinationFormat = premultiply ? Pbgra : Bgra;
+                Guid destinationFormat = NativeFormat(formats.Target);
                 if (initialize(transform, bitmap, sourceContext, destinationContext, &destinationFormat) < 0)
                 {
                     return false;
                 }
             }
 
-            return TryCopy(transform, stride, pixels.Length, out result);
+            var outputStride = checked(width * formats.Target.BitsPerPixel / BitsPerByte);
+            return TryCopy(transform, outputStride, checked(outputStride * height), out result);
         }
         finally
         {
@@ -128,6 +136,17 @@ internal static unsafe class WicColorTransform
         result = converted;
         return true;
     }
+
+    /// <summary>Maps the supported byte layouts to WIC pixel formats.</summary>
+    /// <param name="format">The pixel layout.</param>
+    /// <returns>The WIC format identifier.</returns>
+    private static Guid NativeFormat(PixelFormat format) => format.Id switch
+    {
+        PixelFormatId.Bgr24 => Bgr24,
+        PixelFormatId.Bgr32 => Bgr32,
+        PixelFormatId.Pbgra32 => Pbgra,
+        _ => Bgra,
+    };
 
     /// <summary>Creates a color context from the bytes of a profile.</summary>
     /// <param name="factory">The imaging factory.</param>

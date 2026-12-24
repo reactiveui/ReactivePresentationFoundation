@@ -355,6 +355,11 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <param name="source">The realized snapshot.</param>
     internal void SetDeferredSnapshot(BitmapSource source) => CopySnapshot(source);
 
+    /// <summary>Prepares any deferred pixel source for access from another dispatcher.</summary>
+    internal virtual void PrepareFrozenSource()
+    {
+    }
+
     /// <summary>Uses the file's supported native BMP pixels while retaining its display pixels.</summary>
     internal void PreserveBmpNativeFormat()
     {
@@ -419,7 +424,20 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     }
 
     /// <inheritdoc/>
-    protected override bool FreezeCore(bool isChecking) => base.FreezeCore(isChecking) && !IsDownloading;
+    protected override bool FreezeCore(bool isChecking)
+    {
+        if (!base.FreezeCore(isChecking) || IsDownloading)
+        {
+            return false;
+        }
+
+        if (!isChecking)
+        {
+            PrepareFrozenSource();
+        }
+
+        return true;
+    }
 
     /// <summary>Copies an initialized snapshot into a derived bitmap.</summary>
     /// <param name="source">The decoded snapshot.</param>

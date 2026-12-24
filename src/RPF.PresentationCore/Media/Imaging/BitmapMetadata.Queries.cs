@@ -45,7 +45,7 @@ public partial class BitmapMetadata
             return GetTreeQuery(query);
         }
 
-        if (IsEmptyPolicyQuery(query))
+        if (IsNestedGifPath(query) || IsEmptyPolicyQuery(query))
         {
             return null;
         }
@@ -58,7 +58,11 @@ public partial class BitmapMetadata
 
         if (!node.Values.TryGetValue(name, out var value))
         {
-            ValidateKnownLeaf(query, node, name);
+            if (node.Values.Count != 0)
+            {
+                ValidateKnownLeaf(query, node, name);
+            }
+
             return null;
         }
 
@@ -86,6 +90,11 @@ public partial class BitmapMetadata
         if (IsWritableTree)
         {
             RemoveTreeQuery(query);
+            return;
+        }
+
+        if (IsNestedGifPath(query))
+        {
             return;
         }
 
@@ -231,8 +240,27 @@ public partial class BitmapMetadata
     /// <param name="value">The exactly typed metadata value.</param>
     private void SetPortableQuery(string query, object value)
     {
+        if (IsNestedGifPath(query))
+        {
+            throw new ArgumentException(UnknownFieldError);
+        }
+
         ValidateQuery(query);
         var segments = query.Split('/');
+        if (_format == LogicalScreenSchema)
+        {
+            SetScreenField(segments[1], value);
+            return;
+        }
+
+        SetGifQuery(segments, value);
+    }
+
+    /// <summary>Writes a validated GIF container or block path.</summary>
+    /// <param name="segments">The query segments.</param>
+    /// <param name="value">The value of the field.</param>
+    private void SetGifQuery(string[] segments, object value)
+    {
         var schemaName = _format == "gif" ? segments[1].ToLowerInvariant() : _format;
         if (_format == "gif" && segments.Length == LeafQuerySegmentCount)
         {
@@ -276,12 +304,36 @@ public partial class BitmapMetadata
     /// <summary>Determines whether a query resolves in the constructed GIF schemas.</summary>
     /// <param name="query">The absolute metadata query.</param>
     /// <returns>Whether the value exists.</returns>
-    private bool ContainsPortableQuery(string query) => TryResolveQuery(query, out var node, out var name) && node.Values.ContainsKey(name);
+    private bool ContainsPortableQuery(string query)
+    {
+        if (!TryResolveQuery(query, out var node, out var name))
+        {
+            return false;
+        }
+
+        if (node.Values.ContainsKey(name))
+        {
+            return true;
+        }
+
+        if (node.Values.Count != 0)
+        {
+            ValidateKnownLeaf(query, node, name);
+        }
+
+        return false;
+    }
+
+    /// <summary>Identifies a nested path on a standalone GIF metadata block.</summary>
+    /// <param name="query">The query path.</param>
+    /// <returns>Whether the query traverses a child of a leaf block.</returns>
+    private bool IsNestedGifPath(string query) =>
+        _format is GraphicsControlSchema or ImageDescriptorSchema or LogicalScreenSchema && query.StartsWith('/') && query.AsSpan(1).Contains('/');
 
     /// <summary>Determines whether a node represents a supported GIF leaf schema.</summary>
     /// <param name="node">The resolved query node.</param>
     /// <returns>Whether the node contains GIF schema leaves.</returns>
-    private bool IsLeafNode(MetadataNode node) => IsGifSchemaName(_format) || (_format == "gif" && !ReferenceEquals(node, _node));
+    private bool IsLeafNode(MetadataNode node) => _format == LogicalScreenSchema || IsGifSchemaName(_format) || (_format == "gif" && !ReferenceEquals(node, _node));
 
     /// <summary>Identifies supported unset WPF policy properties in newly created metadata.</summary>
     /// <param name="query">The property policy query.</param>
@@ -308,6 +360,19 @@ public partial class BitmapMetadata
         }
 
         var schema = _format == "gif" ? query.Split('/')[1].ToLowerInvariant() : _format;
+        if (schema == LogicalScreenSchema)
+        {
+            foreach (var field in LogicalScreenFields)
+            {
+                if (string.Equals(field.Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+
+            throw new ArgumentException(UnknownFieldError);
+        }
+
         if (!IsGifSchemaName(schema) || CreateGifSchema(schema).Values.ContainsKey(name))
         {
             return;
@@ -338,7 +403,7 @@ public partial class BitmapMetadata
                 return;
             }
         }
-        else if (IsGifSchemaName(_format) && segments.Length == LeafQuerySegmentCount)
+        else if ((_format == LogicalScreenSchema || IsGifSchemaName(_format)) && segments.Length == LeafQuerySegmentCount)
         {
             return;
         }

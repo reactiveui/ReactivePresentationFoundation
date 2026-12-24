@@ -98,27 +98,68 @@ public sealed partial class ColorConvertedBitmap
         int width = source.PixelWidth;
         int height = source.PixelHeight;
         bool native = UsesNativeSamples(source);
-        if (native || layout.ColorChannels != IccPixelLayout.Bgra32.ColorChannels || layout.ChannelBytes != 1)
+        return native || layout.ColorChannels != IccPixelLayout.Bgra32.ColorChannels || layout.ChannelBytes != 1
+            ? ConvertWithPipeline(source, native, sourceContext, destinationContext, layout, width, height)
+            : ConvertBytePixels(source, (sourceContext, destinationContext), format, layout);
+    }
+
+    /// <summary>Converts byte channels using the original WIC layouts when available.</summary>
+    /// <param name="source">The pixel source.</param>
+    /// <param name="contexts">The input and output profiles.</param>
+    /// <param name="format">The destination format.</param>
+    /// <param name="layout">The destination channel layout.</param>
+    /// <returns>The transformed pixels.</returns>
+    private static byte[] ConvertBytePixels(BitmapSource source, (ColorContext Source, ColorContext Destination) contexts, PixelFormat format, IccPixelLayout layout)
+    {
+        var (sourceContext, destinationContext) = contexts;
+        var width = source.PixelWidth;
+        var height = source.PixelHeight;
+        byte[] pixels = null;
+        if (OperatingSystem.IsWindows() && RPF.Presentation.Native.InteropNative.Current is RPF.Presentation.Native.SystemInteropNative)
         {
-            return ConvertWithPipeline(source, native, sourceContext, destinationContext, layout, width, height);
+            var target = WicLayout(format, true);
+            var input = WicLayout(source.Format, false);
+            pixels = input == PixelFormats.Bgr24 ? CopyBgr24(source, width, height) : GetStraightPixels(source, width, height);
+            if (RPF.Presentation.Native.WicColorTransform.TryConvert(sourceContext.ProfileSnapshot, destinationContext.ProfileSnapshot, pixels, width, height, (input, target), out byte[] converted))
+            {
+                return target == format ? converted : IccPixelConverter.Repack(converted, layout);
+            }
+
+            if (input == PixelFormats.Bgr24)
+            {
+                pixels = null;
+            }
         }
 
-        byte[] pixels = GetStraightPixels(source, width, height);
-        bool premultiply = format == PixelFormats.Pbgra32;
-        if (OperatingSystem.IsWindows() &&
-            RPF.Presentation.Native.InteropNative.Current is RPF.Presentation.Native.SystemInteropNative &&
-            RPF.Presentation.Native.WicColorTransform.TryConvert(sourceContext.ProfileSnapshot, destinationContext.ProfileSnapshot, pixels, width, height, premultiply, out byte[] converted))
-        {
-            return layout.BytesPerPixel == IccPixelLayout.Bgra32.BytesPerPixel ? converted : IccPixelConverter.Repack(converted, layout);
-        }
-
+        pixels ??= GetStraightPixels(source, width, height);
         byte[] bgra = IccBitmapColorTransform.Convert(sourceContext, destinationContext, pixels, width, height);
-        if (premultiply)
+        if (format == PixelFormats.Pbgra32)
         {
             Premultiply(bgra);
         }
 
         return layout.BytesPerPixel == IccPixelLayout.Bgra32.BytesPerPixel ? bgra : IccPixelConverter.Repack(bgra, layout);
+    }
+
+    /// <summary>Selects the packed BGR or BGRA layout for color transformation.</summary>
+    /// <param name="format">The requested layout.</param>
+    /// <param name="output">Whether premultiplication is allowed.</param>
+    /// <returns>The supported layout.</returns>
+    private static PixelFormat WicLayout(PixelFormat format, bool output) =>
+        format.Id is PixelFormatId.Bgr24 or PixelFormatId.Bgr32 || (output && format == PixelFormats.Pbgra32) ? format : PixelFormats.Bgra32;
+
+    /// <summary>Preserves the source layout used by WIC to select its color transform.</summary>
+    /// <param name="source">The packed BGR source.</param>
+    /// <param name="width">The pixel width.</param>
+    /// <param name="height">The pixel height.</param>
+    /// <returns>The packed three-channel pixels.</returns>
+    private static byte[] CopyBgr24(BitmapSource source, int width, int height)
+    {
+        const int Channels = 3;
+        var stride = checked(width * Channels);
+        var pixels = new byte[checked(stride * height)];
+        source.CopyPixels(pixels, stride, 0);
+        return pixels;
     }
 
     /// <summary>Converts through the managed ICC pipeline, which covers gray and 16-bit samples.</summary>
