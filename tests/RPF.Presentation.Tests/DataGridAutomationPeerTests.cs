@@ -71,15 +71,15 @@ public sealed class DataGridAutomationPeerTests
         await Assert.That(laterCells[0]).IsSameReferenceAs(cells[0]);
     }
 
-    /// <summary>GetItem returns the peer of a cell.</summary>
+    /// <summary>A disconnected grid retains cell metadata without exposing a provider.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task GetItemReturnsCellPeer()
+    public async Task DisconnectedGridRetainsCellMetadata()
     {
         var grid = CreateGrid();
         var provider = (IGridProvider)UIElementAutomationPeer.CreatePeerForElement(grid)!.GetPattern(PatternInterface.Grid)!;
 
-        await Assert.That(provider.GetItem(1, 1)).IsNotNull();
+        await Assert.That(provider.GetItem(1, 1)).IsNull();
         var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
         ItemsLayout.Run(grid);
         var rowPeer = GetPeers<DataGridItemAutomationPeer>(gridPeer)[1];

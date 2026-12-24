@@ -16,6 +16,9 @@ public partial class Window
     /// <summary>Gets a value indicating whether the window is shown by <see cref="ShowDialog"/>.</summary>
     internal bool IsModalDialog => _showingAsDialog;
 
+    /// <summary>Gets a value indicating whether an automation client has requested the current window root.</summary>
+    internal bool HasConnectedAutomationRoot => _registeredRoot is { } root && AutomationRootRegistry.IsConnected(root);
+
     /// <summary>Reads the native handle of the window when a client asks for it.</summary>
     /// <returns>The handle, or zero when the host has none.</returns>
     internal IntPtr ReadNativeHandle() => _host is RPF.Presentation.IWin32WindowHost { IsOpen: true } host ? host.WindowHandle : IntPtr.Zero;

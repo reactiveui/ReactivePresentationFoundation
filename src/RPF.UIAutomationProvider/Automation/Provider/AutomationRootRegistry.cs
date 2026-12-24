@@ -22,6 +22,7 @@ internal static class AutomationRootRegistry
         {
             if (entries[index].Root is { } root)
             {
+                entries[index].Connect();
                 roots.Add(root);
             }
         }
@@ -97,11 +98,29 @@ internal static class AutomationRootRegistry
         {
             if (entries[index].Root is { } root && entries[index].HasHandle(handle))
             {
+                entries[index].Connect();
                 return root;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Checks whether a client has requested this registered root by handle or desktop navigation.</summary>
+    /// <param name="root">The provider of the owning window.</param>
+    /// <returns>True while the requested root remains registered.</returns>
+    internal static bool IsConnected(IRawElementProviderFragmentRoot root)
+    {
+        var entries = Volatile.Read(ref _entries);
+        for (var index = 0; index < entries.Length; index++)
+        {
+            if (entries[index].IsConnected && ReferenceEquals(entries[index].Root, root))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the position of a root in the registry.</summary>
@@ -130,7 +149,7 @@ internal static class AutomationRootRegistry
     }
 
     /// <summary>One registered root with its native window handle.</summary>
-    private readonly struct Entry
+    private sealed class Entry
     {
         /// <summary>The root, which is held weakly so that the registry never keeps a window alive.</summary>
         private readonly WeakReference<IRawElementProviderFragmentRoot> _root;
@@ -138,7 +157,10 @@ internal static class AutomationRootRegistry
         /// <summary>Reads the handle, or null when the root has none.</summary>
         private readonly Func<IntPtr>? _handleSource;
 
-        /// <summary>Initializes a new instance of the <see cref="Entry"/> struct.</summary>
+        /// <summary>Whether a client has obtained this registration.</summary>
+        private bool _connected;
+
+        /// <summary>Initializes a new instance of the <see cref="Entry"/> class.</summary>
         /// <param name="root">The root.</param>
         /// <param name="handleSource">Reads the handle, or null.</param>
         internal Entry(IRawElementProviderFragmentRoot root, Func<IntPtr>? handleSource)
@@ -149,6 +171,12 @@ internal static class AutomationRootRegistry
 
         /// <summary>Gets the root, or null once it was collected.</summary>
         internal IRawElementProviderFragmentRoot? Root => _root.TryGetTarget(out var root) ? root : null;
+
+        /// <summary>Gets a value indicating whether an automation client has requested the root.</summary>
+        internal bool IsConnected => Volatile.Read(ref _connected);
+
+        /// <summary>Records client access without retaining the root.</summary>
+        internal void Connect() => Volatile.Write(ref _connected, true);
 
         /// <summary>Determines whether the root was registered with a handle.</summary>
         /// <param name="handle">The handle.</param>

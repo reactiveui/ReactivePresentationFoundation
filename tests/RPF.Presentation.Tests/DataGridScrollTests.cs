@@ -1,10 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace RPF.Presentation.Tests;
 
@@ -260,27 +262,63 @@ public sealed class DataGridScrollTests
         await Assert.That(RealizedCells(standard, 0).Exists(cell => ReferenceEquals(cell.Column, standard.Columns[0]))).IsFalse();
     }
 
-    /// <summary>The peer of a cell that is not realized offers the virtualized item pattern, which realizes the cell, and the row peer finds its cells.</summary>
+    /// <summary>Only rows owned by the requested root expose providers, including virtualized columns.</summary>
+    /// <param name="mode">The container virtualization mode.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task VirtualizedCellPeerRealizesItsCell()
+    [Arguments(VirtualizationMode.Standard)]
+    [Arguments(VirtualizationMode.Recycling)]
+    public async Task VirtualizedCellPeerRealizesItsCell(VirtualizationMode mode)
     {
-        var grid = CreateGrid(WideColumnCount, true);
-        var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
-        var item = ((Person[])grid.ItemsSource!)[0];
-        var rowPeer = new DataGridItemAutomationPeer(item, gridPeer);
-        var children = rowPeer.GetChildren();
-        var last = ((IGridProvider)gridPeer.GetPattern(PatternInterface.Grid)!).GetItem(0, WideColumnCount - 1)!;
-        var before = RealizedCells(grid, 0).Exists(cell => ReferenceEquals(cell.Column, grid.Columns[WideColumnCount - 1]));
-        var first = ((IItemContainerProvider)rowPeer).FindItemByProperty(null, 0, null);
+        var host = new WindowInteropHandleTests.Win32Host { Handle = new(WideColumnCount) };
+        var result = await WindowInteropHandleTests.RunWithHost(host, (window, _) =>
+        {
+            var grid = CreateGrid(WideColumnCount, true, mode);
+            window.Content = VisualTreeHelper.GetParent(grid);
+            window.Show();
+            window.UpdateLayout();
+            var peer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
+            var row = (IItemContainerProvider)peer.GetChildren().Find(static child => child is DataGridItemAutomationPeer)!;
+            var manual = (IItemContainerProvider)new DataGridItemAutomationPeer(grid.Items[0]!, peer);
+            var disconnected = row.FindItemByProperty(null, 0, null);
+            var gridProvider = (IGridProvider)peer;
+            var beforeRequest = gridProvider.GetItem(0, WideColumnCount - 1);
+            var root = AutomationInteropProvider.HostProviderFromHandle(host.Handle);
+            var first = row.FindItemByProperty(null, 0, null);
+            var foreign = row.FindItemByProperty(root, 0, null);
+            var unowned = manual.FindItemByProperty(null, 0, null);
+            var last = first;
+            var count = 0;
+            while (last is not null)
+            {
+                count++;
+                if (count == WideColumnCount)
+                {
+                    break;
+                }
 
-        ((IVirtualizedItemProvider)last.GetPatternProvider(System.Windows.Automation.VirtualizedItemPatternIdentifiers.Pattern.Id)!).Realize();
-        var after = RealizedCells(grid, 0).Exists(cell => ReferenceEquals(cell.Column, grid.Columns[WideColumnCount - 1]));
+                last = row.FindItemByProperty(last, 0, null);
+            }
 
-        await Assert.That(children.Exists(static child => child is DataGridCellItemAutomationPeer)).IsFalse();
-        await Assert.That(first).IsNotNull();
-        await Assert.That(before).IsFalse();
-        await Assert.That(after).IsTrue();
+            var end = row.FindItemByProperty(last, 0, null);
+            var cell = gridProvider.GetItem(0, WideColumnCount - 1)!;
+            var before = RealizedCells(grid, 0).Exists(c => ReferenceEquals(c.Column, grid.Columns[WideColumnCount - 1]));
+            ((IVirtualizedItemProvider)cell.GetPatternProvider(VirtualizedItemPatternIdentifiers.Pattern.Id)!).Realize();
+            var after = RealizedCells(grid, 0).Exists(c => ReferenceEquals(c.Column, grid.Columns[WideColumnCount - 1]));
+            return (disconnected, beforeRequest, root, first, foreign, unowned, count, last, cell, end, before, after);
+        });
+
+        await Assert.That(result.disconnected).IsNull();
+        await Assert.That(result.beforeRequest).IsNull();
+        await Assert.That(result.root).IsNotNull();
+        await Assert.That(result.first).IsNotNull();
+        await Assert.That(result.foreign).IsSameReferenceAs(result.first);
+        await Assert.That(result.unowned).IsNull();
+        await Assert.That(result.count).IsEqualTo(WideColumnCount);
+        await Assert.That(result.last).IsSameReferenceAs(result.cell);
+        await Assert.That(result.end).IsNull();
+        await Assert.That(result.before).IsFalse();
+        await Assert.That(result.after).IsTrue();
     }
 
     /// <summary>Row searches accept the WPF property identifiers independently of provider connectivity.</summary>
@@ -316,20 +354,46 @@ public sealed class DataGridScrollTests
         await Assert.That(() => search.FindItemByProperty(null, System.Windows.Automation.AutomationElementIdentifiers.RuntimeIdProperty.Id, null)).Throws<ArgumentException>();
     }
 
-    /// <summary>A provider outside the row restarts the search.</summary>
+    /// <summary>Searching the last row exposes its cells without scrolling it into view.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RowItemSearchIgnoresForeignStart()
+    public async Task OffscreenRowSearchReturnsCell()
     {
-        var grid = CreateGrid(WideColumnCount, true);
-        var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
-        var item = ((Person[])grid.ItemsSource!)[0];
-        var rowPeer = new DataGridItemAutomationPeer(item, gridPeer);
-        var search = (IItemContainerProvider)rowPeer;
-        var first = search.FindItemByProperty(null, 0, null);
-        var foreign = ((ISelectionItemProvider)rowPeer).SelectionContainer;
+        const int TallRowCount = 100;
+        var host = new WindowInteropHandleTests.Win32Host { Handle = new(TallRowCount) };
+        var result = await WindowInteropHandleTests.RunWithHost(host, (window, _) =>
+        {
+            var grid = CreateGrid(WideColumnCount, true, rowCount: TallRowCount);
+            window.Content = VisualTreeHelper.GetParent(grid);
+            window.Show();
+            window.UpdateLayout();
+            var peer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
+            var root = AutomationInteropProvider.HostProviderFromHandle(host.Handle);
+            var rows = (IItemContainerProvider)peer;
+            IRawElementProviderSimple? row = null;
+            for (var index = 0; index < TallRowCount; index++)
+            {
+                row = rows.FindItemByProperty(row, 0, null);
+            }
 
-        await Assert.That(search.FindItemByProperty(foreign, 0, null)).IsSameReferenceAs(first);
+            var search = (IItemContainerProvider)row!.GetPatternProvider(ItemContainerPatternIdentifiers.Pattern.Id)!;
+            var first = search.FindItemByProperty(null, 0, null);
+            var property = AutomationElementIdentifiers.ControlTypeProperty.Id;
+            var matching = search.FindItemByProperty(null, property, first!.GetPropertyValue(property));
+            var unmatched = search.FindItemByProperty(null, property, string.Empty);
+            var end = rows.FindItemByProperty(row, 0, null);
+            var cell = ((IGridProvider)peer).GetItem(TallRowCount - 1, 0);
+            var container = grid.ItemContainerGenerator.ContainerFromIndex(TallRowCount - 1);
+            return (root, first, matching, unmatched, end, cell, container);
+        });
+
+        await Assert.That(result.root).IsNotNull();
+        await Assert.That(result.first).IsNotNull();
+        await Assert.That(result.first).IsSameReferenceAs(result.cell);
+        await Assert.That(result.matching).IsSameReferenceAs(result.first);
+        await Assert.That(result.unmatched).IsNull();
+        await Assert.That(result.end).IsNull();
+        await Assert.That(result.container).IsNull();
     }
 
     /// <summary>Star columns share the viewport and leave nothing to scroll.</summary>
@@ -455,8 +519,9 @@ public sealed class DataGridScrollTests
     /// <param name="columns">The number of columns.</param>
     /// <param name="virtualize">Whether the columns are virtualized.</param>
     /// <param name="mode">The virtualization mode.</param>
+    /// <param name="rowCount">The number of rows.</param>
     /// <returns>The grid.</returns>
-    private static DataGrid CreateGrid(int columns, bool virtualize, VirtualizationMode mode = VirtualizationMode.Recycling)
+    private static DataGrid CreateGrid(int columns, bool virtualize, VirtualizationMode mode = VirtualizationMode.Recycling, int rowCount = RowCount)
     {
         var grid = new DataGrid
         {
@@ -472,7 +537,7 @@ public sealed class DataGridScrollTests
             grid.Columns.Add(new DataGridTextColumn { Header = $"C{index}", Binding = new Binding("Name"), Width = new(ColumnWidth) });
         }
 
-        var items = new Person[RowCount];
+        var items = new Person[rowCount];
         for (var index = 0; index < items.Length; index++)
         {
             items[index] = new($"Row{index}");

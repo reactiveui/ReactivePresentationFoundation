@@ -107,7 +107,7 @@ public sealed class WindowInteropHandleTests
     /// <param name="host">The host to attach.</param>
     /// <param name="operation">The scenario to observe.</param>
     /// <returns>The scenario observations.</returns>
-    private static Task<T> RunWithHost<T>(IWindowHost host, Func<Window, WindowInteropHelper, T> operation)
+    internal static Task<T> RunWithHost<T>(IWindowHost host, Func<Window, WindowInteropHelper, T> operation)
     {
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -145,42 +145,8 @@ public sealed class WindowInteropHandleTests
         return completion.Task;
     }
 
-    /// <summary>Supplies the test host.</summary>
-    /// <param name="host">The host to attach.</param>
-    private sealed class HostFactory(IWindowHost host) : IPresentationHostFactory
-    {
-        /// <inheritdoc />
-        public IWindowHost Create(Window window) => host;
-    }
-
-    /// <summary>Provides a managed-only host lifecycle.</summary>
-    private sealed class Host : IWindowHost
-    {
-        /// <inheritdoc />
-        public bool IsOpen { get; private set; }
-
-        /// <inheritdoc />
-        public bool Topmost { get; set; }
-
-        /// <inheritdoc />
-        public void Show() => IsOpen = true;
-
-        /// <inheritdoc />
-        public void Dispose() => IsOpen = false;
-
-        /// <inheritdoc />
-        public void Pump()
-        {
-        }
-
-        /// <inheritdoc />
-        public void Invalidate()
-        {
-        }
-    }
-
     /// <summary>Composes the host lifecycle with a mutable borrowed handle.</summary>
-    private sealed class Win32Host : IWin32WindowHost
+    internal sealed class Win32Host : IWin32WindowHost
     {
         /// <summary>The managed host lifecycle.</summary>
         private readonly Host _host = new();
@@ -218,5 +184,39 @@ public sealed class WindowInteropHandleTests
 
         /// <inheritdoc />
         public void Invalidate() => _host.Invalidate();
+    }
+
+    /// <summary>Supplies the test host.</summary>
+    /// <param name="host">The host to attach.</param>
+    private sealed class HostFactory(IWindowHost host) : IPresentationHostFactory
+    {
+        /// <inheritdoc />
+        public IWindowHost Create(Window window) => host;
+    }
+
+    /// <summary>Provides a managed-only host lifecycle.</summary>
+    private sealed class Host : IWindowHost
+    {
+        /// <inheritdoc />
+        public bool IsOpen { get; private set; }
+
+        /// <inheritdoc />
+        public bool Topmost { get; set; }
+
+        /// <inheritdoc />
+        public void Show() => IsOpen = true;
+
+        /// <inheritdoc />
+        public void Dispose() => IsOpen = false;
+
+        /// <inheritdoc />
+        public void Pump()
+        {
+        }
+
+        /// <inheritdoc />
+        public void Invalidate()
+        {
+        }
     }
 }

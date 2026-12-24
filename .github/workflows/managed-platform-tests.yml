@@ -401,6 +401,13 @@ jobs:
           --results-directory artifacts/test-results/visual-rendering --
           --treenode-filter "/*/*/(KeptTilePaintAllocationTests|*CachingHintTests|*VisualBrush*|SoftwareEffectPixelTests|EffectRenderingTests|RenderingBiasTests|ShaderEffectRenderingTests|Viewport2DVisual3DRenderingTests|*TileBrush*)/*"
           --report-trx
+      - name: Text formatting and decoration rendering
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --no-build
+          --results-directory artifacts/test-results/skia-text --
+          --treenode-filter "/*/*/(RichTextBoxRenderingTests|TextBoxTextPropertiesRenderingTests)/(FormattingAndWrappedHitTestingAgree|TextDecorationsAreDrawn)"
+          --report-trx
       # PixelShaderPerformanceTests measures elapsed time on the optimized shader machine.
       - name: Media clock, shader and glyph contracts
         if: ${{ !cancelled() }}
@@ -409,7 +416,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release
           --results-directory artifacts/test-results/media-contracts --
-          --treenode-filter "/*/*/(Fonts*|CompositeFontLocationTests|SystemFontCollectionTests|SystemFontLookupTests|SystemFontVariableInstanceTests|FontFamilyIdentityTests|GlyphRunGeometryTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|FaceAdvanceCacheTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
+          --treenode-filter "/*/*/(PathGeometryArcBoundsContractTests|Fonts*|CompositeFontLocationTests|SystemFontCollectionTests|SystemFontLookupTests|SystemFontVariableInstanceTests|FontFamilyIdentityTests|GlyphRunGeometryTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|FaceAdvanceCacheTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
           --report-trx
       - name: Bitmap mapping and metadata contracts
         env:

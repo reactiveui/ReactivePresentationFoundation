@@ -1,8 +1,8 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **13 types with open code work** · **31 open items**
+**WPF 11.0.0** · **12 types with open code work** · **30 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 57 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 56 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,21 +37,20 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 7 | 4 | 15 | 0 | 0 | 26 |
+| PresentationFramework | 6 | 4 | 15 | 0 | 0 | 25 |
 | PresentationCore | 6 | 1 | 16 | 0 | 0 | 23 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 1 | 0 | 0 | 1 |
-| **Total** | **13** | **5** | **32** | **7** | **0** | **57** |
+| **Total** | **12** | **5** | **32** | **7** | **0** | **56** |
 
-The 13 types below account for **31 open code items**. Parentheses give the item count for each type.
+The 12 types below account for **30 open code items**. Parentheses give the item count for each type.
 
-### Open code work (13 entries)
+### Open code work (12 entries)
 
 #### PresentationFramework.dll
 
 - `Microsoft.Win32.OpenFolderDialog` (15) — Complete GTK option updates, shortcut cancellation, worker exhaustion handling and safe enumeration during changes. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, custom places, shutdown, modal ownership, Wayland parenting without `xdg-foreign`, Cocoa options and live Native AOT interaction.
-- `System.Windows.Automation.Peers.DataGridAutomationPeer` (1) — For a disconnected grid, `FindItemByProperty(null, 0, null)` returns a cell where WPF returns null. Check virtualized rows and cells in the same search path.
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
 - `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
 - `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.

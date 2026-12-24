@@ -275,7 +275,7 @@ internal static class ArcBezierConversion
             return;
         }
 
-        var angle = MathF.Atan2(sine, cosine);
+        var angle = GetSignedAngle(sine, cosine);
         if (sweepUp && angle < 0F)
         {
             angle += (float)TwoPi;
@@ -289,6 +289,14 @@ internal static class ArcBezierConversion
         cosine = MathF.Cos(angle);
         sine = MathF.Sin(angle);
     }
+
+    /// <summary>Computes the principal angle with WPF's single-precision half turn.</summary>
+    /// <param name="sine">The radius cross product.</param>
+    /// <param name="cosine">The radius dot product.</param>
+    /// <returns>The signed angle in radians.</returns>
+    private static float GetSignedAngle(float sine, float cosine) =>
+        // Intel macOS atan2f rounds pi toward zero, displacing the join between cubic pieces.
+        sine == 0F && cosine < 0F ? MathF.CopySign(MathF.PI, sine) : MathF.Atan2(sine, cosine);
 
     /// <summary>Applies the native relative-radius cutoff and absolute value.</summary>
     /// <param name="halfChordSquared">The squared half chord.</param>

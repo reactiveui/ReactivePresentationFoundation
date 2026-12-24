@@ -35,6 +35,10 @@ public sealed class DataGridAutomationPeer : ItemsControlAutomationPeer, ISelect
     /// <inheritdoc/>
     RowOrColumnMajor ITableProvider.RowOrColumnMajor => RowOrColumnMajor.RowMajor;
 
+    /// <summary>Gets a value indicating whether this grid belongs to a requested window automation tree.</summary>
+    internal bool HasConnectedRoot => Window.GetWindow(OwningDataGrid) is { HasConnectedAutomationRoot: true }
+        && ReferenceEquals(FromElement(OwningDataGrid), this);
+
     /// <summary>Gets the grid.</summary>
     private DataGrid OwningDataGrid => (DataGrid)Owner;
 
@@ -50,7 +54,7 @@ public sealed class DataGridAutomationPeer : ItemsControlAutomationPeer, ISelect
         ArgumentOutOfRangeException.ThrowIfNegative(column);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, grid.Items.Count);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, grid.Columns.Count);
-        return FindOrCreateItemAutomationPeer(grid.Items[row]!) is DataGridItemAutomationPeer item
+        return HasConnectedRoot && FindOrCreateItemAutomationPeer(grid.Items[row]!) is DataGridItemAutomationPeer item
             ? ProviderFromPeer(item.GetOrCreateCellItemPeer(grid.Columns[column]))
             : null;
     }

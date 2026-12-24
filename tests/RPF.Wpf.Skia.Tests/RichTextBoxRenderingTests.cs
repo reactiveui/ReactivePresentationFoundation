@@ -180,8 +180,10 @@ public sealed class RichTextBoxRenderingTests
         try
         {
             TextServices.Measurer = new SkiaTextMeasurer();
-            var run = new Documents.Run("Formatted text wraps over several lines")
+            using var font = new ControlledRenderingFont(boldItalic: true);
+            var run = new Documents.Run("AAAA AAAA AAAA AAAA AAAA AAAA AAAA")
             {
+                FontFamily = font.Family,
                 FontSize = FontSize,
                 FontWeight = FontWeights.Bold,
                 FontStyle = FontStyles.Italic,
