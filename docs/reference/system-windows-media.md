@@ -76,7 +76,7 @@ An address used while loading an XPS package must stay inside that package, or t
 
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
-| `ColorContext` | constructor | `ColorContext(Uri profileUri)` | Loads a profile file. Throws `ArgumentException` for a relative address, `FileNotFoundException` when it cannot find the file, `FileFormatException` for a bad profile and `NotSupportedException` for an address kind it cannot read. The `ColorContext` constructor throws `IOException` for a `pack` resource that does not exist. |
+| `ColorContext` | constructor | `ColorContext(Uri profileUri)` | Loads a profile file. Throws `ArgumentException` for a relative address, `FileNotFoundException` when it cannot find the file, `COMException` for a bad profile and `NotSupportedException` for an address kind it cannot read. The `ColorContext` constructor throws `IOException` for a `pack` resource that does not exist. |
 | `ColorContext` | constructor | `ColorContext(PixelFormat pixelFormat)` | Uses the standard profile for a pixel format. Throws `NotSupportedException` for scRGB, gray and `Cmyk32` formats. |
 
 </details>
@@ -683,6 +683,15 @@ While RPF is computing bounds, changing a visual throws `InvalidOperationExcepti
 </details>
 
 <details>
+<summary><code>DrawingVisual</code> members</summary>
+
+| Member | Kind | Type or signature | What it does |
+| --- | --- | --- | --- |
+| `Drawing` | property | `DrawingGroup` (read-only) | What the visual drew, or `null` when nothing was drawn. `Drawing` throws `InvalidOperationException` on a thread that does not own the visual. |
+
+</details>
+
+<details>
 <summary><code>VisualTreeHelper</code> members</summary>
 
 Every method throws `ArgumentNullException` when the object you pass is `null`.
@@ -690,9 +699,9 @@ Every method throws `ArgumentNullException` when the object you pass is `null`.
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
 | `GetParent`, `GetChild`, `GetChildrenCount` | method | `static DependencyObject? GetParent(DependencyObject reference)`<br>`static DependencyObject GetChild(DependencyObject reference, int childIndex)`<br>`static int GetChildrenCount(DependencyObject reference)` | Walk the visual tree. `GetChild` throws `ArgumentOutOfRangeException` for a bad index. |
-| `HitTest` | method | `static HitTestResult? HitTest(Visual reference, Point point)`<br>`static void HitTest(Visual3D reference, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters3D hitTestParameters)`<br>`static void HitTest(Visual reference, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters hitTestParameters)` | Finds what is under a point or area. Throws `NotSupportedException` for hit test parameters of another kind. The 3D form of `HitTest` throws `InvalidOperationException` while RPF is computing bounds. The 3D form of `HitTest` throws `ArgumentOutOfRangeException` when your callback returns an unknown value. The 2D form throws it too, when your filter callback returns an unknown value for a 3D item in a child `Viewport3DVisual`. |
-| `GetContentBounds`, `GetDescendantBounds` | method | `static Rect3D GetContentBounds(Visual3D reference)`<br>`static Rect GetContentBounds(Visual reference)`<br>`static Rect3D GetDescendantBounds(Visual3D reference)`<br>`static Rect GetDescendantBounds(Visual reference)` | The area covered by a visual's own drawing, or with its children. A 3D item with no model gives an empty box. The 3D forms of `GetContentBounds` and `GetDescendantBounds` throw `InvalidOperationException` while RPF is computing bounds. `GetDescendantBounds` throws `NotSupportedException` for a tree more than 128 visuals deep. `GetContentBounds` throws `NotSupportedException` when drawing commands embed visuals that deeply. |
-| `GetDrawing` | method | `static DrawingGroup GetDrawing(Visual reference)` | Returns what a `DrawingVisual` or element drew. Returns `null` for other visuals or when nothing was drawn. `GetDrawing` throws `NotSupportedException` for a command with no `Drawing` form, such as `DrawVisual` or the `DrawText` that takes a `string`. |
+| `HitTest` | method | `static HitTestResult? HitTest(Visual reference, Point point)`<br>`static void HitTest(Visual3D reference, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters3D hitTestParameters)`<br>`static void HitTest(Visual reference, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters hitTestParameters)` | Finds what is under a point or area. Throws `NotSupportedException` for hit test parameters of another kind. `HitTest` throws `InvalidOperationException` while RPF is computing bounds. The 3D form of `HitTest` throws `ArgumentOutOfRangeException` when your callback returns an unknown value. The 2D form throws it too, when your filter callback returns an unknown value for a 3D item in a child `Viewport3DVisual`. |
+| `GetContentBounds`, `GetDescendantBounds` | method | `static Rect3D GetContentBounds(Visual3D reference)`<br>`static Rect GetContentBounds(Visual reference)`<br>`static Rect3D GetDescendantBounds(Visual3D reference)`<br>`static Rect GetDescendantBounds(Visual reference)` | The area covered by a visual's own drawing, or with its children. A 3D item with no model gives an empty box. `GetContentBounds` and `GetDescendantBounds` throw `InvalidOperationException` while RPF is computing bounds. `GetDescendantBounds` throws `NotSupportedException` for a tree more than 128 visuals deep. `GetContentBounds` throws `NotSupportedException` when drawing commands embed visuals that deeply. |
+| `GetDrawing` | method | `static DrawingGroup GetDrawing(Visual reference)` | Returns what a `DrawingVisual` or element drew. Returns `null` for other visuals or when nothing was drawn. `GetDrawing` throws `NotSupportedException` for a command with no `Drawing` form, such as `DrawVisual` or the `DrawText` that takes a `string`. `GetDrawing` throws `InvalidOperationException` on a thread that does not own the visual. |
 | `GetDpi`, `SetRootDpi` | method | `static DpiScale GetDpi(Visual visual)`<br>`static void SetRootDpi(Visual visual, DpiScale dpiInfo)` | Read the screen scale from the root visual, or set it there. |
 | `GetTransform`, `GetOffset` | method | `static Transform GetTransform(Visual reference)`<br>`static Vector GetOffset(Visual reference)` | Read how the visual is moved, scaled or turned. |
 | `GetClip`, `GetOpacity`, `GetOpacityMask` | method | `static Geometry GetClip(Visual reference)`<br>`static double GetOpacity(Visual reference)`<br>`static Brush GetOpacityMask(Visual reference)` | Read the clip and see-through settings. |
@@ -836,6 +845,7 @@ A typeface is one font family with one style, weight and stretch. A glyph is one
 | `Insert`, `RemoveAt` | method | `void Insert(int index, FamilyTypeface item)`<br>`void RemoveAt(int index)` | `Insert` and `RemoveAt` throw `ArgumentOutOfRangeException` for a bad index. |
 | `Remove`, `RemoveAt`, `Clear` | method | `bool Remove(FamilyTypeface item)`<br>`void RemoveAt(int index)`<br>`void Clear()` | `Remove`, `RemoveAt` and `Clear` throw `NotSupportedException` on a read-only list. |
 | `CopyTo` | method | `void CopyTo(FamilyTypeface[] array, int index)` | `CopyTo` throws `ArgumentException` when the array has no room. |
+| `Contains`, `IndexOf` | method | `bool Contains(FamilyTypeface item)`<br>`int IndexOf(FamilyTypeface item)` | Find the first face with the same style, weight and stretch. The list is not thread-safe. If another thread changes it during the call, `Contains` and `IndexOf` can throw `ArgumentOutOfRangeException`. |
 
 </details>
 

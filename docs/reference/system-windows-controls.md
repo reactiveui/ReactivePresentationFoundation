@@ -392,7 +392,7 @@ The members that every text editor shares are under [`TextBoxBase`](system-windo
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
 | `Text` | property | `string` | All the text. Default: empty. Binds two ways, and updates the source when focus leaves. |
-| `SelectedText` | property | `string` | The selected text. Setting `null` throws `ArgumentNullException`. |
+| `SelectedText` | property | `string` | The selected text. Setting `null` throws `ArgumentNullException`. Reading it can throw `ArgumentOutOfRangeException` inside a `Text` callback added with `DependencyPropertyDescriptor.AddValueChanged`. This happens when the new text ends before the old selection does. |
 | `SelectionStart`, `SelectionLength` | property | `int` | Where the selection starts and how long it is. A negative value throws `ArgumentOutOfRangeException`. |
 | `CaretIndex` | property | `int` | The character position of the text cursor. A negative value throws `ArgumentOutOfRangeException`. |
 | `Select` | method | `(int start, int length)` | Selects a range. A negative start or length throws `ArgumentOutOfRangeException`. |

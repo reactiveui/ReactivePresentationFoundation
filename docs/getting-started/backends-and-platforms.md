@@ -41,6 +41,8 @@ Or set it in the project file:
 
 The names are `Portable` and `WindowsWpf`.
 
+`WindowsWpf` also needs a target framework that ends in `-windows`. A plain `net11.0` project needs a [target framework condition](switch-between-wpf-and-portable.md#make-one-project-build-both-ways), with `RPFBackend` set above it.
+
 [Switch between WPF and Portable](switch-between-wpf-and-portable.md) shows how to make one project build both ways and how to switch your libraries with it.
 
 ## How the SDK picks a backend

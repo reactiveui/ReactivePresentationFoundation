@@ -163,13 +163,15 @@ Let the reactive members watch the controls. Let ReactiveUI hold the logic. The 
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
+namespace Greeter;
+
 public partial class GreeterViewModel : ReactiveObject
 {
     [Reactive]
     public partial string Name { get; set; } = string.Empty;
 
     public IObservable<string> Greeting =>
-        this.WhenAnyValue(static model => model.Name, static name => $"Hello, {name}");
+        this.WhenAnyValue(static model => model.Name, static (string name) => $"Hello, {name}");
 }
 ```
 
@@ -181,6 +183,8 @@ using ReactiveUI.Primitives.Disposables;
 using System.Windows;
 using System.Windows.Controls;
 
+namespace Greeter;
+
 public partial class MainWindow : Window
 {
     private readonly GreeterViewModel _model = new();
@@ -190,13 +194,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        NameBox.ObserveText()
-            .Subscribe(text => _model.Name = text)
-            .DisposeWith(_subscriptions);
+        _subscriptions.Add(NameBox.ObserveText()
+            .Subscribe(text => _model.Name = text));
 
-        _model.Greeting
-            .Subscribe(greeting => Greeting.Content = greeting)
-            .DisposeWith(_subscriptions);
+        _subscriptions.Add(_model.Greeting
+            .Subscribe(greeting => Greeting.Content = greeting));
     }
 
     protected override void OnClosed(EventArgs e)
@@ -208,7 +210,7 @@ public partial class MainWindow : Window
 ```
 
 > [!IMPORTANT]
-> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md) shows.
+> **Limit: `DisposeWith` throws on the `Portable` backend.** This example uses `Add`, which works on both backends. See [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md).
 
 Start ReactiveUI once, before you use it. ReactiveUI and `ToRpfSequencer` use the same `ISequencer` interface. So you can pass the [sequencer](../reactive/scheduling.md) in your `Application` class:
 
@@ -216,6 +218,8 @@ Start ReactiveUI once, before you use it. ReactiveUI and `ToRpfSequencer` use th
 using ReactiveUI.Builder;
 using RPF.Reactive;
 using System.Windows;
+
+namespace Greeter;
 
 public partial class App : Application
 {

@@ -318,7 +318,7 @@ A position from another document throws `ArgumentException`. A `null` position t
 | `GetTextRunLength` | method | `int (LogicalDirection direction)` | The length of that text. `GetTextRunLength` throws `InvalidEnumArgumentException` for an unknown direction. |
 | `InsertTextInRun` | method | `void (string textData)` | Inserts text. `InsertTextInRun` throws `ArgumentNullException` for `null`, `InvalidOperationException` where no text can go, and `ArgumentException` if a callback removes the content during the split. |
 | `DeleteTextInRun` | method | `int (int count)` | Deletes text next to the position and returns the count. |
-| `InsertLineBreak` | method | `TextPointer ()` | Splits the run and adds a line break. `InsertLineBreak` throws `InvalidOperationException` where no inline can go, and `ArgumentException` if a callback removes the content during the split. |
+| `InsertLineBreak` | method | `TextPointer ()` | Splits the run and adds a line break. `InsertLineBreak` throws `InvalidOperationException` where no inline can go, and `ArgumentException` if a callback removes the content during the split. It throws `ArgumentOutOfRangeException` if a callback moves the new line break into other, longer content. |
 | `InsertParagraphBreak` | method | `TextPointer ()` | Splits the paragraph. Throws `InvalidOperationException` inside a `Hyperlink` or other content that cannot split. `InsertParagraphBreak` throws `ArgumentException` if a callback removes the content during the split. |
 | `GetCharacterRect` | method | `Rect (LogicalDirection direction)` | The caret rectangle next to the position. `GetCharacterRect` throws `InvalidEnumArgumentException` for an unknown direction. |
 

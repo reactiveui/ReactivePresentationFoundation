@@ -174,7 +174,7 @@ Most controls inherit from `UIElement`.
 | `IsEnabledChanged` | event | `DependencyPropertyChangedEventHandler` | Raised when `IsEnabled` changes. |
 | `IsHitTestVisible` | property | `bool` | `false` lets pointer input pass through the element. Default: `true`. |
 | `IsHitTestVisibleChanged` | event | `DependencyPropertyChangedEventHandler` | Raised when `IsHitTestVisible` changes. |
-| `InputHitTest` | method | `IInputElement InputHitTest(Point point)` | Returns the input element under a point. `InputHitTest` throws `InvalidOperationException` while RPF is computing bounds. |
+| `InputHitTest` | method | `IInputElement InputHitTest(Point point)` | Returns the input element under a point. `InputHitTest` throws `InvalidOperationException` while RPF is computing bounds. It throws `ArgumentOutOfRangeException` when this element, or one inside it, reports more visual children than `GetVisualChild` returns. |
 | `CommandBindings`, `InputBindings` | property | `CommandBindingCollection`, `InputBindingCollection` | The command bindings and input bindings of this element. |
 | `AllowDrop` | property | `bool` | Says if the element accepts dropped data. Default: `false`. |
 | `DragEnter`, `PreviewDragEnter`, `DragOver`, `PreviewDragOver` | event | `DragEventHandler` | Dragged data entered or moved over the element. `AddHandler` throws `ArgumentException` for a handler of the wrong type. |

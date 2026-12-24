@@ -13,7 +13,7 @@ These types split a document into pages with a [paginator](../documents/paginato
 | `IDocumentPaginatorSource` | interface | A document that can hand out a paginator. | `DocumentPaginator` |
 | `DocumentPaginator` | abstract class | Returns the pages of a document. | `GetPage`, `GetPageAsync`, `PageCount`, `PageSize`, `ComputePageCount`, `ComputePageCountCompleted` (raised when `ComputePageCountAsync` ends) |
 | `DynamicDocumentPaginator` | abstract class | A paginator that also finds which page a piece of content is on. | `GetPageNumber`, `GetPagePosition`, `IsBackgroundPaginationEnabled`, `GetObjectPosition` (where an object is), `GetPageNumberAsync`, `PaginationCompleted` (raised when layout ends) |
-| `DocumentPage` | class | One page: a visual and its size. `DocumentPage.Missing` means there is no page. Reading `Size` throws `InvalidOperationException` while RPF is computing bounds. | `Visual`, `Size`, `ContentBox`, `BleedBox`, `PageDestroyed` (raised on `Dispose`), `SetVisual`, `SetContentBox` and `SetBleedBox` (protected, for derived pages) |
+| `DocumentPage` | class | One page: a visual and its size. `DocumentPage.Missing` means there is no page. Reading `Size` throws `InvalidOperationException` while RPF is computing bounds and the page was made without a size. | `Visual`, `Size`, `ContentBox`, `BleedBox`, `PageDestroyed` (raised on `Dispose`), `SetVisual`, `SetContentBox` and `SetBleedBox` (protected, for derived pages) |
 | `ContentPosition` | abstract class | A place in a document. | `ContentPosition.Missing` |
 
 ### Pagination events
@@ -40,7 +40,7 @@ These types split a document into pages with a [paginator](../documents/paginato
 | `HwndSource` | class | Shows RPF content inside a native window. | `RootVisual`, `Handle`, `AddHook`, `SizeToContent`, `FromHwnd`, `Dispose` (more below) |
 | `HwndSourceParameters` | struct | Settings for a new `HwndSource`. | `WindowName`, `Width`, `Height`, `ParentWindow`, `SetPosition`, `SetSize` (more below) |
 | `HwndSourceHook` | delegate | Sees Windows messages of the window. | Takes the handle, message and parameters, and a `handled` flag. |
-| `HwndTarget` | class | The drawing surface of a window. `BackgroundColor`, `RenderMode` and `UsesPerPixelOpacity` throw `ObjectDisposedException` after `Dispose`. `RenderMode` throws `InvalidEnumArgumentException` for an unknown value, and the `HwndTarget` constructor throws `ArgumentException` for a zero handle. | `BackgroundColor`, `RenderMode`, `UsesPerPixelOpacity` |
+| `HwndTarget` | class | The drawing surface of a window. `BackgroundColor`, `RenderMode` and `UsesPerPixelOpacity` throw `ObjectDisposedException` after `Dispose`. Reading `RenderMode` does not throw. `RenderMode` throws `InvalidEnumArgumentException` for an unknown value, and the `HwndTarget` constructor throws `ArgumentException` for a zero handle. | `BackgroundColor`, `RenderMode`, `UsesPerPixelOpacity` |
 | `IWin32Window` | interface | Anything that has a window handle. | `Handle` |
 | `RenderMode` | enum | Whether drawing may use the graphics card. | Values: `Default`, `SoftwareOnly` |
 
@@ -63,7 +63,7 @@ Most members throw `ObjectDisposedException` after `Dispose`.
 | `AddHook`, `RemoveHook` | method | `void AddHook(HwndSourceHook hook)`, `void RemoveHook(HwndSourceHook hook)` | Adds or removes a message hook. A `null` hook throws `ArgumentNullException`. Limit: Linux and macOS send no messages. `AddHook` throws `ObjectDisposedException` after `Dispose`. |
 | `FromHwnd` | method | `HwndSource? FromHwnd(nint hwnd)` | Finds the live source with a handle. A zero handle throws `ArgumentOutOfRangeException`. |
 | `CreateHandleRef` | method | `HandleRef CreateHandleRef()` | Pairs the handle with this object for native calls. |
-| `KeyboardInputSiteCore`, `RegisterKeyboardInputSinkCore`, `HasFocusWithinCore`, `TabIntoCore`, `TranslateAcceleratorCore`, `TranslateCharCore` | method | `IKeyboardInputSite RegisterKeyboardInputSinkCore(IKeyboardInputSink sink)`, `bool TabIntoCore(TraversalRequest request)`, `bool TranslateAcceleratorCore(ref MSG msg, ModifierKeys modifiers)` | Protected members behind `IKeyboardInputSink`. Registering the same sink twice throws `ArgumentException`. |
+| `KeyboardInputSiteCore`, `RegisterKeyboardInputSinkCore`, `HasFocusWithinCore`, `TabIntoCore`, `TranslateAcceleratorCore`, `TranslateCharCore` | method | `IKeyboardInputSite RegisterKeyboardInputSinkCore(IKeyboardInputSink sink)`, `bool TabIntoCore(TraversalRequest request)`, `bool TranslateAcceleratorCore(ref MSG msg, ModifierKeys modifiers)` | Protected members behind `IKeyboardInputSink`. `RegisterKeyboardInputSinkCore` throws `ArgumentException` for a sink that already has a site. A sink registered here twice does not throw. |
 | `Dispose` | method | `void Dispose()` | Closes the window. |
 | `AutoResized` | event | `AutoResizedEventHandler?` | The window resized to fit its content. |
 | `SizeToContentChanged` | event | `EventHandler?` | `SizeToContent` changed. |

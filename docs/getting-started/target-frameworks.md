@@ -77,7 +77,7 @@ Without `UseWPF`, the SDK leaves the target framework alone.
 
 | Code | Cause |
 | --- | --- |
-| `RPF0006` | `WindowsWpf` with `UseWPF` and a target without `-windows`. |
+| `RPF0006` | `WindowsWpf` with `UseWPF` and a target without `-windows`. The .NET SDK usually stops first, with `NETSDK1136`. |
 | `RPF0011` | A target other than the .NET 10 or .NET 11 ones reaches `RPF.System.Xaml`. |
 
 ### Differences from WPF

@@ -84,8 +84,8 @@ The user picks items in a [selector](../controls/selector.md).
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
 | `SelectedItems` | property | `IList`, read-only | The selected items. |
-| `SelectAll` | method | `()` | Selects every item. Throws `NotSupportedException` when only one item may be selected. |
-| `UnselectAll` | method | `()` | Clears the selection. |
+| `SelectAll` | method | `()` | Selects every item. Throws `NotSupportedException` when only one item may be selected. It throws `InvalidOperationException` when `Items.Contains` returns `false` for an item, for example through a custom view's `Contains` override. |
+| `UnselectAll` | method | `()` | Clears the selection. It throws `InvalidOperationException` during the view's deferred refresh when `IsSynchronizedWithCurrentItem` is `true` and an item is selected. |
 | `CanSelectMultipleItems` | property | `bool` | Protected. Whether several items may be selected. |
 | `IsUpdatingSelectedItems` | property | `bool`, read-only | Protected. Whether a batch change is open. |
 | `BeginUpdateSelectedItems` | method | `()` | Protected. Starts a batch change to `SelectedItems`. |
