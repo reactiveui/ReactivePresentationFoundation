@@ -79,7 +79,7 @@ Keep an `XpsDocument` open while a viewer shows its pages. Call `Close` or dispo
 | `RemoveSignature` | method | `(XpsDigitalSignature signature)` → `void` | Removes a signature. Throws `ArgumentNullException` for `null` and `ArgumentException` when it has no signature part. Throws `ObjectDisposedException` after `Close`. |
 | `CreateXpsDocumentWriter` | method | static `(XpsDocument xpsDocument)` → `XpsDocumentWriter` | Creates a writer for the document. |
 | `Close` | method | `()` → `void` | Flushes and closes the file. A package you supplied is only flushed. |
-| `Dispose` | method | protected `(bool disposing)` → `void` | Releases the package. |
+| `Dispose` | method | protected `(bool disposing)` → `void` | Releases the package. `Dispose` throws `InvalidOperationException` when `Close` is called again while the package is being flushed, for example from a custom package's `FlushCore`. |
 
 </details>
 

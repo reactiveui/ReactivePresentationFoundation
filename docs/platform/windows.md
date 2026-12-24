@@ -28,7 +28,7 @@ On Windows this project uses `WindowsWpf`.
 
 ## Choose the backend
 
-Set the `RPFBackend` property. The values are case-sensitive.
+Set the `RPFBackend` property. The values are `Portable` and `WindowsWpf`. Letter case does not matter.
 
 ```sh
 dotnet run -p:RPFBackend=Portable
@@ -36,7 +36,7 @@ dotnet run -p:RPFBackend=WindowsWpf
 ```
 
 > [!NOTE]
-> **`WindowsWpf` needs a `-windows` target.** The SDK reports error `RPF0006` without one.
+> **`WindowsWpf` needs a `-windows` target.** Without one, the build stops with `NETSDK1136` from the .NET SDK.
 
 > [!WARNING]
 > **Watch out: the designer can differ from your app.** The Visual Studio designer uses Microsoft's WPF for a `-windows` project, even when you ask for `Portable`.
@@ -143,7 +143,7 @@ A design-time build of a `-windows` project on Windows always uses `WindowsWpf`.
 | `RPF0002` | Warning | `UseWindowsForms` is on with `Portable`. |
 | `RPF0003` | Error | `RPFBackend` is not `WindowsWpf` or `Portable`. |
 | `RPF0004` | Message | A reminder that portable compatibility is incomplete. It is expected. |
-| `RPF0006` | Error | `WindowsWpf` without a `-windows` target framework. |
+| `RPF0006` | Error | `WindowsWpf` without a `-windows` target framework. The .NET SDK usually stops first, with `NETSDK1136`. |
 | `RPF0007` | Error | `RPFEnableLinuxDbus` without `Portable`. |
 | `RPF0010` | Error | `RPFEnableLinuxAtSpi` without `Portable`. |
 

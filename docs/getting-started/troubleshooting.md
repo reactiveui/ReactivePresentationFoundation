@@ -45,7 +45,7 @@ The portable XAML compiler needs the [.NET 10 runtime](installation.md#install-n
 | `RPF0003` | `RPFBackend` has an unknown value. | Use `Portable` or `WindowsWpf`. |
 | `RPF0004` (notice) | A reminder that RPF is a preview. | No action. It appears on every portable build. |
 | `RPF0005` | The XAML compiler is missing. | Restore the SDK package again. Remove any `RPFCompilerPath` setting. |
-| `RPF0006` | `WindowsWpf` was chosen without a Windows target. | Use a target such as `net11.0-windows`, or use `Portable`. |
+| `RPF0006` | `WindowsWpf` was chosen without a Windows target. The .NET SDK usually stops first, with `NETSDK1136`. | Use a target such as `net11.0-windows`, or use `Portable`. |
 | `RPF0007` | `RPFEnableLinuxDbus` is on without the portable backend. | Set `RPFBackend` to `Portable`, or turn the option off. |
 | `RPF0010` | `RPFEnableLinuxAtSpi` is on without the portable backend. | Set `RPFBackend` to `Portable`, or turn the option off. |
 | `RPF1001` | The XAML compiler cannot compile some XAML. | Go to the file and line in the message. See [XAML that the compiler rejects](#xaml-that-the-compiler-rejects). |

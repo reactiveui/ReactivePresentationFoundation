@@ -425,8 +425,8 @@ These types are the pieces inside the default ribbon look. You use them only whe
 | `RibbonContextualTabGroupItemsControl` | class | Holds the headers of the contextual tab groups. | `Items`, `Ribbon` |
 | `RibbonTitlePanel` | class | Places the title, the quick access toolbar and contextual headers. | `Ribbon` |
 | `RibbonContextualTabGroupsPanel` | class | Places contextual group headers above their tabs. | `Ribbon` |
-| `RibbonTabHeadersPanel` | class | Lays out and scrolls the tab headers. | `Ribbon`, `HorizontalOffset`, `LineLeft`, `LineRight` |
-| `RibbonTabsPanel` | class | Lays out and scrolls the tab contents. | `HorizontalOffset`, `LineLeft`, `LineRight`, `MakeVisible` |
+| `RibbonTabHeadersPanel` | class | Lays out and scrolls the tab headers. `MakeVisible` throws `InvalidOperationException` for a rectangle with a `NaN` or infinite value. | `Ribbon`, `HorizontalOffset`, `LineLeft`, `LineRight` |
+| `RibbonTabsPanel` | class | Lays out and scrolls the tab contents. `MakeVisible` throws `InvalidOperationException` for a rectangle with a `NaN` or infinite value. | `HorizontalOffset`, `LineLeft`, `LineRight`, `MakeVisible` |
 | `RibbonGroupsPanel` | class | Lays out the groups of one tab. | `IsStarLayoutPass`, `RegisterStarLayoutProvider` |
 | `RibbonGroupItemsPanel` | class | Lays out the controls of one group. | `StarLayoutCombinations`, `OnInitializeLayout` |
 | `RibbonMenuItemsPanel` | class | Lays out the entries of a ribbon menu, creating only visible ones. | `IsStarLayoutPass` |

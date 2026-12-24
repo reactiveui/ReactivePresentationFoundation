@@ -253,9 +253,9 @@ Calls during a `DeferRefresh` block throw `InvalidOperationException`. A positio
 | `CurrentItem` | property | `object`, get only | The current item. |
 | `CurrentPosition` | property | `int`, get only | The index of the current item. |
 | `IsCurrentAfterLast`, `IsCurrentBeforeFirst` | property | `bool`, get only | The current position is past an end. |
-| `MoveCurrentTo` | method | `bool (object item)` | Makes an item current. Throws `InvalidOperationException` during a deferred refresh. |
+| `MoveCurrentTo` | method | `bool (object item)` | Makes an item current. Throws `InvalidOperationException` during a deferred refresh. It throws `ArgumentOutOfRangeException` when a derived view's `IndexOf` returns a position below `-1` or above `Count`. |
 | `MoveCurrentToPosition` | method | `bool (int position)` | Makes an index current. Throws `ArgumentOutOfRangeException` below `-1` or above `Count`, and `InvalidOperationException` during a deferred refresh. |
-| `MoveCurrentToFirst`, `MoveCurrentToLast` | method | `bool ()` | Moves to the first or last item. Each throws `InvalidOperationException` during a deferred refresh. |
+| `MoveCurrentToFirst`, `MoveCurrentToLast` | method | `bool ()` | Moves to the first or last item. Each throws `InvalidOperationException` during a deferred refresh. Each throws `ArgumentOutOfRangeException` when a derived view's `Count` is negative. |
 | `MoveCurrentToNext` | method | `bool ()` | Moves forward. Throws `ArgumentOutOfRangeException` when already after the last item, and `InvalidOperationException` during a deferred refresh. |
 | `MoveCurrentToPrevious` | method | `bool ()` | Moves back. Throws `ArgumentOutOfRangeException` when already before the first item, and `InvalidOperationException` during a deferred refresh. |
 | `CurrentChanging` | event | `CurrentChangingEventHandler` | Raised before the current item changes. You can cancel. |
@@ -488,6 +488,7 @@ Most apps load data in a view model instead. See [data providers](../data/data-p
 | `Contains` | method | `bool (XmlNamespaceMapping mapping)` | Whether the prefix maps to that address. Throws `ArgumentException` when `Uri` is `null`. |
 | `Remove` | method | `bool (XmlNamespaceMapping mapping)` | Takes a pair out. `Remove` throws `ArgumentException` when `Uri` is `null`. |
 | `CopyTo` | method | `void (XmlNamespaceMapping[] array, int arrayIndex)` | Copies the pairs. Throws `ArgumentException` when the array is too small. |
+| `Clear` | method | `void ()` | Removes the pairs. It throws `ArgumentException` when a derived collection's `GetEnumerator` returns more pairs while clearing than it first counted. |
 | `AddChild` | method | `void (object value)` | Protected. Throws `ArgumentException` for anything but an `XmlNamespaceMapping` with a `Uri`. |
 | `AddText` | method | `void (string text)` | Protected. Accepts blank text only, and throws `ArgumentException` for other text. |
 

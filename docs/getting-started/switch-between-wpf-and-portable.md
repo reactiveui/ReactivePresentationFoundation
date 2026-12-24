@@ -61,6 +61,9 @@ The same works for `dotnet build`, `dotnet test` and `dotnet publish`.
 
 A plain `dotnet run` now builds `Portable`. Add `-p:RPFBackend=WindowsWpf` to build on Microsoft's WPF.
 
+> [!WARNING]
+> **Watch out: order matters inside a project file.** MSBuild reads the file from top to bottom. If you set `RPFBackend` in this file, put it above the `TargetFramework` lines. If it comes after them, a `WindowsWpf` build stops with `NETSDK1136`. A value from the command line or `Directory.Build.props` is read first, so it works.
+
 > [!TIP]
 > **A `-windows` target needs no condition.** This applies if your project already targets `net11.0-windows`. `Portable` removes the `-windows` ending for you.
 
@@ -162,7 +165,7 @@ Each command prints `Portable` or `WindowsWpf`.
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `RPF0003` | `RPFBackend` has a value other than `Portable` or `WindowsWpf`. | Correct the value. |
-| `RPF0006` | `WindowsWpf` with a target framework that does not end in `-windows`. | Add the target framework condition shown above. |
+| `NETSDK1136` or `RPF0006` | `WindowsWpf` with a target framework that does not end in `-windows`. The .NET SDK usually stops first, with `NETSDK1136`. | Add the target framework condition shown above. |
 | `RPF0007`, `RPF0010` | A Linux option is on in a `WindowsWpf` build. | Put a condition on the option: `Condition="'$(RPFBackend)' != 'WindowsWpf'"`. |
 | `RPF0011` | A `WindowsWpf` build references a portable library, or a portable publish uses a setting it cannot support. | Switch every project together. See [troubleshooting](troubleshooting.md). |
 | `RPF1001` | The portable XAML compiler does not accept an element or attribute. | Create it in C#. |
@@ -194,7 +197,7 @@ A `Portable` build removes `-windows` before packages are chosen. So a `Portable
 ### Exceptions and edge cases
 
 - An editor on Windows reads a `-windows` project as `WindowsWpf` for its own design-time build, even when you set `Portable`. Your `dotnet build` is not affected.
-- A condition on an item or a target can read `RPFEffectiveBackend`. A `PropertyGroup` in your project file runs before the SDK sets it. In a `PropertyGroup`, test `RPFBackend`, which holds only a value you passed.
+- A condition on an item or a target can read `RPFEffectiveBackend`. A `PropertyGroup` in your project file runs before the SDK sets it. In a `PropertyGroup`, test `RPFBackend`. It holds only a value you set earlier: on the command line, in `Directory.Build.props` or higher up in the file.
 - In a portable build, your own conditions see `UseWPF` as `false` and the target framework without `-windows`.
 - MSBuild compares `RPFBackend` without regard to letter case.
 

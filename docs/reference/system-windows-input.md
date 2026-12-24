@@ -582,7 +582,7 @@ The handler methods take an element and a delegate.
 
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
-| `GetPosition`, `GetStylusPoints` | method | `Point GetPosition(IInputElement relativeTo)`, `StylusPointCollection GetStylusPoints(IInputElement relativeTo)` | `GetPosition` and `GetStylusPoints` throw `InvalidOperationException` when the pen has no window or points yet. `GetPosition` and `GetStylusPoints` throw `ArgumentException` when `relativeTo` is not a visual. |
+| `GetPosition`, `GetStylusPoints` | method | `Point GetPosition(IInputElement relativeTo)`, `StylusPointCollection GetStylusPoints(IInputElement relativeTo)` | `GetPosition` and `GetStylusPoints` throw `InvalidOperationException` when the pen has no window or points yet. `GetPosition` and `GetStylusPoints` accept a `ContentElement` and measure from the element that hosts it. For a `ContentElement` with no host, they return window coordinates. `GetStylusPoints` with a description throws `ArgumentException` when that description is not a subset of the points' own description. |
 
 </details>
 
