@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
@@ -99,8 +100,9 @@ internal static partial class TiffFrameDecoder
 
     /// <summary>Decodes the directory chain into independent frozen frames.</summary>
     /// <param name="data">The complete encoded image.</param>
+    /// <param name="options">The requested pixel-format preservation policy.</param>
     /// <returns>The frames in directory order.</returns>
-    internal static BitmapSource[] DecodeFrames(ReadOnlySpan<byte> data)
+    internal static BitmapSource[] DecodeFrames(ReadOnlySpan<byte> data, BitmapCreateOptions options = default)
     {
         if (!IsTiff(data) || data.Length < HeaderSize)
         {
@@ -120,7 +122,7 @@ internal static partial class TiffFrameDecoder
             }
 
             var directory = ReadDirectory(data, offset, bigEndian, out offset);
-            var frame = DecodeFrame(data, directory, bigEndian, ref pixels);
+            var frame = DecodeFrame(data, directory, bigEndian, ref pixels, options);
             frame.Freeze();
             frames.Add(frame);
         }
@@ -165,8 +167,9 @@ internal static partial class TiffFrameDecoder
     /// <param name="directory">The frame directory.</param>
     /// <param name="bigEndian">Whether the values are big-endian.</param>
     /// <param name="totalPixels">The aggregate decoded pixel count.</param>
+    /// <param name="options">The requested pixel-format preservation policy.</param>
     /// <returns>The frame snapshot.</returns>
-    private static BitmapSource DecodeFrame(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, ref long totalPixels)
+    private static BitmapSource DecodeFrame(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, ref long totalPixels, BitmapCreateOptions options)
     {
         uint width = Scalar(data, directory, WidthTag, bigEndian, 0);
         uint height = Scalar(data, directory, HeightTag, bigEndian, 0);
@@ -178,11 +181,49 @@ internal static partial class TiffFrameDecoder
         }
 
         var layout = ReadLayout(data, directory, bigEndian, (int)width, (int)height, samples);
+        var palette = SelectFrameFormat(layout);
         byte[] pixels = DecodePixels(data, layout);
+        if (layout.Format == PixelFormats.Bgr32 && (options & BitmapCreateOptions.PreservePixelFormat) != 0)
+        {
+            for (int index = 0, target = 0; index < pixels.Length; index += BytesPerPixel, target += RgbSamples)
+            {
+                pixels.AsSpan(index, RgbSamples).CopyTo(pixels.AsSpan(target));
+            }
+
+            layout.Format = PixelFormats.Bgr24;
+            layout.Stride = layout.Width * RgbSamples;
+        }
+
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
         double dpiY = Resolution(data, directory, ResolutionYTag, bigEndian, unit);
-        return BitmapSource.Create((int)width, (int)height, dpiX, dpiY, layout.Format, null, pixels, layout.Stride);
+        return BitmapSource.Create((int)width, (int)height, dpiX, dpiY, layout.Format, palette, pixels, layout.Stride);
+    }
+
+    /// <summary>Selects the native storage of byte and indexed frames.</summary>
+    /// <param name="layout">The validated frame layout.</param>
+    /// <returns>The remapped palette for indexed storage.</returns>
+    private static BitmapPalette? SelectFrameFormat(TiffLayout layout)
+    {
+        if (layout.Palette is { } colors)
+        {
+            return OrderPalette(colors);
+        }
+
+        if (layout.Kind is PixelKind.Bgra or PixelKind.Jpeg)
+        {
+            if (layout.Samples == 1 && layout.Photometric <= BlackIsZero)
+            {
+                layout.Format = PixelFormats.Gray8;
+                layout.Stride = layout.Width;
+            }
+            else if (layout.Samples == RgbSamples)
+            {
+                layout.Format = PixelFormats.Bgr32;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Reads an optional TIFF resolution rational.</summary>

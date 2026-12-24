@@ -35,6 +35,7 @@ public sealed class TiffPaletteContractTests
         var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
         byte[] pixels = new byte[Width * Height * PixelBytes];
         converted.CopyPixels(pixels, Width * PixelBytes, 0);
+        await Assert.That(source.Format).IsEqualTo(PixelFormats.Indexed8);
         await Assert.That(source.PixelWidth).IsEqualTo(Width);
         await Assert.That(source.PixelHeight).IsEqualTo(Height);
         bool matches = true;
@@ -91,6 +92,62 @@ public sealed class TiffPaletteContractTests
             matches &= pixels[offset] == blue && pixels[offset + 1] == green && pixels[offset + Red] == red && pixels[offset + Alpha] == byte.MaxValue;
         }
 
+        await Assert.That(matches).IsTrue();
+    }
+
+    /// <summary>Checks packed native indices, including WPF's two-bit to four-bit expansion.</summary>
+    /// <param name="bits">The encoded palette width.</param>
+    /// <param name="preserve">Whether to preserve the pixel format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1, false)]
+    [Arguments(1, true)]
+    [Arguments(2, false)]
+    [Arguments(2, true)]
+    [Arguments(4, false)]
+    [Arguments(4, true)]
+    public async Task NativePackedIndicesMatchWpf(int bits, bool preserve)
+    {
+        const int ByteBits = 8;
+        const int Width = 17;
+        const int LastBit = 7;
+        const int NibbleBits = 4;
+        const int Height = 19;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, $"palette{bits}-low-lzw.tiff"));
+        var options = preserve ? BitmapCreateOptions.PreservePixelFormat : BitmapCreateOptions.None;
+        var source = BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad).Frames[0];
+        int outputBits = bits == 1 ? 1 : NibbleBits;
+        var expectedFormat = bits == 1 ? PixelFormats.Indexed1 : PixelFormats.Indexed4;
+        int stride = ((Width * outputBits) + LastBit) / ByteBits;
+        byte[] pixels = new byte[stride * Height];
+        source.CopyPixels(pixels, stride, 0);
+        bool matches = true;
+        for (int y = 0; y < Height; y++)
+        {
+            for (int x = 0; x < Width; x++)
+            {
+                int bit = x * outputBits;
+                int sample = (pixels[(y * stride) + (bit / ByteBits)] >> (ByteBits - outputBits - (bit % ByteBits))) & ((1 << outputBits) - 1);
+
+                // WIC orders these palettes by interleaved B, G and R bits.
+                int input = ((y * Width) + x) & ((1 << bits) - 1);
+                const int BlueXor = 5;
+                int expected = bits switch
+                {
+                    1 => input ^ 1,
+                    NibbleBits => input ^ BlueXor,
+                    _ => ((1 - (input & 1)) << 1) | (input >> 1),
+                };
+                matches &= sample == expected;
+            }
+        }
+
+        await Assert.That(source.Format).IsEqualTo(expectedFormat);
+        await Assert.That(source.PixelWidth).IsEqualTo(Width);
+        await Assert.That(source.PixelHeight).IsEqualTo(Height);
         await Assert.That(matches).IsTrue();
     }
 

@@ -98,7 +98,7 @@ public sealed class SkiaImageDecoder : IImageFrameHeaderDecoder, IImageFrameThum
 
         if (TiffFrameDecoder.IsTiff(encodedBytes))
         {
-            return TiffFrameDecoder.DecodeFrames(encodedBytes);
+            return TiffFrameDecoder.DecodeFrames(encodedBytes, options);
         }
 
         using var source = new SKMemoryStream(encodedBytes.ToArray());
@@ -167,7 +167,7 @@ public sealed class SkiaImageDecoder : IImageFrameHeaderDecoder, IImageFrameThum
             return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, first);
         }
 
-        return TiffFrameDecoder.IsTiff(encodedBytes) ? TiffFrameDecoder.DecodeFrames(encodedBytes)[0] : DecodeNonIcon(encodedBytes, options);
+        return TiffFrameDecoder.IsTiff(encodedBytes) ? TiffFrameDecoder.DecodeFrames(encodedBytes, options)[0] : DecodeNonIcon(encodedBytes, options);
     }
 
     /// <inheritdoc/>
@@ -272,6 +272,40 @@ public sealed class SkiaImageDecoder : IImageFrameHeaderDecoder, IImageFrameThum
         throw new FormatException("The bitmap dimensions exceed the limit.");
     }
 
+    /// <summary>Retains JPEG pixels in the requested WIC layout.</summary>
+    /// <param name="codec">The validated JPEG codec.</param>
+    /// <param name="encodedBytes">The encoded image.</param>
+    /// <param name="options">The requested pixel format policy.</param>
+    /// <param name="dpiX">The horizontal resolution.</param>
+    /// <param name="dpiY">The vertical resolution.</param>
+    /// <returns>The decoded snapshot.</returns>
+    private static BitmapSource DecodeJpeg(SKCodec codec, ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options, double dpiX, double dpiY)
+    {
+        bool gray = codec.Info.ColorType == SKColorType.Gray8;
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, gray ? SKColorType.Gray8 : SKColorType.Bgra8888, SKAlphaType.Opaque);
+        var pixels = new byte[checked(info.RowBytes * info.Height)];
+        if (codec.GetPixels(info, pixels) != SKCodecResult.Success)
+        {
+            throw new FormatException(PixelDecodeError);
+        }
+
+        var layout = gray ? PixelFormats.Gray8 : PixelFormats.Bgr32;
+        int rowBytes = info.RowBytes;
+        if (!gray && (options & BitmapCreateOptions.PreservePixelFormat) != 0)
+        {
+            const int ColorBytes = 3;
+            layout = PixelFormats.Bgr24;
+            rowBytes = info.Width * ColorBytes;
+            for (int src = 0, dst = 0; src < pixels.Length; src += BytesPerPixel, dst += ColorBytes)
+            {
+                pixels.AsSpan(src, ColorBytes).CopyTo(pixels.AsSpan(dst));
+            }
+        }
+
+        var jpeg = BitmapSource.Create(info.Width, info.Height, dpiX, dpiY, layout, null, pixels, rowBytes);
+        return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, jpeg);
+    }
+
     /// <summary>Decodes an image in one of the existing non-icon formats.</summary>
     /// <param name="encodedBytes">The encoded image data.</param>
     /// <param name="options">The bitmap creation options.</param>
@@ -311,8 +345,13 @@ public sealed class SkiaImageDecoder : IImageFrameHeaderDecoder, IImageFrameThum
             return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, pixels);
         }
 
-        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
+        if (codec.EncodedFormat == SKEncodedImageFormat.Jpeg)
+        {
+            return DecodeJpeg(codec, encodedBytes, options, dpiX, dpiY);
+        }
+
+        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         if (GrayKeyPng.TryGetKey(encodedBytes, out int depth, out int key))
         {
             var resultBitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);

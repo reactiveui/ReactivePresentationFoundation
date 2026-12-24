@@ -10,7 +10,7 @@ using RPF.Presentation.Native;
 namespace RPF.Media.Tests;
 
 /// <summary>Tests the Direct3D back buffer of <see cref="D3DImage"/> and <see cref="CursorInteropHelper"/> with fake native services.</summary>
-[NotInParallel(nameof(InteropNative))]
+[NotInParallel]
 public sealed class InteropD3DAndCursorTests
 {
     /// <summary>The bytes in one pixel.</summary>

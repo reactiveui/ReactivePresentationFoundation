@@ -74,7 +74,7 @@ internal static partial class TiffFrameDecoder
         }
 
         long pixels = 0;
-        var image = DecodeFrame(data, thumbnail, bigEndian, ref pixels);
+        var image = DecodeFrame(data, thumbnail, bigEndian, ref pixels, BitmapCreateOptions.None);
         image.Freeze();
         return image;
     }

@@ -11,7 +11,7 @@ using RPF.Presentation.Native;
 namespace RPF.Media.Tests;
 
 /// <summary>An interop bitmap made from a memory section answers CopyPixels from the live section and draws the section as it was at the last invalidation.</summary>
-[NotInParallel(nameof(InteropNative))]
+[NotInParallel]
 public sealed class InteropBitmapLiveSectionTests
 {
     /// <summary>The bytes in one 32 bit pixel.</summary>

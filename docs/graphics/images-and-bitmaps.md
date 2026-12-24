@@ -140,6 +140,8 @@ encoder.Save(output);
 
 A frame is one picture inside a file. A GIF or TIFF file can hold several.
 
+For custom URI schemes, `BitmapDecoder.Create` and format-specific decoder constructors use the request handler registered with `WebRequest.RegisterPrefix`. Register the handler before opening the URI. The decoder reads the response synchronously and closes it after copying the encoded bytes.
+
 ```csharp
 await using var input = File.OpenRead("animation.gif");
 BitmapDecoder decoder = BitmapDecoder.Create(
@@ -244,7 +246,7 @@ These apply to the `Portable` backend.
 - Scaling while decoding picks the nearest pixel, so results differ from Windows.
 - A damaged picture raises `DecodeFailed` and shows one transparent pixel. With `CacheOption.None` it throws.
 - There is no ICO encoder.
-- `WmpBitmapEncoder` saves one frame and writes no metadata, thumbnails or color profiles.
+- `WmpBitmapEncoder` saves the first frame and ignores additional frames. It writes no metadata, thumbnails or color profiles.
 - Converted pixels can differ from Windows in the last bit, mainly with color profiles and unusual pixel formats.
 
 ## Go deeper
@@ -287,6 +289,8 @@ RPF remembers up to 300 loaded pictures by address, with weak references. A seco
 | `RenderTargetBitmap.Render` before any host started | `InvalidOperationException`. |
 
 TIFF reading accepts no compression, PackBits, LZW, Deflate, CCITT and JPEG. A file can hold up to 4,096 frames.
+
+Use `frame.Format` to calculate the stride for `CopyPixels`. Ordinary RGB JPEG and RGB TIFF frames use `Bgr32` by default and `Bgr24` with `BitmapCreateOptions.PreservePixelFormat`. Eight-bit grayscale TIFF frames use `Gray8`. For indexed TIFFs, read colors from `frame.Palette`. The decoder can reorder palette entries and expands two-bit indices to four bits.
 
 ### Threading
 

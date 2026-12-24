@@ -220,9 +220,12 @@ public abstract class BitmapEncoder : DispatcherObject
             throw new NotSupportedException("The encoder has no frames to save.");
         }
 
-        List<EncoderFrame> pixels = [];
-        foreach (var frame in source)
+        // WIC saves just the first JPEG XR frame, without reading later sources.
+        int count = _format == BitmapContainerFormat.Wmp ? 1 : source.Count;
+        var pixels = new List<EncoderFrame>(count);
+        for (int i = 0; i < count; i++)
         {
+            var frame = source[i];
             var encoderFrame = CreateEncoderFrame(frame);
             encoderFrame.Metadata = frame.Metadata as BitmapMetadata;
             encoderFrame.Thumbnail = _format == BitmapContainerFormat.Tiff && frame.Thumbnail is { } thumbnail ? EncoderFrame.From(thumbnail) : null;

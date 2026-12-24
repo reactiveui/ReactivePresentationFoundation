@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia.Tests;
 
-/// <summary>Checks decoded GIF frame ownership and frozen behavior against WPF.</summary>
+/// <summary>Checks decoded frame ownership and frozen behavior against WPF.</summary>
 [NotInParallel]
 #if WPF_ORACLE
 [TUnit.Core.Executors.STAThreadExecutor]
@@ -137,6 +137,87 @@ public sealed class BitmapFrameDecodedContractTests
         await Assert.That(cloneFrozen).IsFalse();
         await Assert.That(cloneOwner).IsTrue();
         await Assert.That(streamOpen).IsTrue();
+    }
+
+    /// <summary>Decoded frames keep their owner and ancillary state when cloned across codecs.</summary>
+    /// <param name="codec">The encoded fixture format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("bmp")]
+    [Arguments("png")]
+    [Arguments("gif")]
+    [Arguments("jpeg")]
+    [Arguments("tiff")]
+    public async Task CrossCodecDecodedFrameCloneState(string codec)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] encoded = codec switch
+        {
+            "bmp" => Convert.FromBase64String("Qk0+AAAAAAAAADYAAAAoAAAAAgAAAAEAAAABABgAAAAAAAgAAADEDgAAxA4AAAAAAAAAAAAAAAD/AAD/AAA="),
+            "png" => Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAQAAAABCAAAAADcV1ARAAAAAnRSTlMAgJsrThgAAAANSURBVHicY2BwaPgPAALEAcA4vmGRAAAAAElFTkSuQmCC"),
+            "gif" => Convert.FromBase64String(Gif),
+            "jpeg" => await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "exif-primary.jpg")),
+            "tiff" => await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "lzw-rgba.tiff")),
+            _ => throw new ArgumentOutOfRangeException(nameof(codec)),
+        };
+        await using var stream = new MemoryStream(encoded);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        var frame = decoder.Frames[0];
+        var metadata = frame.Metadata as BitmapMetadata;
+        var thumbnail = frame.Thumbnail;
+        var clone = (BitmapFrame)frame.Clone();
+        bool owner = ReferenceEquals(frame.Decoder, decoder);
+        bool cloneOwner = ReferenceEquals(clone.Decoder, decoder);
+        bool stableFrame = ReferenceEquals(frame, decoder.Frames[0]);
+        bool frozen = frame.IsFrozen;
+        bool cloneFrozen = clone.IsFrozen;
+        bool downloading = frame.IsDownloading;
+        int width = frame.PixelWidth;
+        int height = frame.PixelHeight;
+        int cloneWidth = clone.PixelWidth;
+        int cloneHeight = clone.PixelHeight;
+        var format = frame.Format;
+        var cloneFormat = clone.Format;
+        string? metadataFormat = metadata?.Format;
+        string? cloneMetadataFormat = (clone.Metadata as BitmapMetadata)?.Format;
+        int? thumbnailWidth = thumbnail?.PixelWidth;
+        int? cloneThumbnailWidth = clone.Thumbnail?.PixelWidth;
+        await Assert.That(owner).IsTrue();
+        await Assert.That(cloneOwner).IsTrue();
+        await Assert.That(stableFrame).IsTrue();
+        await Assert.That(frozen).IsTrue();
+        await Assert.That(cloneFrozen).IsFalse();
+        await Assert.That(downloading).IsFalse();
+        await Assert.That(cloneWidth).IsEqualTo(width);
+        await Assert.That(cloneHeight).IsEqualTo(height);
+        await Assert.That(cloneFormat).IsEqualTo(format);
+        await Assert.That(cloneMetadataFormat).IsEqualTo(metadataFormat);
+        await Assert.That(cloneThumbnailWidth).IsEqualTo(thumbnailWidth);
+    }
+
+    /// <summary>JPEG frames expose readable pixels in the selected storage layout.</summary>
+    /// <param name="preserve">Whether to preserve the native three-byte layout.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task JpegFramePixels(bool preserve)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "exif-primary.jpg"));
+        var options = preserve ? BitmapCreateOptions.PreservePixelFormat : BitmapCreateOptions.None;
+        var frame = BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad).Frames[0];
+        var expected = preserve ? PixelFormats.Bgr24 : PixelFormats.Bgr32;
+        const int BitsPerByte = 8;
+        int stride = frame.PixelWidth * expected.BitsPerPixel / BitsPerByte;
+        var pixels = new byte[stride * frame.PixelHeight];
+        frame.CopyPixels(pixels, stride, 0);
+        await Assert.That(frame.Format).IsEqualTo(expected);
+        await Assert.That(pixels.AsSpan().ContainsAnyExcept((byte)0)).IsTrue();
     }
 
     /// <summary>Runs an action on a thread distinct from the decoder owner.</summary>

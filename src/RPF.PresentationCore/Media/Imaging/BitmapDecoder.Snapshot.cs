@@ -53,18 +53,12 @@ public abstract partial class BitmapDecoder
     internal static DecodedContainer OpenContainer(Uri uri, BitmapContainerFormat expected, BitmapCreateOptions options, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(uri);
-        if (uri.IsAbsoluteUri && !uri.IsFile && !IsHttpUri(uri) && !IsFtpUri(uri) &&
-            !string.Equals(uri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new NotSupportedException("Format-specific decoders support only file, relative, pack, FTP, HTTP and HTTPS URIs.");
-        }
-
         if (uri.IsAbsoluteUri && !MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(uri))
         {
             throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
         }
 
-        var bytes = IsHttpUri(uri) ? ReadHttpBytes(uri) : BitmapImage.ReadUriBytes(uri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
+        var bytes = IsHttpUri(uri) ? ReadHttpBytes(uri) : ReadDecoderUriBytes(uri);
         return Open(bytes, expected, GetFrameDecoder(bytes), options, cacheOption, uri, false);
     }
 
@@ -113,6 +107,23 @@ public abstract partial class BitmapDecoder
     /// <param name="frame">The immutable frame pixel snapshot.</param>
     /// <returns>A frozen thumbnail, or null when no thumbnail is available.</returns>
     internal BitmapSource? DecodeFrameThumbnail(int frameIndex, BitmapSource frame) => _container?.DecodeFrameThumbnail(frameIndex, frame);
+
+    /// <summary>Reads known URI sources through their existing paths and registered custom request prefixes through WebRequest.</summary>
+    /// <param name="uri">The image source.</param>
+    /// <returns>The encoded image bytes.</returns>
+    private static byte[] ReadDecoderUriBytes(Uri uri)
+    {
+        if (!uri.IsAbsoluteUri || uri.IsFile || IsHttpUri(uri) || IsFtpUri(uri) ||
+            string.Equals(uri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+        {
+            return BitmapImage.ReadUriBytes(uri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
+        }
+
+        var request = WebRequest.Create(uri);
+        using var response = request.GetResponse();
+        using var stream = response.GetResponseStream();
+        return ReadEncodedBytes(stream);
+    }
 
     /// <summary>Validates the container signature and cache-time content.</summary>
     /// <param name="bytes">The encoded bytes.</param>
@@ -422,6 +433,11 @@ public abstract partial class BitmapDecoder
                 var root = i < metadataRoots.Count ? metadataRoots[i] : null;
                 var contexts = EmbeddedColorProfiles.Read(bytes, Format, i, root);
                 var corrected = ApplyColorProfile(ref snapshot, contexts);
+                if (Format == BitmapContainerFormat.Tiff && (options & BitmapCreateOptions.PreservePixelFormat) == 0)
+                {
+                    snapshot = CachedBitmap.ToRenderingFormat(snapshot);
+                }
+
                 var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, root is null ? null : BitmapMetadata.CreateDecoded(root, Format == BitmapContainerFormat.Tiff), contexts);
                 frame.IsColorCorrected = corrected;
                 frame.Freeze();
