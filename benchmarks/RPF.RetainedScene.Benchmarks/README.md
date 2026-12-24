@@ -13,5 +13,3 @@ dotnet run --project benchmarks/RPF.RetainedScene.Benchmarks -c Release -f net10
 ## What to look for
 
 A regression is more bytes per operation. Reading a frozen brush or cached bounds should allocate nothing.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`.
 ## What to look for
 
 A regression is more time or more allocated memory per update, most of all in `UpdateUnchanged`, which only copies records.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

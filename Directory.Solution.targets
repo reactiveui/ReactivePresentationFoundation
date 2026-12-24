@@ -1,0 +1,6 @@
+<Project InitialTargets="RPFCreateLocalPackageFeed">
+  <!-- samples/NuGet.Config lists artifacts/packages as a package source, and restore fails with NU1301 when that folder is missing. -->
+  <Target Name="RPFCreateLocalPackageFeed">
+    <MakeDir Directories="$(MSBuildThisFileDirectory)artifacts/packages" />
+  </Target>
+</Project>

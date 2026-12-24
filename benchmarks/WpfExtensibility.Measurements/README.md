@@ -19,5 +19,3 @@ Case names are listed in each `Source.cs`.
 ## What to look for
 
 A regression is more bytes per operation, or a weak reference case where the owner is no longer released.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -20,5 +20,3 @@ dotnet /absolute/runtime/DispatcherOperations.Measurements.dll /absolute/Genuine
 ## What to look for
 
 A regression is more allocated bytes or more elapsed ticks per queued operation. A failed result check is a bug.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

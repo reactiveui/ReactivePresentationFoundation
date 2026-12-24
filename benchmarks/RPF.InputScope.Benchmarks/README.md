@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. Pass `--trace <mode>` to run a prof
 ## What to look for
 
 A regression is more time or allocated bytes per lookup.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

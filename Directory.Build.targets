@@ -124,11 +124,12 @@
     <PropertyGroup>
       <RPFGeneratedWpfEventApi>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)WpfEventApi.g.cs', '$(MSBuildProjectDirectory)'))</RPFGeneratedWpfEventApi>
       <!-- Key the safe cache namespace by the caller's output tree and SDK host.
-           File-based SDK builds cannot reliably use apostrophes in their own artifacts paths. -->
+           File-based SDK builds cannot reliably use apostrophes in their own artifacts paths.
+           The first 16 digits keep the root short enough for Windows paths under a deep checkout. -->
       <_RPFWpfGeneratorHostIdentity>$(DOTNET_HOST_PATH)</_RPFWpfGeneratorHostIdentity>
       <_RPFWpfGeneratorHostIdentity Condition="'$(_RPFWpfGeneratorHostIdentity)' == ''">$(PATH)</_RPFWpfGeneratorHostIdentity>
       <_RPFWpfGeneratorIdentity>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))|$(_RPFWpfGeneratorHostIdentity)</_RPFWpfGeneratorIdentity>
-      <RPFWpfGeneratorRoot Condition="'$(RPFWpfGeneratorRoot)' == ''">$(MSBuildThisFileDirectory)artifacts/generators/$([MSBuild]::StableStringHash('$(_RPFWpfGeneratorIdentity)', 'Sha256'))</RPFWpfGeneratorRoot>
+      <RPFWpfGeneratorRoot Condition="'$(RPFWpfGeneratorRoot)' == ''">$(MSBuildThisFileDirectory)artifacts/generators/$([MSBuild]::StableStringHash('$(_RPFWpfGeneratorIdentity)', 'Sha256').Substring(0, 16))</RPFWpfGeneratorRoot>
       <RPFWpfGeneratorDirectory>$(RPFWpfGeneratorRoot)/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>
       <!-- Exec starts a separate build; parent MSBuild globals do not cross this boundary. -->
       <_RPFWpfGeneratorCompilerArgument Condition="'$(UseSharedCompilation)' != ''">-p:UseSharedCompilation=$(UseSharedCompilation)</_RPFWpfGeneratorCompilerArgument>

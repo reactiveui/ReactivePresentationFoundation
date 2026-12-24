@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. `Program.cs` also has profiler loop
 ## What to look for
 
 A regression is more time or allocated bytes per message pump or window.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

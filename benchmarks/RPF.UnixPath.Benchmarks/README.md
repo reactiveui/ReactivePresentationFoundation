@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. Run it on macOS to include the extr
 ## What to look for
 
 A regression is more time or bytes per path, or a cost that grows faster than the number of `..` parts.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

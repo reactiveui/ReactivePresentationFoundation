@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. Pass `--trace <notifications>` to r
 ## What to look for
 
 A regression is more time per notification than the matching plain handler, or new allocations in the observable code.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

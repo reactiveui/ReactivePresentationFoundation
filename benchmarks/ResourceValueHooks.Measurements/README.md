@@ -15,5 +15,3 @@ To run it, call `ResourceValueHooks.Measurements.PublicCalls.Ordinary` or `.Hook
 ## What to look for
 
 A regression is more bytes or ticks per lookup, or a `Hooks` run where the override is no longer called.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

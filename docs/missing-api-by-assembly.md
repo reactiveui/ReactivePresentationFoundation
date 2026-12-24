@@ -29,7 +29,7 @@ All 19 in-scope assemblies expose the expected public type and member names. The
 | System.Windows.Presentation | 0 | 0 | 0 | 0 |
 | **Total** | **0** | **0** | **8** | **339** |
 
-The 339 members describe the full public surface of the eight partial types. Some already work. Use the full ReachFramework and System.Printing builds for the [member comparison](../../tools/MissingApiInventory/MemberDiff.cs). `WindowsFormsIntegration` is outside the pure WPF scope.
+The 339 members describe the full public surface of the eight partial types. Some already work. Use the full ReachFramework and System.Printing builds for the [member comparison](../tools/MissingApiInventory/MemberDiff.cs). `WindowsFormsIntegration` is outside the pure WPF scope.
 
 ## Work status of the remaining entries
 
@@ -160,8 +160,8 @@ These eight types have public declarations. The remaining work concerns behavior
 
 - `System.Windows.Documents.FlowDocument` derives directly from `TextElement`. WPF uses `FrameworkContentElement` as the direct base.
 - `System.Windows.Data.CompositeCollection` additionally implements `System.Windows.Markup.IAddChild`.
-- `System.Windows.Controls.FlowDocumentPageViewer` needs native verification of live selection, including dragging past a page edge. See [document viewers](../controls/document-viewers.md).
-- RPF pins the [WPF assembly identity](../../build/WpfAssemblyIdentity.props) to `10.0.0.0`. WPF 11 reference assemblies use `11.0.0.0`.
+- `System.Windows.Controls.FlowDocumentPageViewer` needs native verification of live selection, including dragging past a page edge. See [document viewers](controls/document-viewers.md).
+- RPF pins the [WPF assembly identity](../build/WpfAssemblyIdentity.props) to `10.0.0.0`. WPF 11 reference assemblies use `11.0.0.0`.
 
 ## Packaging and platform limits
 

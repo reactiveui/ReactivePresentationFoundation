@@ -21,5 +21,3 @@ dotnet run --project benchmarks/GeneratedPageNames.Measurements -c Release -- /a
 ## What to look for
 
 A regression is more bytes per page for the same number of names, or allocated bytes during a name lookup.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

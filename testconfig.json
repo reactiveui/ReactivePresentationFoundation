@@ -1,0 +1,25 @@
+{
+    "codeCoverage": {
+        "Configuration": {
+            "Format": "cobertura",
+            "CodeCoverage": {
+                "ModulePaths": {
+                    "Exclude": [
+                        ".*Tests\\.dll$",
+                        ".*Benchmarks\\.dll$",
+                        ".*Fixture\\.dll$",
+                        ".*TUnit.*\\.dll$",
+                        ".*Microsoft\\.Testing\\..*\\.dll$"
+                    ]
+                },
+                "Attributes": {
+                    "Exclude": [
+                        "^System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute$",
+                        "^System.Runtime.CompilerServices.CompilerGeneratedAttribute$",
+                        "^System.CodeDom.Compiler.GeneratedCodeAttribute$"
+                    ]
+                }
+            }
+        }
+    }
+}

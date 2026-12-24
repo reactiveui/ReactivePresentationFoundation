@@ -15,5 +15,3 @@ Case names are listed in `Source.cs`. To compare two runtimes, build once and ru
 ## What to look for
 
 A regression is more bytes for a new metadata object, or any bytes for a warmed flag or default value change.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

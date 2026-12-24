@@ -16,5 +16,3 @@ The project targets `net10.0` and `net11.0`. Instead of the filter, `--alternati
 ## What to look for
 
 A regression is a working copy that takes clearly longer than the baseline, or generated code that differs.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

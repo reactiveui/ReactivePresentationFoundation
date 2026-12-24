@@ -16,5 +16,3 @@ The `Observer` cases are `Dictionary`, `Attached`, `CreateElement` and `CreateSc
 ## What to look for
 
 A regression is more bytes or ticks per construction, read or registration. A wrong result or an exception is a bug.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

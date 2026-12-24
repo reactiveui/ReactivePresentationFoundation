@@ -15,5 +15,3 @@ Case names are listed in `Source.cs`. Run each case in its own process. To compa
 ## What to look for
 
 A regression is more bytes per operation, especially in child changes and cached layout that should allocate nothing.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -13,5 +13,3 @@ dotnet run --project benchmarks/RPF.LocalValueEnumeration.Benchmarks -c Release 
 ## What to look for
 
 A regression is more time or bytes per operation, or allocations when reading a list that was already taken. Values from styles must not add cost.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

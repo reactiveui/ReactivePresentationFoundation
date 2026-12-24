@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. A process allows one `Application`,
 ## What to look for
 
 A regression is more time or bytes per switch at the same number of elements.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -15,5 +15,3 @@ Case names are listed in each `Source.cs`. Set `-p:ReferenceDirectory=/absolute/
 ## What to look for
 
 A regression is more bytes per operation, especially in a warmed case that should allocate nothing. A failed coherence or release check is a bug.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

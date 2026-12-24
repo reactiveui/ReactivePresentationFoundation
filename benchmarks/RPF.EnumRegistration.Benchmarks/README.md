@@ -14,5 +14,3 @@ The first command times repeated registration. The second starts a new process f
 ## What to look for
 
 A regression is more time for the typed table, or the typed table losing its lead over the converter.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

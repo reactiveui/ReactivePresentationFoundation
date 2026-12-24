@@ -15,5 +15,3 @@ To run it, call `ResourceDictionaryCollections.Measurements.PublicCalls.Ordinary
 ## What to look for
 
 A regression is more bytes or ticks for the same collection read, lookup, or add and remove pair.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

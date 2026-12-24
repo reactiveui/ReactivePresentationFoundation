@@ -15,5 +15,3 @@ For a profiler loop, pass `--trace <mode>`, for example `open` or `closed`. To w
 ## What to look for
 
 A regression is more time or bytes per check for the same input.
-
-See [measure performance](../../docs/contribute/measure-performance.md).
