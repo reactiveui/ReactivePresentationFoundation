@@ -126,6 +126,16 @@ internal static partial class PixelRowCodec
     /// <returns>The packed destination pixels.</returns>
     internal static byte[] Convert(byte[] source, PixelFormat from, PixelFormat to, (int Width, int Height) size, uint[]? palette)
     {
+        if (TryConvertBgra32Packed16(source, from, to, size, out byte[] packed))
+        {
+            return packed;
+        }
+
+        if (from == PixelFormats.Bgra32 && to == PixelFormats.Gray16)
+        {
+            return GrayBitmapConversion.ToGray16(source, checked(size.Width * size.Height));
+        }
+
         int sourceRow = RowBytes(size.Width, from);
         int destinationRow = RowBytes(size.Width, to);
         byte[] result = new byte[checked(destinationRow * size.Height)];

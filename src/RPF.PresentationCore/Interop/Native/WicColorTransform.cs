@@ -33,22 +33,22 @@ internal static unsafe class WicColorTransform
     /// <summary>The <c>GUID_WICPixelFormat32bppBGRA</c> format.</summary>
     private static readonly Guid Bgra = new("6fddc324-4e03-4bfe-b185-3d77768dc90f");
 
+    /// <summary>The WIC premultiplied destination preserves channel precision until after alpha scaling.</summary>
+    private static readonly Guid Pbgra = new("6fddc324-4e03-4bfe-b185-3d77768dc910");
+
     /// <summary>Converts straight 32 bit BGRA pixels from one profile to another.</summary>
     /// <param name="sourceProfile">The ICC profile of the source.</param>
     /// <param name="destinationProfile">The ICC profile of the destination.</param>
     /// <param name="pixels">The tightly packed pixels.</param>
     /// <param name="width">The width in pixels.</param>
     /// <param name="height">The height in pixels.</param>
+    /// <param name="premultiply">Whether WIC should associate alpha during conversion.</param>
     /// <param name="result">Receives the converted pixels.</param>
     /// <returns>Whether Windows converted the pixels; false when the component is not available or refuses the profiles, so that the caller converts them itself.</returns>
-    internal static bool TryConvert(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels, int width, int height, out byte[] result)
+    internal static bool TryConvert(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels, int width, int height, bool premultiply, out byte[] result)
     {
         result = [];
-        var factory = WicCom.CreateFactory();
-        if (factory == 0)
-        {
-            return false;
-        }
+        var factory = WicCom.CreateFactory(out bool apartmentEntered);
 
         nint bitmap = 0;
         nint sourceContext = 0;
@@ -56,6 +56,11 @@ internal static unsafe class WicColorTransform
         nint transform = 0;
         try
         {
+            if (factory == 0)
+            {
+                return false;
+            }
+
             var stride = width * BytesPerPixel;
             fixed (byte* first = pixels)
             fixed (Guid* format = &Bgra)
@@ -78,24 +83,14 @@ internal static unsafe class WicColorTransform
                 }
 
                 var initialize = (delegate* unmanaged[MemberFunction]<nint, nint, nint, nint, Guid*, int>)WicCom.Method(transform, InitializeSlot);
-                if (initialize(transform, bitmap, sourceContext, destinationContext, format) < 0)
+                Guid destinationFormat = premultiply ? Pbgra : Bgra;
+                if (initialize(transform, bitmap, sourceContext, destinationContext, &destinationFormat) < 0)
                 {
                     return false;
                 }
             }
 
-            var converted = new byte[pixels.Length];
-            fixed (byte* destination = converted)
-            {
-                var copy = (delegate* unmanaged[MemberFunction]<nint, nint, uint, uint, byte*, int>)WicCom.Method(transform, CopyPixelsSlot);
-                if (copy(transform, 0, (uint)stride, (uint)converted.Length, destination) < 0)
-                {
-                    return false;
-                }
-            }
-
-            result = converted;
-            return true;
+            return TryCopy(transform, stride, pixels.Length, out result);
         }
         finally
         {
@@ -104,7 +99,34 @@ internal static unsafe class WicColorTransform
             WicCom.Release(sourceContext);
             WicCom.Release(bitmap);
             WicCom.Release(factory);
+            if (apartmentEntered)
+            {
+                Gdi.UnsafeNativeMethods.CoUninitialize();
+            }
         }
+    }
+
+    /// <summary>Copies a transformed bitmap into a tightly packed destination.</summary>
+    /// <param name="transform">The initialized WIC transform.</param>
+    /// <param name="stride">Bytes per row.</param>
+    /// <param name="length">Destination size in bytes.</param>
+    /// <param name="result">The converted pixels on success.</param>
+    /// <returns>Whether the transform supplied pixels.</returns>
+    private static bool TryCopy(nint transform, int stride, int length, out byte[] result)
+    {
+        result = [];
+        var converted = new byte[length];
+        fixed (byte* destination = converted)
+        {
+            var copy = (delegate* unmanaged[MemberFunction]<nint, nint, uint, uint, byte*, int>)WicCom.Method(transform, CopyPixelsSlot);
+            if (copy(transform, 0, (uint)stride, (uint)converted.Length, destination) < 0)
+            {
+                return false;
+            }
+        }
+
+        result = converted;
+        return true;
     }
 
     /// <summary>Creates a color context from the bytes of a profile.</summary>

@@ -6,6 +6,7 @@ using System.Diagnostics;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies the enabled state reaches the bottom of a deep visual tree in a time that grows with its size, not with two to the power of its depth.</summary>
+[NotInParallel]
 public sealed class EnabledDeepTreeTests
 {
     /// <summary>The depth of the tree. Before the fix each further level doubled the time, and this depth took several seconds.</summary>

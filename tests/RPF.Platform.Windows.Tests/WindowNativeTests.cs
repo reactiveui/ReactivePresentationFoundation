@@ -216,6 +216,24 @@ public sealed class WindowNativeTests
         await Assert.That(string.Join("\n", lines)).IsEqualTo(string.Join("\n", ExpectedChrome));
     }
 
+    /// <summary>Checks dismissal when native capture moves from a transient popup to its owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PopupCaptureMatchesWpf()
+    {
+        var lines = await Task.Run(static () => OnWindow(PopupScenarios.Capture));
+        await Assert.That(string.Join("\n", lines)).IsEqualTo("popup=True closed=True owner=True");
+    }
+
+    /// <summary>Checks the physical positions of dialog buttons and icons against Windows Desktop 11.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MessageBoxReadingDirectionsMatchWpf()
+    {
+        var lines = await Task.Run(static () => OnWindow(MessageBoxScenarios.ReadingDirections));
+        await Assert.That(string.Join("\n", lines)).IsEqualTo("yesLeft=True iconLeft=True result=No\nyesLeft=False iconLeft=False result=No");
+    }
+
     /// <summary>The buttons, default button, text and results of real message boxes equal those of genuine WPF.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

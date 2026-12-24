@@ -10,6 +10,48 @@ namespace RPF.Platform.MacOS.Tests;
 [NotInParallel]
 public sealed class MacWindowNativeTests
 {
+    /// <summary>Checks attachment and clipping of an actual layer-backed AppKit child view.</summary>
+    /// <returns>The native assertions.</returns>
+    [Test]
+    public async Task ChildViewMaskUsesLocalCoordinatesAndClears()
+    {
+        const int Left = 12;
+        const int Top = 8;
+        const int Width = 80;
+        const int Height = 40;
+        const int Scale = 2;
+        var result = await AppKitThread.RunAsync(static () =>
+        {
+            using var parent = MacWindow.Create("Clip owner", Width, Height, show: false);
+            var content = parent.CocoaWindow.ContentView!;
+            using var child = new NSView();
+            var children = new MacChildViews();
+            nint handle = child.Handle;
+            var attached = children.Attach(content, handle);
+            children.SetBounds(handle, content, Scale, 0, 0, Width * Scale, Height * Scale);
+            children.SetClip(handle, Scale, Left, Top, Width, Height);
+            var mask = child.Layer?.Mask as CoreAnimation.CAShapeLayer;
+            var rect = mask?.Path?.BoundingBox ?? default;
+            var bounds = ((double)rect.X, (double)rect.Y, (double)rect.Width, (double)rect.Height);
+            children.ClearClip(handle);
+            var cleared = child.Layer?.Mask is null;
+            children.Detach(handle);
+            children.Forget(handle);
+            return (attached, bounds, cleared, Detached: child.Superview is null, Known: children.IsChild(handle));
+        });
+
+        const double MaskLeft = 6;
+        const double MaskBottom = 16;
+        const double MaskWidth = 40;
+        const double MaskHeight = 20;
+        var expected = (MaskLeft, MaskBottom, MaskWidth, MaskHeight);
+        await Assert.That(result.attached).IsEqualTo(NativeChildAttachResult.Attached);
+        await Assert.That(result.bounds).IsEqualTo(expected);
+        await Assert.That(result.cleared).IsTrue();
+        await Assert.That(result.Detached).IsTrue();
+        await Assert.That(result.Known).IsFalse();
+    }
+
     /// <summary>Changing a hidden window's style preserves its client size.</summary>
     /// <returns>The native assertions.</returns>
     [Test]

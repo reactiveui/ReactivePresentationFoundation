@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **13 types with open code work** · **31 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 66 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 57 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -33,16 +33,16 @@ The 339 members describe the full public surface of the eight partial types. Som
 
 ## Work status of the remaining entries
 
-Each core type appears in one category. The open item count measures separate code gaps within a type. Host-dependent work requires a native session, device or service. Verification entries specify the behavior that still needs comparison or confirmation.
+Each core type appears in one category. The open item count measures separate code gaps within a type. Host-dependent work requires a native desktop session or device. The separate AD RMS category covers code-complete entries that need a licensing service for end-to-end tests. Verification entries specify the behavior that still needs comparison or confirmation.
 
-| Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Owner decision | Entries |
-|---|---:|---:|---:|---:|---:|
-| PresentationFramework | 7 | 7 | 18 | 0 | 32 |
-| PresentationCore | 6 | 1 | 19 | 0 | 26 |
-| WindowsBase | 0 | 7 | 0 | 0 | 7 |
-| UIAutomationTypes | 0 | 0 | 0 | 0 | 0 |
-| UIAutomationProvider | 0 | 0 | 1 | 0 | 1 |
-| **Total** | **13** | **15** | **38** | **0** | **66** |
+| Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
+|---|---:|---:|---:|---:|---:|---:|
+| PresentationFramework | 7 | 4 | 15 | 0 | 0 | 26 |
+| PresentationCore | 6 | 1 | 16 | 0 | 0 | 23 |
+| WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
+| UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
+| UIAutomationProvider | 0 | 0 | 1 | 0 | 0 | 1 |
+| **Total** | **13** | **5** | **32** | **7** | **0** | **57** |
 
 The 13 types below account for **31 open code items**. Parentheses give the item count for each type.
 
@@ -67,23 +67,22 @@ The 13 types below account for **31 open code items**. Parentheses give the item
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Correct [JPEG XR CMYK display conversion](cmyk-display-investigation.md).
 - `System.Windows.Media.TextFormatting.TextFormatter` (2) — Match minimum paragraph width and emergency letter expansion during total-fit justification.
 
-### Needs a Windows or macOS host (15 entries)
-
-The seven WindowsBase entries require an activated Active Directory Rights Management Services (AD RMS) environment and valid licenses for end-to-end verification.
+### Needs a Windows or macOS host (5 entries)
 
 #### PresentationFramework.dll
 
-- `System.Windows.Application` — Exercise native shutdown notifications and live Linux session signals.
-- `System.Windows.Controls.InkPresenter` — Verify palette notifications during a Windows high-contrast theme change.
-- `System.Windows.Controls.Primitives.Popup` — Verify dismissal through native Windows mouse capture.
-- `System.Windows.Controls.PrintDialog` — Confirm that settings accepted in the macOS print panel reach the print job.
+- `System.Windows.Application` — Confirm end-to-end application dispatch with a live Linux session manager. Windows, AppKit and [private D-Bus checks](native-host-contracts.md) are covered.
+- `System.Windows.Controls.InkPresenter` — Verify a live Windows high-contrast theme switch. Controlled palette changes redraw strokes and hide highlighters.
+- `System.Windows.Controls.PrintDialog` — Confirm that the accepted macOS ticket reaches a print job. Native panel acceptance and cancellation are covered.
 - `System.Windows.Controls.RichTextBox` — Check cross-process OLE clipboard and drag data, caret direction at embedded objects, rich text edits and pagination on desktop hosts. Keep distinct caret positions at shared UTF-16 offsets.
-- `System.Windows.MessageBox` — Check right-to-left button and icon mirroring in native dialogs.
-- `System.Windows.Shell.WindowChrome` — Check the Windows system menu and custom window regions.
 
 #### PresentationCore.dll
 
 - `System.Windows.Interop.HwndSource` — Verify child-view clipping on macOS and child focus, IME routing and GPU buffers with a real Wayland compositor and IBus daemon.
+
+### Code complete — awaiting a valid AD RMS environment (7 entries)
+
+All seven WindowsBase implementations are code complete. End-to-end verification requires an activated Active Directory Rights Management Services (AD RMS) system and valid licenses. Offline tests cannot establish successful activation, license acquisition or binding.
 
 #### WindowsBase.dll
 
@@ -95,12 +94,11 @@ The seven WindowsBase entries require an activated Active Directory Rights Manag
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (38 entries)
+### Awaiting Windows/macOS verification only (32 entries)
 
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkCanvas` — Compare Windows Tablet PC recognition and native clipboard formats. Verify macOS interaction.
-- `System.Windows.Controls.SpellCheck` — Verify COM retry behavior with Windows spell checking and compare native Windows and macOS suggestions.
 - `System.Windows.Controls.TextBox` — Compare editing commands, overtype, page scrolling and mixed-direction selection rendering.
 - `System.Windows.Documents.Block` — Check box layout, line stacking, breaks, floater clearance and hyphenation.
 - `System.Windows.Documents.DocumentReference` — Verify HTTPS loading and HTML or XBAP conversion behavior.
@@ -111,19 +109,15 @@ The seven WindowsBase entries require an activated Active Directory Rights Manag
 - `System.Windows.Documents.PageContent` — Check HTTPS page retrieval and intranet security-zone handling.
 - `System.Windows.Documents.Paragraph` — Check indentation, collapsing margins, keep rules, widows and orphans.
 - `System.Windows.DragDrop` — Check cross-process color records, binary and JSON data, and storage media other than global memory.
-- `System.Windows.Interop.ActiveXHost` — Exercise control lifetime, failure paths and unsupported platforms with real hosts.
 - `System.Windows.Interop.HwndHost` — Check per-pixel layered child updates, native macOS hosting and real Wayland interaction.
 - `System.Windows.Markup.Localizer.BamlLocalizer` — Check converter selection, deferred resources and markup extensions. A missing owner assembly stops WPF during construction while RPF still allows plain-text translation.
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` — Verify native touch and stylus input over a transformed visual surface.
 - `System.Windows.Shell.JumpList` — Verify shell categories, rejected entries and items removed by the user.
-- `System.Windows.Shell.TaskbarItemInfo` — Verify native progress, overlays, thumbnail clipping and toolbar buttons.
 
 #### PresentationCore.dll
 
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
-- `System.Windows.Interop.CursorInteropHelper` — Verify cursor handles and lifetime with Windows HCURSOR and macOS NSCursor.
-- `System.Windows.Interop.D3DImage` — Verify Direct3D surface lifetime, dirty regions and front-buffer availability.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
 - `System.Windows.Media.Effects.ShaderEffect` — Compare shader register limits, sampler binding and rendered output for supported shader profiles.
 - `System.Windows.Media.FontFamily` — Check installed and composite family resolution, including package locations.
@@ -133,8 +127,7 @@ The seven WindowsBase entries require an activated Active Directory Rights Manag
 - `System.Windows.Media.Imaging.BitmapFrame` — Verify frame creation, metadata, thumbnails and decoder state across codecs.
 - `System.Windows.Media.Imaging.BitmapMetadata` — Compare WIC query names, rational packing and GIF metadata fields.
 - `System.Windows.Media.Imaging.CachedBitmap` — Compare WIC conversions, color contexts, tile boundaries and deferred cross-thread reads.
-- `System.Windows.Media.Imaging.ColorConvertedBitmap` — Compare Windows system color management and macOS profile conversion.
-- `System.Windows.Media.Imaging.FormatConvertedBitmap` — Compare pixel conversions against a Windows WPF image corpus and check macOS output.
+- `System.Windows.Media.Imaging.ColorConvertedBitmap` — Verify macOS profile conversion against the [Windows color reference](imaging-native-contracts.md).
 - `System.Windows.Media.Imaging.LateBoundBitmapDecoder` — Compare delayed initialization, download completion and decoder failure behavior.
 - `System.Windows.Media.Imaging.WmpBitmapEncoder` — Check JPEG XR quality mapping, metadata, color contexts, thumbnails and additional frames.
 - `System.Windows.Media.TextFormatting.TextLine` — Compare line metrics, dependent lengths, collapse, hit testing and continuation behavior with native WPF.

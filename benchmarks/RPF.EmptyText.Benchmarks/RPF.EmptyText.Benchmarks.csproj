@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFrameworks>net10.0;net11.0</TargetFrameworks><IsPackable>false</IsPackable><IsTestingPlatformApplication>false</IsTestingPlatformApplication></PropertyGroup>
+  <ItemGroup><PackageReference Include="BenchmarkDotNet" /><PackageReference Include="System.IO.Packaging" /></ItemGroup>
+  <ItemGroup Condition="'$(RpfBinaryDirectory)' == ''"><ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(RpfBinaryDirectory)' != ''"><Reference Include="PresentationCore"><HintPath>$(RpfBinaryDirectory)/PresentationCore.dll</HintPath></Reference><Reference Include="WindowsBase"><HintPath>$(RpfBinaryDirectory)/WindowsBase.dll</HintPath></Reference></ItemGroup>
+</Project>

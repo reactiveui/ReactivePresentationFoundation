@@ -69,6 +69,35 @@ internal static partial class PopupScenarios
         PlacementMode.MousePoint,
     ];
 
+    /// <summary>Moves capture from a popup to its owner without moving the desktop pointer.</summary>
+    /// <returns>The physical capture and dismissal observations.</returns>
+    internal static List<string> Capture()
+    {
+        var target = new Border { Width = TargetWidth, Height = TargetHeight, Background = Brushes.Gray };
+        var owner = new Window { Width = OwnerExtent, Height = OwnerExtent, Content = target, ShowInTaskbar = false };
+        var child = new Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Gray };
+        var popup = new Popup { PlacementTarget = target, Child = child, StaysOpen = false };
+        try
+        {
+            owner.Show();
+            owner.UpdateLayout();
+            popup.IsOpen = true;
+            Pump(owner);
+            var captured = NativeMethods.GetCapture();
+            var ownerHandle = new WindowInteropHelper(owner).Handle;
+            var hasPopup = popup.IsOpen && captured != 0 && captured != ownerHandle;
+            _ = System.Windows.Input.Mouse.Capture(target);
+            Pump(owner);
+            return [$"popup={hasPopup} closed={!popup.IsOpen} owner={NativeMethods.GetCapture() == ownerHandle}"];
+        }
+        finally
+        {
+            _ = System.Windows.Input.Mouse.Capture(null);
+            popup.IsOpen = false;
+            owner.Close();
+        }
+    }
+
     /// <summary>Runs the scenarios.</summary>
     /// <returns>One line for each observation.</returns>
     internal static List<string> Run()
@@ -185,6 +214,12 @@ internal static partial class PopupScenarios
     /// <summary>The functions of Windows that the scenarios call.</summary>
     private static partial class NativeMethods
     {
+        /// <summary>Reads the native handle with mouse capture on this thread.</summary>
+        /// <returns>The captured window handle.</returns>
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial nint GetCapture();
+
         /// <summary>Moves the cursor.</summary>
         /// <param name="x">The x coordinate.</param>
         /// <param name="y">The y coordinate.</param>

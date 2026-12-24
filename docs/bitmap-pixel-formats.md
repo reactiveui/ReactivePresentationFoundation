@@ -51,9 +51,9 @@ A conversion uses the intermediate of the wider class of its two ends. Sources a
 | Float to integer | colour: clamp to 0..1, sRGB encode `v <= 0.0031308 ? 12.92 v : 1.055 v ^ (1 / 2.4) - 0.055`; NaN becomes 0; round to nearest |
 | Premultiplied | formats are un-premultiplied in their own domain (encoded for `Pbgra32` and `Prgba64`, linear for `Prgba128Float`) and premultiplied again in the destination's domain |
 | Gray source | red, green and blue take the gray value, alpha is opaque |
-| Colour to `Gray16`, `Gray32Float` | linear luminance `0.2126 R + 0.7152 G + 0.0722 B` of linear light; `Gray16` stores its sRGB encoding, `Gray32Float` the linear value. The same weights are behind the measured `Gray8` tables |
+| Colour to `Gray16`, `Gray32Float` | linear luminance `0.2126 R + 0.7152 G + 0.0722 B` of linear light; `Gray16` stores its sRGB encoding using the [measured WIC intervals](imaging-native-contracts.md) for BGRA32 input, `Gray32Float` the linear value. The same weights are behind the measured `Gray8` tables |
 | Alpha to an opaque destination | alpha is dropped, no compositing |
-| Colour to `Bgr555`, `Bgr565` | from straight 8-bit BGRA, each channel `round(v / 255 * max)` where max is 31 (or 63 for green of `Bgr565`) |
+| Colour to `Bgr555`, `Bgr565` | from straight 8-bit BGRA, retain the high five bits of each channel, or six for green in `Bgr565`. Discard alpha |
 | Colour to `Bgr101010` | `round(v * 1023)` of the encoded value |
 | `Cmyk32` to RGB | the naive formula; no colour context is applied by `FormatConvertedBitmap` |
 | RGB to `Cmyk32` | `K = 1 - max(R, G, B)`, `C = 1 - R / max`, `M = 1 - G / max`, `Y = 1 - B / max`, all rounded to nearest; `max = 0` gives `C = M = Y = 0` and `K = 1` |

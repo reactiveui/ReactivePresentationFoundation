@@ -104,44 +104,21 @@ public sealed partial class ColorConvertedBitmap
         }
 
         byte[] pixels = GetStraightPixels(source, width, height);
-        byte[] bgra = ConvertStraight(sourceContext, destinationContext, pixels, width, height);
-        if (format == PixelFormats.Pbgra32)
+        bool premultiply = format == PixelFormats.Pbgra32;
+        if (OperatingSystem.IsWindows() &&
+            RPF.Presentation.Native.InteropNative.Current is RPF.Presentation.Native.SystemInteropNative &&
+            RPF.Presentation.Native.WicColorTransform.TryConvert(sourceContext.ProfileSnapshot, destinationContext.ProfileSnapshot, pixels, width, height, premultiply, out byte[] converted))
+        {
+            return layout.BytesPerPixel == IccPixelLayout.Bgra32.BytesPerPixel ? converted : IccPixelConverter.Repack(converted, layout);
+        }
+
+        byte[] bgra = IccBitmapColorTransform.Convert(sourceContext, destinationContext, pixels, width, height);
+        if (premultiply)
         {
             Premultiply(bgra);
         }
 
         return layout.BytesPerPixel == IccPixelLayout.Bgra32.BytesPerPixel ? bgra : IccPixelConverter.Repack(bgra, layout);
-    }
-
-    /// <summary>Converts straight eight-bit BGRA pixels, with the color management of Windows when it is there, as WPF does, and otherwise with the managed transform.</summary>
-    /// <param name="sourceContext">The source profile.</param>
-    /// <param name="destinationContext">The destination profile.</param>
-    /// <param name="pixels">The tightly packed straight-alpha BGRA pixels.</param>
-    /// <param name="width">The width in pixels.</param>
-    /// <param name="height">The height in pixels.</param>
-    /// <returns>The converted pixels.</returns>
-    private static byte[] ConvertStraight(ColorContext sourceContext, ColorContext destinationContext, byte[] pixels, int width, int height)
-    {
-        byte[] converted = [];
-        return OperatingSystem.IsWindows() && UsesSystemColor(sourceContext, destinationContext, pixels, width, height, out converted)
-            ? converted
-            : IccBitmapColorTransform.Convert(sourceContext, destinationContext, pixels, width, height);
-    }
-
-    /// <summary>Converts straight eight-bit BGRA pixels with the color management of Windows.</summary>
-    /// <param name="sourceContext">The source profile.</param>
-    /// <param name="destinationContext">The destination profile.</param>
-    /// <param name="pixels">The tightly packed straight-alpha BGRA pixels.</param>
-    /// <param name="width">The width in pixels.</param>
-    /// <param name="height">The height in pixels.</param>
-    /// <param name="converted">Receives the converted pixels.</param>
-    /// <returns>Whether Windows converted the pixels.</returns>
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static bool UsesSystemColor(ColorContext sourceContext, ColorContext destinationContext, byte[] pixels, int width, int height, out byte[] converted)
-    {
-        converted = [];
-        return RPF.Presentation.Native.InteropNative.Current is RPF.Presentation.Native.SystemInteropNative &&
-            RPF.Presentation.Native.WicColorTransform.TryConvert(sourceContext.ProfileSnapshot, destinationContext.ProfileSnapshot, pixels, width, height, out converted);
     }
 
     /// <summary>Converts through the managed ICC pipeline, which covers gray and 16-bit samples.</summary>

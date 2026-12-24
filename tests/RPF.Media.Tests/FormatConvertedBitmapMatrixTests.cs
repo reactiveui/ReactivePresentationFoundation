@@ -174,15 +174,15 @@ public sealed class FormatConvertedBitmapMatrixTests
         }
     }
 
-    /// <summary>Rounding to 15, 16 and 30 bit colour follows the documented quantization.</summary>
+    /// <summary>WIC retains high bits for 15 and 16 bit colour and rounds the 30 bit destination.</summary>
     /// <param name="name">The destination format name.</param>
     /// <param name="expected">The expected destination bytes.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("Bgr565", "38 195")]
-    [Arguments("Bgr555", "134 97")]
+    [Arguments("Bgr565", "38 203")]
+    [Arguments("Bgr555", "134 101")]
     [Arguments("Bgr101010", "201 68 38 50")]
-    public async Task PackedDestinationsRoundToNearest(string name, string expected)
+    public async Task PackedDestinationsUseFormatQuantization(string name, string expected)
     {
         BitmapSource source = PixelFormatTestData.One(PixelFormats.Bgra32, PixelFormatTestData.Bytes("50 100 200 255"));
         await Assert.That(PixelFormatTestData.Matches(PixelFormatTestData.ConvertBytes(source, PixelFormatTestData.Format(name)), expected)).IsTrue();
