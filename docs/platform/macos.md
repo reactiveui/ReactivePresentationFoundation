@@ -51,6 +51,7 @@ flowchart TB
        <OutputType>WinExe</OutputType>
        <TargetFramework>net10.0-macos</TargetFramework>
        <UseWPF>true</UseWPF>
+       <ImplicitUsings>enable</ImplicitUsings>
      </PropertyGroup>
    </Project>
    ```

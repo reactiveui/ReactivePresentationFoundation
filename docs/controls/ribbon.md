@@ -18,6 +18,7 @@ The `ReactiveUI.RPF.Sdk` project SDK does not include the ribbon. Add the packag
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
     <RPFPortablePackageReference Include="RPF.Ribbon" Version="VERSION" />

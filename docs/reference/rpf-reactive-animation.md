@@ -35,6 +35,9 @@ fade.ObserveCompleted()
 card.BeginAnimation(UIElement.OpacityProperty, fade);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](../reactive/subscriptions-and-lifetime.md) shows.
+
 | Extension class | Extends | Property observables | Event observables |
 | --- | --- | --- | --- |
 | `TimelineObservables` | `Timeline` | `ObserveAccelerationRatio`, `ObserveAutoReverse`, `ObserveBeginTime`, `ObserveDecelerationRatio`, `ObserveDuration`, `ObserveFillBehavior`, `ObserveName`, `ObserveRepeatBehavior`, `ObserveSpeedRatio`<br>Attached: `ObserveDesiredFrameRate` | `ObserveCompleted`, `ObserveCurrentGlobalSpeedInvalidated`, `ObserveCurrentStateInvalidated`, `ObserveCurrentTimeInvalidated`, `ObserveRemoveRequested` |

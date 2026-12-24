@@ -210,7 +210,7 @@ The handler methods take an element and a delegate.
 | `FocusedElement` | property | `IInputElement` | The element that has keyboard focus, or `null`. |
 | `Modifiers` | property | `ModifierKeys` | Which of Ctrl, Alt, Shift and the system key are down. |
 | `DefaultRestoreFocusMode` | property | `RestoreFocusMode` | Says if focus returns when a window is used again. Default: `Auto`. |
-| `Focus` | method | `IInputElement Focus(IInputElement element)` | Moves focus to an element and returns the focused element. Throws `ArgumentException` for an object that cannot take focus. |
+| `Focus` | method | `IInputElement Focus(IInputElement element)` | Moves focus to an element and returns the focused element. Throws `ArgumentException` for an object that cannot take focus. Throws `InvalidOperationException` when the parents of the element form a loop. |
 | `ClearFocus` | method | `void ClearFocus()` | Removes keyboard focus. |
 | `IsKeyDown`, `IsKeyUp`, `IsKeyToggled`, `GetKeyStates` | method | `bool IsKeyDown(Key key)`, `bool IsKeyUp(Key key)`, `bool IsKeyToggled(Key key)`, `KeyStates GetKeyStates(Key key)` | Reads the state of one key. |
 | `KeyDownEvent`, `AddKeyDownHandler`, `RemoveKeyDownHandler` | field and methods | `RoutedEvent`, `void Add(DependencyObject element, KeyEventHandler handler)` | A key was pressed. Throws `ArgumentException` when the element is not an input element. |
@@ -682,12 +682,12 @@ Report and capture calls throw `InvalidOperationException` off the owning thread
 | `Id` | property | `int` | The number of this finger. |
 | `Captured`, `CaptureMode`, `DirectlyOver` | property | `IInputElement`, `CaptureMode` | The capture target, how capture works, and the element under the finger. |
 | `IsActive` | property | `bool` | `true` while the finger is being tracked. |
-| `Capture` | method | `bool Capture(IInputElement element)`, `bool Capture(IInputElement element, CaptureMode captureMode)` | Sends all input of this finger to one element. Throws `ArgumentException` for an element that is not a `UIElement`, `ContentElement` or `UIElement3D`. |
+| `Capture` | method | `bool Capture(IInputElement element)`, `bool Capture(IInputElement element, CaptureMode captureMode)` | Sends all input of this finger to one element. Throws `ArgumentException` for an element that is not a `UIElement`, `ContentElement` or `UIElement3D`. `Capture` throws `InvalidOperationException` when it ends a manipulation while another finger on that element has no contact point. |
 | `GetTouchPoint`, `GetIntermediateTouchPoints` | method | `TouchPoint GetTouchPoint(IInputElement relativeTo)`, `TouchPointCollection GetIntermediateTouchPoints(IInputElement relativeTo)` | Where the finger is, or was since the last event. |
 | `Synchronize` | method | `void Synchronize()` | Reads the state again. |
 | `Activated`, `Deactivated`, `Updated` | event | `EventHandler` | Tracking started, stopped or the finger changed. |
 | `Activate`, `Deactivate` | method | `void Activate()`, `void Deactivate()` | Protected. A device starts or stops tracking. `Activate` throws `InvalidOperationException` when already active. |
-| `ReportDown`, `ReportMove`, `ReportUp` | method | `bool ReportDown()`, `bool ReportMove()`, `bool ReportUp()` | Protected. A device reports what the finger did. |
+| `ReportDown`, `ReportMove`, `ReportUp` | method | `bool ReportDown()`, `bool ReportMove()`, `bool ReportUp()` | Protected. A device reports what the finger did. `ReportDown` and `ReportUp` throw `InvalidOperationException` when they end a manipulation while another finger on that element has no contact point. |
 | `SetActiveSource` | method | `void SetActiveSource(PresentationSource activeSource)` | Protected. Names the window the finger is on. |
 
 </details>

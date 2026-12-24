@@ -45,6 +45,9 @@ gauge.AddHandler(Gauge.OverloadEvent, new RoutedEventHandler((_, _) => Status.Te
 #endif
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](subscriptions-and-lifetime.md) shows.
+
 ## Watch old and new property values
 
 `ObserveChanges` returns an [observable](observables-in-five-minutes.md). It sends the old and new value of a [dependency property](../fundamentals/dependency-properties.md). Nothing is sent when you subscribe.

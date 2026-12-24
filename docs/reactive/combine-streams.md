@@ -68,6 +68,9 @@ FirstName.ObserveText()
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](subscriptions-and-lifetime.md) shows.
+
 Both text boxes send their current text when you subscribe. So the button starts in the right state.
 
 ![Four time lines. FirstName sends an empty value and then A. LastName sends an empty value and later L. SyncLatest sends false, false, then true. Unique drops the repeated false and sends false, then true.](../images/reactive/sync-latest-two-text-boxes.jpg)

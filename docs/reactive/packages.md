@@ -12,6 +12,7 @@ Most apps need no extra setup. The `ReactiveUI.RPF.Sdk` package adds `RPF.Reacti
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
 ```

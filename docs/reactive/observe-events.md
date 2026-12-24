@@ -22,6 +22,9 @@ checks.Subscribe(_ => status.Text = "On")
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](subscriptions-and-lifetime.md) shows.
+
 `DisposeWith` keeps the subscription in a group so you can stop it later. See [Subscriptions and lifetime](subscriptions-and-lifetime.md).
 
 An event observable sends a value only when the event happens. It does not send anything when you subscribe.

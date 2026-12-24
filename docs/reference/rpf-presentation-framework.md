@@ -284,7 +284,7 @@ A host calls these to tell RPF what happened in its window.
 | `WindowCursorRouter` | static class | Shows the cursor of the element under the pointer. | `UpdateCursor` |
 | `PopupPresentationRuntime` | static class | Places popups and closes them when the user clicks elsewhere. | `TryGetPopupBounds`, `NotifyPointerPressed`, `NotifyPointerMoved`, `NotifyPointerExited`, `NotifyWindowDeactivated` |
 | `WindowStartupPlacement` | static class | Works out where a new window opens. | `TryCalculate` |
-| `WindowChromeHitTester` | static class | Says which part of a custom window a point is on. | `HitTest` |
+| `WindowChromeHitTester` | static class | Says which part of a custom window a point is on. `HitTest` throws `ArgumentException` when the input element at the point is not a `DependencyObject`. | `HitTest` |
 | `WindowChromeRegion` | enum | The part of the window. | Values: `Client`, `Caption`, `ResizeBorder` |
 
 The caption is the title bar area that the user drags to move the window.

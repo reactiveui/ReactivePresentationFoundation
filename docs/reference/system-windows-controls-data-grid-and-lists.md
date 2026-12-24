@@ -563,10 +563,10 @@ The scrolling members work like those of [`StackPanel`](system-windows-controls.
 | `ViewportWidth`, `ViewportHeight` | property | `double`, read-only | The size of the visible area. |
 | `HorizontalOffset`, `VerticalOffset` | property | `double`, read-only | The current scroll position. |
 | `SetHorizontalOffset`, `SetVerticalOffset` | method | `(double offset)` | Scroll to a position. |
-| `LineUp`, `LineDown`, `LineLeft`, `LineRight` | method | `()` | Scroll one small step. |
-| `PageUp`, `PageDown`, `PageLeft`, `PageRight` | method | `()` | Scroll one visible area. |
-| `MouseWheelUp`, `MouseWheelDown`, `MouseWheelLeft`, `MouseWheelRight` | method | `()` | Scroll as far as one mouse wheel notch. |
-| `MakeVisible` | method | `(Visual visual, Rect rectangle)` returns `Rect` | Scrolls until a child is in view. |
+| `LineUp`, `LineDown`, `LineLeft`, `LineRight` | method | `()` | Scroll one small step. Throw `ArgumentOutOfRangeException` when child sizes add up to infinity and the scroll position is no longer a number. |
+| `PageUp`, `PageDown`, `PageLeft`, `PageRight` | method | `()` | Scroll one visible area. Throw `ArgumentOutOfRangeException` when child sizes add up to infinity and the scroll position is no longer a number. |
+| `MouseWheelUp`, `MouseWheelDown`, `MouseWheelLeft`, `MouseWheelRight` | method | `()` | Scroll as far as one mouse wheel notch. Throw `ArgumentOutOfRangeException` when child sizes add up to infinity and the scroll position is no longer a number. |
+| `MakeVisible` | method | `(Visual visual, Rect rectangle)` returns `Rect` | Scrolls until a child is in view. Throws `ArgumentOutOfRangeException` when child sizes add up to infinity and the scroll position is no longer a number. |
 | `IsVirtualizingProperty`, `VirtualizationModeProperty` | field | `DependencyProperty` | Identifiers of the two settings shared with `VirtualizingPanel`. |
 | `AddCleanUpVirtualizedItemHandler`, `RemoveCleanUpVirtualizedItemHandler` | method | `(DependencyObject element, CleanUpVirtualizedItemEventHandler handler)` | Add or remove a handler for container cleanup. A `null` argument throws `ArgumentNullException`. |
 | `CleanUpVirtualizedItemEvent` | field | `RoutedEvent` | Identifier of the cleanup event. |

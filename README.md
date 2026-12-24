@@ -168,9 +168,13 @@ You need the .NET 11 SDK and the .NET 10 runtime. The XAML compiler runs on .NET
        <OutputType>WinExe</OutputType>
        <TargetFramework>net11.0</TargetFramework>
        <UseWPF>true</UseWPF>
+       <ImplicitUsings>enable</ImplicitUsings>
      </PropertyGroup>
    </Project>
    ```
+
+   > [!IMPORTANT]
+   > **Limit: a portable app needs `ImplicitUsings`.** The startup code that the SDK adds does not build without it.
 
 3. Add your XAML and C#, then run the application:
 

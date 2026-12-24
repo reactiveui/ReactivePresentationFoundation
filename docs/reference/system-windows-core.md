@@ -80,7 +80,7 @@ Most controls inherit from `UIElement`.
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
 | `Focusable` | property | `bool` | Says if the element can receive focus. Default: `false`. |
-| `Focus` | method | `bool Focus()` | Moves keyboard focus to the element and returns `true` when it worked. |
+| `Focus` | method | `bool Focus()` | Moves keyboard focus to the element and returns `true` when it worked. On `UIElement3D`, it throws `InvalidOperationException` when the parents of the element form a loop. |
 | `MoveFocus` | method | `bool MoveFocus(TraversalRequest request)` | Moves focus to a neighbor. Limit: on its own this class returns `false`; `FrameworkElement` does the work. Throws `ArgumentNullException` when `request` is `null`. |
 | `PredictFocus` | method | `DependencyObject? PredictFocus(FocusNavigationDirection direction)` | Says which element focus would move to. Limit: on its own this class returns `null`; `FrameworkElement` does the work. |
 | `IsFocused` | property | `bool` | `true` when the element has focus inside its focus scope. |
@@ -213,7 +213,7 @@ The three element classes share most input members. Each input event has a match
 | Commands | `CommandBindings`, `InputBindings` |
 | Find things | `InputHitTest`, `TranslatePoint`, `Uid` |
 
-`OnAccessKey` runs when the element's access key is pressed. On `UIElement3D`, `OnAccessKey` takes focus and throws `InvalidOperationException` if the focus scope search finds a loop in the element tree. `AddToEventRoute` and `GetUIParentCore` let advanced classes shape the path of a routed event.
+`OnAccessKey` runs when the element's access key is pressed. On `UIElement3D`, `OnAccessKey` takes focus and throws `InvalidOperationException` if the focus scope search finds a loop in the element tree. It throws `ArgumentException` when the element is a focus scope that remembers your own `IInputElement` class. `AddToEventRoute` and `GetUIParentCore` let advanced classes shape the path of a routed event.
 
 > [!NOTE]
 > **Use `Effect` instead.** `BitmapEffect` and `BitmapEffectInput` are old WPF members that no longer do anything.

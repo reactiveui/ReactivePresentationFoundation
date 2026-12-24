@@ -14,6 +14,7 @@ You do not need a separate Linux project. This one works as it is, once you repl
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
 ```

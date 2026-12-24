@@ -67,6 +67,9 @@ Signal.FromAsync(token => Task.Run(() => CountPrimes(2_000_000, token), token))
     .DisposeWith(_subscriptions);
 ```
 
+> [!IMPORTANT]
+> **Limit: `DisposeWith` throws on the `Portable` backend.** Use `Add` there instead, as [Subscriptions and lifetime](subscriptions-and-lifetime.md) shows.
+
 ```csharp
 private static int CountPrimes(int limit, CancellationToken token)
 {

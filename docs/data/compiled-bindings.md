@@ -50,6 +50,7 @@ Set the backend in your project file.
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
     <RPFBackend>Portable</RPFBackend>
   </PropertyGroup>
 </Project>

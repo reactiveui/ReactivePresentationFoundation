@@ -30,7 +30,7 @@ flowchart TB
     classDef neutral fill:#F1F3F8,stroke:#A7AEBB,color:#1B1F27
 ```
 
-## Start with these three
+## Start with these four
 
 Most apps set only these.
 
@@ -40,6 +40,7 @@ Most apps set only these.
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
 ```
@@ -49,8 +50,12 @@ Most apps set only these.
 | `OutputType` | `WinExe` or `Exe` makes an app. `Library` makes a control library. |
 | `TargetFramework` | Picks the .NET version. A `-windows` ending also affects the backend. |
 | `UseWPF` | Set it to `true` to build XAML and add the UI packages. |
+| `ImplicitUsings` | Set it to `enable` in every portable app. It adds the common `using` lines. |
 
 Replace `VERSION` with your `ReactiveUI.RPF.Sdk` package version.
+
+> [!IMPORTANT]
+> **Limit: a portable app needs `ImplicitUsings`.** The startup code that the SDK adds does not build without it.
 
 ## Choose a backend and features
 
