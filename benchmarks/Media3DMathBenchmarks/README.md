@@ -15,5 +15,3 @@ It checks the math first, then prints one row for each repeat of each workload.
 ## What to look for
 
 A regression is more time per iteration or any allocated bytes, because these math operations must not allocate.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

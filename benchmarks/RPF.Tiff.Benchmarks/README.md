@@ -15,5 +15,3 @@ For a profiler loop, pass `--trace <image> <count>` or `--trace-metadata <side> 
 ## What to look for
 
 A regression is more time or bytes per image for the same input and compression.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -15,5 +15,3 @@ The folder receives `measurement.json` and PNG images of the menus.
 ## What to look for
 
 A regression is more bytes or ticks for the same workload. A cached layout should allocate nothing.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

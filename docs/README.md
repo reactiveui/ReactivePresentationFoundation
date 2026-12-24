@@ -80,7 +80,7 @@ Each area has its own folder. The first pages in each folder teach the basics. L
 | [Platform](platform/README.md) | Windows, Linux and macOS, accessibility, the clipboard, native libraries, Native AOT and the architecture |
 | [API reference](reference/README.md) | Every public type, grouped by namespace, with what it is for and its main members |
 | [Comparisons](comparisons/README.md) | RPF beside WPF, Avalonia, Uno Platform, .NET MAUI and WinUI, and beside ReactiveUI |
-| [Contribute](contribute/README.md) | Build RPF from source, run its tests and release it |
+| [Missing WPF API](missing-api-by-assembly.md) | The WPF types and members RPF does not have yet |
 
 [Performance](performance.md) compares the speed of RPF with WPF. The [glossary](glossary.md) defines each term in one line.
 

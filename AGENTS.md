@@ -6,7 +6,7 @@ Reach full WPF 11.0.0 public API parity in RPF, working on Windows, Linux and ma
 
 ## Work tracking
 
-- [docs/contribute/missing-api-by-assembly.md](docs/contribute/missing-api-by-assembly.md) is the single list of work. It lists the WPF types RPF does not have, with their missing member counts.
+- [docs/missing-api-by-assembly.md](docs/missing-api-by-assembly.md) is the single list of work. It lists the WPF types RPF does not have, with their missing member counts.
 - Pick the next entry from that list and implement it. Do not claim, lock, reserve, or hand off tasks. No coordination files, tokens, leases, or queues are used.
 - When a type is complete (implemented, matches WPF, tests pass), remove its entry and recompute the table totals in the same commit.
 - The "Work status of the remaining entries" section of that file splits the entries into open code work, needs a Windows or macOS host, awaiting verification only, and owner decision. When an entry's state changes, move its name to the matching list and recompute that table in the same commit. The open code work column is the progress figure.
@@ -112,7 +112,7 @@ Apply the implementation rules below to production code; tests may favor readabi
 - The repository keeps no evidence. Do not add test counts, pass or fail records, dates of runs, benchmark results or validation records to any Markdown file. Report them in the pull request.
 - The one exception is `docs/performance.md`, the published comparison of RPF with WPF and other frameworks. It states each figure with its workload, platform and limits. The short table in the main README repeats figures from that page only.
 - `docs/` has one page per feature and per control, grouped by area. Each folder's landing page is `README.md`. When you add or change a feature, update its page in the same commit.
-- Write for a newcomer first and put advanced material further down the page. Assume the reader uses the packaged `ReactiveUI.RPF.Sdk`; build-from-source steps belong in `docs/contribute/`.
+- Write for a newcomer first and put advanced material further down the page. Assume the reader uses the packaged `ReactiveUI.RPF.Sdk`. The repository keeps no contributor pages; [reactiveui.net/contribute](https://www.reactiveui.net/contribute/) covers building, testing and pull requests.
 - State a limit as a plain fact on the feature's page. Use plain US English and short sentences.
 - Explain a core concept once. `docs/core-concepts.md` defines the terms every RPF and WPF application uses, such as XAML, dependency property, data binding, observable and backend. Do not define them again on other pages. Define a term that belongs to one area on that area's main page and link to it from the others. Define a term that belongs to one page on that page.
 - Give every teaching page the same frame: the title, a breadcrumb line, an "In one line" sentence, the smallest working example, tasks, then advanced material and "See also".

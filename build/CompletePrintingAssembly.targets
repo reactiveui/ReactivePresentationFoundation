@@ -9,9 +9,10 @@
   <Target Name="RPFPackCompleteAssembly">
     <Error Condition="'$(RPFCompleteAssemblyProject)' == '' or !Exists('$(RPFCompleteAssemblyProject)')" Text="RPFCompleteAssemblyProject must name the project that builds the complete $(AssemblyName) assembly." />
     <!-- The complete project is invoked by this target rather than a project reference, so the outer restore does not visit it. -->
-    <MSBuild Projects="$(RPFCompleteAssemblyProject)" Targets="Restore" RemoveProperties="TargetFramework;BuildProjectReferences" />
-    <!-- Pack evaluates this target with BuildProjectReferences=false; the complete project must still build its references. -->
-    <MSBuild Projects="$(RPFCompleteAssemblyProject)" Targets="Build" Properties="TargetFramework=$(TargetFramework)" RemoveProperties="BuildProjectReferences">
+    <MSBuild Projects="$(RPFCompleteAssemblyProject)" Targets="Restore" RemoveProperties="TargetFramework;BuildProjectReferences;NoBuild" />
+    <!-- Pack evaluates this target with BuildProjectReferences=false; the complete project must still build its references.
+         "dotnet pack -no-build" sets NoBuild, which would stop the complete project from returning its assembly. -->
+    <MSBuild Projects="$(RPFCompleteAssemblyProject)" Targets="Build" Properties="TargetFramework=$(TargetFramework)" RemoveProperties="BuildProjectReferences;NoBuild">
       <Output TaskParameter="TargetOutputs" ItemName="_RPFCompleteAssembly" />
     </MSBuild>
     <ItemGroup>

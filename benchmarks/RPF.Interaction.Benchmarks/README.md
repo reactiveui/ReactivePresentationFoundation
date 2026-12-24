@@ -16,5 +16,3 @@ dotnet run --project benchmarks/RPF.Interaction.Benchmarks -c Release -f net10.0
 ## What to look for
 
 A regression is more time or bytes per operation for the same control and workload.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

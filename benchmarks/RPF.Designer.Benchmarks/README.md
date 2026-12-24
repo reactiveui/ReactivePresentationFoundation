@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`.
 ## What to look for
 
 A regression is more time per preview request, because an editor waits for it.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

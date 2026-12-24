@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. For a profiler loop, pass `--trace 
 ## What to look for
 
 A regression is more time per write, or new allocated bytes. A plain write of a boxed value should allocate nothing.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

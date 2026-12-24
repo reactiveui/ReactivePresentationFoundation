@@ -14,5 +14,3 @@ dotnet benchmarks/RPF.CharacterCasing.Benchmarks/bin/Release/net10.0/CharacterCa
 ## What to look for
 
 A regression is more time or bytes per edit in the same casing mode. Do not compare one mode with another.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

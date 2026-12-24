@@ -12,7 +12,7 @@
 
 **Build once. Run everywhere. Reactively. The WPF API on Windows, Linux and macOS.**
 
-[![Build](https://img.shields.io/github/actions/workflow/status/reactiveui/ReactivePresentationFoundation/portable-sdk.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/reactiveui/ReactivePresentationFoundation/actions/workflows/portable-sdk.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/reactiveui/ReactivePresentationFoundation/ci-build.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/reactiveui/ReactivePresentationFoundation/actions/workflows/ci-build.yml)
 [![License](https://img.shields.io/github/license/reactiveui/ReactivePresentationFoundation?color=blue)](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/LICENSE)
 [![Discussions](https://img.shields.io/badge/discussions-ask%20a%20question-8A2BE2?logo=github&logoColor=white)](https://github.com/reactiveui/ReactivePresentationFoundation/discussions)
 
@@ -293,7 +293,7 @@ Reactive Presentation Foundation is part of [ReactiveUI](https://github.com/reac
 - **Questions:** ask in [GitHub Discussions](https://github.com/reactiveui/ReactivePresentationFoundation/discussions).
 - **Bugs and feature requests:** open a [GitHub issue](https://github.com/reactiveui/ReactivePresentationFoundation/issues/new/choose).
 - **Larger changes:** open an issue or discussion first, so we can agree on the approach before you start.
-- **Contributor guide:** read the [contributor pages](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/contribute/README.md) to build RPF from source and run its tests, and [reactiveui.net/contribute](https://www.reactiveui.net/contribute/) for [pull requests](https://www.reactiveui.net/contribute/pull-requests/).
+- **Contributor guide:** read [reactiveui.net/contribute](https://www.reactiveui.net/contribute/) for [building and testing](https://www.reactiveui.net/contribute/building-and-testing/) and [pull requests](https://www.reactiveui.net/contribute/pull-requests/).
 
 ### Coding standards
 

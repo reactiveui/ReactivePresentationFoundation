@@ -10,8 +10,20 @@
     <Compile Remove="Sdk/**/*.cs" />
     <None Remove="Sdk/Sdk.props;Sdk/Sdk.targets;Sdk/DesktopNativeAssets.targets;Sdk/WpfBootstrap.cs;Sdk/rpf-icon.ico" />
     <None Include="Sdk/Sdk.targets;Sdk/DesktopNativeAssets.targets;Sdk/WpfBootstrap.cs;Sdk/rpf-icon.ico" Pack="true" PackagePath="Sdk/%(Filename)%(Extension)" />
-    <None Include="../../artifacts/compiler/**/*" Pack="true" PackagePath="tools/net10.0/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <PropertyGroup>
+    <RPFPublishedCompiler>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../artifacts/compiler'))</RPFPublishedCompiler>
+  </PropertyGroup>
+  <!-- The package runs the XAML compiler from tools/net10.0. A pack of the solution publishes it here when no earlier step did.
+       NoBuild is removed because "dotnet pack -no-build" would stop the publish from finding the compiler's build output. -->
+  <Target Name="RPFPackXamlCompiler" BeforeTargets="_GetPackageFiles">
+    <MSBuild Projects="../RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" Targets="Publish" Properties="Configuration=$(Configuration);PublishDir=$(RPFPublishedCompiler)"
+             RemoveProperties="NoBuild;TargetFramework;PackageOutputPath" Condition="!Exists('$(RPFPublishedCompiler)RPF.Xaml.Compiler.runtimeconfig.json')" />
+    <ItemGroup>
+      <_RPFCompilerFile Include="$(RPFPublishedCompiler)**/*" />
+      <None Include="@(_RPFCompilerFile)" Pack="true" PackagePath="tools/net10.0/%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
   <Target Name="BakeSdkVersion" BeforeTargets="_GetPackageFiles" DependsOnTargets="MinVer">
     <PropertyGroup>
       <RPFGeneratedSdkProps>$(IntermediateOutputPath)Sdk.props</RPFGeneratedSdkProps>
@@ -23,8 +35,5 @@
     <ItemGroup>
       <None Include="$(RPFGeneratedSdkProps)" Pack="true" PackagePath="Sdk/Sdk.props" />
     </ItemGroup>
-  </Target>
-  <Target Name="RequireCompiler" BeforeTargets="Pack">
-    <Error Condition="!Exists('../../artifacts/compiler/RPF.Xaml.Compiler.runtimeconfig.json')" Text="Publish the first-party XAML compiler before packing the SDK." />
   </Target>
 </Project>

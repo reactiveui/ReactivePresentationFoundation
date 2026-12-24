@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. The decode and display benchmarks n
 ## What to look for
 
 A regression is more time or bytes per image, or a `FrameCreate` or `Clone` cost that grows with image size.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

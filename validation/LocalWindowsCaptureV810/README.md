@@ -15,7 +15,7 @@ The runner stops early on a system that is not Windows x64.
 
 **It cannot complete today.** `Program.cs` needs `validation/BitmapWindowsCaptureV558` and
 `validation/BitmapSizeOptionsParityV552`, and neither folder is in the repository.
-The workflow `.github/workflows/bitmap-windows-capture.yml` uses `tools/BitmapWindowsCaptureV558/Capture.cs` instead.
+`tools/BitmapWindowsCaptureV558/Capture.cs` captures the same data on a Windows machine.
 
 A failure means a prerequisite is missing or the capture did not finish.
 

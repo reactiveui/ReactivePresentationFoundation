@@ -15,5 +15,3 @@ The output file must not exist yet. Set `-p:RpfSourceRoot=/absolute/path/to/rpf`
 ## What to look for
 
 A regression is more elapsed time for the same step, or more allocated bytes in the repeated reads. Run several fresh processes, because one run is noisy.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. For a profiler loop, pass `--trace 
 ## What to look for
 
 Layout, render and frame of an unchanged scene must allocate nothing. Any new bytes or more time per frame is a regression.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

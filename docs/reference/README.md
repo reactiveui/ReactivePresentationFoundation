@@ -89,4 +89,4 @@ These types are not part of WPF. Most exist only on the `Portable` backend.
 | The small packages: accessibility bridges, the browser, media, rendering, Wayland and D-Bus | [Other packages](other-packages.md) |
 
 > [!IMPORTANT]
-> **Limit: a row does not promise full WPF behavior.** RPF is a development preview. Each reference page and teaching page states the limits its types have today. [Missing API by assembly](../contribute/missing-api-by-assembly.md) lists the WPF members RPF does not have yet.
+> **Limit: a row does not promise full WPF behavior.** RPF is a development preview. Each reference page and teaching page states the limits its types have today. [Missing API by assembly](../missing-api-by-assembly.md) lists the WPF members RPF does not have yet.

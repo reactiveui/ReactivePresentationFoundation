@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. Pass `--trace` instead of the filte
 ## What to look for
 
 A regression is more time per lookup, or any allocated bytes in a repeated lookup.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

@@ -15,5 +15,3 @@ The project targets `net10.0` and `net11.0`. It creates test repositories in the
 ## What to look for
 
 A regression is more time per preview for the same number of files.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

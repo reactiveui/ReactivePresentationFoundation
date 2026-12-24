@@ -6,4 +6,8 @@
     <!-- The compiler host and genuine precompiled WPF fixtures require .NET 10. -->
     <TargetFrameworks Condition="'$(MSBuildProjectName)' == 'RPF.Sdk.Tests' or '$(MSBuildProjectName)' == 'RPF.Baml.Tests' or '$(MSBuildProjectName)' == 'RPF.Wpf.Compatibility.Tests'">net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
+  <!-- Microsoft Testing Platform reads the coverage settings from a file named after the test assembly. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../testconfig.json" Link="$(AssemblyName).testconfig.json" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
 </Project>

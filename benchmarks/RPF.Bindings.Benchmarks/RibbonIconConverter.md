@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`.
 ## What to look for
 
 The time is mostly the cost of throwing. A regression is more time or memory per failed call.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

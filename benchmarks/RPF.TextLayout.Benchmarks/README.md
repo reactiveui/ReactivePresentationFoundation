@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. Choose a class with `--filter`, bec
 ## What to look for
 
 A regression is more time or bytes for the same document size, or a cost that grows faster than the document.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

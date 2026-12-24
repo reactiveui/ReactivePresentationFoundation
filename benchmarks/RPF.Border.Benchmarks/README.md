@@ -13,5 +13,3 @@ The project targets `net10.0` and `net11.0`. For a profiler loop, pass `--trace`
 ## What to look for
 
 A regression is more time or allocated bytes per redraw, or a snapping cost that grows faster than the number of children.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

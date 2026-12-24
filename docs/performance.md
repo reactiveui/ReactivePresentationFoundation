@@ -150,7 +150,7 @@ Blue bars are WPF. Violet bars are RPF.
 
 ## Measure your own application
 
-Your own application is the test that matters. [Measure performance](contribute/measure-performance.md) explains how to run a benchmark, compare two results and find where memory is allocated.
+Your own application is the test that matters.
 
 The RPF repository has benchmark projects under `benchmarks/`. These are useful starting points:
 

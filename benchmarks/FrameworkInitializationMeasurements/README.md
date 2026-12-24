@@ -13,5 +13,3 @@ dotnet run --project benchmarks/FrameworkInitializationMeasurements -c Release -
 ## What to look for
 
 A regression is more bytes or ticks for the same step, or repeated cached measurements that start to call `MeasureOverride` again.
-
-See [measure performance](../../docs/contribute/measure-performance.md).

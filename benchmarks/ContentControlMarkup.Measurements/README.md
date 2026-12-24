@@ -15,5 +15,3 @@ Case names are listed in `Source.cs`. To compare two runtimes, build once and ru
 ## What to look for
 
 A regression is more bytes per operation, especially in a warmed set, clear or read that should allocate nothing.
-
-See [measure performance](../../docs/contribute/measure-performance.md).
