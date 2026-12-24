@@ -85,6 +85,72 @@ public sealed partial class TextFormatterTests
         await Assert.That(ideographs.MaxWidth).IsEqualTo(ideograph * Ideographs.Length).Within(LineTolerance);
     }
 
+    /// <summary>Measures tab fields and formatting controls with the same generated font as the WPF 11 comparison.</summary>
+    /// <param name="text">The text of the first hard line.</param>
+    /// <param name="wrapping">The wrap policy of the paragraph.</param>
+    /// <param name="minimum">The native minimum before indentation.</param>
+    /// <param name="maximum">The native maximum before indentation.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("A\tBB", TextWrapping.Wrap, 46, 52)]
+    [Arguments("AA\tB", TextWrapping.NoWrap, 34, 46)]
+    [Arguments("\tBB", TextWrapping.WrapWithOverflow, 52, 52)]
+    [Arguments("A\t\tBB", TextWrapping.Wrap, 52, 92)]
+    [Arguments("A\t  ", TextWrapping.Wrap, 34, 40)]
+    [Arguments("A\t BB", TextWrapping.Wrap, 34, 55)]
+    [Arguments("AAAAA\tB", TextWrapping.Wrap, 30, 46)]
+    [Arguments("A A\tB", TextWrapping.Wrap, 31, 46)]
+    [Arguments("  A", TextWrapping.Wrap, 6, 12)]
+    [Arguments("A\u00AD", TextWrapping.Wrap, 6, 6)]
+    [Arguments("A\u00ADBB", TextWrapping.Wrap, 12, 18)]
+    [Arguments("A\uFEFFB", TextWrapping.Wrap, 12, 12)]
+    [Arguments("A\u2060B", TextWrapping.Wrap, 12, 12)]
+    [Arguments("A\u200BB", TextWrapping.Wrap, 6, 12)]
+    [Arguments("A\u200BB", TextWrapping.NoWrap, 12, 12)]
+    [Arguments("A B", TextWrapping.NoWrap, 6, 15)]
+    public async Task MinMaxMeasuresNativeBreakUnits(string text, TextWrapping wrapping, int minimum, int maximum)
+    {
+        const double indent = 7;
+        using var formatter = TextFormatter.Create();
+        var source = new ScriptSource().Add(text, new LineRun()).End();
+        var paragraph = new LineParagraph { Wrapping = wrapping, FirstIndent = indent };
+        var actual = formatter.FormatMinMaxParagraphWidth(source, 0, paragraph);
+        await Assert.That(actual.MinWidth).IsEqualTo(minimum + indent).Within(LineTolerance);
+        await Assert.That(actual.MaxWidth).IsEqualTo(maximum + indent).Within(LineTolerance);
+    }
+
+    /// <summary>Only the minimum charges one visible hyphen for a discretionary break.</summary>
+    /// <param name="text">The input with discretionary breaks.</param>
+    /// <param name="plain">The corresponding unbroken text.</param>
+    /// <param name="wrapping">The paragraph wrapping mode.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("A\u00AD\u00ADB", "AB", TextWrapping.Wrap)]
+    [Arguments("A\u00ADB\u00ADC", "ABC", TextWrapping.NoWrap)]
+    public async Task MinMaxChargesOneHyphenOnlyAtABreak(string text, string plain, TextWrapping wrapping)
+    {
+        using var formatter = TextFormatter.Create();
+        var paragraph = new LineParagraph { Wrapping = wrapping };
+
+        // The fixture disables system fallback. Measure its actual hyphen advance independently.
+        var hyphen = formatter.FormatMinMaxParagraphWidth(new ScriptSource().Add("-", new LineRun()).End(), 0, paragraph);
+        var widths = formatter.FormatMinMaxParagraphWidth(new ScriptSource().Add(text, new LineRun()).End(), 0, paragraph);
+        await Assert.That(widths.MinWidth).IsEqualTo(LineAdvance("A") + hyphen.MaxWidth).Within(LineTolerance);
+        await Assert.That(widths.MaxWidth).IsEqualTo(LineAdvance(plain)).Within(LineTolerance);
+    }
+
+    /// <summary>NoWrap keeps punctuation inside a word while allowing breaks at spaces.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MinMaxNoWrapKeepsHyphenatedWordsTogether()
+    {
+        using var formatter = TextFormatter.Create();
+        var source = new ScriptSource().Add("AAAA-", new LineRun()).Add("BB", new LineRun()).End();
+        var paragraph = new LineParagraph { Wrapping = TextWrapping.NoWrap };
+        var widths = formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, new());
+        await Assert.That(widths.MinWidth).IsEqualTo(widths.MaxWidth);
+    }
+
     /// <summary>An embedded object is measured without a width limit and may break around it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

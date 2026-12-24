@@ -13,9 +13,9 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
-        if (args is ["--minmax-profile"])
+        if (IsProfile(args))
         {
-            GC.KeepAlive(MinMaxHardLineBenchmarks.Profile());
+            RunProfile(args[0]);
             return;
         }
 
@@ -38,6 +38,19 @@ internal static class Program
         }
 
         _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    }
+
+    /// <summary>Checks whether the argument selects a trace workload.</summary>
+    /// <param name="args">The command arguments.</param>
+    /// <returns>Whether a profiling workload was requested.</returns>
+    private static bool IsProfile(string[] args) => args is ["--minmax-profile" or "--formatter-paragraph-profile"];
+
+    /// <summary>Runs the selected trace workload.</summary>
+    /// <param name="kind">The profile argument.</param>
+    private static void RunProfile(string kind)
+    {
+        var result = kind == "--minmax-profile" ? MinMaxHardLineBenchmarks.Profile() : FormatterParagraphBenchmarks.Profile();
+        GC.KeepAlive(result);
     }
 
     /// <summary>Records process memory while a freshly presented window remains open.</summary>

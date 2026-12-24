@@ -85,28 +85,33 @@ internal sealed class ShapedRunData
         return total;
     }
 
-    /// <summary>Makes a copy in which one cluster is wider.</summary>
-    /// <param name="cluster">The cluster index.</param>
-    /// <param name="extra">The additional advance in ideal units.</param>
-    /// <returns>The widened copy.</returns>
-    internal ShapedRunData Widen(int cluster, int extra)
+    /// <summary>Widens selected clusters with at most one copy of the run storage.</summary>
+    /// <param name="text">The text of this run.</param>
+    /// <param name="limit">The exclusive cluster limit.</param>
+    /// <param name="distribution">The remaining expansion shared across runs.</param>
+    /// <param name="added">The resulting increase in this run's width.</param>
+    /// <returns>The widened copy, or the original run when unchanged.</returns>
+    internal ShapedRunData Widen(string text, int limit, ref LineJustification distribution, out int added)
     {
-        var widths = (int[])_clusterWidths.Clone();
-        widths[cluster] += extra;
-        GlyphData? widened = null;
-        if (Glyphs is not null && GlyphAdvances is not null && GlyphClusters is not null)
+        int[]? widths = null;
+        added = 0;
+        for (var cluster = 0; cluster < limit && distribution.Remaining > 0; cluster++)
         {
-            var advances = (double[])GlyphAdvances.Clone();
-            var glyph = Array.LastIndexOf(GlyphClusters, cluster);
-            if (glyph >= 0)
+            if (!distribution.Emergency && !LineBreakClasses.IsSpaceAt(text, _clusterStarts[cluster]))
             {
-                advances[glyph] += extra / LineUnits.IdealPerDip;
+                continue;
             }
 
-            widened = new(Glyphs, advances, GlyphClusters);
+            var delta = distribution.Take();
+            if (delta > 0)
+            {
+                widths ??= (int[])_clusterWidths.Clone();
+                widths[cluster] += delta;
+                added += delta;
+            }
         }
 
-        return new(Face, Length, IsRightToLeft, _clusterStarts, widths, widened);
+        return widths is null ? this : new(Face, Length, IsRightToLeft, _clusterStarts, widths, WidenGlyphs(widths));
     }
 
     /// <summary>Cuts a range of whole clusters from the run.</summary>
@@ -167,5 +172,29 @@ internal sealed class ShapedRunData
         }
 
         return new(Glyphs.AsSpan(firstGlyph, clusters.Length).ToArray(), GlyphAdvances.AsSpan(firstGlyph, clusters.Length).ToArray(), clusters);
+    }
+
+    /// <summary>Applies each cluster adjustment to the last glyph in that cluster.</summary>
+    /// <param name="widths">The adjusted cluster advances.</param>
+    /// <returns>The adjusted glyph data, or null for runs without glyphs.</returns>
+    private GlyphData? WidenGlyphs(int[] widths)
+    {
+        GlyphData? widened = null;
+        if (Glyphs is not null && GlyphAdvances is not null && GlyphClusters is not null)
+        {
+            var advances = (double[])GlyphAdvances.Clone();
+            for (var glyph = 0; glyph < GlyphClusters.Length; glyph++)
+            {
+                var cluster = GlyphClusters[glyph];
+                if (glyph + 1 == GlyphClusters.Length || GlyphClusters[glyph + 1] != cluster)
+                {
+                    advances[glyph] += (widths[cluster] - _clusterWidths[cluster]) / LineUnits.IdealPerDip;
+                }
+            }
+
+            widened = new(Glyphs, advances, GlyphClusters);
+        }
+
+        return widened;
     }
 }

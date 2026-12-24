@@ -45,7 +45,13 @@ internal sealed partial class PortableTextLine
         }
 
         var entry = map.Entries[index];
-        return _layout.Units.ToReal(characterHit.TrailingLength != 0 ? entry.TrailingEdge : entry.LeadingEdge);
+        if (!entry.IsNavigable && _layout.Segments[entry.Segment].Kind == LineSegmentKind.EndOfLine)
+        {
+            return _layout.Units.ToReal(map.End);
+        }
+
+        var trailing = characterHit.TrailingLength != 0 || (characterHit.FirstCharacterIndex > entry.Index && IsContinuation(entry, characterHit.FirstCharacterIndex));
+        return _layout.Units.ToReal(trailing ? entry.TrailingEdge : entry.LeadingEdge);
     }
 
     /// <inheritdoc/>
@@ -152,6 +158,23 @@ internal sealed partial class PortableTextLine
     /// <returns>The hit.</returns>
     private static CharacterHit EdgeHit(CaretEntry entry, bool nearEdge) =>
         nearEdge != entry.Reversed ? new(entry.Index, 0) : new(entry.Index, entry.Length);
+
+    /// <summary>Identifies positions inside a shaped cluster that follow the base character's advance.</summary>
+    /// <param name="entry">The cluster containing the hit.</param>
+    /// <param name="index">The source position inside the cluster.</param>
+    /// <returns>Whether the position uses the cluster's trailing edge.</returns>
+    private bool IsContinuation(in CaretEntry entry, int index)
+    {
+        if (entry.Segment < 0 || _layout.Segments[entry.Segment] is not { Kind: LineSegmentKind.Text } segment)
+        {
+            return false;
+        }
+
+        var offset = index - segment.Index;
+        var character = segment.Text[offset];
+        return char.IsLowSurrogate(character) || character == '\u200C' ||
+            char.GetUnicodeCategory(segment.Text, offset) is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.EnclosingMark;
+    }
 
     /// <summary>Checks that a caret hit belongs to the line, preserving WPF's parameter names.</summary>
     /// <param name="characterHit">The caret position.</param>

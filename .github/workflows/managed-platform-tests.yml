@@ -416,7 +416,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release
           --results-directory artifacts/test-results/media-contracts --
-          --treenode-filter "/*/*/(PathGeometryArcBoundsContractTests|Fonts*|CompositeFontLocationTests|SystemFontCollectionTests|SystemFontLookupTests|SystemFontVariableInstanceTests|FontFamilyIdentityTests|GlyphRunGeometryTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|FaceAdvanceCacheTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
+          --treenode-filter "/*/*/(PathGeometryArcBoundsContractTests|LineBreakDictionaryTests|Fonts*|CompositeFontLocationTests|SystemFontCollectionTests|SystemFontLookupTests|SystemFontVariableInstanceTests|FontFamilyIdentityTests|GlyphRunGeometryTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|FaceAdvanceCacheTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
           --report-trx
       - name: Bitmap mapping and metadata contracts
         env:

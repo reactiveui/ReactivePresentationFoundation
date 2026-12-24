@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **12 types with open code work** · **30 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 56 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 55 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -38,11 +38,11 @@ Each core type appears in one category. The open item count measures separate co
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
 | PresentationFramework | 6 | 4 | 15 | 0 | 0 | 25 |
-| PresentationCore | 6 | 1 | 16 | 0 | 0 | 23 |
+| PresentationCore | 6 | 1 | 15 | 0 | 0 | 22 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 1 | 0 | 0 | 1 |
-| **Total** | **12** | **5** | **32** | **7** | **0** | **56** |
+| **Total** | **12** | **5** | **31** | **7** | **0** | **55** |
 
 The 12 types below account for **30 open code items**. Parentheses give the item count for each type.
 
@@ -64,7 +64,7 @@ The 12 types below account for **30 open code items**. Parentheses give the item
 - `System.Windows.Media.GlyphRun` (2) — Match WPF curve normalization and the outlines for sideways oblique and simulated bold glyphs.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Correct [JPEG XR CMYK display conversion](cmyk-display-investigation.md).
-- `System.Windows.Media.TextFormatting.TextFormatter` (2) — Match minimum paragraph width and emergency letter expansion during total-fit justification.
+- `System.Windows.Media.TextFormatting.TextLine` (2) — Match ordinary line widths and caret distances for soft hyphens, word joiners and zero-width joiners. Correct the 1/300 DIP shift within reversed Hebrew runs. Verify [hit testing](text-formatter-minmax-hard-line.md), metrics, dependent lengths, collapse and continuation against WPF.
 
 ### Needs a Windows or macOS host (5 entries)
 
@@ -93,7 +93,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (32 entries)
+### Awaiting Windows/macOS verification only (31 entries)
 
 #### PresentationFramework.dll
 
@@ -129,7 +129,6 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` — Verify macOS profile conversion against the [Windows color reference](imaging-native-contracts.md).
 - `System.Windows.Media.Imaging.LateBoundBitmapDecoder` — Compare delayed initialization, download completion and decoder failure behavior.
 - `System.Windows.Media.Imaging.WmpBitmapEncoder` — Check JPEG XR quality mapping, metadata, color contexts, thumbnails and additional frames.
-- `System.Windows.Media.TextFormatting.TextLine` — Compare line metrics, dependent lengths, collapse, hit testing and continuation behavior with native WPF.
 - `System.Windows.Media.Typeface` — Verify physical and synthetic face selection, composite fonts and package locations.
 
 #### UIAutomationProvider.dll

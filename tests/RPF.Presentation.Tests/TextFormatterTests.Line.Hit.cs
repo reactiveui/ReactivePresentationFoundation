@@ -111,6 +111,36 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.GetCharacterHitFromDistance(LineAdvance("A") + 1)).IsEqualTo(new(1, 0));
     }
 
+    /// <summary>Interior continuation characters follow the advance of the base without creating another caret stop.</summary>
+    /// <param name="cluster">The source cluster containing the hit.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("A\u0301")]
+    [Arguments("A\u0301\u0302")]
+    [Arguments("\U0001F600")]
+    [Arguments("A\u200C")]
+    public async Task ClusterContinuationUsesTrailingDistance(string cluster)
+    {
+        var source = new ScriptSource().Add($"{cluster}B", new LineRun()).End();
+        using var line = FormatTextLine(source, 0, WideParagraph, new());
+        var edge = line.GetDistanceFromCharacterHit(new(0, cluster.Length));
+        for (var index = 1; index < cluster.Length; index++)
+        {
+            await Assert.That(line.GetDistanceFromCharacterHit(new(index, 0))).IsEqualTo(edge);
+        }
+    }
+
+    /// <summary>A paragraph terminator follows the visual line even when the last run is reversed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParagraphEndAfterReversedRunUsesLineWidth()
+    {
+        var source = new ScriptSource().Add(Hebrew, new LineRun()).End();
+        using var line = FormatTextLine(source, 0, WideParagraph, new());
+        await Assert.That(line.GetDistanceFromCharacterHit(new(Hebrew.Length, 0))).IsEqualTo(line.Width);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(Hebrew.Length, 1))).IsEqualTo(line.Width);
+    }
+
     /// <summary>Text bounds cover the range and report the runs inside it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
