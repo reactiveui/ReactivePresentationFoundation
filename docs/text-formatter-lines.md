@@ -88,9 +88,10 @@ lines. A run that has no `GlyphTypeface` is drawn through a `FormattedText`, so 
 
 ## Paragraph measurement
 
-`FormatMinMaxParagraphWidth` (both overloads) measures the first hard line without a width limit. Both widths stop at a newline or line-end run; subsequent hard lines belong to separate measurements. The maximum excludes trailing white space, and the minimum uses the widest unbreakable unit on that first line. Both include the text start (`Indent`, or where a marker places the text) and exclude `ParagraphIndent`. Embedded objects are measured without a width limit. Alignment, flow direction, wrapping and line height do not matter. The run cache is used as in `FormatLine`.
+Both overloads of `FormatMinMaxParagraphWidth` measure the first hard line. The maximum excludes trailing spaces and includes tabs. The minimum measures the widest break unit. A tab starts a new unit with the following text. Stops are relative to the text origin. Both widths add the text indent or marker offset after measurement and exclude the paragraph indent. A soft hyphen contributes the hyphen advance only to a discretionary break. Word joiners have no advance. With `NoWrap`, spaces and discretionary hyphens still delimit units while punctuation and zero-width spaces do not.
 
-A direct Windows WPF 11 comparison of Arial 10 `aa\nbbbbb` and its CRLF equivalent returns 11.12 for both widths, rather than the second line's 27.8 width. This verifies the hard-line boundary only. The remaining native minimum-width algorithm and total-fit emergency letter expansion remain inventory work; this change does not establish complete formatter parity.
+The [Windows comparisons](text-formatter-minmax-hard-line.md) cover the hard-line boundary, individual break units and reconstructed justified lines. Embedded objects receive unlimited width. Reusing the run cache follows the same rules as `FormatLine`.
+
 `TextRunCache.Change(index, addition, removal)` and `Invalidate` are the behavior of `TextRunCacheImp.Change` and
 `TextRunCache.Invalidate`: a change at or after a cached run drops that run and every run after it (WPF does not shift
 or interpret the change), a change after the cached text or at a negative index is ignored, and `Invalidate` drops the
@@ -342,15 +343,10 @@ Line services features that are not reproduced, and anything else that differs:
 
 - Hyphenation needs registered patterns (no pattern data is part of RPF) and works inside one text segment; the hyphenation of the
   line services (Windows component) is not used. Total-fit breaking is the algorithm of Knuth and Plass, not the native one.
-- Justify only stretches spaces, which is all that WPF asks of the line services: `LineServicesCallbacks.GetParaProperties` sets
-  `lsbrjBreakJustify` with `lskjFullInterWord` for justified paragraphs (`lsbrjBreakOptimal` with `lskjFullMixed` for total-fit
-  paragraphs), never `lsbrjBreakWithCompJustify` (the East Asian punctuation compression of the line services), the character
-  properties of a run only ever carry `fGlyphBased`, `fUnderline`, `fStrike` and `fInvisible` (never the `fCompress*` and `fExpand*`
-  flags), and the glyph and character callbacks of full mixed justification expand and compress at spaces
-  only (`LsExpType.AddWhiteSpace`; the ink expansion types that insert kashida, `AddInkContinuous` and `AddInkDiscrete`, are
-  declared and never returned). So neither East Asian compression nor kashida insertion exists in WPF output, and RPF applies
-  neither. What WPF's full mixed callbacks allow in total-fit paragraphs and RPF does not do: expanding between letters of a
-  left-to-right run when no space can absorb the stretch (as an emergency measure, up to the column width).
+- Ordinary justification expands interword spaces. When a reconstructed total-fit line has no such space, the formatter
+  distributes the remaining ideal units across left-to-right cluster starts before the final UTF-16 position.
+  Each caret receives the truncated cumulative adjustment, so rounding carries across runs. Right-to-left clusters
+  keep their natural advances. A line ending at a terminator keeps its natural width.
 - Line breaking implements the rules of UAX 14 for Unicode 15.1 with class tables generated from the Unicode data files, and passes the conformance
   test file of the standard (see "Conformance"); the native line services are not in the sources, so it was not compared with them. LB25 is the
   tailoring of Example 7 of UAX 14 and LB19a (Unicode 16) is not implemented.

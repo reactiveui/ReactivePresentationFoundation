@@ -176,7 +176,7 @@ internal sealed partial class LineBreaker
     /// <returns>The result when the line ends before the tab.</returns>
     private BreakResult? ProcessTab(int index, LineSegment segment)
     {
-        segment.Width = ComputeTabWidth(index, segment);
+        segment.Width = ComputeTabWidth(index, segment, _textStart + _x);
         return ProcessCluster(index, 0, new(LineBreakClass.Tab, null, null), segment.Width);
     }
 

@@ -6,7 +6,7 @@
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Measures the smallest and the largest width of a paragraph: the widest unbreakable unit and the first hard line without wrapping.</summary>
-internal sealed class LineMinMax
+internal record struct LineMinMax
 {
     /// <summary>The width of the unit being measured, up to its last character that is not white space.</summary>
     private int _content;
@@ -23,82 +23,104 @@ internal sealed class LineMinMax
     /// <summary>Whether a cluster precedes the current one.</summary>
     private bool _hasPrevious;
 
-    /// <summary>Whether a character that is not white space was seen.</summary>
-    private bool _hasContent;
+    /// <summary>The width of all clusters, including any trailing spaces.</summary>
+    private int _total;
+
+    /// <summary>The segment containing a discretionary hyphen at the end of the current unit.</summary>
+    private LineSegment? _discretionary;
 
     /// <summary>Measures the first hard line, matching the native formatter paragraph boundary.</summary>
     /// <param name="context">The line context, whose paragraph width is zero.</param>
     /// <returns>The minimum and maximum widths in ideal units.</returns>
     internal static (int Min, int Max) Measure(LineContext context)
     {
-        var line = MeasureLine(context);
-        return (line.Min, line.Max);
-    }
-
-    /// <summary>Measures the hard line that starts at the first index of a context.</summary>
-    /// <param name="context">The line context.</param>
-    /// <returns>The minimum and maximum widths of the line.</returns>
-    private static (int Min, int Max) MeasureLine(LineContext context)
-    {
         var fetcher = new LineFetcher(context, null);
         var pieces = fetcher.Fetch(int.MaxValue);
         var segments = LinePreparer.Prepare(context, pieces, fetcher.BidiText);
-        var line = new LineBreaker(context, segments).Break().Segments;
-        var trailing = LineBuilder.MeasureTrailing(line);
-        var measurement = new LineMinMax();
+        LineMinMax measurement = default;
+        measurement.Walk(context, segments);
+        var indent = context.TextIndent;
+        return (indent + Math.Max(measurement._widest, measurement._content), indent + measurement._total - measurement._pending);
+    }
+
+    /// <summary>Measures the unwrapped line once, resolving tab stops relative to the text origin.</summary>
+    /// <param name="context">The paragraph context.</param>
+    /// <param name="line">The prepared segments.</param>
+    private void Walk(LineContext context, List<LineSegment> line)
+    {
+        LineBreaker? tabs = null;
         for (var index = 0; index < line.Count; index++)
         {
-            measurement.Walk(line, index);
-        }
+            var segment = line[index];
+            if (segment.Kind == LineSegmentKind.EndOfLine || _previous.After == LineBreakCondition.BreakAlways)
+            {
+                return;
+            }
 
-        var min = context.TextIndent + Math.Max(measurement._widest, measurement._content);
-        var max = context.TextIndent + LineBuilder.SumWidths(line) - trailing.Width;
-        return (min, max);
+            if (segment.Kind == LineSegmentKind.Tab)
+            {
+                tabs ??= new(context, line);
+                FinishUnit();
+                Add(new(LineBreakClass.Tab, null, null), tabs.ComputeTabWidth(index, segment, _total), context);
+            }
+            else if (segment.Kind == LineSegmentKind.Embedded)
+            {
+                var embedded = (TextEmbeddedObject)segment.Run;
+                if (_hasPrevious && embedded.BreakBefore == LineBreakCondition.BreakAlways)
+                {
+                    return;
+                }
+
+                _ = LineBreaker.Measure(segment, int.MaxValue);
+                Add(new(LineBreakClass.Ideograph, embedded.BreakBefore, embedded.BreakAfter), segment.Width, context);
+            }
+            else if (segment.Kind == LineSegmentKind.Text)
+            {
+                WalkText(context, line, index);
+            }
+        }
     }
 
-    /// <summary>Takes the clusters of a segment into the measurement of unbreakable units.</summary>
-    /// <param name="line">The segments of the line.</param>
-    /// <param name="index">The index of the segment.</param>
-    private void Walk(List<LineSegment> line, int index)
+    /// <summary>Accounts for discretionary characters without giving invisible controls a missing-glyph advance.</summary>
+    /// <param name="context">The paragraph context.</param>
+    /// <param name="line">The prepared segments.</param>
+    /// <param name="index">The text segment index.</param>
+    private void WalkText(LineContext context, List<LineSegment> line, int index)
     {
         var segment = line[index];
-        if (segment.Kind == LineSegmentKind.Tab)
-        {
-            Add(new(LineBreakClass.Tab, null, null), segment.Width);
-            return;
-        }
-
-        if (segment.Kind == LineSegmentKind.Embedded)
-        {
-            var embedded = (TextEmbeddedObject)segment.Run;
-            Add(new(LineBreakClass.Ideograph, embedded.BreakBefore, embedded.BreakAfter), segment.Width);
-            return;
-        }
-
-        if (segment.Kind != LineSegmentKind.Text)
-        {
-            return;
-        }
-
         for (var cluster = 0; cluster < segment.ClusterCount; cluster++)
         {
-            Add(BreakInfo.ForCluster(line, index, cluster), segment.GetClusterWidth(cluster));
+            var character = segment.Text[segment.GetClusterStart(cluster)];
+            if (character == '\u00AD')
+            {
+                _discretionary = segment;
+                continue;
+            }
+
+            var width = character is '\u200B' or '\u2060' or '\uFEFF' ? 0 : segment.GetClusterWidth(cluster);
+            Add(BreakInfo.ForCluster(line, index, cluster), width, context);
         }
     }
 
-    /// <summary>Adds a cluster, ending the current unit first when the line may break before the cluster.</summary>
-    /// <param name="info">The class information of the cluster.</param>
-    /// <param name="width">The advance of the cluster.</param>
-    private void Add(in BreakInfo info, int width)
+    /// <summary>Adds one cluster, separating natural break opportunities from discretionary hyphens.</summary>
+    /// <param name="info">The cluster's break properties.</param>
+    /// <param name="width">The cluster advance.</param>
+    /// <param name="context">The paragraph context.</param>
+    private void Add(in BreakInfo info, int width, LineContext context)
     {
         var current = info.Follow(_previous, _hasPrevious);
-        if (_hasPrevious && _hasContent && BreakInfo.Decide(_previous, current) != BreakDecision.No)
+        if (_discretionary is { } hyphen)
         {
-            _widest = Math.Max(_widest, _content);
-            _content = 0;
-            _pending = 0;
+            _content += LineBuilder.SumWidths(LineHyphenation.Shape(hyphen, context));
+            FinishUnit();
+        }
+        else if (_hasPrevious && _previous.Class != LineBreakClass.Tab &&
+            (_previous.Hanging || context.Wrapping != TextWrapping.NoWrap) && BreakInfo.Decide(_previous, current) != BreakDecision.No)
+        {
+            FinishUnit();
         }
 
+        _total += width;
         if (current.Hanging)
         {
             _pending += width;
@@ -107,10 +129,18 @@ internal sealed class LineMinMax
         {
             _content += _pending + width;
             _pending = 0;
-            _hasContent = true;
         }
 
         _previous = current;
         _hasPrevious = true;
+    }
+
+    /// <summary>Ends the current unit without including trailing spaces or an unused soft hyphen.</summary>
+    private void FinishUnit()
+    {
+        _widest = Math.Max(_widest, _content);
+        _content = 0;
+        _pending = 0;
+        _discretionary = null;
     }
 }

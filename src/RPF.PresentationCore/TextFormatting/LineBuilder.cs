@@ -146,6 +146,6 @@ internal static partial class LineBuilder
     private static int JustifyWidth(LineContext context, BreakResult result, TrailingInfo trailing, int used)
     {
         var justify = context.Paragraph.TextAlignment == TextAlignment.Justify && !result.IsTerminated && context.AvailableWidth != int.MaxValue;
-        return justify ? Justify(result.Segments, trailing, context.AvailableWidth - used) : 0;
+        return justify ? Justify(result.Segments, trailing, context.AvailableWidth - used, context.ForcedLength.HasValue) : 0;
     }
 }

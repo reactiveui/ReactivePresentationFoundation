@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using BenchmarkDotNet.Attributes;
@@ -40,7 +39,7 @@ public class CachedBitmapWriteableBenchmarks
     {
         _pixels = new byte[Width * Channels];
         _destination = new byte[Width * Channels];
-        _source = new WriteableBitmap(Width, 1, Dpi, Dpi, PixelFormats.Bgra32, null);
+        _source = new(Width, 1, Dpi, Dpi, PixelFormats.Bgra32, null);
     }
 
     /// <summary>Creates the cache, updates its writable source, and performs its first read.</summary>
@@ -50,7 +49,7 @@ public class CachedBitmapWriteableBenchmarks
     {
         var cache = new CachedBitmap(_source, BitmapCreateOptions.None, Policy);
         _pixels[0]++;
-        _source.WritePixels(new Int32Rect(0, 0, Width, 1), _pixels, Width * Channels, 0);
+        _source.WritePixels(new(0, 0, Width, 1), _pixels, Width * Channels, 0);
         cache.CopyPixels(_destination, Width * Channels, 0);
         return _destination[0];
     }

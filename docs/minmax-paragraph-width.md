@@ -6,7 +6,7 @@ This guide describes the RPF value implementation and pinned WPF source. The dat
 
 ## Construction and default values
 
-There is no public constructor accepting widths and no public factory or implemented formatter producer for populated width pairs in this slice. The constructor `internal MinMaxParagraphWidth(double minWidth, double maxWidth)` stores its two arguments directly. It does not validate ordering, reject negative or nonfinite values, or normalize the stored floating-point bits. Reflection used by a fixture to reach that constructor is not a consumer API.
+Use `TextFormatter.FormatMinMaxParagraphWidth` to obtain a populated pair. No public constructor accepts widths. The constructor `internal MinMaxParagraphWidth(double minWidth, double maxWidth)` stores its two arguments directly. It does not validate ordering, reject negative or nonfinite values, or normalize the stored floating-point bits. Reflection used by a fixture to reach that constructor is not a consumer API.
 
 Ordinary struct initialization yields two positive zeros:
 
@@ -35,4 +35,4 @@ Consequently, positive and negative zero compare equal. Corresponding infinities
 
 ## Scope
 
-The implementation supplies the width-pair value contract only. It supplies no `TextFormatter` or `NativeTextFormatter` integration, text measurement, line breaking, layout or rendering. The validation record distinguishes genuine metadata from portable candidate execution. Genuine Windows WPF runtime execution remains unperformed.
+For paragraph measurement and the WPF 11 comparisons, see [formatter lines](text-formatter-lines.md) and [paragraph width evidence](text-formatter-minmax-hard-line.md).

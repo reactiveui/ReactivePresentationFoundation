@@ -126,6 +126,92 @@ public sealed partial class TextFormatterTests
         await Assert.That(lengths).IsEquivalentTo(HardLineLengths);
     }
 
+    /// <summary>Total-fit reconstruction expands emergency letter boundaries to fill a justified line.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RecreatedEmergencyJustificationExpandsLetterBoundaries()
+    {
+        var advance = LineAdvance("A");
+        const double widthInLetters = 3.5;
+        const double tolerance = 0.01;
+        var width = advance * widthInLetters;
+        var source = new ScriptSource().Add("AAAAAAAA", new LineRun()).End();
+        using var formatter = TextFormatter.Create();
+        var paragraph = new LineParagraph { Alignment = TextAlignment.Justify };
+        using var line = RecreateLine(formatter, source, (0, EmergencyLineLetters), width, paragraph, null);
+        await Assert.That(Math.Abs(line.Width - width)).IsLessThan(tolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(1, 0))).IsGreaterThan(advance);
+        await Assert.That(line.Length).IsEqualTo(EmergencyLineLetters);
+    }
+
+    /// <summary>Emergency expansion carries fractional ideal units across character and run boundaries.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RecreatedEmergencyLineDistributesRemainderAtCaretBoundaries()
+    {
+        const int length = 7;
+        const int extra = 303;
+        var advance = LineAdvance("A");
+        var width = (advance * length) + (extra / LineIdeal);
+        var source = new ScriptSource().Add("AAA", new LineRun()).Add("AAAAAA", new LineRun()).End();
+        using var formatter = TextFormatter.Create();
+        var paragraph = new LineParagraph { Alignment = TextAlignment.Justify };
+        using var line = RecreateLine(formatter, source, (0, length), width, paragraph, null);
+        for (var index = 1; index < length; index++)
+        {
+            var offset = extra * index / (length - 1);
+            var expected = (index * advance) + (offset / LineIdeal);
+            await Assert.That(line.GetDistanceFromCharacterHit(new(index, 0))).IsEqualTo(expected).Within(LineTolerance);
+        }
+
+        await Assert.That(line.Width).IsEqualTo(width).Within(LineTolerance);
+    }
+
+    /// <summary>Single letters and right-to-left runs have no expandable letter boundaries.</summary>
+    /// <param name="text">The unbroken text.</param>
+    /// <param name="length">The forced line length.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("AAAA", 1)]
+    [Arguments("אבגדהוזח", 3)]
+    public async Task RecreatedLineKeepsUnexpandableRunsAtNaturalWidth(string text, int length)
+    {
+        using var formatter = TextFormatter.Create();
+        var paragraph = new LineParagraph { Alignment = TextAlignment.Justify };
+        var source = new ScriptSource().Add(text, new LineRun()).End();
+        using var natural = FormatTextLine(new ScriptSource().Add(text[..length], new LineRun()).End(), 0, WideParagraph, new());
+        using var line = RecreateLine(formatter, source, (0, length), natural.Width + 1, paragraph, null);
+        await Assert.That(line.Width).IsEqualTo(natural.Width).Within(LineTolerance);
+    }
+
+    /// <summary>A terminal combining sequence can absorb emergency space before its final code unit.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RecreatedLineExpandsFinalCombiningSequence()
+    {
+        const string cluster = "A\u0301";
+        using var formatter = TextFormatter.Create();
+        var paragraph = new LineParagraph { Alignment = TextAlignment.Justify };
+        var source = new ScriptSource().Add($"{cluster}BBBB", new LineRun()).End();
+        using var natural = FormatTextLine(new ScriptSource().Add(cluster, new LineRun()).End(), 0, WideParagraph, new());
+        var width = natural.Width + 1;
+        using var line = RecreateLine(formatter, source, (0, cluster.Length), width, paragraph, null);
+        await Assert.That(line.Width).IsEqualTo(width).Within(LineTolerance);
+    }
+
+    /// <summary>A final total-fit line keeps its natural letter spacing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RecreatedFinalJustificationKeepsLetterSpacing()
+    {
+        const double tolerance = 0.01;
+        var source = new ScriptSource().Add("AAA", new LineRun()).End();
+        using var formatter = TextFormatter.Create();
+        var paragraph = new LineParagraph { Alignment = TextAlignment.Justify };
+        using var line = RecreateLine(formatter, source, (0, EmergencyLineLetters + EndLength), WideParagraph, paragraph, null);
+        await Assert.That(Math.Abs(line.Width - LineAdvance("AAA"))).IsLessThan(tolerance);
+    }
+
     /// <summary>Creates the paragraph cache through the internal method of the formatter.</summary>
     /// <param name="formatter">The formatter.</param>
     /// <param name="source">The text source.</param>

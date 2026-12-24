@@ -91,62 +91,99 @@ internal static partial class LineBuilder
         }
     }
 
-    /// <summary>Stretches the spaces of a line so that its content fills the available width.</summary>
+    /// <summary>Stretches interword spaces or emergency letter boundaries to fill the available width.</summary>
     /// <param name="segments">The segments of the line.</param>
     /// <param name="trailing">Where the trailing white space starts.</param>
     /// <param name="extra">The width to distribute in ideal units.</param>
+    /// <param name="expandLetters">Whether total-fit reconstruction permits emergency letter expansion.</param>
     /// <returns>The width that was added.</returns>
-    private static int Justify(List<LineSegment> segments, TrailingInfo trailing, int extra)
+    private static int Justify(List<LineSegment> segments, TrailingInfo trailing, int extra, bool expandLetters)
     {
         if (extra <= 0)
         {
             return 0;
         }
 
-        List<(int Segment, int Cluster)> spaces = [];
-        for (var index = 0; index <= Math.Min(trailing.Segment, segments.Count - 1); index++)
-        {
-            CollectSpaces(segments[index], index, trailing, spaces);
-        }
-
-        if (spaces.Count == 0)
+        var last = Math.Min(trailing.Segment, segments.Count - 1);
+        var (spaces, letters) = CountBoundaries(segments, trailing, last);
+        var emergency = spaces == 0 && expandLetters;
+        var count = emergency ? letters : spaces;
+        if (count == 0)
         {
             return 0;
         }
 
-        var share = extra / spaces.Count;
-        var remainder = extra % spaces.Count;
-        for (var index = 0; index < spaces.Count; index++)
-        {
-            var (segmentIndex, cluster) = spaces[index];
-            var segment = segments[segmentIndex];
-            var add = share + (index < remainder ? 1 : 0);
-            segment.Shaped = segment.Shaped!.Widen(cluster, add);
-            segment.Width += add;
-        }
-
+        var distribution = new LineJustification(count, extra, emergency);
+        ApplyJustification(segments, trailing, last, ref distribution);
         return extra;
     }
 
-    /// <summary>Collects the spaces of a segment that are not trailing white space.</summary>
-    /// <param name="segment">The segment.</param>
-    /// <param name="index">The index of the segment.</param>
-    /// <param name="trailing">Where the trailing white space starts.</param>
-    /// <param name="spaces">Receives the segment and cluster of each space.</param>
-    private static void CollectSpaces(LineSegment segment, int index, TrailingInfo trailing, List<(int Segment, int Cluster)> spaces)
+    /// <summary>Applies the line's shared expansion to the eligible runs in logical order.</summary>
+    /// <param name="segments">The line segments.</param>
+    /// <param name="trailing">The trailing whitespace boundary.</param>
+    /// <param name="last">The last candidate segment.</param>
+    /// <param name="distribution">The unconsumed expansion.</param>
+    private static void ApplyJustification(List<LineSegment> segments, TrailingInfo trailing, int last, ref LineJustification distribution)
     {
-        if (segment.Kind != LineSegmentKind.Text || segment.Shaped is null)
+        for (var index = 0; index <= last && distribution.Remaining > 0; index++)
         {
-            return;
-        }
+            var segment = segments[index];
+            if (segment.Kind != LineSegmentKind.Text || segment.Shaped is null || (distribution.Emergency && segment.IsRightToLeft))
+            {
+                continue;
+            }
 
-        var limit = index == trailing.Segment ? trailing.Cluster : segment.ClusterCount;
+            var limit = index == trailing.Segment ? trailing.Cluster : segment.ClusterCount;
+            segment.Shaped = segment.Shaped.Widen(segment.Text, limit, ref distribution, out var added);
+            segment.Width += added;
+        }
+    }
+
+    /// <summary>Counts spaces before the trailing whitespace boundary.</summary>
+    /// <param name="segment">The text segment.</param>
+    /// <param name="limit">The exclusive cluster limit.</param>
+    /// <returns>The number of expandable spaces.</returns>
+    private static int CountSpaces(LineSegment segment, int limit)
+    {
+        var count = 0;
         for (var cluster = 0; cluster < limit; cluster++)
         {
             if (LineBreakClasses.IsSpaceAt(segment.Text, segment.GetClusterStart(cluster)))
             {
-                spaces.Add((index, cluster));
+                count++;
             }
         }
+
+        return count;
+    }
+
+    /// <summary>Counts spaces and left-to-right cluster starts before the last source position.</summary>
+    /// <param name="segments">The logical segments.</param>
+    /// <param name="trailing">The trailing whitespace boundary.</param>
+    /// <param name="last">The last candidate segment.</param>
+    /// <returns>The counts of expandable boundaries.</returns>
+    private static (int Spaces, int Letters) CountBoundaries(List<LineSegment> segments, TrailingInfo trailing, int last)
+    {
+        var spaces = 0;
+        var letters = 0;
+        var excludeLast = false;
+        for (var index = 0; index <= last; index++)
+        {
+            var segment = segments[index];
+            var limit = index == trailing.Segment ? trailing.Cluster : segment.ClusterCount;
+            if (segment.Kind != LineSegmentKind.Text || segment.Shaped is null || limit == 0)
+            {
+                continue;
+            }
+
+            spaces += CountSpaces(segment, limit);
+            excludeLast = !segment.IsRightToLeft && segment.GetClusterStart(limit) - segment.GetClusterStart(limit - 1) == 1;
+            if (!segment.IsRightToLeft)
+            {
+                letters += limit;
+            }
+        }
+
+        return (spaces, excludeLast ? letters - 1 : letters);
     }
 }

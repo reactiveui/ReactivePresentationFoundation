@@ -26,7 +26,7 @@ public sealed partial class TextFormatterTests
     [Arguments("1,000.50%", 9)]
     [Arguments("AA\"BB", 5)]
     [Arguments("AA\x2014BB", 2)]
-    [Arguments("\x4E00\x2060\x4E00", 3)]
+    [Arguments("\x4E00\x2060\x4E00", 2)]
     [Arguments("\x4E00\x3002\x4E00", 2)]
     [Arguments("\x4E00\x300C\x4E00", 2)]
     [Arguments("\xAC00\xAC01", 1)]

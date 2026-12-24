@@ -16,6 +16,26 @@ internal sealed partial class LineBreaker
     /// <summary>The locations of the tab stops in ideal units.</summary>
     private int[] _stopLocations = [];
 
+    /// <summary>Computes the width of the tab at the current position.</summary>
+    /// <param name="index">The index of the tab segment.</param>
+    /// <param name="tab">The tab segment.</param>
+    /// <param name="absolute">The position relative to the tab origin in ideal units.</param>
+    /// <returns>The width in ideal units.</returns>
+    internal int ComputeTabWidth(int index, LineSegment tab, int absolute)
+    {
+        var stop = FindStop(absolute, out var location);
+        if (stop is null)
+        {
+            var increment = LineUnits.ToIdeal(_context.Paragraph.DefaultIncrementalTab);
+            return increment <= 0 ? 0 : (((absolute / increment) + 1) * increment) - absolute;
+        }
+
+        tab.TabLeader = stop.TabLeader;
+        var ahead = stop.Alignment == TextTabAlignment.Left ? 0 : MeasureAhead(index + 1, stop.Alignment == TextTabAlignment.Character ? stop.AligningCharacter : -1);
+        var shift = stop.Alignment == TextTabAlignment.Center ? ahead / CenterDivisor : ahead;
+        return Math.Max(0, location - absolute - shift);
+    }
+
     /// <summary>Adds the clusters of a text segment until the aligning character.</summary>
     /// <param name="segment">The segment.</param>
     /// <param name="aligningCharacter">The aligning character, or -1.</param>
@@ -34,26 +54,6 @@ internal sealed partial class LineBreaker
         }
 
         return false;
-    }
-
-    /// <summary>Computes the width of the tab at the current position.</summary>
-    /// <param name="index">The index of the tab segment.</param>
-    /// <param name="tab">The tab segment.</param>
-    /// <returns>The width in ideal units.</returns>
-    private int ComputeTabWidth(int index, LineSegment tab)
-    {
-        var absolute = _textStart + _x;
-        var stop = FindStop(absolute, out var location);
-        if (stop is null)
-        {
-            var increment = LineUnits.ToIdeal(_context.Paragraph.DefaultIncrementalTab);
-            return increment <= 0 ? 0 : (((absolute / increment) + 1) * increment) - absolute;
-        }
-
-        tab.TabLeader = stop.TabLeader;
-        var ahead = stop.Alignment == TextTabAlignment.Left ? 0 : MeasureAhead(index + 1, stop.Alignment == TextTabAlignment.Character ? stop.AligningCharacter : -1);
-        var shift = stop.Alignment == TextTabAlignment.Center ? ahead / CenterDivisor : ahead;
-        return Math.Max(0, location - absolute - shift);
     }
 
     /// <summary>Finds the first tab stop after a position.</summary>

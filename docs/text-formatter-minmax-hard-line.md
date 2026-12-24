@@ -1,20 +1,39 @@
-# First hard-line paragraph widths
+# Paragraph widths and emergency justification
 
-The formatter now measures only the first hard line for `FormatMinMaxParagraphWidth`, matching a direct Windows WPF 11 comparison. This corrects both minimum and maximum widths; it does not close the remaining native minimum-width algorithm or total-fit letter expansion inventory entries.
+## Windows Desktop 11 comparisons
 
-## Functional evidence
+The Windows x64 comparison called `FormatMinMaxParagraphWidth` directly. Both LF and CRLF ended the first hard line of Arial 10 `aa` at 11.12 DIP. The maximum of `FormattedText` can include later lines.
 
-On Windows x64, Desktop WPF 11.0.0, Arial 10, direct `TextFormatter.FormatMinMaxParagraphWidth` returned 11.12/11.12 for `aa\nbbbbb` and for CRLF. `FormattedText.Width` is independently multiline and should not be used as the maximum-width oracle for this API. Additional native probe observations were tab 45.56/51.12 and soft hyphen 14.45/22.24; those observations do not establish portable parity for those inputs.
+The wider matrix covered 26 strings, three wrapping modes and indents of −7, 0 and 7 DIP. All 234 width pairs agreed within 0.00001 DIP. A second matrix used a generated TrueType font at 10 DIP with 21 strings and two wrapping modes. All 42 pairs agreed at the same tolerance. Examples below use zero indent and `WrapWithOverflow`.
 
-Release net11.0 TUnit min/max tests passed 27/27 on Windows and 27/27 on Fedora 45, with zero failures or skips. The tests cover the existing min/max suite plus LF and CRLF boundaries. The former all-lines expectation in `TextFormatterTests.Line.UnicodeBreaking.cs` was corrected from native evidence. Mtpunittestmcp inspected the Windows Cobertura capture: `LineMinMax` 37/39 lines (94.87%), 17/18 branches (94.44%); `Measure`, `MeasureLine` and `Add` 100%. macOS execution and Native AOT for this change were not verified.
+| Text | Font | Minimum DIP | Maximum DIP |
+|---|---|---:|---:|
+| `a\tbb` | Arial | 45.56 | 51.12 |
+| `aa\u00ADbb` | Arial | 14.45 | 22.24 |
+| `a\u2060bb` | Arial | 16.68 | 16.68 |
+| `A\t\tBB` | Generated | 52 | 92 |
+| `A\t  ` | Generated | 34 | 40 |
+| `A\u00ADB\u00ADC` | Generated | 10 | 18 |
 
-Both runtime benchmark builds passed with zero warnings/errors on Windows. Fedora's source archive build emitted MinVer warnings because the scratch extraction had no Git metadata; it built and ran successfully. An earlier Windows concurrent build encountered a SourceLink file lock; the serial rebuild passed. Initial analyzer findings were fixed in source, without suppressions.
+The generated font has no hyphen glyph. The native comparison used Windows fallback. The portable TUnit fixture disables fallback and measures the hyphen separately to account for its missing-glyph advance.
 
-## Timed workload
+## Total-fit lines
+
+The native paragraph cache supplied legal breakpoints for four Arial 10 strings at six target widths. Recreating those lengths in RPF matched all 24 line widths and the incremental caret adjustments in ideal units, including Hebrew runs and a combining sequence. In `abcdefghijk` at 40 DIP, seven letters occupied 35.576667 DIP before justification. The six boundary increments in 1/300 DIP were 221, 221, 221, 221, 221 and 222. Additional fractional widths confirmed cumulative rounding. The managed implementation batches adjustments by shaped run.
+
+The comparison used native break lengths. It does not establish identical breakpoint selection. A separate hit-test probe confirmed that a low surrogate, a nonspacing mark and a zero-width non-joiner within a cluster use the trailing advance. A paragraph end after Hebrew text uses the line width. Absolute positions within the Hebrew run still differed by 1/300 DIP. Ordinary line formatting also differed for a soft hyphen, word joiner and zero-width joiner. These cases remain in the TextLine scope. See [formatter measurements](../benchmarks/RPF.TextLayout.Benchmarks/FormatterParagraphEvidence.md) for performance evidence.
+
+## Regression coverage
+
+Windows x64 and Fedora 45 x64 each passed all 389 formatter cases under .NET 11 without skips. The related media selection passed 53 of 53 on Fedora and 52 of 53 on Windows. The Windows ICU Thai dictionary check skipped because the library was unavailable. Fedora used the portable assemblies built on Windows with the Linux runtime. MTP inspection of the Windows Cobertura capture reported 79 of 81 lines and 40 of 42 branches covered in `LineMinMax`. The managed platform workflow includes the formatter and dictionary suites.
+
+## First hard-line benchmark
+
+### Timed workload
 
 `MinMaxHardLineBenchmarks.Measure` creates a fresh `FormattedText` and reads `MinWidth`, including construction and production formatter work. Input is `aa` followed by 0, 10 or 100 `\nbbbbb` lines, prepared once in setup. The fresh instance avoids measuring only the cached property accessor.
 
-Windows 11 10.0.26300.9974, Intel Core Ultra 9 185H, x64, SDK 11.0.100. BenchmarkDotNet 0.15.8, InProcessEmitToolchain, six warmups and ten measured iterations, one launch per input. Profilers were off for timing. Baseline is this batch's parent `LineMinMax.cs`; change is the first-line implementation. The same harness and GC defaults were used. Distinct baseline/change assembly hashes were checked; an initial stale net10 assembly candidate was discarded and rebuilt. Final comparisons ran serially after this task's builds and traces ended. Other system workloads were not controlled, so these are local observations rather than a cross-platform performance guarantee. The standard out-of-process BDN net11 job rejected the runtime as `NotRecognized`; in-process runs completed all three matching cases.
+Windows 11 10.0.26300.9974, Intel Core Ultra 9 185H, x64, SDK 11.0.100. BenchmarkDotNet 0.15.8, InProcessEmitToolchain, six warmups and ten measured iterations, one launch per input. Profilers were off for timing. The comparison measured the original first-line change, independently of the break-unit measurements above. The same harness and GC defaults were used. Distinct baseline/change assembly hashes were checked; an initial stale net10 assembly candidate was discarded and rebuilt. Final comparisons ran serially after this task's builds and traces ended. Other system workloads were not controlled, so these are local observations rather than a cross-platform performance guarantee. The standard out-of-process BDN net11 job rejected the runtime as `NotRecognized`; in-process runs completed all three matching cases.
 
 Mean ± half of the 99.9% confidence interval, microseconds:
 
@@ -29,7 +48,7 @@ Mean ± half of the 99.9% confidence interval, microseconds:
 
 The zero-following-lines intervals overlap on both runtimes: inconclusive. The semantic correction removes repeated shaping/measurement of later lines, and the following-line samples show lower means. Retain the change for the demonstrated API behavior; broad performance claims require quieter independent measurements.
 
-## Separate profiles and allocation audit
+### Separate profiles and allocation audit
 
 Baseline and changed .NET 11 profiles ran `--minmax-profile`, 100,000 calls on the 100-following-lines input. EventPipe `Microsoft-DotNETCore-SampleProfiler` captured sampled CPU stacks; `gc-verbose` captured separate allocation traces. This dotnet-trace version reserves the literal `cpu-sampling` profile name for its Linux kernel collector, so the Windows trace enabled the .NET sampling provider directly. Profiles were separate from the final timed comparison.
 
