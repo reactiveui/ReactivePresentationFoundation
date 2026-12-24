@@ -65,6 +65,7 @@ internal static class LineHyphenation
                 Text = HyphenText.Substring(offset, shaped.Length),
                 Shaped = shaped,
                 Level = segment.Level,
+                Effects = segment.Effects,
                 Width = shaped.GetTotalWidth(),
             });
             offset += shaped.Length;

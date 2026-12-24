@@ -169,13 +169,15 @@ the glyph positions of mixed-direction lines.
   invariant culture and en-US, the default culture of a text, pass none. The managed font file shaper uses the tag for
   the font fallback only.
 - `DependentLength` is the number of characters after the end of the line that the decision to end the line looked at.
-  The formatter keeps no line services dependency count, so the value is defined by its own rules: a line that ends at a
-  break opportunity of the pair rules depends on the first cluster of the next line (the rules compare it with the last
-  cluster of the line), so the value is the length of that cluster in characters. A line that ends at a terminator, at the
-  end of the text, at an emergency break (a word that does not fit) or because the next cluster forces the break has
-  none. A line that ends at a hyphenation opportunity depends on the rest of the word the hyphenator analyzed, so the
-  value is the number of characters from the break to the end of the word, as the look-ahead of the hyphenator does in
-  WPF. The native values were not compared.
+  For ordinary wrapped text this includes the first non-hanging cluster beyond the available width plus a 1/32
+  margin in ideal units. An emergency break reports `IsTruncated` and can depend on characters past that break.
+  A lexical hyphen depends on the rest of the word examined by the hyphenator. A terminator or the end of the
+  paragraph clears the dependency. See the [Windows comparisons](text-formatter-minmax-hard-line.md#ordinary-lines)
+  for exceptions involving word joiners.
+- A soft hyphen has a caret stop and no ink until the formatter breaks there with room for the hyphen.
+  Word joiners, the byte order mark and zero-width spaces keep a zero-width source position.
+  Within a simple ASCII letter or digit cluster followed only by zero-width joiners, the caret positions divide
+  the advance in ideal units. A reversed text run reports caret distances one ideal unit before the visual edges.
 
 ## Line breaking rules
 
@@ -352,7 +354,7 @@ Line services features that are not reproduced, and anything else that differs:
   tailoring of Example 7 of UAX 14 and LB19a (Unicode 16) is not implemented.
 - The managed shaper has no contextual shaping, ligatures, kerning or mirroring of paired punctuation in right-to-left
   runs; it maps one glyph to one code point. The renderer provider does the real shaping.
-- `DependentLength` follows the definition above, not native values.
+- `DependentLength` can differ at emergency breaks adjacent to U+2060 or U+FEFF.
 - The marker geometry is an interpretation (see above).
 - A line takes at most 9600 characters of text (`MaxCharactersPerLine`, as `TextStore`): hidden runs and line ends do not count (the fetch loop of `TextStore` and `IsForceBreakRequired` count only `Plsrun.Text`, and WPF does not chop a hidden run as it chops a text run, so a hidden run of any length that ends at an index that fits in `Int32` belongs to the line whole), and the rest of the paragraph goes to the next line. Long paragraphs are shaped lazily, a few hundred characters past the width of the line.
 - `GetIndexedGlyphRuns` puts every glyph run at the origin (0, 0) for a line that WPF formats as a `SimpleTextLine` and

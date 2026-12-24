@@ -123,7 +123,8 @@ public sealed partial class TextFormatterTests
         UseHyphenation(paragraph);
         using var line = FormatTextLine(source, 0, letter * WideHyphenLine, paragraph);
         await Assert.That(line.Length).IsEqualTo(EmergencyLength);
-        await Assert.That(line.DependentLength).IsEqualTo(0);
+        await Assert.That(line.DependentLength).IsEqualTo(1);
+        await Assert.That(line.IsTruncated).IsTrue();
     }
 
     /// <summary>A word of fewer than seven characters is not hyphenated, as the line services of WPF leave it alone.</summary>

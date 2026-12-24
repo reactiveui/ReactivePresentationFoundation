@@ -38,6 +38,9 @@ internal sealed partial class PortableTextLine : TextLine
     public override int DependentLength => _layout.DependentLength;
 
     /// <inheritdoc/>
+    public override bool IsTruncated => _layout.IsTruncated;
+
+    /// <inheritdoc/>
     public override int NewlineLength => _layout.NewlineLength;
 
     /// <inheritdoc/>

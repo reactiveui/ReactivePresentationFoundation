@@ -43,13 +43,18 @@ internal static class Program
     /// <summary>Checks whether the argument selects a trace workload.</summary>
     /// <param name="args">The command arguments.</param>
     /// <returns>Whether a profiling workload was requested.</returns>
-    private static bool IsProfile(string[] args) => args is ["--minmax-profile" or "--formatter-paragraph-profile"];
+    private static bool IsProfile(string[] args) => args is ["--minmax-profile" or "--formatter-paragraph-profile" or "--formatter-control-profile"];
 
     /// <summary>Runs the selected trace workload.</summary>
     /// <param name="kind">The profile argument.</param>
     private static void RunProfile(string kind)
     {
-        var result = kind == "--minmax-profile" ? MinMaxHardLineBenchmarks.Profile() : FormatterParagraphBenchmarks.Profile();
+        var result = kind switch
+        {
+            "--minmax-profile" => MinMaxHardLineBenchmarks.Profile(),
+            "--formatter-control-profile" => FormatterControlBenchmarks.Profile(),
+            _ => FormatterParagraphBenchmarks.Profile(),
+        };
         GC.KeepAlive(result);
     }
 
