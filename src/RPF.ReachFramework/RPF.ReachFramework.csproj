@@ -5,7 +5,7 @@
     <AssemblyName>ReachFramework</AssemblyName>
     <PackageId>RPF.ReachFramework</PackageId>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>Portable printing and XPS enumeration contracts, page media and resolution value carriers, XPS resource and signature-location carriers, and packaging and serialization event data and delegates with canonical ReachFramework ownership.</Description>
+    <Description>RPF's implementation of the WPF ReachFramework assembly: XPS documents, print tickets, print capabilities and print serialization.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

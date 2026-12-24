@@ -66,7 +66,7 @@ internal static partial class GrayBitmapConversion
     /// <summary>Loads the measured transfer intervals only when a wide gray conversion needs them.</summary>
     private static class WideCurve
     {
-        /// <summary>First transition and reciprocal step size for each sRGB interval. See docs/bitmap-pixel-formats.md.</summary>
+        /// <summary>First transition and reciprocal step size for each sRGB interval. See docs/graphics/images-and-bitmaps.md.</summary>
         internal static readonly (double First, double Scale)[] Segments =
         [
             (9.28610916520134E-07D, 844_827.7218717915D),

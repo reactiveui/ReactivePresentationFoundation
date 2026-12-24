@@ -2,6 +2,7 @@
   <PropertyGroup>
     <AssemblyName>RPF.WindowsBase</AssemblyName>
     <PackageId>RPF.WindowsBase</PackageId>
+    <Description>The unsigned RPF.WindowsBase.dll for assemblies compiled against it; it forwards their types to RPF.WindowsBase.Canonical and RPF.PresentationFramework.</Description>
     <SignAssembly>false</SignAssembly>
     <PublicSign>false</PublicSign>
     <AssemblyVersion>0.0.0.0</AssemblyVersion>

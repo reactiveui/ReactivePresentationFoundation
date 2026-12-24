@@ -1,15 +1,9 @@
-# Control, content, item and header layout lab
+# Layout control lab
 
-The Operations Dashboard's **Layout lab** presents these shared scenes interactively. For headless validation, run `dotnet run --project validation/COHORTS.md (cohort LayoutControlLab); license: third-party/dotnet-wpf/LICENSE.TXT -- ./layout-output` from the repository root. The validation runner settles pending layout, performs software layout/rendering, writes twenty-three small PNGs, prints actual geometry/callback/pixel/hit observations as JSON and returns a nonzero exit code when a scene check fails.
+These shared C# classes show custom measure and arrange in controls that derive from `Control`, `ContentControl`, `UserControl`, `ItemsControl` and `HeaderedItemsControl`. Some call the base class layout and some replace it.
 
-The original red Control scene returns its own content size, then resizes. Its blue template scene forwards to the RPF template factory, an RPF extension. Four further scenes exercise ContentControl and UserControl, each with and without canonical base forwarding, before and after resizing. Replacement scenes paint red using their returned size; base scenes lay out an actual blue Border child. All modes report real callback counts and geometry rather than only pass flags.
+They use `MeasureOverride`, `ArrangeOverride`, `OnRender` and hit testing. One scene uses a template factory that only RPF has, so it is left out of Windows WPF builds.
 
-Two item scenes exercise an ItemsControl subclass with and without canonical base forwarding. The base scene retains a real blue own-item Border in the existing default item host; the replacement scene draws red. These examples intentionally do not apply a control template or imply ItemsPresenter support.
+The [Operations Dashboard](../OperationsDashboard/README.md) links these files. Choose **Layout lab** there, then use the buttons to change the layout mode and size.
 
-Two headered scenes exercise HeaderedItemsControl with and without canonical base forwarding. Both have a real header property. Replacement draws the returned red extent and skips default header layout; base forwarding lays out a four-pixel green header above the blue own item. Their combined desired extent follows the selected scene size. JSON includes header size/pixels and real item hit identity.
-
-The OperationsDashboard **Layout lab** keeps the original red scene, includes the portable template-factory scene and adds a finite ten-mode content/item/header scene. **Next content layout mode** switches the real retained stage; **Toggle content size** resizes both active scenes using ordinary routed button clicks.
-
-The examples use inherited WPF Control slots and ordinary content/items/headers. They establish neither native theme-tree equivalence nor overflow clipping. Proper ItemsControl template hosting, MenuItem and concrete selector-control routes, ContentPresenter inheritance and final FrameworkElement Core sealing remain separate work. Native window hosting and complete dashboard executable/XAML compilation must be verified separately from a headless or SDK library-scene check.
-
-Two HeaderedContentControl modes use the same canonical override contract. Base forwarding places a four-pixel green header above blue content; no-base replaces both default layouts with the returned red extent. Both modes report desired/render/bounds, callback counts, header/content pixels and real hit identities before and after resizing. Normal headless compilation/execution and an actual SDK ten-mode dashboard library-scene gate pass. Existing unfenced header representation/tree reentry debt and concrete descendant routes remain separate from callback dispatch.
+See [layout](../../docs/fundamentals/layout.md).

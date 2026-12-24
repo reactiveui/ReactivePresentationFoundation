@@ -1,22 +1,36 @@
-# RPF Linux D-Bus
+# RPF.Linux.DBus
 
-Optional, managed Linux D-Bus transport for RPF applications. Uses **Tmds.DBus.Protocol 0.95.2 (MIT)** for authentication, framing, encoding, matching and service export; RPF does not implement a wire protocol.
+This package connects to D-Bus, the message system that Linux programs use to talk to each other. It is built on Tmds.DBus.Protocol.
+
+## When you need it
+
+Set `RPFBackend` to `Portable` and `RPFEnableLinuxDbus` to `true`, and `ReactiveUI.RPF.Sdk` adds it. A Linux service without a UI can add the package by hand.
+
+## List the names on the session bus
 
 ```csharp
 using RPF.Linux.DBus;
 
 using var bus = await DBusConnection.ConnectSessionAsync();
-string id = await bus.GetIdAsync();
 string[] names = await bus.ListNamesAsync();
 bool present = await bus.NameHasOwnerAsync("org.freedesktop.DBus");
 ```
 
-`ConnectSessionAsync` reads `DBUS_SESSION_BUS_ADDRESS` each time and fails explicitly when unset. `ConnectSystemAsync` reads `DBUS_SYSTEM_BUS_ADDRESS` each time or uses `/run/dbus/system_bus_socket`. `ConnectAsync(address)` also permits dedicated application/accessibility buses. No global connection/address cache, auto-launch or auto-reconnect is used. Connections are explicitly owned and disposed; no bus is opened by package import. A connection failure or D-Bus error propagates from the mature library.
+`ConnectSystemAsync` connects to the system bus. `ConnectAsync` takes an address. `ProtocolConnection` gives the underlying Tmds connection for other calls.
 
-`ProtocolConnection` exposes the actual explicit Tmds connection for arbitrary methods, signals and exported services. Its lifetime belongs to the wrapper. Raw service handlers do not automatically marshal to an RPF Dispatcher; applications must post GUI reads/actions to their actual owner. D-Bus support does not by itself implement an AT-SPI2 accessible tree or screen-reader integration.
+## Limits
 
-All internal awaits avoid synchronization-context capture. `WatchNameOwnerChangedAsync` accepts an explicit `SynchronizationContext`; null means protocol dispatch, not the current GUI context. The handler receives Tmds `Notification<DBusNameOwnerChange>` values or connection-completion notifications and must not throw (the library may disconnect). Dispose or cancel the returned subscription to detach it. Its cancellation token also controls the subscription's lifetime; already in-flight callbacks may finish. A registration canceled before its token arrives suppresses further callback starts and releases that token when registration completes or the connection closes.
+- Linux only.
+- `ConnectSessionAsync` fails when `DBUS_SESSION_BUS_ADDRESS` is not set.
+- It does not reconnect by itself.
+- Canceling a call stops the wait. The other program may still finish the work.
+- Handlers do not run on the UI thread. Use the `Dispatcher` before you touch a control.
 
-Connection-establishment cancellation closes the newly owned transport before ownership is returned. Cancellation of a method/disconnect **wait** leaves the connection and other calls open; D-Bus has no per-call cancellation protocol, so a remote operation may still finish. Eventual failures of abandoned waits are observed. No synchronous waits on a GUI context are required.
+## Documentation
 
-The package targets the RPF .NET 8â€“11 runtime matrix and opens transports only on Linux. Test with isolated `dbus-run-session` or a private daemon; this component does not change WPF public namespaces or platform rendering. Desktop bus policies and remote service permissions still apply.
+- [Linux](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/linux.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
+Tmds.DBus.Protocol is MIT licensed.

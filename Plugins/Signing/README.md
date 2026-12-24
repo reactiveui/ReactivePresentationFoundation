@@ -1,41 +1,64 @@
-# IDE release signatures
+# Sign and check the plugins
 
-`BuildDeploy` builds both plugins from the planned release SHA and version, publishes one framework-dependent .NET 10 designer host, checks its desktop Skia/HarfBuzz payloads, and packages that same host in both IDE distributions. The release validates embedded icons against `assets/branding` by SHA256. The signed artifact contains both IDE packages, the VSIX `.manifest` and `.p7s` sidecars, and the public `author.crt` certificate. Keep the sidecars with the VSIX.
+This guide is for people who build plugin releases. It covers building, signing and checking the Rider and VS Code packages.
 
-The shared host retains Windows/Linux x64 and ARM64, Linux musl x64 and macOS native assets. Debug symbols and other native architecture folders are removed before packaging; archive validation rejects them if reintroduced. Each plugin includes its own README and the repository LICENSE, checked against the canonical source bytes.
+## What a release contains
 
-Rider receives a native JetBrains Marketplace ZIP signature covering the outer plugin ZIP. `tools/RPF.Signing` implements the native chunked-digest and protobuf signing-block format in C#, using SafeSign's digest signing provider. Verification checks the ZIP signing block, archive contents, and configured author SHA256 fingerprint. Existing signatures are preserved when adding an author. The adapter supports ordinary single-disk ZIP archives; ZIP64 and archives exceeding the managed array size limit are rejected.
+- The Rider ZIP, signed with a JetBrains ZIP signature.
+- The VS Code VSIX, with a `.manifest` file and a `.p7s` signature file. Keep these beside the VSIX.
+- The public certificate, `author.crt`.
 
-VS Code receives **Certum author provenance**, a detached CMS signature over the official VSCE content manifest. Verification checks the CMS signature, expected author certificate and validity, then regenerates the manifest from the packaged VSIX and requires byte equality. This is an author signature in VSCE's supported detached format; it does **not** grant Microsoft's Marketplace trust or imply that installing a local VSIX invokes Microsoft's verifier. Microsoft signs extensions through its Marketplace service. Marketplace publishing is outside this workflow.
+Both plugins include the same .NET 10 preview host.
 
-Set `RPF_REQUIRE_VSCODE_MARKETPLACE_SIGNATURE=1` when running `verify` to additionally invoke Microsoft's `vsce verify-signature` trust-policy verifier. An ordinary Certum author certificate may be rejected as untrusted; this option fails rather than weakening that policy. Obtaining the service signature requires publishing through the Marketplace, which is not authorized by this release workflow. CI uses the existing `CERTUM_USER_ID`, `CERTUM_OTP_URI`, and `CERTUM_CERT_FINGERPRINT` secrets directly with SafeSign's Certum cloud provider. No desktop signer, native signing middleware or exported private key is needed.
+## What the signatures mean
 
-Signatures currently validate certificate lifetime at verification time; these plugin format signatures are not RFC3161 timestamped. They must be renewed/rebuilt when the author certificate expires. No production signature can be tested without the configured Certum key and its complete certificate chain.
+The Rider signature covers the whole ZIP. The VS Code signature shows who built the package. It does not give Microsoft Marketplace trust, and publishing to a marketplace is a separate step.
 
-From the repository root, with Node 22 for VSCE, Java 21 for Gradle, a Java 25 compiler toolchain for the configured Rider platform, the pinned .NET SDK and .NET 10 runtime:
+Signatures are not timestamped. Rebuild and sign again when the certificate expires.
+
+## Requirements
+
+- Node 22.
+- Java 21 to run Gradle, and a Java 25 compiler for the Rider platform.
+- The .NET SDK and the .NET 10 runtime.
+
+## Build, sign and check
+
+Run these from the repository root. `VERSION` is the release version. The output folder must be empty before a build.
 
 ```sh
-dotnet run tools/PluginRelease.cs -- build artifacts/plugins 0.1.1
-# Recheck unsigned archives without rebuilding or requiring a private key:
-dotnet run tools/PluginRelease.cs -- inspect artifacts/plugins 0.1.1
-# With CERTUM_USER_ID, CERTUM_OTP_URI and CERTUM_CERT_FINGERPRINT configured:
-dotnet run tools/PluginRelease.cs -- sign artifacts/plugins 0.1.1
-# No private-key credentials needed; retain CERTUM_CERT_FINGERPRINT:
-dotnet run tools/PluginRelease.cs -- verify artifacts/plugins 0.1.1
-# Credential-free format and tamper check (requires npm ci in Plugins/RPF.VSCode):
-dotnet run tools/PluginRelease.cs -- self-test artifacts/plugin-signing-fixture 0.1.0
+dotnet run tools/PluginRelease.cs -- build artifacts/plugins VERSION
+dotnet run tools/PluginRelease.cs -- inspect artifacts/plugins VERSION
+dotnet run tools/PluginRelease.cs -- sign artifacts/plugins VERSION
+dotnet run tools/PluginRelease.cs -- verify artifacts/plugins VERSION
 ```
 
-The build destination must be empty, and signed output appears only after both package formats pass verification. SafeSign.Signing and SafeSign.Providers are pinned to 1.0.0 in central package management. Signing and verification run through the managed adapter; Java is needed only to build the Rider plugin.
+| Command | Environment variables needed |
+| --- | --- |
+| `build`, `inspect` | None |
+| `sign` | `CERTUM_USER_ID`, `CERTUM_OTP_URI`, `CERTUM_CERT_FINGERPRINT` |
+| `verify` | `CERTUM_CERT_FINGERPRINT` |
 
-Set `RPF_GRADLE_JAVA_HOME` to the Java 21 installation when another JDK is on PATH. The plugin build otherwise tries `JAVA_HOME_21_X64`, then `java` on PATH. Set `RPF_RIDER_HOME` to an existing Rider installation for local builds; CI resolves the Rider platform through its supported Maven distribution.
+To test the format and tamper checks without a key, run `npm ci` in `Plugins/RPF.VSCode`, then:
 
-The build discovers Java 25 from `RPF_BUILD_JAVA_HOME`, `JAVA_HOME_25_X64`, `JAVA_HOME`, or an installed Rider's `jbr` directory. CI installs the two build JDKs explicitly. Both homes are passed to Gradle, so a portable JDK does not require a system-wide installation.
+```sh
+dotnet run tools/PluginRelease.cs -- self-test artifacts/plugin-signing-fixture VERSION
+```
 
-Authoritative format references:
+## Find Java and Rider
 
-- [VSCE signing contract and manifest commands](https://github.com/microsoft/vscode-vsce/blob/main/src/package.ts)
-- [Microsoft extension runtime security](https://code.visualstudio.com/docs/configure/extensions/extension-runtime-security)
+| Variable | Purpose |
+| --- | --- |
+| `RPF_GRADLE_JAVA_HOME` | The Java 21 folder. |
+| `RPF_BUILD_JAVA_HOME` | The Java 25 folder. |
+| `RPF_RIDER_HOME` | An installed Rider to build against. |
+
+Set `RPF_REQUIRE_VSCODE_MARKETPLACE_SIGNATURE=1` to also run Microsoft's signature check during `verify`. It can reject a certificate that is only an author certificate.
+
+## Format references
+
+- [VSCE signing](https://github.com/microsoft/vscode-vsce/blob/main/src/package.ts)
+- [VS Code extension security](https://code.visualstudio.com/docs/configure/extensions/extension-runtime-security)
 - [JetBrains plugin signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html)
-- [ZIP Signer library](https://github.com/JetBrains/marketplace-zip-signer)
-- [SafeSign managed signing provider and CMS library](https://github.com/glennawatson/SafeSign)
+- [ZIP Signer](https://github.com/JetBrains/marketplace-zip-signer)
+- [SafeSign](https://github.com/glennawatson/SafeSign)

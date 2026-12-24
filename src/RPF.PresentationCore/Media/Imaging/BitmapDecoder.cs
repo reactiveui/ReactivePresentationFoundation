@@ -11,10 +11,10 @@ namespace System.Windows.Media.Imaging;
 /// <remarks>
 /// RPF loads streams, absolute file URIs and registered package resources synchronously through the rendering host's
 /// <see cref="IImageFrameDecoder"/>. Returned frames are frozen, independently owned snapshots.
-/// All cache options retain independent pixel snapshots; frames are decoded on first use unless the cache option is OnLoad without DelayCreation (docs/bitmap-decoder-options.md).
+/// All cache options retain independent pixel snapshots; frames are decoded on first use unless the cache option is OnLoad without DelayCreation (docs/graphics/images-and-bitmaps.md).
 /// HTTP and HTTPS URIs and streams that cannot seek (a closed stream included) produce an asynchronous late-bound decoder. URI decoder caching is not implemented.
-/// GIF container metadata and the metadata of JPEG, TIFF, PNG and GIF frames are read from the encoded bytes (see docs/bitmap-metadata-queries.md).
-/// The global palette, color contexts, preview, thumbnail and metadata follow the native decoders (docs/bitmap-decoder-options.md): they are null for every built-in
+/// GIF container metadata and the metadata of JPEG, TIFF, PNG and GIF frames are read from the encoded bytes (see docs/graphics/images-and-bitmaps.md).
+/// The global palette, color contexts, preview, thumbnail and metadata follow the native decoders (docs/graphics/images-and-bitmaps.md): they are null for every built-in
 /// format except the GIF palette and metadata; only a container whose format is not known reports <see cref="NotSupportedException"/>, and so does the preview of JPEG XR.
 /// </remarks>
 public abstract partial class BitmapDecoder : DispatcherObject

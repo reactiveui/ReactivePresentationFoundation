@@ -2,6 +2,7 @@
   <PropertyGroup>
     <GenerateWpfApi>true</GenerateWpfApi>
     <AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId>
+    <Description>RPF's implementation of the WPF System.Xaml assembly: XAML readers, writers, markup extensions and XamlServices.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />

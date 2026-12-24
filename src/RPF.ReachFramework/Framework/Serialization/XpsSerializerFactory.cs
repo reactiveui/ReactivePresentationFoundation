@@ -13,7 +13,7 @@ namespace System.Windows.Xps.Serialization;
 public sealed class XpsSerializerFactory : ISerializerFactory
 {
     /// <summary>The address of the project that makes this serializer.</summary>
-    private static readonly Uri Website = new("https://github.com/ChrisPulman/ReactivePresentationFoundation");
+    private static readonly Uri Website = new("https://github.com/reactiveui/ReactivePresentationFoundation");
 
     /// <summary>Gets the extension of the files the serializer writes.</summary>
     public string DefaultFileExtension => ".xps";

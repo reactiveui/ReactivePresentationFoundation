@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Linux D-Bus session and system bus connections for RPF apps and services, built on Tmds.DBus.Protocol.</Description>
+  </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup><PackageReference Include="Tmds.DBus.Protocol" /></ItemGroup>
 </Project>

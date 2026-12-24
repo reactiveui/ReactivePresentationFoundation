@@ -1,19 +1,17 @@
-# Framework initialization measurements
+# FrameworkInitializationMeasurements
 
-This bounded .NET 10 console tool measures managed allocations and elapsed ticks for retained constructors, Panel collection operations and cached layout. It writes one JSON receipt with observations and exact loaded managed-module identities. It does not measure displayed frames, native rendering or whole-application memory.
+This measures the memory and time of creating elements, adding and removing panel children, and running a cached layout. It exercises `FrameworkElement`, `ContentControl` and `StackPanel`.
 
-From the repository root, supply an absolute source checkout path containing the explicit initialization contracts:
+## Run it
+
+This console program targets `net10.0`. You must set `RpfSourceRoot` to the source checkout to build against. It takes one new output file.
 
 ```sh
-dotnet restore benchmarks/FrameworkInitializationMeasurements/FrameworkInitializationMeasurements.csproj -p:RpfSourceRoot=/absolute/path/to/rpf
-dotnet build benchmarks/FrameworkInitializationMeasurements/FrameworkInitializationMeasurements.csproj -c Release --no-restore -p:RpfSourceRoot=/absolute/path/to/rpf -p:TargetFrameworks=net10.0
-dotnet benchmarks/FrameworkInitializationMeasurements/bin/Release/net10.0/FrameworkInitializationMeasurements.dll /absolute/path/to/fresh-result.json
+dotnet run --project benchmarks/FrameworkInitializationMeasurements -c Release -p:RpfSourceRoot=/absolute/path/to/rpf -- /absolute/path/to/result.json
 ```
 
-Use a fresh output path for each process. For comparisons, build each source revision in a separate checkout and output bundle, then run several fresh processes after builds and other measurements finish. Keep original JSON, complete strict build logs, source guards and deployed module hashes. Do not overwrite frozen reports or infer that a source checkout hash identifies an unverified binary.
+## What to look for
 
-The tool warms ContentControl construction, collection insertion and layout before measurement. Arrays and collection inputs are created before their relevant intervals and retained through the receipt. It constructs 4,096 Visuals and ContentControls, adds/removes 4,096 independent children, clears 512 independent collections of eight siblings, separately measures cold Panel construction and first Children access, and repeats 100,000 cached measurements. Allocation deltas use the owner thread’s managed allocation counter; elapsed ticks use Stopwatch. Membership and initialized counts are observed after operations; callback/reentry/error correctness comes from the separate test suite.
+A regression is more bytes or ticks for the same step, or repeated cached measurements that start to call `MeasureOverride` again.
 
-The receipt’s ownership revision field width is not a reference-object size measurement. Constructor allocation deltas can include alignment and inherited state. A baseline without automatic initialization has different behavior; a lower allocation is not automatically an equivalent-behavior improvement. Small elapsed samples do not establish a general speedup.
-
-The [published comparison](../../docs/framework-initialization-allocation.md) retains nine earlier Linux observations with their own exact source/binary identities. It does not claim the current candidate’s full target-framework matrix, visual sample, Windows/macOS validation or WPF parity.
+See [measure performance](../../docs/contribute/measure-performance.md).

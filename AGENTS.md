@@ -6,13 +6,11 @@ Reach full WPF 11.0.0 public API parity in RPF, working on Windows, Linux and ma
 
 ## Work tracking
 
-- [docs/missing-api-by-assembly.md](docs/missing-api-by-assembly.md) is the single list of work. It lists the WPF types RPF does not have, with their missing member counts.
+- [docs/contribute/missing-api-by-assembly.md](docs/contribute/missing-api-by-assembly.md) is the single list of work. It lists the WPF types RPF does not have, with their missing member counts.
 - Pick the next entry from that list and implement it. Do not claim, lock, reserve, or hand off tasks. No coordination files, tokens, leases, or queues are used.
 - When a type is complete (implemented, matches WPF, tests pass), remove its entry and recompute the table totals in the same commit.
 - The "Work status of the remaining entries" section of that file splits the entries into open code work, needs a Windows or macOS host, awaiting verification only, and owner decision. When an entry's state changes, move its name to the matching list and recompute that table in the same commit. The open code work column is the progress figure.
-- Keep the inventory verification progress current when relevant tests or native comparisons change the evidence.
-  Record platforms and passing, failing and skipped coverage. Distinguish uncommitted candidates from committed
-  behavior; do not reduce API totals for tests alone.
+- Do not reduce API totals for tests alone.
 - Other agents may be working in the repo. Read the current file before editing it. Never revert changes you did not make. Stage only the files you changed.
 
 ## Implementation
@@ -51,12 +49,13 @@ Apply the implementation rules below to production code; tests may favor readabi
   heap, object lifetimes, and retention paths, not for timing or proving zero allocations.
 - **Remove avoidable allocations.** Steady-state rendering and frame processing must allocate nothing. Check this
   with warmed-up TUnit allocation regression tests and trace the real workload. For an allocation outside those hot
-  paths that cannot be removed without breaking a contract or causing a large measured slowdown, record the allocated
-  type, size or rate, call chain, alternatives tried, and reason in the performance evidence. Include allocations from
+  paths that cannot be removed without breaking a contract or causing a large measured slowdown, state the allocated
+  type, size or rate, call chain, alternatives tried, and reason in the pull request. Include allocations from
   binding or event wiring when they remain.
-- **Record the evidence.** Report the workload, platform, runtimes, timing with error bounds, allocation findings,
-  and measurement limits. Keep raw traces, snapshots, and one-off tools outside the repo. Never claim a win,
-  regression, or zero allocations from an unresolved measurement.
+- **Report the result in the pull request, not in the repository.** State the workload, platform, runtimes, timing
+  with error bounds, allocation findings, and measurement limits in the pull request. Do not add result files,
+  measurement tables or evidence pages to the repository. Keep raw traces, snapshots, and one-off tools outside the
+  repo. Never claim a win, regression, or zero allocations from an unresolved measurement.
 
 ### Set up the profilers
 
@@ -106,7 +105,24 @@ Apply the implementation rules below to production code; tests may favor readabi
 
 - Add tests for every new or changed behavior.
 - Use TUnit, with TUnit assertions only.
-- Before writing a parity harness or an oracle, read [validation/COHORTS.md](validation/COHORTS.md). Do not validate again what a cohort there already covers unless the code it covers changed. When a validation is complete, add its row to the catalog and delete the harness in the same commit; keep logs and captures under the ignored `artifacts/` folder.
+- Keep a parity harness or an oracle under `validation/` only while it is in use. Do not add records of validation runs, result tables or evidence pages to the repository. Keep logs and captures under the ignored `artifacts/` folder.
+
+## Documentation
+
+- The repository keeps no evidence. Do not add test counts, pass or fail records, dates of runs, benchmark results or validation records to any Markdown file. Report them in the pull request.
+- The one exception is `docs/performance.md`, the published comparison of RPF with WPF and other frameworks. It states each figure with its workload, platform and limits. The short table in the main README repeats figures from that page only.
+- `docs/` has one page per feature and per control, grouped by area. Each folder's landing page is `README.md`. When you add or change a feature, update its page in the same commit.
+- Write for a newcomer first and put advanced material further down the page. Assume the reader uses the packaged `ReactiveUI.RPF.Sdk`; build-from-source steps belong in `docs/contribute/`.
+- State a limit as a plain fact on the feature's page. Use plain US English and short sentences.
+- Explain a core concept once. `docs/core-concepts.md` defines the terms every RPF and WPF application uses, such as XAML, dependency property, data binding, observable and backend. Do not define them again on other pages. Define a term that belongs to one area on that area's main page and link to it from the others. Define a term that belongs to one page on that page.
+- Give every teaching page the same frame: the title, a breadcrumb line, an "In one line" sentence, the smallest working example, tasks, then advanced material and "See also".
+- Serve two readers on every teaching page. Keep the top easy for a newcomer. Put the depth an experienced developer needs under a `## Go deeper` heading above "See also": how it works, every option with its default, exceptions and edge cases, threading, performance, extension points, differences from WPF and the source files. Write that section from the source.
+- `docs/getting-started/project-options.md` lists every SDK property, item, run-time switch and environment variable. When you add or change one, update that page and the short table in the main README.
+- Give a picture one idea, one reading direction (top to bottom) and at most one highlighted item. Label every arrow that leaves a decision. Use a generated image for what the user sees on screen and a Mermaid diagram for steps, decisions and structure. Keep the shared colors: pale fills `#DCE9FF`, `#E3F2E8` and `#F3E5F5`, accents `#3A7BFF` and `#7A3DFF`, text `#1B1F27`. Copy the Mermaid theme line from `docs/core-concepts.md`.
+- Give every box one bold key phrase at its start, and no other bold.
+- In the reference, state beside each member the exceptions it throws and, for a dependency property, its default value.
+- Mark a rule with a Note box, a better choice with a Tip box, a trap with a Warning box that starts "Watch out", and a limit with an Important box that starts "Limit".
+- `docs/reference/` lists every public type. When you add or change a public type, add or update its row.
 
 ## Platforms
 
@@ -120,7 +136,7 @@ Apply the implementation rules below to production code; tests may favor readabi
 - Commit to `main` until full WPF parity is reached.
 - Use Conventional Commits for commit messages and pull request titles: https://www.conventionalcommits.org/en/v1.0.0/
 - One commit per batch: code, tests, and the updated inventory doc together.
-- Attribute all work to ChrisPulman: commit author and committer are `Chris Pulman`, never `Claude` or `noreply@anthropic.com`. Add no Claude co-author or "Generated with" lines to commits, pull requests or docs.
+- Attribute work to the maintainer who makes it: commit author and committer are that maintainer's own git identity, never `Claude` or `noreply@anthropic.com`. Add no Claude co-author or "Generated with" lines to commits, pull requests or docs.
 
 ## Tools
 

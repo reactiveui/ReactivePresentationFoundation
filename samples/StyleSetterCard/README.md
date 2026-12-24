@@ -1,9 +1,9 @@
 # Style setter card
 
-`StyleSetterView` uses ordinary WPF Style, Setter and Trigger markup. Its width is 42 until Height becomes 24, when the trigger makes Width 84. Restoring Height clears the trigger's width contribution.
+`StyleSetterView` shows a `Style` with setters and a trigger. Its width is 42 until its height becomes 24. Then the trigger makes the width 84.
 
-Run the [Operations Dashboard](../OperationsDashboard/README.md) and choose **Style setter card** to try the view in the showcase.
+The [Operations Dashboard](../OperationsDashboard/README.md) links these files. Choose **Style setter card** there. The folder also builds as a library (`StyleSetterCard.csproj`).
 
-The view and code-behind are unchanged between the portable and WindowsWpf backends. Resolve the application's real `ReactiveUI.RPF.Sdk` package version, then build this library with `-p:RPFBackend=Portable` or `-p:RPFBackend=WindowsWpf`. The historical StyleSetters validation sources are catalogued in [validation/COHORTS.md](../../validation/COHORTS.md).
+A style cannot be changed after it is applied. Assign another `Style` instead.
 
-The applied style is sealed. Replace its definition by assigning another Style rather than editing the applied setters. See the [setter guide](../../docs/style-setters.md) for supported behavior and remaining gaps.
+See [styles and triggers](../../docs/fundamentals/styles-and-triggers.md).

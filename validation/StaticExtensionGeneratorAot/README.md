@@ -1,6 +1,19 @@
-# Generated static owner Native AOT validation
+# StaticExtensionGeneratorAot
 
-This TUnit executable references standalone System.Xaml as a source project and enables the RPF analyzer. It checks
-that a directly assigned static owner is registered without initializing it early and that an indirect owner still
-requires registration. This fixture does not exercise the published System.Xaml package's ownership guard or establish
-complete XAML or application Native AOT support.
+Checks that the source generator registers a directly assigned `x:Static` owner type.
+An indirect owner must still be registered by hand.
+
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
+
+```sh
+dotnet publish validation/StaticExtensionGeneratorAot/StaticExtensionGeneratorAot.csproj -c Release -r linux-x64 -o artifacts/StaticExtensionGeneratorAot
+artifacts/StaticExtensionGeneratorAot/StaticExtensionGeneratorAot --progress off
+```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

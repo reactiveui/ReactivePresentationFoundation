@@ -1,25 +1,9 @@
-# Collection view workspace
+# Collection views
 
-**Toggle active data rows** applies and clears a `BindingListCollectionView.CustomFilter` on a data view, changing its displayed row count from three to two and back. The showcase smoke test exercises both transitions on Fedora 45 headless Wayland using source-built assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-builds. Windows runtime, physical input and visual comparison remain unverified.
+This screen shows views over lists of data. A view filters, sorts and groups items without changing the list.
 
-This dashboard workspace exercises a portable WPF collection-view slice with shared source for Windows WPF and RPF. The current Linux window host uses Wayland.
+It uses `CollectionViewSource`, grouping, current item tracking, adding and editing items, `CompositeCollection` and `XmlDataProvider`. For new code, a view model is the better choice than `XmlDataProvider`.
 
-Two reusable `CollectionWorkspace` instances each compose a `CollectionListView` and `CurrentItemView`. Within a workspace, a `ListBox`, `ComboBox`, and detail panel share one explicit `CollectionViewSource` view while a second list shows the raw source's stable default view. The scenario covers filtering, multiple ordered sort descriptions, currency navigation, nested detail bindings, selector synchronization, deferred refresh, live add/move/replace/remove notifications, explicit refresh after item edits, default-view identity, explicit-view independence, binding retention, and instance isolation.
+The [Operations Dashboard](../README.md) links these files. Choose **Collection views** there.
 
-Two additional `BoundSourceWorkspace` instances prove the canonical resource form `<CollectionViewSource Source="{Binding Source}">`. Each reusable control composes synchronized `ListBox` and `ComboBox` selectors with `/Title`, `/Owner`, and `/Priority` current-item detail paths plus the equivalent `CurrentItem.Title` path. A `BindsDirectlyToSource=True` binding separately observes the underlying source count. The deterministic checks replace the complete source collection, verify that the resource publishes a new view, confirm selectors and slash bindings reattach, mutate the detached collection, and prove both workspace instances remain isolated.
-
-Run with `--full --receipt=<path>` to write a deterministic `RPF_COLLECTION_VIEW_RECEIPT`. The same XAML and C# files are linked by the validation project for both WPF and Portable builds.
-
-`GroupingWorkspace` composes `GroupedCollectionView`, `NestedGroupingView`, and `MembershipGroupingView`. Their independent declarative `CollectionViewSource` resources share a mutable source configured in code. Owner headers bind `CollectionViewGroup.Name`; nested owner/priority groups use a header style for each depth; tag arrays produce multiple group memberships. The owner view shares currency across a list and combo box while the source's default view stays ungrouped. The full receipt includes `grouping[True]`, ordered structural group snapshots, selector currency, add/move/replace/remove/reset, and explicit refresh after an owner edit.
-
-`EditableCollectionWorkspace` follows the editing-collection concepts from Microsoft's WPF samples while using only framework controls. It drives `IEditableCollectionViewAddNewItem` through `ListBox.Items` and verifies capability discovery, placeholders at both ends, pending-item visibility outside the active filter and sort, supplied and constructed items, commit and cancel callbacks, edit rollback, committed repositioning, refresh rejection during a transaction, and view-relative removal. The `EditableWorkItem` implementation exposes `IEditableObject` callback counts in the deterministic checks.
-
-`XmlProviderWorkspace` binds a list to an `XmlDataProvider` XPath result. Its buttons add and remove document nodes; the full scenario verifies the displayed order and that the provider keeps the same result collection during those mutations.
-
-`CompositeCollectionWorkspace` combines fixed header and footer items with a `CollectionContainer`. The full scenario checks flattened order, insertion, source replacement, and isolation from the detached source.
-
-`CurrencyNavigationWorkspace` exercises cancelable `CurrentChanging`, movement before and after the view, an empty filtered view, and restoration. The full receipt includes the result, and the showcase smoke test invokes its navigation and rejection actions. The [focused comparison](../../../validation/COHORTS.md) runs the shared scenario against WPF and portable RPF.
-
-Follow the [validation guide](../../../validation/COHORTS.md) and retain receipts. Pass `--exit-after-receipt` for bounded unattended validation. The grouping acceptance snapshots are `owners=Engineering[Design,Implement]|Quality[Review]`, `nested=Engineering[2[Design],3[Implement]]|Quality[2[Review]]`, and `memberships=Planning[Design]|Shared[Design,Implement]|Delivery[Implement,Review]`. The editable collection evidence records historical byte-identical PASS receipts on Windows WPF, Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland.
-
-`ItemsPanelTemplate`/`GroupStyle.Panel`, `GroupStyle.AlternationCount`, grouped ComboBox popup presentation, and live shaping remain portable compatibility work. The ComboBox in this sample checks shared selection and currency, not grouped popup rendering. These gaps are not Windows-only features. Windows UI Automation providers, HWND hosting, and shell/COM integration remain genuine Windows-only integration boundaries.
+See [collection views](../../../docs/data/collection-views.md).

@@ -1,95 +1,22 @@
 # RPF.Xaml.Compiler
 
-The first-party XAML compiler used by the Reactive Presentation Foundation SDK.
+This is the compiler that turns XAML files into C# when you build a portable RPF project.
 
-This executable is bundled in `ReactiveUI.RPF.Sdk`; applications should select that SDK rather than reference the compiler as a runtime dependency. It converts the supported XAML subset into C# during portable builds and reports unsupported constructs during compilation. Windows builds using Microsoft WPF retain Microsoft's XAML toolchain.
+## When you need it
 
-Portable compilation runs on .NET 10, independently of the application's target framework. Full WPF XAML and BAML compatibility remains in development. See the [consumer guide](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md) for SDK resolution, supported features and build options.
+`ReactiveUI.RPF.Sdk` includes it and runs it for you. Do not reference this package from your app.
 
-The compiler is independently implemented in C#. Its package metadata uses the canonical RPF icon and repository MIT LICENSE.
+## Limits
 
-`Image.Source` supports the space-delimited `{ColorConvertedBitmap image source-profile destination-profile}` form, including a presentation-namespace prefix, the full `ColorConvertedBitmapExtension` name, and the canonical `clr-namespace:System.Windows;assembly=PresentationFramework` mapping. For this conversion markup on an `Image`, the source attribute can be written as `Source` or `Image.Source`. A single positional argument may also be enclosed in matching single or double quotes; markup escapes are decoded in both quoted and unquoted arguments. Unquoted boundary whitespace is trimmed, while whitespace inside quotes is retained. Commas and equals signs in an unquoted argument must be escaped, because WPF treats them as markup delimiters. Generated code supplies an application-package URI based on the compiled page's logical path and assembly, so relative image and profile paths use the page's resource context. Additional CLR namespace spellings and markup forms remain unsupported or unverified. The gallery demonstrates both namespace forms with application content files, including a quoted argument and an escaped comma in an image filename.
+- It accepts a subset of XAML. It reports an error with the file and line for markup it does not accept.
+- It needs the .NET 10 runtime, whatever your app targets.
+- Windows builds with `RPFBackend` set to `WindowsWpf` use Microsoft's XAML compiler instead.
 
-An `Image.Source` or `ImageBrush.ImageSource` color-bitmap argument may be a nested `{StaticResource key}` referring to a string. String and `{x:Type ...}` keys may be supplied positionally or as `ResourceKey=...`. Ordinary image and inline brush lookup is deferred until the owning element has a resource scope. Keyed brushes check their containing dictionary before enclosing lexical element scopes, while templates use their captured dictionaries. String resources also accept WPF's `clr-namespace:System;assembly=mscorlib` declaration. Other key forms, resource lookup edge cases and additional nested markup remain unsupported or unverified. The gallery demonstrates resource-backed images and keyed, inline and template brushes, including an enclosing resource and a locally shadowed resource.
+## Documentation
 
-Color-bitmap arguments on those image and brush targets also accept a nested `x:Static` member. The compiler emits the static member directly, including the `Member=...` form and XAML-language namespace aliases. The gallery uses a static property for an image and a template brush; other nested extension types remain unsupported or unverified.
+- [XAML](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/xaml.md)
+- [Troubleshooting](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/troubleshooting.md)
 
-Keyed `ImageBrush` resources support that same color-converted form, a nonempty URI literal, or a `StaticResource` reference on `ImageSource`. The static reference checks the brush's containing dictionary first, then enclosing lexical element scopes. A keyed `BitmapImage` resource can use a nonempty literal `UriSource`; the compiler preserves that URI and supplies the compiled page URI as its base during initialization. Literal `Opacity`, `Stretch`, `TileMode`, `Viewport`, `ViewportUnits`, `Viewbox`, `ViewboxUnits`, `AlignmentX` and `AlignmentY` are supported; the enum properties accept case-insensitive names and defined numeric values. Image-brush URI literals create a `BitmapFrame`, while rectangle literals are parsed during initialization. Other bitmap options, resource scopes, image-source markup forms, brush properties and property elements are not yet supported or verified. The inspection gallery applies converted, URI-based, shared, scoped and tiled resources to a visible swatch.
+## License
 
-`BitmapImage` declarations also accept integer literals for `DecodePixelWidth` and `DecodePixelHeight`, and named or numeric `Rotation` values, assigned before initialization ends. The Fedora gallery checks an 80 × 45 decoded image and renders it through the shared brush; its nested example checks and renders a 180-degree rotation. RPF currently uses nearest-neighbour scaling, so decoded pixels are not claimed to match WPF's resampling.
-
-`BitmapImage.SourceRect` accepts a literal parsed as an `Int32Rect` during initialization. The Fedora gallery checks and renders a center-cropped bitmap; malformed rectangle diagnostics, other crop cases, and WPF runtime and visual comparison remain unverified.
-
-`BitmapImage.CacheOption` accepts supported names and defined numeric values, and `CreateOptions` accepts named flag combinations or integer values. The Fedora gallery verifies `OnLoad` and `PreservePixelFormat` on a 24-bit BMP and renders the resulting brush. Cache lifetimes and the other creation flags retain the underlying RPF implementation's documented limitations; Windows runtime and visual comparison remain unverified.
-
-An `ImageBrush.ImageSource` property element may contain a single `BitmapImage` with the same supported URI and decode dimensions, both in keyed brushes and supported inline brush properties. The Fedora gallery exercises keyed and inline nested bitmaps and verifies local override restoration in a template. Other nested source types and bitmap properties remain unsupported or unverified.
-
-Inline image brushes also accept a `StaticResource` image source. Ordinary visual lookup is deferred until the object tree is assembled; template brushes use the captured template dictionary when available. The Fedora gallery checks shared bitmap identity and template brush restoration. Other resource scopes, lookup timing, Windows runtime and visual comparison remain unverified.
-
-Inline and keyed image brushes can use `Binding` for `ImageSource`; ordinary inline bindings are installed after the visual tree is assembled. The Fedora gallery checks an inherited data context, source-property changes and rendering while retaining the same brush, including a keyed resource and an inline brush inside a control template. Other binding configurations, resource-owner arrangements, Windows runtime and visual comparison remain unverified or unsupported.
-
-For these supported image-brush source forms, the attribute can also be written `ImageBrush.ImageSource`. Duplicate assignments using both attribute spellings or an attribute and property element are rejected. The showcase includes a qualified bound brush alongside qualified URI, shared-resource and color-converted brushes.
-
-An image brush source also accepts `DynamicResource` with a string or `x:Type` key, using either attribute spelling. The gallery swaps a resource used by inline, keyed and template brushes and renders the same brush after each change. The template example also checks local override and restoration. Other resource scopes, Windows runtime and visual comparison remain unverified.
-
-The same dynamic source may be written as a `DynamicResourceExtension` object inside `ImageBrush.ImageSource`, with a literal or `x:Type` `ResourceKey`. Literal key whitespace and the `{}` markup escape are preserved. The gallery uses this object form for keyed, inline and template brushes.
-
-`StaticResourceExtension` objects are also supported inside `ImageBrush.ImageSource`, using the same key forms and lookup timing as supported static-resource attributes. The gallery checks keyed, inline and template brushes, including retention of the original image after a resource replacement.
-
-Image-brush static-resource attributes accept positional keys or the named `ResourceKey=...` form with string and `x:Type` keys. The gallery renders named-key brushes declared in a resource dictionary, an enclosing scope and an inline property. Template and type-key forms have compiler coverage; Windows runtime and visual comparison remain unverified.
-
-Image-brush `Opacity` also accepts a `DynamicResource` with a string or `x:Type` key. The gallery updates an inline brush's opacity resource and checks the rendered alpha. Keyed brushes and template forms have compiler coverage; Windows runtime and visual comparison remain unverified.
-
-`Opacity` also accepts a `StaticResource` with positional or named string and `x:Type` keys. Keyed brushes check their dictionary and enclosing lexical scopes; ordinary inline lookup is deferred until the visual tree is assembled. The gallery renders keyed and inline brushes and verifies that replacing the source resource does not update their opacity. Template and type-key forms have compiler coverage only.
-
-Image-brush `Opacity` accepts the supported `Binding` markup as well. Ordinary inline bindings are installed after the visual tree is assembled. The gallery updates an inline brush's source property and checks the binding and rendered alpha. Keyed and template forms have compiler coverage only; other binding options, Windows runtime and visual comparison remain unverified.
-
-The same opacity binding may be a `Binding` object inside `ImageBrush.Opacity` or `Brush.Opacity`, including alongside a supported `ImageBrush.ImageSource` property element. Duplicate assignments are rejected. The gallery exercises the object form with a nested bitmap and checks source updates and rendered alpha; keyed and template forms have compiler coverage only.
-
-Those opacity property elements also accept numeric text or a `Double` object from the WPF `mscorlib` CLR namespace. The gallery renders a keyed literal and an inline numeric object and checks their alpha; template forms have compiler coverage only. Numeric edge cases, Windows runtime and visual comparison remain unverified.
-
-`ImageBrush.Opacity` and `Brush.Opacity` may also contain `StaticResourceExtension` or `DynamicResourceExtension` objects with supported resource keys. The gallery checks that a keyed static value remains fixed and an inline dynamic value follows resource changes, including rendered alpha. Other scopes and template forms have compiler coverage only.
-
-Resource dictionaries can declare a `Double` using WPF's `clr-namespace:System;assembly=mscorlib` mapping. The portable compiler validates the numeric text and emits invariant-culture parsing. The gallery uses such a resource for its dynamic opacity example; numeric edge cases have generated-code coverage only.
-
-The same image-source binding can be written as a `Binding` child of `ImageBrush.ImageSource`. The Fedora gallery exercises keyed, inline and template examples with a shared converter resource and target-update validation rules, checking source updates and rendering. Its inline example also reports a rejected image and clears the error after a valid update. Other binding options and validation behavior, Windows runtime and visual comparison remain unverified.
-
-An `Image.Source` property element may also contain a single unkeyed `BitmapImage` with the supported initialization options. The Fedora gallery shows the decoded image and checks local override and restoration of its template form. Other nested image source types, Windows runtime and visual comparison remain unverified.
-
-`Image.Source` also accepts static image resource references. The Fedora gallery checks that a static reference retains the original bitmap while a dynamic reference follows a replacement in the containing resource dictionary. It also exercises static and dynamic image sources in a control template, including a dynamic update and local override restoration. Windows runtime and other resource-scope behaviors remain unverified.
-
-`ColorConvertedBitmap` markup is also accepted on `Content` attributes of the compiler's supported framework content controls, including the control's own qualifier and `ContentControl.Content` on derived controls. The gallery displays images produced by a same-owner button-content value and a base-owner checkbox-content value with resource-supplied arguments. Other owners and template forms have generated-code tests; custom controls and other qualifier forms are not covered.
-
-The compiler also accepts that markup on `Header` for HeaderedContentControl, GroupBox, Expander, TabItem, HeaderedItemsControl and MenuItem, with unqualified, same-owner or declaring-base attribute names. The gallery displays a resource-backed GroupBox header image; other owners and template forms have generated-code coverage. Custom header owners and Windows runtime behavior remain unverified.
-
-Application-defined FrameworkElement types may use the markup on an unqualified writable `object`, `ImageSource`, `BitmapSource` or `ColorConvertedBitmap` property when the SDK supplies compile-time symbols. Inside templates the property also needs an accessible dependency-property field. The gallery renders images assigned to those image and bitmap property types and to template properties with literal and resource-supplied arguments. The Fedora smoke checks template value override and restoration, and a CMYK mismatch that returns a format-converted image for compatible properties and a wrapped cast error for the specifically typed property. Other property types, Windows runtime and visual comparison remain unverified.
-
-An `ImageBrush` with the same supported attributes can also appear inline in `Border.Background`, `Border.BorderBrush`, `Grid.Background`, `StackPanel.Background`, `Button.Background` or `Button.BorderBrush`. The base-owner form `Panel.Background` is supported on Grid, StackPanel, Canvas, DockPanel, WrapPanel and UniformGrid; `Control.Background` and `Control.BorderBrush` are supported on Button, CheckBox, TextBox, ComboBox, Slider, ProgressBar and Label. Generated template content uses template value storage. The Fedora showcase checks local override and restoration for Border and the base-owner Grid and Button template properties, and renders Grid and Button base-owner forms outside templates. Windows runtime and inline brush properties on other owners remain unverified or unsupported.
-
-The derived-owner spellings `Canvas.Background`, `DockPanel.Background`, `WrapPanel.Background`, `UniformGrid.Background`, and the `Background` and `BorderBrush` properties qualified by CheckBox, TextBox, ComboBox, Slider, ProgressBar or Label are supported as well. The showcase renders the Canvas and CheckBox forms; the other newly added owners and template forms have compiler coverage only.
-
-Inline image brushes also support `TextBlock.Foreground` and `Foreground` qualified by Control or the supported Button, CheckBox, TextBox, ComboBox, Slider, ProgressBar and Label owners. The inspection gallery assigns TextBlock and Control forms to a visible text foreground and a swatch. The Fedora smoke checks the assigned brush types, swatch pixels, and multiple opaque image colors in rendered TextBlock glyphs. The test does not compare the glyphs with WPF; other owners and visual parity remain unverified.
-
-`TextBlock.Background` also accepts an inline image brush. The Fedora gallery smoke exercises the background in a visible example and verifies that local overrides of both text background and foreground restore the template values after clearing. Windows runtime and visual comparison remain unverified.
-
-Command attributes on supported controls, `CommandBinding` and `KeyBinding` accept unqualified command names and namespace-qualified owner/member names, as well as `x:Static`. Generated code calls the additive `RPF.CompiledCommandResolver`, which uses `CommandConverter` and registers the resolved owner's public static metadata for registered-only lookup. Key bindings are populated through their properties, allowing empty or omitted commands and unmodified keys. Unknown owner types must be resolvable at build time. A literal that names no command is reported at run time as a `XamlParseException` with the attribute, the file, the line and the position, and the converter's exception inside it. A command property of an application-defined element (`Command="local:Commands.Save"`) resolves its owner at build time when the project symbols are available (the semantic manifest of the SDK), and converts through the same resolver.
-
-`PageFunction` is a root element like `Page`: `x:TypeArguments` names the return type (`sys:String`, an application type with its namespace, or a generic type with parentheses such as `coll:List(sys:String)`), and the generated partial class is the one that the code-behind declares as `PageFunction<T>`.
-
-See [generated Resources population](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-resources-initialization.md) for dictionary capture, initialization and live template lookup behavior.
-
-The grouping grammar supports keyed `GroupStyle`, header templates and selectors, header string formats, container styles and selectors, `HidesIfEmpty`, ordered `ItemsControl.GroupStyle` property elements (inline styles or `StaticResource ResourceKey` objects), and `GroupStyleSelector` attributes supplied by `x:Static` or a static delegate resource. Delegates cannot be constructed by a property element or used with `DynamicResource`.
-
-`CollectionViewSource` resources support `Source="{StaticResource Rows}"`, `Source="{Binding ...}"`, `Culture`, a named `Filter` handler, and ordered `SortDescriptions` and `GroupDescriptions`. Sort descriptions use a CLR namespace mapping for `System.ComponentModel.SortDescription`; group descriptions use `PropertyGroupDescription`, optional resource converters, `StringComparison`, `CustomSort`, ordered sort descriptions and `x:String` explicit `GroupNames`. Direct source/configuration writes and generated `BindingOperations.SetBinding` calls occur inside the existing balanced `ISupportInitialize` lifecycle.
-
-`Binding Source="{StaticResource ViewSource}"` and its markup form resolve ordinary resource sources. At run time, a `CollectionViewSource` binding source supplies its `View` by default, including sources found through merged or external dictionaries, and observes replacement views after the source changes. Set `BindsDirectlyToSource=True` when the binding must instead address the `CollectionViewSource` object itself. The compiler preserves declared property paths; portable binding implements WPF's dot/slash drill-in semantics, including `/`, `/Title`, and nested current-item paths.
-
-`Binding` markup and object attributes accept `FallbackValue` and `TargetNullValue` as string literals, escaped brace literals (`{}{literal}`), `StaticResource` references and namespace-qualified `x:Null`. Policy values remain objects so the runtime binding engine can convert them for the target property. Quoted option values retain commas and equals signs; quoted string indexers in ordinary and compiled bindings also retain those delimiters.
-
-Ordinary `Binding` markup and object attributes also accept a non-negative `Delay` in milliseconds and the Boolean `IsAsync`, `NotifyOnSourceUpdated` and `NotifyOnTargetUpdated` options. Delay coalesces property-changed source updates; the notification options request the corresponding routed transfer events.
-
-`MultiBinding` object attributes also accept a non-negative `Delay` in milliseconds for coalesced property-changed source updates.
-
-`Binding` markup and object attributes accept an `XPath` expression. An omitted CLR path is preserved separately from an explicitly empty path, so the runtime can choose the corresponding XML value. XML provider and XPath behavior remain under development.
-
-Unsupported declarative forms receive source-located diagnostics. `ItemsPanelTemplate`, `GroupStyle.Panel`, `GroupStyle.AlternationCount`, arbitrary group-name object values and custom group-description resource subclasses remain outside this bounded grammar. Group alternation is portable compatibility work rather than a Windows-only limitation. See the [dashboard collection-view workspace](../../samples/OperationsDashboard/CollectionViews/README.md), [platform receipt routes](../../validation/COHORTS.md), and four-route evidence.
+MIT license. External libraries keep their own licenses.

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>ReactiveUI.RPF.Sdk</PackageId>
-    <Description>First-party portable C# and XML XAML SDK with Skia rendering and Rust windows.</Description>
+    <Description>MSBuild project SDK for RPF apps and control libraries: builds WPF-style XAML and C# for Windows, Linux and macOS.</Description>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <PackageType>MSBuildSdk</PackageType>

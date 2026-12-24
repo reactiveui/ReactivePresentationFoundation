@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>UIAutomationClient</AssemblyName>
     <PackageId>RPF.UIAutomationClient</PackageId>
-    <Description>Portable UI Automation client enumeration and provider-description contracts with canonical UIAutomationClient ownership.</Description>
+    <Description>RPF's implementation of the WPF UIAutomationClient assembly: reads and operates a UI through UI Automation. The portable backend sees only the windows of its own process.</Description>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="../../build/WpfAssemblyIdentity.props" />

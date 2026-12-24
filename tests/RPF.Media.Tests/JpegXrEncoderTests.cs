@@ -12,8 +12,7 @@ namespace RPF.Media.Tests;
 
 /// <summary>
 /// Checks the managed JPEG XR encoder against the jxrlib reference encoder. Each expected hash is the SHA-256 of the file a tool built from the
-/// jxrlib C sources writes for the same pattern and options, with the planar alpha byte count jxrlib miscounts corrected
-/// (see the JpegXrReferenceEncodeV1 cohort in validation/COHORTS.md).
+/// jxrlib C sources writes for the same pattern and options, with the planar alpha byte count jxrlib miscounts corrected.
 /// </summary>
 [NotInParallel]
 public sealed class JpegXrEncoderTests

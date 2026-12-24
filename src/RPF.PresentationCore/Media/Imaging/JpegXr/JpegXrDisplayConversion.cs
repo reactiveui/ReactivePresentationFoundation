@@ -24,7 +24,7 @@ internal static class JpegXrDisplayConversion
     private const int OpaqueOffset = 3;
 
     /// <summary>Gets the first positive Float32 bit pattern producing each nonzero byte in the WPF 11 WIC conversion.</summary>
-    /// <remarks>Measured at every adjacent float transition and checked against 1,048,576 native gray/RGB samples. See docs/jpeg-xr-decoding.md.</remarks>
+    /// <remarks>Measured at every adjacent float transition and checked against 1,048,576 native gray/RGB samples. See docs/graphics/images-and-bitmaps.md.</remarks>
     private static ReadOnlySpan<int> Thresholds =>
     [
         0x391C5136, 0x39EA79D1, 0x3A436584, 0x3A88C710, 0x3AAFDB5D, 0x3AD6EFAA, 0x3AFE03F8, 0x3B128C23,

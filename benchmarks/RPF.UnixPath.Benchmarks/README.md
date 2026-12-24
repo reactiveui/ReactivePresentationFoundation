@@ -1,14 +1,17 @@
-# Unix parent traversal workload
+# RPF.UnixPath.Benchmarks
 
-`ParentTraversalBenchmarks.Resolve` calls the production `UnixFileSystemPath.ResolveEntry` implementation, including filesystem access and canonicalization. Fixture creation and string construction happen in setup. Cases cover one or eight parent components after existing directories, regular files, and missing entries.
+This measures resolving Unix file paths that contain `..` parts, including the file system checks.
 
-Run Release on macOS for both runtimes:
+## Run it
 
 ```sh
-dotnet run --project benchmarks/RPF.UnixPath.Benchmarks -c Release -f net10.0 -- --filter '*ParentTraversalBenchmarks*'
-dotnet run --project benchmarks/RPF.UnixPath.Benchmarks -c Release -f net11.0 -- --filter '*ParentTraversalBenchmarks*'
+dotnet run --project benchmarks/RPF.UnixPath.Benchmarks -c Release -f net11.0 -- --filter "*" --inProcess
 ```
 
-Compare unchanged and changed source on the same macOS machine and GC configuration, with profilers off. Collect separate CpuSampling and GcVerbose EventPipe traces and attribute native interop string and path-slice allocations separately from setup.
+The project targets `net10.0` and `net11.0`. Run it on macOS to include the extra macOS checks.
 
-The Darwin correction adds an `access` check for each raw prefix ending immediately before a parent component. The trailing slash requires a directory without requiring directory enumeration permission. This prevents Darwin `realpath` from accepting a regular-file component followed by `..`. Each checked prefix currently allocates one sliced string; UTF-8 interop marshaling can allocate for long paths. Timing and allocation rate remain unmeasured on macOS. No performance or zero-allocation claim is made. Windows and Linux do not execute these extra native lookups.
+## What to look for
+
+A regression is more time or bytes per path, or a cost that grows faster than the number of `..` parts.
+
+See [measure performance](../../docs/contribute/measure-performance.md).

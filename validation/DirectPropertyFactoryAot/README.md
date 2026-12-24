@@ -1,12 +1,19 @@
-# Direct-property factory Native AOT fixture
+# DirectPropertyFactoryAot
 
-This standalone TUnit project links the production factory registry and tests registration, replacement, exact keys,
-failure handling and concurrent reentry. It does not link the dependency-property descriptor or prove that the full
-descriptor pipeline works under Native AOT.
-The two tests passed on Fedora Linux with .NET 10 Native AOT. Windows managed execution also passed; native macOS
-execution has not been verified.
+Checks the registry of direct property factories.
+It covers replacement, exact keys, failures and concurrent reentry.
+
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/DirectPropertyFactoryAot/DirectPropertyFactoryAot.csproj -c Release -r linux-x64 --self-contained true
-validation/DirectPropertyFactoryAot/bin/Release/net10.0/linux-x64/publish/DirectPropertyFactoryAot --zero-tests-policy strict
+dotnet publish validation/DirectPropertyFactoryAot/DirectPropertyFactoryAot.csproj -c Release -r linux-x64 -o artifacts/DirectPropertyFactoryAot
+artifacts/DirectPropertyFactoryAot/DirectPropertyFactoryAot --progress off
 ```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

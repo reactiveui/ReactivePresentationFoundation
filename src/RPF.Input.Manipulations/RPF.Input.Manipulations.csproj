@@ -4,6 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>System.Windows.Input.Manipulations</AssemblyName>
     <PackageId>RPF.Input.Manipulations</PackageId>
+    <Description>RPF's implementation of the WPF System.Windows.Input.Manipulations assembly: turns moving touch points into translation, scale and rotation, with inertia.</Description>
     <RPFRepositoryRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildThisFileDirectory)', 'RPF.slnx'))/</RPFRepositoryRoot>
     <AssemblyOriginatorKeyFile>$(RPFRepositoryRoot)build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>

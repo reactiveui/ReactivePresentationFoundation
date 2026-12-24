@@ -1,5 +1,17 @@
-# SDK-switch validation fixture
+# WpfSdkSwitch
 
-This fixture builds the [showcase SDK-switch window](../../samples/OperationsDashboard/SdkSwitch/) using the same XAML and code-behind as the dashboard. Its project and `.csproj.before` differ only in the SDK declaration. The application wrapper supports the repository's startup, binding, routed-click and rendering smoke checks.
+Checks that a WPF project moves to the RPF SDK with only its SDK line changed.
+It uses the window from the [SDK switch sample](../../samples/OperationsDashboard/SdkSwitch/).
 
-Run `dotnet run tools/Build.cs -- pack` from the repository root to prepare the local feed and resolve the SDK version. `dotnet run tools/Build.cs -- smoke` builds and runs the fixture as part of the verification matrix. For interactive use, launch the [Operations Dashboard](../../samples/OperationsDashboard/README.md) and open **SDK switch**.
+## Run it
+
+```sh
+dotnet run tools/Build.cs -- pack
+dotnet run tools/Build.cs -- smoke
+```
+
+`pack` builds the local packages. `smoke` starts the application and checks startup, binding, clicks and drawing.
+
+A failure means an unchanged WPF application no longer builds or runs after the SDK switch.
+
+`WpfSdkSwitch.csproj.before` is the original Microsoft SDK project.

@@ -1,9 +1,37 @@
 # RPF.UIAutomationProvider
 
-Portable definitions of `System.Windows.Automation.Provider.NavigateDirection` and twenty-five public interfaces in `System.Windows.Automation.Provider`, owned by the canonical `UIAutomationProvider` assembly. The interfaces cover fragments and HWND overrides, action and value patterns, selection, grids and tables, views and synchronized input, text documents, item lookup, virtualization, event subscription advice, transforms, and windows. Applications supply implementations of their abstract members. UI Automation provider implementations, clients, event delivery, COM activation, accessibility trees, and operating-system integration remain outside this package's implemented scope.
+This package holds the interfaces a control implements to describe itself to UI Automation, such as `IValueProvider` and `IRangeValueProvider`.
 
-RPF is a development preview. Obtain the matching package set from a verified release artifact or a local feed and keep RPF package versions aligned. Release availability and SDK selection depend on the verified artifact and package selection policy.
+## When you need it
 
-The physical assembly identity is `UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity; it does not provide a Microsoft signature or Microsoft provenance. The contract graph references `RPF.UIAutomationTypes` for its enums, `IRawElementProviderSimple` and `ITextRangeProvider`, and `RPF.WindowsBase` for `System.Windows.Rect` and `System.Windows.Point`. The two Types interfaces remain physically defined in `UIAutomationTypes`. No native dependency or default interface implementation is supplied. Retained COM GUIDs and marshaling attributes do not establish native COM activation or provider behavior.
+`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. You use it when a custom control's automation peer supports a pattern. An automation peer is the object that describes one control.
 
-The declaration adapts .NET Foundation source from dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, corresponding to pinned WPF 10.0.13. Source attribution is in [NOTICE.txt](NOTICE.txt), and the complete upstream MIT license is in [DOTNET-WPF-LICENSE.txt](DOTNET-WPF-LICENSE.txt). The repository MIT license is in [LICENSE](LICENSE).
+## Name the pattern your peer supports
+
+```csharp
+using System.Windows.Automation.Provider;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+
+public sealed class NameBoxPeer(TextBox owner) : FrameworkElementAutomationPeer(owner), IValueProvider
+{
+    public bool IsReadOnly => owner.IsReadOnly;
+
+    public string Value => owner.Text;
+
+    public void SetValue(string value) => owner.Text = value;
+
+    public override object? GetPattern(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.Value ? this : base.GetPattern(patternInterface);
+}
+```
+
+## Documentation
+
+- [Accessibility](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/accessibility.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
+Parts adapt source from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

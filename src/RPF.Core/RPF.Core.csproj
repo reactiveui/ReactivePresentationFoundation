@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Portable synchronous reactive property hooks for future RPF integration.</Description>
+    <Description>Reactive property storage and the run-time parts of compiled bindings; RPF dependency properties are built on it.</Description>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>

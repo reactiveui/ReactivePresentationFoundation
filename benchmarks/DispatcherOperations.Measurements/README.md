@@ -1,22 +1,24 @@
-# Dispatcher operation measurements
+# DispatcherOperations.Measurements
 
-This C# console application measures cached-action queue-and-pump allocations. Its optional fixture is compiled against Microsoft's public WPF reference assemblies, then loaded in a private context against RPF's actual implementation and WindowsBase forwarding facade. It checks typed results, the owner identity, the typed/base task identity, the awaiter, and the canonical numeric completion status.
+This measures the memory and time of queuing a delegate on the `Dispatcher` and running it. A helper library compiled against Microsoft's WPF reference assemblies checks that the typed results behave as WPF code expects.
 
-Build the observer against an already-built RPF WindowsBase directory:
+## Run it
+
+Build the program and the helper. Both target `net10.0`.
 
 ```sh
 dotnet build benchmarks/DispatcherOperations.Measurements/DispatcherOperations.Measurements.csproj -c Release
 dotnet build benchmarks/DispatcherOperations.Measurements/Genuine/GenuineOperations.csproj -c Release
 ```
 
-`ReferenceDirectory` can select a frozen product directory instead. To compare immutable versions, copy the same built observer files into separate runtime directories containing the selected six RPF assembly families (`RPF.Core`, `RPF.WindowsBase`, `WindowsBase`, `PresentationCore`, `PresentationFramework`, `System.Xaml`). Keep the fixture DLL identical between runs. The host needs only the .NET runtime on Linux; its runtime configuration does not request the Microsoft Windows Desktop runtime.
+Put the built program in a folder with the RPF `WindowsBase` runtime you want to test. Then run it with the helper and the `measure` mode.
 
 ```sh
-dotnet /absolute/runtime/DispatcherOperations.Measurements.dll
-dotnet /absolute/runtime/DispatcherOperations.Measurements.dll /absolute/GenuineOperations.dll
 dotnet /absolute/runtime/DispatcherOperations.Measurements.dll /absolute/GenuineOperations.dll measure
 ```
 
-The final command measures cached integer-returning callbacks. Each scenario warms up 20,000 operations and measures 200,000 queue-and-pump operations on the owner thread. Integer returns pass through WPF's protected `object InvokeDelegateCore()` signature and therefore include result boxing. Callback delegates are cached outside the measured loop. The generic fixture receives a bound `Action` for RPF's `Pump`; it does not use reflection in the measured loop.
+## What to look for
 
-Outputs include total and per-operation allocation, elapsed timestamp ticks, and timestamp frequency. Queue capacity is warmed. These small cases do not establish native WPF speed or whole-application performance; compare allocation counts separately from timings on a shared build host. Unsupported baseline generic calls must remain recorded as missing APIs, never as zero-cost measurements.
+A regression is more allocated bytes or more elapsed ticks per queued operation. A failed result check is a bug.
+
+See [measure performance](../../docs/contribute/measure-performance.md).

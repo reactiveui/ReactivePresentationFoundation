@@ -1,11 +1,33 @@
 # RPF.PresentationFramework.Luna
 
-Portable definitions of `Microsoft.Windows.Themes.ScrollGlyph` and `Microsoft.Windows.Themes.ThemeColor` in the canonical `PresentationFramework.Luna` assembly. Their ten literals retain the pinned WPF values: the seven-member `ScrollGlyph` uses gripper values 5 and 6; `ThemeColor` contains `NormalColor = 0`, `Homestead = 1`, and `Metallic = 2`.
+This package is the Luna theme, the Windows XP look in blue, olive green or silver.
 
-This development preview supplies the enum contracts, the chrome types of the theme and its theme dictionary. Rendering and operating-system integration of the chromes are verified on Linux only. Package publication and SDK delivery require verification of the final release artifacts.
+## When you need it
 
-The physical identity is `PresentationFramework.Luna, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity and provides no Microsoft signature or provenance. Other theme assemblies also declare `ScrollGlyph`; assembly-qualified ownership is significant, and referencing several owners can make a source use ambiguous.
+`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
 
-The declarations adapt .NET Foundation source from dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, corresponding to pinned WPF 10.0.13. Attribution is in [NOTICE.txt](NOTICE.txt); the complete upstream MIT license is in [DOTNET-WPF-LICENSE.txt](DOTNET-WPF-LICENSE.txt), and the repository license is in [LICENSE](LICENSE).
+## Use the theme
 
-The assembly also holds the theme dictionary of WPF for this theme, which the code generator in `tools/ThemeDictionaryGenerator` writes from the XAML of dotnet/wpf v11.0.0 into `Themes/Luna` (see [Theme styles](../../docs/theme-styles.md)). Applications merge it as `<ResourceDictionary Source="/PresentationFramework.Luna;component/themes/..."/>`, and the system theme selects it. It is verified on Linux only.
+```csharp
+var theme = new ResourceDictionary
+{
+    Source = new Uri("/PresentationFramework.Luna;component/themes/Luna.NormalColor.xaml", UriKind.Relative),
+};
+Application.Current.Resources.MergedDictionaries.Add(theme);
+```
+
+The other colors are `Luna.HomeStead.xaml` and `Luna.Metallic.xaml`.
+
+## Limits
+
+- Several theme packages declare the same type names in `Microsoft.Windows.Themes`, such as `ScrollGlyph`. Naming such a type can be ambiguous.
+
+## Documentation
+
+- [Themes](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/themes.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
+Parts adapt source from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

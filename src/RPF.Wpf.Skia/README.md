@@ -1,26 +1,35 @@
 # RPF.Wpf.Skia
 
-CPU rendering, text measurement and hit testing for the RPF presentation visual tree.
+This package draws RPF visuals with SkiaSharp. It also measures text, decodes images and does hit testing.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+## When you need it
 
-## Use
+`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Add it by hand to render visuals in your own host.
 
-Use ReactiveUI.RPF.Sdk to compose this renderer with the portable presentation packages and Rust window host. Custom hosts can reference it explicitly when rendering RPF visuals.
+## Render a visual to pixels
 
-Add `<PackageReference Include="RPF.Wpf.Skia" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
+Arrange the element first, then rasterize it.
 
-`SkiaVisualDocumentWriterFactory` writes visuals as the pages of a PDF document, with vector shapes and embedded fonts. RPF.Platform registers it in `ImageServices.VisualDocumentWriterFactory`, and printing uses it for printers that take no XPS, such as the printers of a CUPS server.
+```csharp
+using System.Windows;
+using RPF.Wpf.Skia;
 
-## Requirements and limits
+element.Measure(new Size(200, 100));
+element.Arrange(new Rect(0, 0, 200, 100));
+var pixels = new byte[200 * 100 * 4];
+new SkiaVisualRasterizer().Rasterize(element, pixels, 200, 100, 96, 96);
+```
 
-Requires SkiaSharp native runtime assets. Linux font packages or configured `RPF_FONT_*_PATH` files may be needed. Native Windows WPF uses Microsoft's renderer unless `RPFBackend=Portable` is selected.
+## Limits
 
-## Consumer documentation
+- Text uses the fonts on the computer. Linux finds them through Fontconfig, or through the `RPF_FONT_PATH` environment variables.
 
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/rendering-options.md)
+## Documentation
 
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
+- [Graphics](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/graphics/README.md)
+- [Set up Linux](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/linux-setup.md)
 
+## License
+
+MIT license. External libraries keep their own licenses.
+SkiaSharp is MIT licensed.

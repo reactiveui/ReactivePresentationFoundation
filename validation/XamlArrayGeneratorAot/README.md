@@ -1,12 +1,19 @@
-# Generated XAML array Native AOT fixture
+# XamlArrayGeneratorAot
 
-This TUnit source-project fixture verifies generated array registration for direct constructors, an assigned type,
-and an element type from a referenced project that does not run the generator. It also checks that an indirectly supplied
-type remains unregistered. Publish and run on an AOT-capable host:
+Checks that the source generator registers the array types that XAML code creates directly.
+A type passed in indirectly stays unregistered.
+
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/XamlArrayGeneratorAot/XamlArrayGeneratorAot.csproj -c Release -r linux-x64 -o /tmp/rpf-xaml-array-generator-aot
-/tmp/rpf-xaml-array-generator-aot/XamlArrayGeneratorAot --progress off --zero-tests-policy strict
+dotnet publish validation/XamlArrayGeneratorAot/XamlArrayGeneratorAot.csproj -c Release -r linux-x64 -o artifacts/XamlArrayGeneratorAot
+artifacts/XamlArrayGeneratorAot/XamlArrayGeneratorAot --progress off
 ```
 
-This does not establish support for arbitrary runtime XAML, a complete application, or the guarded standalone package.
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

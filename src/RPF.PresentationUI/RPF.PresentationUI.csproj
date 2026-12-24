@@ -5,7 +5,7 @@
     <AssemblyName>PresentationUI</AssemblyName>
     <PackageId>RPF.PresentationUI</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>Portable PresentationUI style resource contract with canonical PresentationUI ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationUI assembly: the PresentationUIStyleResources marker type that document viewer styles refer to.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />

@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationFramework.Classic</AssemblyName>
     <PackageId>RPF.PresentationFramework.Classic</PackageId>
-    <Description>Portable Classic theme enumeration contracts with canonical PresentationFramework.Classic ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationFramework.Classic assembly: the Classic gray Windows theme, also used in high contrast mode.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

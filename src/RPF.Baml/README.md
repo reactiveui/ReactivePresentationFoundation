@@ -1,24 +1,23 @@
 # RPF.Baml
 
-Loader for supported records in existing compiled WPF BAML resources.
+This package loads BAML, the binary form of XAML inside an assembly that Microsoft's WPF tools compiled.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+## When you need it
 
-## Use
+`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Your own XAML is compiled to C# and does not use it.
 
-Use with the portable presentation and compatibility packages when an existing WPF assembly contains compiled markup. Prefer the ReactiveUI.RPF.Sdk XML XAML compiler when rebuilding application or control-library source.
+## Limits
 
-Add `<PackageReference Include="RPF.Baml" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
+- It reads a subset of the BAML format. Check each precompiled control and resource dictionary that you use.
+- It finds types and members by name at run time. A trimmed or Native AOT app must keep them.
 
-## Requirements and limits
+## Documentation
 
-The loader implements a subset of the BAML protocol. Validate each precompiled control and resource set. Upstream known-ID tables retain Microsoft MIT attribution in the packaged `licenses/` directory.
+- [Migrate a WPF app](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/migrate-a-wpf-app.md)
+- [XAML](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/xaml.md)
 
-## Consumer documentation
+## License
 
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
-
+MIT license. External libraries keep their own licenses.
+The list of known BAML type and property names comes from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

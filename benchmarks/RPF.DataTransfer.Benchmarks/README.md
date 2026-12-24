@@ -1,17 +1,17 @@
 # RPF.DataTransfer.Benchmarks
 
-Measures the serialization of data objects for the clipboard and drag and drop:
+This measures turning clipboard and drag and drop data in a `DataObject` into bytes, and reading it back with `TryGetData<T>`. It uses 16 and 1,024 integers, both typed and as JSON.
 
-- `SetTypedData` and `SetJsonData` put an array of integers, or a JSON record that holds it, in a `DataObject` and render it
-  as another process receives it (`DataObjectSerialization.TryEncode`).
-- `GetTypedData` and `GetJsonData` read the bytes that another process rendered with `TryGetData<T>`.
-
-`Items` sets the number of integers (16 and 1024).
+## Run it
 
 ```sh
-dotnet run -c Release -f net11.0 --project benchmarks/RPF.DataTransfer.Benchmarks -- --filter '*DataObjectSerialization*' --inProcess
+dotnet run --project benchmarks/RPF.DataTransfer.Benchmarks -c Release -f net11.0 -- --filter "*" --inProcess
 ```
 
-`--trace <set-typed|get-typed|set-json|get-json> <operations>` runs one workload in a loop for an EventPipe trace.
+The project targets `net10.0` and `net11.0`. For a profiler loop, pass `--trace <set-typed|get-typed|set-json|get-json> <operations>`.
 
-Verified on Linux. Not verified on Windows or macOS.
+## What to look for
+
+A regression is more time or allocated bytes per copy or read at the same item count.
+
+See [measure performance](../../docs/contribute/measure-performance.md).

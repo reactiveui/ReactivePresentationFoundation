@@ -1,9 +1,0 @@
-# PropertyPath construction and conversion
-
-PropertyPath now has WPF's object-parameter constructor and string/params constructor, mutable Path and stable Collection<object> PathParameters. The previous public single-string constructor is removed; ordinary source calls still bind to the canonical params overload. The TypeConverter attribute selects the new PropertyPathConverter.
-
-Null and empty path strings retain their assigned representation. Referenced accessor parameters accept DependencyProperty, PropertyInfo and PropertyDescriptor identities. Parameters are copied into the mutable collection, and unreferenced entries do not require accessor validation. Path and parameter edits preserve their assigned state when subsequent validation throws.
-
-The converter supports strings, structural parsing, escaped path text, parameter expansion and contextual accessor/indexer type resolution. Typed indexer parsing uses invariant culture; serialization follows current-culture conversion and WPF's verbatim parameter-value output, including delimiters. Focused tests cover canonical exception types and explicit IXamlTypeResolver contexts.
-
-These contracts follow the official [PropertyPath](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/PropertyPath.cs) and [converter](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/PropertyPathConverter.cs) sources. Context-free fallback type resolution remains bounded to the supplied framework namespaces. Complete WPF tree-context resolution, dynamic accessor/indexer behavior and complex binding traversal remain separate work; the existing binding engine has not been replaced. Implementation and tests use C#, preserving SDK/settings-only migration.

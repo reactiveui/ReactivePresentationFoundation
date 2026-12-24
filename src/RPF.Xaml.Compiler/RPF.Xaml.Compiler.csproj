@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
     <UseAppHost>false</UseAppHost>
     <PackageId>RPF.Xaml.Compiler</PackageId>
-    <Description>First-party XML XAML to C# compiler for RPF.</Description>
+    <Description>Compiles XAML files to C# for portable RPF projects. ReactiveUI.RPF.Sdk includes and runs it; it needs the .NET 10 runtime.</Description>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../RPF.System.Xaml/XamlText.cs" Link="Shared/XamlText.cs" />

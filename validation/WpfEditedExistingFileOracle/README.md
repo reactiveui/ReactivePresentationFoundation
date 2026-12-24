@@ -1,29 +1,20 @@
-# WPF edited existing-file comparison
+# WpfEditedExistingFileOracle
 
-This in-progress TUnit oracle uses genuine WindowsDesktop 11.0.0 and opens one
-public `OpenFolderDialog` per process. Select the exact test filter and set
-`RPF_WPF_EDIT_CASE` to one of `file-false`, `file-true`, `folder-false`, or
-`folder-true`. The fixture writes the requested absolute path to its scratch
-stage file before showing the uniquely titled dialog. It must be run under an
-independent bounded process-tree supervisor; its managed wait alone does not
-guarantee native-window cleanup.
+Records what real WPF 11 does when a user types an existing file or folder name in `OpenFolderDialog`.
+Each process opens one dialog.
 
-On 10 December, all four direct-click cases passed without skips. In each file
-case the operator verified the edited path, observed and dismissed the native
-invalid-folder warning, confirmed the chooser remained open, and cancelled it.
-Each directory case accepted the edited path with one `FolderOk` callback. The
-matching RPF Windows and Fedora GTK cases also passed. Windows input was
-injected; GTK input was programmatic. The Windows warning observation is an
-operator observation in addition to the TUnit assertions. Physical input,
-visual parity, other edited-name syntax and macOS remain unverified.
+## Run it
 
-In one additional WPF run with `ValidateNames` false, Return on a typed
-relative child navigated into that child while leaving the picker open; a later
-Select Folder click accepted it. The current GTK X11 recent-response test
-instead accepts the typed child on Return when recent history is disabled and
-the callback does not veto. This interaction difference remains open.
+Set `RPF_WPF_EDIT_CASE` to `file-false`, `file-true`, `folder-false` or `folder-true`.
 
-Receipts and screenshots are under `artifacts/wpf-edited-existing-20261210`.
-The temporary Windows job supervisor and its launcher are outside the repository.
-Catalog the completed observation and remove this in-progress harness in the
-same commit as its associated batch.
+```powershell
+$env:RPF_WPF_EDIT_CASE = 'file-true'
+dotnet test --project validation/WpfEditedExistingFileOracle/WpfEditedExistingFileOracle.csproj
+```
+
+The test writes the path to type into a stage file before it shows the dialog.
+Something outside the test must type it and press the button, and must stop the process if it hangs.
+
+A failure means the dialog result differs from the expected WPF behavior.
+
+You need an interactive Windows desktop with the .NET 11 Desktop runtime.

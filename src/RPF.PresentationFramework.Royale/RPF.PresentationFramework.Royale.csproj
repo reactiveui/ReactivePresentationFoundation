@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationFramework.Royale</AssemblyName>
     <PackageId>RPF.PresentationFramework.Royale</PackageId>
-    <Description>Portable Royale theme enumeration contracts with canonical PresentationFramework.Royale ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationFramework.Royale assembly: the Royale theme, the Windows XP Media Center look.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

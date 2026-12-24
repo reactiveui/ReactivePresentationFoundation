@@ -1,5 +1,19 @@
-# XAML attribute type-name registration checks
+# XamlAttributeTypeNameAot
 
-This fixture links the production registry and disables its reflection fallback at publish time. It checks exact names and assembly contexts, explicit misses, duplicate and conflicting registrations, and empty names under strict Native AOT. The separate `XamlAttributeTypeNameManaged` fixture checks real XAML type and member metadata with both the default and registered configurations.
+Checks the registry that resolves type names written in attributes.
+It covers assembly context, misses, duplicates and conflicts.
 
-On Fedora 45, the strict Linux Native AOT executable and both managed configurations passed. These fixtures cover only the exercised lookups; they do not establish Native AOT support for the XAML writer or file dialogs. Windows execution remains unverified.
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
+
+```sh
+dotnet publish validation/XamlAttributeTypeNameAot/XamlAttributeTypeNameAot.csproj -c Release -r linux-x64 -o artifacts/XamlAttributeTypeNameAot
+artifacts/XamlAttributeTypeNameAot/XamlAttributeTypeNameAot --progress off
+```
+
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
+
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

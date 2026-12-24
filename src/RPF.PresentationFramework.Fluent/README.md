@@ -1,7 +1,32 @@
 # RPF.PresentationFramework.Fluent
 
-The Fluent theme of WPF 9 and later in the canonical `PresentationFramework.Fluent` assembly. Like the assembly of WPF, it has no public types: it holds the theme dictionaries that `Application.ThemeMode` and `Window.ThemeMode` load.
+This package is the Fluent theme, a modern look with light and dark modes. It has no public types.
 
-The dictionaries are the ones of WPF (`Themes/Fluent.xaml`, `Themes/Fluent.Light.xaml`, `Themes/Fluent.Dark.xaml`, `Themes/Fluent.HC.xaml`, `Resources/Theme/Light.xaml`, `Resources/Theme/Dark.xaml` and `Resources/Theme/HC.xaml`). They are built in code by the generator in `tools/ThemeDictionaryGenerator` from the XAML of dotnet/wpf v11.0.0 into `Themes/Fluent` (see [Theme styles](../../docs/theme-styles.md)); no XAML is read at run time. Applications load them by setting `Application.ThemeMode` or `Window.ThemeMode`, or by merging `<ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Light.xaml"/>`.
+## When you need it
 
-Attribution is in [NOTICE.txt](NOTICE.txt); the complete upstream MIT license is in [DOTNET-WPF-LICENSE.txt](DOTNET-WPF-LICENSE.txt). It is verified on Linux only.
+`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+
+## Turn on the theme
+
+```csharp
+#pragma warning disable WPF0001 // ThemeMode is experimental, as in WPF.
+Application.Current.ThemeMode = ThemeMode.System;
+#pragma warning restore WPF0001
+```
+
+`Window.ThemeMode` sets one window.
+
+## Limits
+
+- The window backdrop needs Windows, or a Linux desktop that supports blur, such as KDE.
+- After you switch modes, parts of a control that copy a color from the control may keep the old color.
+
+## Documentation
+
+- [Themes](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/fundamentals/themes.md)
+
+## License
+
+MIT license. External libraries keep their own licenses.
+Parts adapt source from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

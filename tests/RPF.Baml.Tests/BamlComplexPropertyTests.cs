@@ -76,7 +76,7 @@ public sealed partial class BamlComplexPropertyTests
 
     /// <summary>
     /// Unchanged NamesPage.baml compiled on Linux with Microsoft's net10.0-windows WPF SDK
-    /// from validation/COHORTS.md (cohort GeneratedPageNames); license: third-party/dotnet-wpf/LICENSE.TXT and its shared Page source on 2026-10-24.
+    /// and its shared Page source on 2026-10-24; license: third-party/dotnet-wpf/LICENSE.TXT.
     /// The corresponding unchanged DLL SHA-256 is 895d224338eef86c2f2600938cdf847ae76be6edbf0828247441017938838f47.
     /// Keeping these actual bytes as C# text avoids a binary-only fixture update; this is a newly
     /// compiled fixture, not the unavailable historical DLL described by older validation receipts.

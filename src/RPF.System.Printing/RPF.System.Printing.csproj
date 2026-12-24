@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>System.Printing</AssemblyName>
     <PackageId>RPF.System.Printing</PackageId>
-    <Description>Portable System.Printing contracts with canonical System.Printing ownership.</Description>
+    <Description>RPF's implementation of the WPF System.Printing assembly: print servers, queues and jobs, using the Windows print spooler or CUPS.</Description>
     <GenerateWpfApi>false</GenerateWpfApi>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

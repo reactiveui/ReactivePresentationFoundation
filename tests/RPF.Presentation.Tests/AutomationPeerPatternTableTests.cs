@@ -9,7 +9,7 @@ using System.Windows.Documents;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Compares the patterns that peers of text controls and of items controls list with the table of patterns that WPF lists (docs/automation-text-pattern.md).</summary>
+/// <summary>Compares the patterns that peers of text controls and of items controls list with the table of patterns that WPF lists (docs/platform/accessibility.md).</summary>
 [NotInParallel]
 public sealed class AutomationPeerPatternTableTests
 {

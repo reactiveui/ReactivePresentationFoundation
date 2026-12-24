@@ -127,7 +127,7 @@ public sealed class DependencyPropertyIdentityTests
     public async Task SuccessfulRegistrationRetainsCanonicalIdentity()
     {
         // Canonical strong roots are PropertyFromName and RegisteredPropertyList
-        // See dotnet/wpf DependencyProperty.cs lines 297, 1063 and 1166–1169 (cohort DependencyPropertyNameRegistryParityV1262 in validation/COHORTS.md)
+        // See dotnet/wpf DependencyProperty.cs lines 297, 1063 and 1166–1169
         var (weak, index) = RegisterWithoutCallerRoot();
         FreezableRetentionTests.CollectOwners();
         await Assert.That(weak.TryGetTarget(out var property)).IsTrue();

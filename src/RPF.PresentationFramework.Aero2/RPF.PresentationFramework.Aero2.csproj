@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationFramework.Aero2</AssemblyName>
     <PackageId>RPF.PresentationFramework.Aero2</PackageId>
-    <Description>Portable Aero2 theme enumeration contracts with canonical PresentationFramework.Aero2 ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationFramework.Aero2 assembly: the Aero2 theme, the default look of controls on Windows, Linux and macOS.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

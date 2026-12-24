@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationFramework.Aero</AssemblyName>
     <PackageId>RPF.PresentationFramework.Aero</PackageId>
-    <Description>Portable Aero theme enumeration contracts with canonical PresentationFramework.Aero ownership.</Description>
+    <Description>RPF's implementation of the WPF PresentationFramework.Aero assembly: the Aero theme, the Windows Vista and 7 look for controls.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

@@ -12,7 +12,7 @@ namespace System.Windows.Ink;
 
 /// <summary>
 /// Recognizes application gestures in ink. On Windows with the Tablet PC component installed it uses the gesture recognizer of the component, as WPF does. On every other system
-/// it uses a recognizer that is written in C# (see docs/ink-gestures.md), so <see cref="IsRecognizerAvailable"/> is true everywhere unless the process has no recognizer at all.
+/// it uses a recognizer that is written in C# (see docs/documents/ink.md), so <see cref="IsRecognizerAvailable"/> is true everywhere unless the process has no recognizer at all.
 /// </summary>
 public sealed class GestureRecognizer : DependencyObject, IDisposable
 {

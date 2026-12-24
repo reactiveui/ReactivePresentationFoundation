@@ -6,7 +6,7 @@
     <PackageId>RPF.System.Windows.Presentation</PackageId>
     <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by ReactiveUI.RPF.Sdk. -->
     <IsPackable>false</IsPackable>
-    <Description>Portable Dispatcher and Task extension methods with canonical System.Windows.Presentation ownership.</Description>
+    <Description>RPF's implementation of the WPF System.Windows.Presentation assembly: Dispatcher and Task extension methods.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />

@@ -1,14 +1,19 @@
-# Navigation Native AOT validation
+# NavigationAot
 
-This TUnit fixture links the production `PresentationFramework` and runs in a Native AOT executable. The test class registers two compiled pages with `RPF.Presentation.CompiledRoots`, as the generated initialization of an application does. The tests navigate a `Frame` to them by a relative URI and by a `pack://application:,,,/Assembly;component/` URI, check the `Navigating`, `Navigated` and `LoadCompleted` order, go back so that the journal creates the page again from its URI, and call `Application.LoadComponent` with a URI and with an existing component. No reflection finds the pages.
+Checks that a `Frame` navigates to compiled pages by relative and `pack://` URIs.
+It also checks the order of the navigation events.
+
+**Native AOT** compiles a program to native code before it runs. **TUnit** is the test framework.
+
+## Run it
+
+Run from the repository root.
 
 ```sh
-dotnet publish validation/NavigationAot/NavigationAot.csproj -c Release -r linux-x64 --self-contained true
-./validation/NavigationAot/bin/Release/net10.0/linux-x64/publish/NavigationAot
+dotnet publish validation/NavigationAot/NavigationAot.csproj -c Release -r linux-x64 -o artifacts/NavigationAot
+artifacts/NavigationAot/NavigationAot --progress off
 ```
 
-The fixture does not treat trim and AOT warnings as errors because the framework still reports about 540 of them in other areas (collection views, value serializers, array extension); none comes from the navigation code.
+A publish error means the code is not safe for Native AOT. A test failure means a behavior changed or is wrong.
 
-Loose XAML files, compiled BAML resources and web documents are not part of this fixture: loose XAML is read by `XamlReader`, which is not Native AOT compatible, and BAML needs the `RPF.Baml` loader.
-
-Verified on Linux. Not verified on Windows or macOS.
+You need Linux x64, the .NET SDK, and the native compiler tools that Native AOT needs.

@@ -1,25 +1,37 @@
 # RPF.ReachFramework
 
-Portable definitions of 28 printing and XPS enumerations with 323 `Int32` literal fields, two page-setting value carriers, an XPS resource-stream carrier, a signature-location carrier, and three event-data/delegate pairs, all owned by the canonical `ReachFramework` assembly. These existing 38 public top-level contracts comprise eighteen `System.Printing` enums, `System.Printing.Interop.BaseDevModeType`, five `System.Windows.Xps.Packaging` enums, four `System.Windows.Xps.Serialization` enums, `System.Printing.PageMediaSize`, `System.Printing.PageResolution`, `System.Windows.Xps.Serialization.XpsResourceStream`, `System.Windows.Xps.Packaging.SpotLocation`, and the payload/delegate pairs for packaging progress, XPS serialization completion, and XPS serialization progress.
+This package is the `ReachFramework` assembly: XPS documents, print tickets and print capabilities.
 
-The package ships the complete `ReachFramework` assembly, which `src/RPF.ReachFramework.Full` builds. `src/RPF.ReachFramework` builds a first-stage assembly of the same identity for PresentationFramework to compile against; it leaves out the sources in `Framework/`, which need PresentationFramework and System.Printing, and builds the sources in `FirstStage/` in their place. The complete assembly loads PresentationFramework and System.Printing for those members at run time.
+## When you need it
 
-RPF is a development preview. This package is proposed; availability through a release artifact, package feed, or `ReactiveUI.RPF.Sdk` profile is not established. Package and SDK delivery require verification of the final package selection policy.
+`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
 
-The physical assembly identity is `ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity; it does not provide a Microsoft signature or Microsoft provenance. The first-stage contracts require no presentation project or native dependencies.
+## Set up a print ticket
 
-The declarations preserve the pinned implementation source's `ComVisible(false)` attributes on `ConflictStatus`, `BaseDevModeType`, and `PrintTicketScope`; the reference declarations omit these attributes. Source comparison does not establish compiled metadata parity or Windows behavior. Independent reference and runtime metadata validation is required to resolve this scope difference. The [ReachFramework enum contract guide](../../docs/wpf-reach-enum-contracts.md) and validation dossier record the enum scope and evidence.
+```csharp
+using System.Printing;
 
-The declarations adapt .NET Foundation source from dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, corresponding to pinned WPF 10.0.13. Source attribution is in [NOTICE.txt](NOTICE.txt), and the complete upstream MIT license is in [DOTNET-WPF-LICENSE.txt](DOTNET-WPF-LICENSE.txt). The repository MIT license is in [LICENSE](../../LICENSE).
+var ticket = new PrintTicket
+{
+    CopyCount = 2,
+    PageOrientation = PageOrientation.Landscape,
+};
 
-`System.Printing.PageMediaSize` stores an optional canonical media name and optional dimensions in units of 1/96 inch. `System.Printing.PageResolution` stores optional horizontal and vertical DPI values and an optional qualitative label. Their constructors preserve supplied values without validation, their properties are getter-only, and their diagnostic text uses the current culture. They do not discover or configure printers, validate a `PrintTicket`, parse Print Schema XML, or implement `PrintCapabilities`. See the proposed [page media size and resolution guide](../../docs/page-media-size-and-resolution.md) and dated validation record.
+using var stream = new MemoryStream();
+ticket.SaveTo(stream);
+```
 
-`System.Windows.Xps.Serialization.XpsResourceStream` stores caller-supplied stream and URI references. Its getters return those references, and `Initialize()` clears both without disposing or otherwise operating on the stream. It does not acquire, package, serialize, or release an XPS resource. See the [XPS resource-stream guide](../../docs/xps-resource-stream.md) and validation dossier.
+## Limits
 
-`System.Windows.Xps.Packaging.SpotLocation` is an accepted passive carrier with mutable `PageUri`, `StartX`, and `StartY` storage. It accepts null URI values, preserves URI identity, and preserves every `double` bit pattern without validation or normalization. Strict builds for all four package targets, four focused tests, scoped product/tool coverage, selected metadata/direct-body/layout/inventory checks, genuine-reference caller binding, and the special-version package audit pass. It performs no XPS package, page-resolution, signature-modification, signing, printing, rendering, native, or Windows operation. See the [SpotLocation guide](../../docs/spot-location.md) and validation dossier.
+- Printing and XPS support are preview features. Test them with the printers and documents you support.
 
-`System.Windows.Xps.Packaging.PackagingProgressEventArgs` stores a packaging action and completed count. `System.Windows.Xps.Serialization.XpsSerializationCompletedEventArgs` and `XpsSerializationProgressChangedEventArgs` store or forward their completion and progress values through their own and inherited BCL properties. Their companion delegates supply caller-invoked callback contracts. These declarations do not produce packaging or serialization events or run an XPS backend. See the [simple event-carrier guide](../../docs/guides/simple-event-carriers.md), packaging carrier dossier, and serialization payload dossier.
+## Documentation
 
-The linked dossiers record the bounded evidence for the existing event carriers, delegates, and resource-stream carrier. Those results do not validate the proposed page-setting carriers. Printing, remaining print-ticket settings and validation against printer capabilities, DEVMODE conversion, XPS resource acquisition or I/O, XPS packaging or serialization, signatures, font processing, event production, and native Windows behavior remain outside this package's implemented scope.
+- [Fixed documents and XPS](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/documents/fixed-documents-and-xps.md)
+- [Printing](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/documents/printing.md)
 
-`System.Printing.PrintTicket` has a bounded managed XML implementation: empty construction, construction from a caller stream, root/version validation, recognized root-child validation, standard namespace completion, private XML preservation, independent cloning, `GetXmlStream()`, and `SaveTo(Stream)`. Its strongly typed settings support WPF-compatible XML updates and property-change notifications, including media size, resolution and N-up settings. Stream methods retain caller ownership and operate at the caller's current position. Output is UTF-8; returned memory streams start at zero and expose their backing buffer. Printer-capability validation and DEVMODE conversion remain unimplemented. The 177 shared TUnit cases in `validation/PrintTicketXml` pass on Windows and Linux against RPF and on Windows against genuine WPF 10.0.13. MtpUnitTestMcp reports 99.24% line coverage for the main `PrintTicket` source file and 98.75% for its media-size partial in the Release build. macOS and Native AOT were not verified for this increment.
+## License
+
+MIT license. External libraries keep their own licenses.
+Parts adapt source from [dotnet/wpf](https://github.com/dotnet/wpf) (MIT, .NET Foundation and Contributors).
+The package holds the notices in `licenses/NOTICE.txt` and `licenses/DOTNET-WPF-LICENSE.txt`.

@@ -13,7 +13,7 @@ namespace System.Windows.Media.Effects;
 
 #nullable disable annotations
 
-/// <summary>Holds the compiled pixel shader that a shader effect runs. The shader runs in software on every platform: see docs/shader-effects.md.</summary>
+/// <summary>Holds the compiled pixel shader that a shader effect runs. The shader runs in software on every platform: see docs/graphics/effects.md.</summary>
 public sealed class PixelShader : Animatable
 {
     /// <summary>Identifies the ShaderRenderMode dependency property.</summary>
