@@ -136,3 +136,57 @@ The CPU sampler attributed inclusive/self row-peer samples of 3172/505 out of
 31720/5050 and 27180/4300 ms). No CPU bottleneck conclusion follows from these
 profiles alone. The initial 50-million-scan collection was interrupted to bound
 collection time; evidence above uses only completed one-million-scan captures.
+
+## Disconnected item-container root check (24 December 2026)
+
+The existing FirstCell workload calls the real public
+IItemContainerProvider.FindItemByProperty(null, 0, null) entry point after creating
+and realizing a grid under a StackPanel. It measures a disconnected tree, with
+2, 18 and 100 columns. The baseline could return a provider for this tree; the
+candidate checks root connectivity and returns null. This comparison measures
+the cost of the corrected behavior, not equivalent successful searches.
+
+The same-session Windows 11 x64 comparison used Intel Core Ultra 9 185H,
+BenchmarkDotNet 0.15.8, concurrent workstation GC, Release net10.0 (.NET 10.0.15)
+and net11.0 (.NET 11.0.0), in-process emit, six warmups and fifteen iterations.
+Production work stays inside the measured entry point. Both builds passed with
+zero warnings and errors. Complete baseline dependency closures were copied
+before production edits; candidate closures were copied after the final build.
+Each invocation executed all three matching cases. No profiler ran during timing.
+Means and 99.9% confidence half-widths are nanoseconds:
+
+| Runtime | Columns | Baseline | Candidate |
+| --- | ---: | ---: | ---: |
+| net10.0 | 2 | 10.86 +/- 0.430 | 27.88 +/- 1.270 |
+| net10.0 | 18 | 11.05 +/- 0.919 | 29.07 +/- 2.245 |
+| net10.0 | 100 | 11.55 +/- 0.102 | 28.69 +/- 2.438 |
+| net11.0 | 2 | 6.977 +/- 0.1850 | 35.12 +/- 1.357 |
+| net11.0 | 18 | 6.727 +/- 0.0662 | 32.50 +/- 3.137 |
+| net11.0 | 100 | 7.830 +/- 0.0646 | 30.26 +/- 3.601 |
+
+The candidate adds connectivity/owning-window checks and is slower in this
+measurement; intervals do not overlap. BDN reported bimodal distributions in
+baseline cases. Other repository builds occurred during candidate timing, so
+these results cannot isolate the entire difference to the code change. No
+optimization win is claimed. Connected canonical-row search and first-time
+snapshot/root activation were not measured by this workload; these figures must
+not be generalized to them. Linux and macOS performance were not measured.
+
+Separate EventPipe sampled-thread-time and GcVerbose captures each ran fifty
+million 18-column FirstCell calls per variant and runtime. Raw traces, complete
+BDN reports, copied binaries, build logs and TraceEvent summaries are outside the
+repository under %TEMP%/rpf-grid210. CPU captures had 911 baseline/579 candidate
+process samples on net10 and 794/1758 on net11. Only 1/1 and 0/2 respectively
+contained a DataGridItemAutomationPeer frame (inclusive); none had that frame as
+the sampled leaf (self). At nominal 100 Hz those inclusive/self counts represent
+10/0 versus 10/0 ms and 0/0 versus 20/0 ms of sampled thread attribution. Inlining
+and short operations prevent useful bottleneck attribution; these are not timing
+measurements.
+
+All four GcVerbose captures had no sampled allocation stack containing a
+DataGridItemAutomationPeer frame. Setup/harness allocations were excluded by that
+frame filter, but absent frames and inlining limit attribution. This is not proof
+of zero allocations, nor an exact per-operation allocation measurement. No new
+allocated type or binding/event-wiring allocation can be attributed from these
+captures; retained heap and first-time activation allocation were not audited.
+The raw traces remain available for further attribution if those areas change.

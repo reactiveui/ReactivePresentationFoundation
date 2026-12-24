@@ -49,87 +49,37 @@ This page describes what `DataGrid` does for adding rows, reordering columns by 
 
 - The Scroll pattern of `DataGridAutomationPeer` comes from the scroll viewer of the grid template. `ItemsControlAutomationPeer` now searches for the scroll viewer between the items panel and the control, as WPF does, so `DataGridColumnHeadersPresenterAutomationPeer`, whose panel is not in a scroll viewer of its own, no longer reports the pattern of the grid's viewer.
 
-## What does not work
+### Cell provider connectivity
 
-- No test of this page drives physical pointer input or a window on Windows or macOS.
+A window registers its automation root when it opens. A client can request that
+root by handle or through desktop navigation. Until then, a row search and
+`IGridProvider.GetItem` return null for valid cells. A manually constructed row
+peer does not acquire the grid's connection by sharing an item or row wrapper.
 
-Verified on Linux. Not verified on Windows or macOS.
+Once connected, the grid's own row peer enumerates columns in order, including
+columns outside the viewport. A foreign non-cell provider starts at the beginning.
+A cell from a missing column ends the search. Zero enumerates cells. Supported
+property IDs are 30003 (control type), 30005 (name), 30011 (automation ID) and
+30079 (selection). Unsupported IDs raise `ArgumentException` before the connection
+check. A provider can realize an offscreen cell through `IVirtualizedItemProvider`.
 
-### Windows native verification follow-up (23 December 2026)
+### Verification scope
 
-The existing eight `DataGridAutomationPeerTests` pass on Windows, Linux and macOS,
-with x64 and arm64 results in the PR 165 managed-platform receipts. These are RPF
-regressions, not native WPF comparisons.
+On Windows Desktop 11.0.0 a hidden window hosted a grid with 100 rows, 40 columns
+and both forms of virtualization enabled. Before the window received
+`WM_GETOBJECT` for the UI Automation root, row searches and the last-column grid
+lookup returned null. Afterward the canonical row enumerated 40 providers while
+the manual peers returned none. The grid exposed the first cell of rows 0 and 99
+through item-container navigation even with only seven direct grid children.
+WPF retained some cached providers after content detachment. These checks cover
+disconnected and connected lookup, leaving cached provider lifetime after
+detachment and physical pointer interaction outside the comparison.
 
-A separate STA TUnit fixture pinned to Windows Desktop 11.0.0 used a hidden,
-nonactivating Window owned and closed by the test, fixed 100-pixel columns,
-column virtualization enabled, Standard virtualization mode and bounded layout.
-Its manually constructed `DataGridItemAutomationPeer` exposed ItemContainer, but
-`FindItemByProperty(null, 0, null)` returned null and `GetChildren()` returned two
-children. The equivalent RPF regression currently expects a non-null provider
-and eighteen children. All columns remained present in the native visual tree,
-so the fixture did not establish the unrealized-cell precondition for Realize.
-The native observation fixture passed 1/1 after recording those observed values;
-this does not establish parity. The manually constructed peer and virtualization
-setup require further investigation before changing production behavior or
-removing the inventory entry. No API totals are reduced by these tests.
+The RPF tests exercise standard and recycling virtualization, provider identity,
+property filtering, offscreen lookup and explicit realization with a managed
+window host. See the [lookup benchmark](../benchmarks/RPF.DataGridAutomation.Benchmarks/README.md)
+for timings and profiling limits.
 
-The follow-up distinguished peer ownership: calling `GetChildren()` on the grid
-peer and taking its first `DataGridItemAutomationPeer` yielded nine children
-(one row header, seven cell item peers and one details presenter) after scrolling
-to column ten and back. The manually constructed peer yielded only the row header
-and details presenter. In both cases `FindItemByProperty(null, 0, null)` returned
-null before and after enumerating children. Before this change RPF enumerated every column
-as a cell item peer and omitted those ancillary peers; this was open code work rather
-than verification-only work. The presence of recycled cells in the native visual
-tree does not establish their automation realization state.
-
-A further pinned Windows Desktop 11.0.0 invocation compared both creation orders
-in the same hidden-window fixture: a manual peer enumerated before the grid's
-canonical row peer returned two ancillary children; the canonical peer returned
-nine; a new manual peer enumerated afterward also returned nine. Both item
-container searches still returned null. Thus cell enumeration depends on shared
-wrapper automation state, rather than simply whether the caller constructed the
-item peer. The implementation delegates row children to the wrapper,
-uses the canonical row item peer's cache for realized cell peers, and refreshes
-the wrapper cache when the canonical peer enumerates. The default panel path traverses realized panel children and pre-sizes its result; a custom presenter without that panel uses its generator. This change does not yet
-establish full DataGrid parity or change the outstanding item-container evidence.
-Release net11.0 passed all 90 DataGrid tests on Windows x64 and Fedora 45 x64,
-with zero failures or skips. The final selection includes a regression for
-manual/canonical creation order and shared cell-peer identity. The virtualized
-cell test obtains its offscreen provider through IGridProvider.GetItem and
-exercises VirtualizedItem.Realize, rather than treating unrealized cells as row
-children. MTP inspected the Windows Cobertura report: the row peer child method
-has 100% line and 83.33% branch coverage; the item peer child method has 80% line and
-75% branch coverage. The custom-presenter fallback in AddCellPeers was not covered by this selection. macOS and a complete native virtualization comparison
-remain unverified. The item-container mismatch remains open and API totals do
-not fall. Performance and allocation evidence is recorded with the benchmark.
-The row item-container search accepts UI Automation property IDs 30003 (control
- type), 30005 (name), 30011 (automation ID), and 30079 (selection), as well as
-zero for enumeration. Unsupported IDs throw ArgumentException without a parameter
-name. A foreign starting provider restarts enumeration; a cell whose column is
-absent from the grid ends it. Searches refresh the row child cache and skip a cell
-whose property throws ElementNotAvailableException.
-
-Provider connectivity remains a separate open discrepancy. The pinned Windows
-Desktop 11.0.0 fixture returned null for zero and the four accepted property IDs
-in its hosted canonical/manual contexts. The WPF source routes ProviderFromPeer
-through ElementProxy.StaticWrap and ValidateConnected, which requires connection
-to a registered automation root. RPF currently creates the wrapper directly.
-The property acceptance regression therefore checks unmatched and null values
-without requiring a returned provider. This change does not claim complete
-item-container parity, alter IGridProvider.GetItem/VirtualizedItem.Realize, or
-reduce the missing API inventory.
-
-Source references: [WPF row search](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Automation/Peers/DataGridItemAutomationPeer.cs)
-and [WPF provider connectivity](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/Automation/ElementProxy.cs).
-
-The property-search batch passes the repository DataGrid selection on Release
-net11.0: Windows x64 96/96 and Fedora 45 x64 96/96, with no failures or skips.
-The Fedora invocation executed the portable repository-built assembly with a
-Linux dotnet host. macOS is unverified. MTP inspected the final Windows Cobertura
-report: the property-support predicate has 100% line and branch coverage;
-FindItemByProperty has 82.35% line and 72.22% branch coverage. The unavailable-cell
-exception path remains uncovered. An exploratory standalone harness failed its
-assembly initialization because its dependency graph omitted System.IO.Packaging;
-its results were discarded in favor of the passing actual repository project.
+Windows x64 and Fedora 45 x64 passed all 101 selected grid and window tests
+on .NET 11 with no skips. Fedora ran the portable test assemblies on its
+Linux runtime. The native WPF comparison ran on Windows only.

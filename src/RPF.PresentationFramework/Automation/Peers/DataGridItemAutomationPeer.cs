@@ -64,6 +64,10 @@ public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProv
     /// <summary>Gets the grid.</summary>
     private DataGrid OwningDataGrid => (DataGrid)_dataGridPeer.Owner;
 
+    /// <summary>Gets a value indicating whether the connected grid owns this row peer.</summary>
+    private bool IsConnectedRow => Item is { } item && _dataGridPeer.ItemPeers.TryGetValue(item, out var owner)
+        && ReferenceEquals(owner, this) && _dataGridPeer.HasConnectedRoot;
+
     /// <summary>Gets a value indicating whether whole rows can be selected.</summary>
     private bool IsRowSelectionUnit => OwningDataGrid.SelectionUnit is DataGridSelectionUnit.FullRow or DataGridSelectionUnit.CellOrRowHeader;
 
@@ -85,6 +89,12 @@ public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProv
             throw new ArgumentException("The property is not supported for finding cells.");
         }
 
+        // A manually constructed row may share the wrapper's children without belonging to the provider tree.
+        if (!IsConnectedRow)
+        {
+            return null;
+        }
+
         var columns = OwningDataGrid.Columns;
         var start = 0;
         if (startAfter is not null && PeerFromProvider(startAfter) is DataGridCellItemAutomationPeer previous)
@@ -99,17 +109,7 @@ public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProv
         for (var index = start; index < columns.Count; index++)
         {
             var peer = GetOrCreateCellItemPeer(columns[index]);
-            if (propertyId == 0)
-            {
-                return ProviderFromPeer(peer);
-            }
-
-            if (!TryReadSearchProperty(peer, propertyId, out var current))
-            {
-                continue;
-            }
-
-            if (Equals(value, current))
+            if (MatchesSearch(peer, propertyId, value))
             {
                 return ProviderFromPeer(peer);
             }
@@ -251,6 +251,14 @@ public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProv
     /// <returns>Whether search supports the property.</returns>
     private static bool IsSearchPropertySupported(int propertyId) =>
         propertyId is 0 or ControlTypePropertyId or NamePropertyId or AutomationIdPropertyId or IsSelectedPropertyId;
+
+    /// <summary>Matches an unfiltered search or an available cell property.</summary>
+    /// <param name="peer">The candidate cell.</param>
+    /// <param name="propertyId">The property identifier, or zero for any cell.</param>
+    /// <param name="value">The requested value.</param>
+    /// <returns>Whether the cell matches.</returns>
+    private static bool MatchesSearch(DataGridCellItemAutomationPeer peer, int propertyId, object? value) =>
+        propertyId == 0 || (TryReadSearchProperty(peer, propertyId, out var current) && Equals(value, current));
 
     /// <summary>Reads a searchable property when the cell is available.</summary>
     /// <param name="peer">The cell peer.</param>

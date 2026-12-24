@@ -128,6 +128,10 @@ public sealed class PathGeometryArcBoundsContractTests
         var path = CreatePath(new(startX, 1), [arc]);
 
         await AssertBounds(path.Bounds, new(startX, top, width, height));
+
+        // Reflect the same scaled semicircle across the horizontal axis.
+        var reflected = new ArcSegment(new(endX, -endY), new(radiusX, 1), 0, false, SweepDirection.Counterclockwise, true);
+        await AssertBounds(CreatePath(new(startX, -1), [reflected]).Bounds, new(startX, -endY, width, height));
     }
 
     /// <summary>Creates an open path from the supplied figure start and segments.</summary>
