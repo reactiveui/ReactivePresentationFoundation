@@ -107,6 +107,24 @@ public sealed partial class DesignerSession
         catch (DesignerException projectError)
         {
             assemblies.RemoveRange(baseline, assemblies.Count - baseline);
+            // Sibling pages can be separate features. Keep local converters and controls
+            // available when another feature prevents the full project from compiling.
+            if (System.IO.Path.GetDirectoryName(page.RelativePath) is { Length: > 0 } folder
+                && !folder.Split(System.IO.Path.DirectorySeparatorChar).Any(IsExcludedSegment))
+            {
+                var local = main with { Directory = System.IO.Path.Combine(main.Directory, folder) };
+                var localPage = page with { RelativePath = System.IO.Path.GetFileName(page.RelativePath) };
+                try
+                {
+                    assemblies.Add((main.AssemblyName, BuildProject(local, assemblies, localPage, references, fullProject: true)));
+                    return assemblies;
+                }
+                catch (DesignerException)
+                {
+                    // Fall back to the standalone page below.
+                }
+            }
+
             try
             {
                 assemblies.Add((main.AssemblyName, BuildProject(main, assemblies, page, references, fullProject: false)));
@@ -227,6 +245,9 @@ public sealed partial class DesignerSession
         }
     }
 
+    private static bool IsExcludedSegment(string segment) =>
+        segment is "bin" or "obj" or "node_modules" || segment.StartsWith('.');
+
     private static void CopyProjectXaml(string projectDirectory, string input, bool allPages)
     {
         var copied = 0;
@@ -234,7 +255,7 @@ public sealed partial class DesignerSession
         {
             var relative = System.IO.Path.GetRelativePath(projectDirectory, file);
             var segments = relative.Split(System.IO.Path.DirectorySeparatorChar);
-            if (copied >= 300 || segments.Any(static s => s is "bin" or "obj" or "node_modules" || s.StartsWith('.')))
+            if (copied >= 300 || segments.Any(IsExcludedSegment))
             {
                 continue;
             }
@@ -272,7 +293,7 @@ public sealed partial class DesignerSession
             var segments = relative.Split(System.IO.Path.DirectorySeparatorChar);
             var fileName = System.IO.Path.GetFileName(file);
             if (trees.Count >= 800
-                || segments.Any(static s => s is "bin" or "obj" or "node_modules" || s.StartsWith('.'))
+                || segments.Any(IsExcludedSegment)
                 || fileName.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)
                 || fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase)
                 || fileName.Equals("Program.cs", StringComparison.OrdinalIgnoreCase))

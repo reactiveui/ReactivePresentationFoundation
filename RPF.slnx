@@ -82,6 +82,7 @@
     <Project Path="tests/RPF.UIAutomationClient.Tests/RPF.UIAutomationClient.Tests.csproj" />
     <Project Path="tests/RPF.Themes.Tests/RPF.Themes.Tests.csproj" />
     <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />
+    <Project Path="tests/RPF.Shader.Performance.Tests/RPF.Shader.Performance.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj" />
     <Project Path="samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />

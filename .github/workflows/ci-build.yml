@@ -29,6 +29,8 @@ jobs:
       srcFolder: '.'
       solutionFile: RPF.slnx
       installWorkloads: true
+      # The coverage job must exercise the native WIC conversion paths.
+      analysisRunner: windows-latest
       minverMinimumMajorMinor: '0.1'
       minverDefaultPreReleaseIdentifiers: 'preview.0'
       linuxPackages: libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
@@ -36,6 +38,7 @@ jobs:
       testProjects: |
         tests/RPF.Core.Tests/RPF.Core.Tests.csproj
         tests/RPF.Gpu.Tests/RPF.Gpu.Tests.csproj
+        tests/RPF.Media.Tests/RPF.Media.Tests.csproj
         tests/RPF.Platform.Tests/RPF.Platform.Tests.csproj
         tests/RPF.Ribbon.Tests/RPF.Ribbon.Tests.csproj
       testTimeout: '30m'
@@ -52,12 +55,96 @@ jobs:
       SNYK_ORG_ID: ${{ secrets.SNYK_ORG_ID }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
+  automation:
+    name: UI Automation (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    env:
+      RPFWithoutAppleTargets: 'true'
+      UIA_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Enable long paths
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Exercise native Windows providers
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        shell: pwsh
+        run: |
+          dotnet test --project tests/RPF.Platform.Windows.Tests -c Release -f net11.0 -- --treenode-filter '/*/*/Uia*Tests/*' --report-trx
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          [xml]$report = Get-Content -Raw -LiteralPath "TestResults/RPF.Platform.Windows.Tests_net11.0_$env:UIA_ARCH.trx"
+          foreach ($case in 'WindowsReadsDocumentRange', 'WindowsMarshalsTextAndItems') {
+            $result = @($report.TestRun.Results.UnitTestResult | Where-Object testName -eq $case)
+            if ($result.Count -ne 1 -or $result[0].outcome -ne 'Passed') { throw "$case did not pass on $env:UIA_ARCH" }
+          }
+
+  imaging:
+    name: Imaging (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04, macos-15, macos-15-intel]
+    env:
+      RPFWithoutAppleTargets: 'true'
+      RPF_WPF_GRAY8_GRID_REFERENCE: '1'
+      RPF_WPF_ICC_GRID_REFERENCE: '1'
+    steps:
+      - name: Enable long paths
+        if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Capture WPF 11 layouts and check frame contracts
+        if: runner.os == 'Windows'
+        env:
+          RPF_WPF_LAYOUT_REFERENCE: ${{ runner.temp }}/wic-layouts-${{ github.run_attempt }}
+        run: >-
+          dotnet test --project validation/BitmapSourcePixelOracle -c Release -p:RPFBitmapWpf11=true --
+          --treenode-filter "/*/*/(ColorConvertedBitmapLayoutTests|JpegXrEncoderNativeTests|Tiff*ContractTests|BitmapFrameDecodedContractTests|BitmapFrameSourceContractTests)/*" --report-trx
+      - name: Bitmap conversion and metadata
+        env:
+          RPF_WPF_LAYOUT_REFERENCE: ${{ runner.temp }}/wic-layouts-${{ github.run_attempt }}
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Media.Tests -c Release -f net11.0 --
+          --treenode-filter "/*/*/(RawBitmapConversionTests|Tiff*Tests|ImagingNativeContractTests|ImagingPackedNativeTests|Gray16NativeTransferTests|InteropD3DAndCursorTests|BitmapDecoderCodecInfoTests|BitmapDecoderGlobalPropertyTests|BitmapDecoderCreateOptionsTests|BitmapImageImagingCacheTests|ImageLoadFailureTests|JpegXrContainerTests|InteropImagingTests|InteropBitmapLiveSectionTests|InPlaceBitmapMetadataWriterTests|BitmapMetadataInPlace*|BitmapMetadata*Tests|BitmapFrame*Tests|CachedBitmap*|FormatConvertedBitmap*|ColorConvertedBitmap*|IccBitmapTransformReferenceTests|NonSeekableStreamDecodeTests|BitmapDownload*|BitmapImage*|*JpegXr*Tests)/*" --report-trx
+      - name: Measure full-surface shaders without coverage instrumentation
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: dotnet test --project tests/RPF.Shader.Performance.Tests -c Release -f net11.0 -- --report-trx
+      - name: Frame and decoder contracts
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Wpf.Skia.Tests -c Release -f net11.0 --
+          --treenode-filter "/*/*/(ShaderEffectRenderingTests|BitmapDecoderCustomSchemeTests|BitmapFrameDecodedContractTests|Tiff*Tests|BitmapEncoderDecoderTests|SkiaImageDecoderTests|Jpeg*Tests)/*" --report-trx
+
   # The branch ruleset can require only this check. It waits for every other job and fails when any of them
   # failed or was cancelled, so skipped jobs and matrix legs count correctly and a new job needs no ruleset change.
   ci-result:
     name: ci-result
     if: always()
-    needs: [build]
+    needs: [build, imaging, automation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

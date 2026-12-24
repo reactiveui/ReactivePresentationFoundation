@@ -19,6 +19,9 @@ internal static partial class PluginRelease
         var vsix = Path.Combine(directory, $"rpf-xaml-designer-{version}.vsix");
         var zip = Path.Combine(directory, $"rpf-rider-{version}.zip");
         var certificate = Path.Combine(directory, AuthorCertificate);
+        PluginReleaseWorkspace.RejectLink(certificate);
+        PluginReleaseWorkspace.RejectLink($"{vsix}.manifest");
+        PluginReleaseWorkspace.RejectLink($"{vsix}.p7s");
         await SignatureAdapter(["verify-cms", $"{vsix}.manifest", $"{vsix}.p7s", certificate]);
         await SignatureAdapter(["verify-zip", zip, certificate]);
 

@@ -24,7 +24,7 @@ Signatures are not timestamped. Rebuild and sign again when the certificate expi
 
 ## Build, sign and check
 
-Run these from the repository root. `VERSION` is the release version. The output folder must be empty before a build.
+Run these from the repository root. `VERSION` is the release version. Choose a subdirectory of `artifacts` without symbolic links or junctions. The output folder must be empty before a build.
 
 ```sh
 dotnet run tools/PluginRelease.cs -- build artifacts/plugins VERSION

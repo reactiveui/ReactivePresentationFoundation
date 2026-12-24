@@ -1,7 +1,7 @@
 package com.chrispulman.rpf.designer.host
 
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
-import com.intellij.ide.impl.TrustedProjects
+import com.intellij.ide.trustedProjects.TrustedProjects
 import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
@@ -45,7 +45,7 @@ class DesignerHost(private val project: Project) : Disposable {
 
     fun render(request: RenderRequest): CompletableFuture<RenderResult> {
         val id = ids.incrementAndGet()
-        if (!TrustedProjects.isTrusted(project)) {
+        if (!TrustedProjects.isProjectTrusted(project)) {
             return CompletableFuture.completedFuture(failure(id, UntrustedProjectMessage))
         }
 
@@ -53,7 +53,7 @@ class DesignerHost(private val project: Project) : Disposable {
         pending[id] = future
         worker.execute {
             try {
-                check(TrustedProjects.isTrusted(project)) { UntrustedProjectMessage }
+                check(TrustedProjects.isProjectTrusted(project)) { UntrustedProjectMessage }
                 val json = Json.write(
                     mapOf(
                         "id" to id,

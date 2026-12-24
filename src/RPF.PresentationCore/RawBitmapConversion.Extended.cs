@@ -77,7 +77,7 @@ internal static partial class RawBitmapConversion
         {
             PixelFormatId.Bgr555 => ExpandBgr555(pixels),
             PixelFormatId.Bgr101010 => ExpandBgr101010(pixels),
-            PixelFormatId.Cmyk32 => ExpandCmyk(pixels),
+            PixelFormatId.Cmyk32 => ExpandCmyk(pixels, width),
             PixelFormatId.Prgba64 => ExpandPremultiplied64(pixels),
             _ => ExpandFloat(pixels, format, width),
         };
@@ -129,11 +129,17 @@ internal static partial class RawBitmapConversion
     /// <returns>The byte.</returns>
     private static byte Widen10(uint value) => (byte)(((value << TenToSixteenShift) | (value >> TenToSixteenFill)) >> WordToByteShift);
 
-    /// <summary>Expands CMYK with the naive formula, rounding to nearest.</summary>
+    /// <summary>Expands CMYK with WIC on Windows and the rounded multiplicative formula elsewhere.</summary>
     /// <param name="pixels">The source pixels.</param>
+    /// <param name="width">The width in pixels.</param>
     /// <returns>The BGRA pixels.</returns>
-    private static byte[] ExpandCmyk(byte[] pixels)
+    private static byte[] ExpandCmyk(byte[] pixels, int width)
     {
+        if (OperatingSystem.IsWindows() && RPF.Presentation.Native.WicCmykConversion.TryConvert(pixels, width, false, out var converted))
+        {
+            return converted;
+        }
+
         var result = new byte[pixels.Length];
         for (int offset = 0; offset < pixels.Length; offset += BgraSize)
         {

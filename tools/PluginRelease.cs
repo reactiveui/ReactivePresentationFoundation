@@ -2,6 +2,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#:include PluginReleaseWorkspace.cs
 #:include PluginRelease.Documents.cs
 #:include PluginRelease.ValidateArguments.cs
 #:include PluginRelease.SelfTest.cs
@@ -87,7 +88,7 @@ namespace RPF.Tools
             try
             {
                 ValidateArguments(arguments);
-                var directory = Path.GetFullPath(arguments[1]);
+                var directory = PluginReleaseWorkspace.Resolve(Root, arguments[1]);
                 var version = arguments[2];
 
                 if (arguments[0] == BuildOperation)

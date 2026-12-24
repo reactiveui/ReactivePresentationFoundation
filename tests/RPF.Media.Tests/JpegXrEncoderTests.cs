@@ -460,17 +460,17 @@ public sealed class JpegXrEncoderTests
 
     /// <summary>Returns an option value, or its default.</summary>
     /// <param name="values">The options.</param>
-    /// <param name="key">The option.</param>
+    /// <param name="optionName">The option.</param>
     /// <param name="fallback">The default.</param>
     /// <returns>The value.</returns>
-    private static string Value(Dictionary<string, string> values, string key, string fallback) => values.TryGetValue(key, out var value) ? value : fallback;
+    private static string Value(Dictionary<string, string> values, string optionName, string fallback) => values.TryGetValue(optionName, out var value) ? value : fallback;
 
     /// <summary>Returns an integer option value, or its default.</summary>
     /// <param name="values">The options.</param>
-    /// <param name="key">The option.</param>
+    /// <param name="optionName">The option.</param>
     /// <param name="fallback">The default.</param>
     /// <returns>The value.</returns>
-    private static int Int(Dictionary<string, string> values, string key, string fallback) => int.Parse(Value(values, key, fallback), CultureInfo.InvariantCulture);
+    private static int Int(Dictionary<string, string> values, string optionName, string fallback) => int.Parse(Value(values, optionName, fallback), CultureInfo.InvariantCulture);
 
     /// <summary>Checks the displayed result of the public encoder against Windows Desktop 11.0.0.</summary>
     /// <param name="name">The source format.</param>

@@ -105,6 +105,29 @@ internal sealed class JpegXrDecoder
         }
     }
 
+    /// <summary>Reads a reduced image associated with a full-size frame.</summary>
+    /// <param name="data">The encoded container.</param>
+    /// <param name="frameIndex">The index among full-size images.</param>
+    /// <returns>The embedded thumbnail when present.</returns>
+    internal static BitmapSource? DecodeThumbnail(byte[] data, int frameIndex)
+    {
+        var containers = JpegXrContainer.ReadAll(data);
+        int current = 0;
+        for (int i = 1; i < containers.Count; i++)
+        {
+            if (!containers[i].IsThumbnail)
+            {
+                current++;
+            }
+            else if (current == frameIndex && TryOpen(data, containers[i], out var decoder))
+            {
+                return decoder.ToBitmapSource();
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Decodes every image of a file to frozen bitmaps, one for each directory of the container.</summary>
     /// <param name="data">The file.</param>
     /// <returns>The bitmaps in file order; the images after the first end at the first one whose directory or image header is invalid or unsupported.</returns>
@@ -116,6 +139,11 @@ internal sealed class JpegXrDecoder
         var decoders = new List<JpegXrDecoder>(containers.Count) { new(data, containers[0]) };
         for (var i = 1; i < containers.Count; i++)
         {
+            if (containers[i].IsThumbnail)
+            {
+                continue;
+            }
+
             if (!TryOpen(data, containers[i], out var decoder))
             {
                 break;

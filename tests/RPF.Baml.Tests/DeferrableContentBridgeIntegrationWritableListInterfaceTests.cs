@@ -82,9 +82,9 @@ public sealed class DeferrableContentBridgeIntegrationWritableListInterfaceTests
         await Assert.That(DeferredFixture.WritableInterfaceParent.Constructions).IsEqualTo(0);
         await Assert.That(DeferredFixture.WritableInterfaceParent.GetterCalls).IsEqualTo(0);
         await Assert.That(DeferredFixture.WritableListNode.Constructions).IsEqualTo(0);
-        var key = nonshared ? "unshared" : SharedKey;
-        var first = (DeferredFixture.WritableInterfaceParent)dictionary[key]!;
-        var second = (DeferredFixture.WritableInterfaceParent)dictionary[key]!;
+        var resourceName = nonshared ? "unshared" : SharedKey;
+        var first = (DeferredFixture.WritableInterfaceParent)dictionary[resourceName]!;
+        var second = (DeferredFixture.WritableInterfaceParent)dictionary[resourceName]!;
         var expectedParents = nonshared ? LookupCount : 1;
         await Assert.That(DeferredFixture.WritableInterfaceParent.GetterCalls).IsEqualTo(expectedParents);
         await Assert.That(ReferenceEquals(first.OriginalChildren, first.Children)).IsTrue();

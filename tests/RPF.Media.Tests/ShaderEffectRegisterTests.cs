@@ -197,6 +197,26 @@ public sealed class ShaderEffectRegisterTests
         await Assert.That(effect.ShaderConstants.BoolSet[BoolRegister]).IsTrue();
     }
 
+    /// <summary>Checks the first and last usable registers and both out-of-range indices for each profile.</summary>
+    /// <param name="version">The shader version token.</param>
+    /// <param name="floatCount">The number of floating-point registers.</param>
+    /// <param name="samplerCount">The number of input registers.</param>
+    /// <param name="integerCount">The number of integer and boolean registers.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0xFFFF0200U, 32, 4, 0)]
+    [Arguments(0xFFFF0201U, 32, 4, 0)]
+    [Arguments(0xFFFF0300U, 224, 8, 16)]
+    public async Task RegisterBoundariesFollowTheProfile(uint version, int floatCount, int samplerCount, int integerCount)
+    {
+        var effect = new RegisterEffect();
+        effect.UseShader([version, .. ModelTwo.AsSpan(1)]);
+        await CheckRegisters(effect, RegisterEffect.ScalarProperty, 1D, floatCount);
+        await CheckRegisters(effect, RegisterEffect.SecondProperty, new ImageBrush(), samplerCount);
+        await CheckRegisters(effect, RegisterEffect.CountProperty, 1, integerCount);
+        await CheckRegisters(effect, RegisterEffect.EnabledProperty, true, integerCount);
+    }
+
     /// <summary>The number of float registers depends on the shader model of the shader.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -336,6 +356,26 @@ public sealed class ShaderEffectRegisterTests
         effect.UseShader(three ? ModelThree : ModelTwo);
         await Assert.That(effect.CurrentShader.ShaderMajorVersion).IsEqualTo(major);
         await Assert.That(effect.CurrentShader.ShaderMinorVersion).IsEqualTo((short)0);
+    }
+
+    /// <summary>Checks callback exception types and both ends of a register bank.</summary>
+    /// <param name="effect">The effect under test.</param>
+    /// <param name="property">The property to bind.</param>
+    /// <param name="value">The value to write.</param>
+    /// <param name="count">The profile's register count.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckRegisters(RegisterEffect effect, DependencyProperty property, object value, int count)
+    {
+        if (count == 0)
+        {
+            await Assert.That(() => effect.Bind(property, value, 0)).Throws<InvalidOperationException>();
+            return;
+        }
+
+        effect.Bind(property, value, 0);
+        effect.Bind(property, value, count - 1);
+        await Assert.That(() => effect.Bind(property, value, -1)).Throws<ArgumentException>();
+        await Assert.That(() => effect.Bind(property, value, count)).Throws<ArgumentException>();
     }
 
     /// <summary>A shader effect with a property for each kind of constant and two samplers.</summary>
@@ -514,6 +554,16 @@ public sealed class ShaderEffectRegisterTests
         /// <summary>Creates a copy of this effect.</summary>
         /// <returns>The copy.</returns>
         public new RegisterEffect Clone() => (RegisterEffect)base.Clone();
+
+        /// <summary>Invokes the property callback for a register without registering more properties.</summary>
+        /// <param name="property">The property supplying the value.</param>
+        /// <param name="value">The new property value.</param>
+        /// <param name="index">The register to update.</param>
+        public void Bind(DependencyProperty property, object value, int index)
+        {
+            var callback = property == SecondProperty ? PixelShaderSamplerCallback(index) : PixelShaderConstantCallback(index);
+            callback(this, new(property, GetValue(property), value));
+        }
 
         /// <summary>Sets the pixel shader from compiled tokens.</summary>
         /// <param name="tokens">The tokens.</param>

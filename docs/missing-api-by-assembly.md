@@ -1,8 +1,8 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **14 types with open code work** · **35 open items**
+**WPF 11.0.0** · **14 types with open code work** · **32 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 51 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 48 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -38,13 +38,13 @@ Each core type appears in one category. The open item count measures separate co
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
 | PresentationFramework | 6 | 4 | 15 | 0 | 0 | 25 |
-| PresentationCore | 8 | 1 | 9 | 0 | 0 | 18 |
+| PresentationCore | 8 | 1 | 7 | 0 | 0 | 16 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
-| UIAutomationProvider | 0 | 0 | 1 | 0 | 0 | 1 |
-| **Total** | **14** | **5** | **25** | **7** | **0** | **51** |
+| UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **14** | **5** | **22** | **7** | **0** | **48** |
 
-The 14 types below account for **35 open code items**. Parentheses give the item count for each type.
+The 14 types below account for **32 open code items**. Parentheses give the item count for each type.
 
 ### Open code work (14 entries)
 
@@ -63,8 +63,8 @@ The 14 types below account for **35 open code items**. Parentheses give the item
 - `System.Windows.Media.Fonts` (1) — Match installed family and face ordering across locales, including synthetic styles and modifiers.
 - `System.Windows.Media.GlyphRun` (2) — Match WPF curve normalization and the outlines for sideways oblique and simulated bold glyphs.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
-- `System.Windows.Media.Imaging.BitmapDecoder` (4) — Match WIC display conversion for CMYK, floating-point grayscale and premultiplied 16-bit RGBA TIFFs. Match WIC rejection of unsupported raw YCbCr layouts.
-- `System.Windows.Media.Imaging.BitmapImage` (1) — Correct JPEG XR CMYK display conversion.
+- `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS.
+- `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS.
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (1) — Match Windows rounding and wide-gamut clipping in the managed color converter.
 - `System.Windows.Media.TextFormatting.TextLine` (2) — Match Arial kerning before a zero-width joiner and glyph run boundaries after a soft hyphen followed by a space. Resolve word-joiner dependency differences at emergency breaks. Reversed caret edges, ordinary metrics, continuation and collapse match the tested WPF cases.
 
@@ -95,7 +95,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (25 entries)
+### Awaiting Windows/macOS verification only (22 entries)
 
 #### PresentationFramework.dll
 
@@ -120,16 +120,10 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
-- `System.Windows.Media.Effects.ShaderEffect` — Compare shader register limits, sampler binding and rendered output for supported shader profiles.
 - `System.Windows.Media.FontFamily` — Check installed and composite family resolution, including package locations.
 - `System.Windows.Media.FormattedText` — Compare formatter-produced glyph runs, metrics and drawing with native WPF.
 - `System.Windows.Media.GlyphTypeface` — Check variable-font metrics, composite and fractional instances, CFF2 blends, malformed data and unsupported outlines.
-- `System.Windows.Media.Imaging.WmpBitmapEncoder` — Check JPEG XR quality mapping and frame-level metadata, color contexts and thumbnails.
 - `System.Windows.Media.Typeface` — Verify physical and synthetic face selection, composite fonts and package locations.
-
-#### UIAutomationProvider.dll
-
-- `System.Windows.Automation.Provider.AutomationInteropProvider` — Exercise native text, text version 2 and item-container providers on Windows x86, x64 and ARM64, including VARIANT, SAFEARRAY and text range marshaling.
 
 ### Owner decision (0 entries)
 

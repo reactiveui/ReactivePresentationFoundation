@@ -142,6 +142,7 @@
       <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">$(RPFWpfGeneratorHostCommand) -- &quot;%RPF_WPF_EVENT_API_SCHEMA%&quot; &quot;%RPF_WPF_EVENT_API_PROJECT%&quot; &quot;%RPF_WPF_EVENT_API_OUTPUT%&quot;</RPFWpfGeneratorHostCommand>
     </PropertyGroup>
     <MakeDir Directories="$(RPFWpfGeneratorDirectory)" />
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(RPFGeneratedWpfEventApi)'))" />
     <!-- File-based app caches use the source path, so isolate that path as well as outputs. -->
     <Copy SourceFiles="$(MSBuildThisFileDirectory)tools/GenerateWpfEventApi.cs" DestinationFolder="$(RPFWpfGeneratorDirectory)" SkipUnchangedFiles="true" />
     <!-- Expand paths and policy as environment data, never as shell source. -->

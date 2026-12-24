@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using RPF.Presentation.Shaders;
 
-namespace RPF.Media.Tests;
+namespace RPF.Shader.Performance.Tests;
 
 /// <summary>Measures how long the shader machine takes for a full surface, so that a slowdown shows up.</summary>
 [NotInParallel]

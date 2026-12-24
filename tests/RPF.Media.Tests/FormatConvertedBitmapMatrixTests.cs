@@ -188,15 +188,15 @@ public sealed class FormatConvertedBitmapMatrixTests
         await Assert.That(PixelFormatTestData.Matches(PixelFormatTestData.ConvertBytes(source, PixelFormatTestData.Format(name)), expected)).IsTrue();
     }
 
-    /// <summary>CMYK uses the naive formula in both directions.</summary>
+    /// <summary>CMYK conversion uses WIC on Windows and the portable formula elsewhere.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CmykUsesTheNaiveFormula()
+    public async Task CmykMatchesPlatformConversion()
     {
         var rgb = PixelFormatTestData.One(PixelFormats.Bgra32, PixelFormatTestData.Bytes("0 51 204 255"));
-        await Assert.That(PixelFormatTestData.Matches(PixelFormatTestData.ConvertBytes(rgb, PixelFormats.Cmyk32), "0 191 255 51")).IsTrue();
+        await Assert.That(PixelFormatTestData.Matches(PixelFormatTestData.ConvertBytes(rgb, PixelFormats.Cmyk32), OperatingSystem.IsWindows() ? "14 243 249 12" : "0 191 255 51")).IsTrue();
         var source = PixelFormatTestData.One(PixelFormats.Cmyk32, PixelFormatTestData.Bytes("0 191 255 51"));
-        await Assert.That(PixelFormatTestData.Matches(PixelFormatTestData.ConvertBytes(source, PixelFormats.Bgra32), "0 51 204 255")).IsTrue();
+        await Assert.That(PixelFormatTestData.Matches(PixelFormatTestData.ConvertBytes(source, PixelFormats.Bgra32), OperatingSystem.IsWindows() ? "41 84 188 255" : "0 51 204 255")).IsTrue();
     }
 
     /// <summary>Gray16 holds the encoded gray level and white is full scale.</summary>

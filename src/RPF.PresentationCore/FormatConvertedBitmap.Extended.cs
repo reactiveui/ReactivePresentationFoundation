@@ -85,7 +85,11 @@ public sealed partial class FormatConvertedBitmap
             return PixelRowCodec.Convert(native, source.Format, format, (width, height), null);
         }
 
-        return PixelRowCodec.Convert(GetFormatConversionPixels(source, width, height), PixelFormats.Bgra32, format, (width, height), null);
+        byte[] pixels = GetFormatConversionPixels(source, width, height);
+        return format == PixelFormats.Cmyk32 && OperatingSystem.IsWindows() &&
+            RPF.Presentation.Native.WicCmykConversion.TryConvert(pixels, width, true, out var cmyk)
+            ? cmyk
+            : PixelRowCodec.Convert(pixels, PixelFormats.Bgra32, format, (width, height), null);
     }
 }
 

@@ -61,9 +61,9 @@ public sealed class DeferrableContentBridgeIntegrationNestedCollectionItemTests
         await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.Constructions).IsEqualTo(0);
         await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.GetterCalls).IsEqualTo(0);
         await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedItem.Constructions).IsEqualTo(0);
-        var key = nonshared ? "unshared" : "shared";
-        var first = (DeferredFixture.DeferrableContentBridgeIntegrationNestedParent)dictionary[key]!;
-        var second = (DeferredFixture.DeferrableContentBridgeIntegrationNestedParent)dictionary[key]!;
+        var resourceName = nonshared ? "unshared" : "shared";
+        var first = (DeferredFixture.DeferrableContentBridgeIntegrationNestedParent)dictionary[resourceName]!;
+        var second = (DeferredFixture.DeferrableContentBridgeIntegrationNestedParent)dictionary[resourceName]!;
         var expectedRoots = nonshared ? ItemCount : 1;
         await Assert.That(factory.Writers).IsEqualTo(expectedRoots);
         await Assert.That(factory.Roots.Count).IsEqualTo(expectedRoots);

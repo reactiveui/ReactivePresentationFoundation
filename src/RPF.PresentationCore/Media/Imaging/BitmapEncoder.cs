@@ -10,7 +10,7 @@ namespace System.Windows.Media.Imaging;
 /// <remarks>
 /// PNG, BMP, GIF, TIFF and baseline JPEG are encoded natively. Windows Media Photo (JPEG XR) is
 /// encoded by <see cref="WmpBitmapEncoder"/> with the managed port of the jxrlib encoder.
-/// Frame metadata of JPEG, TIFF, PNG and GIF frames is embedded (see docs/graphics/images-and-bitmaps.md); thumbnails and color contexts are not.
+/// JPEG XR supports frame metadata, an embedded thumbnail and a color profile. See docs/graphics/images-and-bitmaps.md.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1496", Justification = "WPF declares BitmapEncoder abstract.")]
 public abstract class BitmapEncoder : DispatcherObject
@@ -228,7 +228,16 @@ public abstract class BitmapEncoder : DispatcherObject
             var frame = source[i];
             var encoderFrame = CreateEncoderFrame(frame);
             encoderFrame.Metadata = frame.Metadata as BitmapMetadata;
-            encoderFrame.Thumbnail = _format == BitmapContainerFormat.Tiff && frame.Thumbnail is { } thumbnail ? EncoderFrame.From(thumbnail) : null;
+            if (_format == BitmapContainerFormat.Tiff && frame.Thumbnail is { } thumbnail)
+            {
+                encoderFrame.Thumbnail = EncoderFrame.From(thumbnail);
+            }
+            else if (_format == BitmapContainerFormat.Wmp)
+            {
+                encoderFrame.ColorProfile = frame.ColorContexts is { Count: > 0 } contexts ? contexts[0] : null;
+                encoderFrame.Thumbnail = frame.Thumbnail is { } preview ? CreateEncoderFrame(preview) : null;
+            }
+
             pixels.Add(encoderFrame);
         }
 

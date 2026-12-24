@@ -3,4 +3,12 @@
   <Target Name="RPFCreateLocalPackageFeed">
     <MakeDir Directories="$(MSBuildThisFileDirectory)artifacts/packages" />
   </Target>
+  <!-- Build the shared MSBuild task before parallel consumers can bootstrap it
+       with different global properties and write the same DLL and deps file. -->
+  <Target Name="RPFBuildSharedTask" BeforeTargets="Build"
+          Condition="'$(SolutionFileName)' == 'RPF.slnx' and '$(BuildProjectReferences)' != 'false'">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj"
+             Targets="Build" Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutputPath;OutDir" />
+  </Target>
 </Project>

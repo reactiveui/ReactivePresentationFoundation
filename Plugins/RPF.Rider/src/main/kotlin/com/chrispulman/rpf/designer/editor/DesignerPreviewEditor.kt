@@ -268,7 +268,7 @@ class DesignerPreviewEditor(
             dir = dir.parent
             depth++
         }
-        return file.parent
+        return RpfProjectDetector.linkedDirectory(project, file) ?: file.parent
     }
 
     // ---- selection -------------------------------------------------------------------------------------------------

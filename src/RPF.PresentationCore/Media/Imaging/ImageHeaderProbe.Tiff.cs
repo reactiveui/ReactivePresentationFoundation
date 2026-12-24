@@ -56,6 +56,15 @@ internal static partial class ImageHeaderProbe
     /// <summary>The tag of the photometric interpretation.</summary>
     private const ushort TiffPhotometricTag = 262;
 
+    /// <summary>The compression method tag.</summary>
+    private const ushort TiffCompressionTag = 259;
+
+    /// <summary>The YCbCr photometric interpretation.</summary>
+    private const uint TiffYCbCr = 6;
+
+    /// <summary>The JPEG compression method.</summary>
+    private const uint TiffJpegCompression = 7;
+
     /// <summary>The tag of the number of samples per pixel.</summary>
     private const ushort TiffSamplesTag = 277;
 
@@ -125,11 +134,26 @@ internal static partial class ImageHeaderProbe
     /// <summary>The number of centimeters in an inch.</summary>
     private const double CentimetersPerInch = 2.54;
 
+    /// <summary>Rejects TIFF layouts that the Windows decoder cannot open.</summary>
+    /// <param name="tiff">The complete encoded image.</param>
+    internal static void ValidateTiffLayout(ReadOnlySpan<byte> tiff) => ReadTiff(tiff, out _, true);
+
+    /// <summary>Rejects raw YCbCr before a public decoder publishes the first frame.</summary>
+    /// <param name="fields">The first image directory.</param>
+    private static void ValidateTiffFields(TiffFields fields)
+    {
+        if (fields.Photometric == TiffYCbCr && fields.Compression != TiffJpegCompression)
+        {
+            throw new FileFormatException("The image decoder cannot decode the image. The image might be corrupted.");
+        }
+    }
+
     /// <summary>Reads the header of a TIFF image from its first directory.</summary>
     /// <param name="tiff">The encoded image, or its first bytes.</param>
     /// <param name="header">The header.</param>
+    /// <param name="validateLayout">Whether to reject layouts unsupported by WPF.</param>
     /// <returns>The outcome; Invalid for a directory that the image host rejects, so that decoding reports the failure.</returns>
-    private static ImageHeaderStatus ReadTiff(ReadOnlySpan<byte> tiff, out ImageHeader? header)
+    private static ImageHeaderStatus ReadTiff(ReadOnlySpan<byte> tiff, out ImageHeader? header, bool validateLayout = false)
     {
         header = null;
         if (tiff.Length < TiffHeaderSize)
@@ -157,6 +181,12 @@ internal static partial class ImageHeaderProbe
             {
                 return ImageHeaderStatus.Invalid;
             }
+        }
+
+        if (validateLayout)
+        {
+            ValidateTiffFields(fields);
+            return ImageHeaderStatus.Ready;
         }
 
         var status = ReadTiffSampleFields(tiff, bigEndian, ref fields);
@@ -351,7 +381,7 @@ internal static partial class ImageHeaderProbe
     /// <param name="tag">The tag.</param>
     /// <returns>Whether the tag is the width, height, samples, unit, extra samples or photometric interpretation.</returns>
     private static bool IsTiffScalarTag(ushort tag) =>
-        tag is TiffWidthTag or TiffHeightTag or TiffSamplesTag or TiffUnitTag or TiffExtraSamplesTag or TiffPhotometricTag;
+        tag is TiffWidthTag or TiffHeightTag or TiffSamplesTag or TiffUnitTag or TiffExtraSamplesTag or TiffPhotometricTag or TiffCompressionTag;
 
     /// <summary>Stores where the value of a resolution entry lies.</summary>
     /// <param name="entry">The entry.</param>
@@ -438,6 +468,9 @@ internal static partial class ImageHeaderProbe
     /// <summary>The values of a directory that the header uses.</summary>
     private struct TiffFields
     {
+        /// <summary>Gets or sets the compression method, or zero.</summary>
+        internal uint Compression { get; set; }
+
         /// <summary>Gets or sets the width, or zero.</summary>
         internal uint Width { get; set; }
 
@@ -494,6 +527,10 @@ internal static partial class ImageHeaderProbe
             else if (tag == TiffUnitTag)
             {
                 Unit = value;
+            }
+            else if (tag == TiffCompressionTag)
+            {
+                Compression = value;
             }
             else if (tag == TiffPhotometricTag)
             {

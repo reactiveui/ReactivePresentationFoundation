@@ -11,7 +11,7 @@
   "RedistributionOwner": "RPF.System.Xaml; no additional package ID",
   "LicenseExpression": "MIT",
   "LicenseSha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
-  "LicenseRetainedFrom": "validation/XamlAmbientAccessParity/records/runtime-LICENSE.TXT",
+  "LicenseFile": "LICENSE.TXT",
   "LicenseSource": "https://github.com/dotnet/runtime/blob/main/LICENSE.TXT",
   "Assets": [
     {
