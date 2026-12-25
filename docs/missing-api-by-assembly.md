@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **14 types with open code work** · **32 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 48 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 46 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,12 +37,12 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 4 | 15 | 0 | 0 | 25 |
+| PresentationFramework | 6 | 4 | 13 | 0 | 0 | 23 |
 | PresentationCore | 8 | 1 | 7 | 0 | 0 | 16 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **14** | **5** | **22** | **7** | **0** | **48** |
+| **Total** | **14** | **5** | **20** | **7** | **0** | **46** |
 
 The 14 types below account for **32 open code items**. Parentheses give the item count for each type.
 
@@ -95,19 +95,17 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (22 entries)
+### Awaiting Windows/macOS verification only (20 entries)
 
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkCanvas` — Compare Windows Tablet PC recognition and native clipboard formats. Verify macOS interaction.
 - `System.Windows.Controls.TextBox` — Compare editing commands, overtype, page scrolling and mixed-direction selection rendering.
 - `System.Windows.Documents.Block` — Check box layout, line stacking, breaks, floater clearance and hyphenation.
-- `System.Windows.Documents.DocumentReference` — Verify HTTPS loading and HTML or XBAP conversion behavior.
 - `System.Windows.Documents.Figure` — Resolve clipped figure placement. WPF maps the clipped end to page −1 and RPF to page 0. Compare fragmentation with controlled font metrics.
 - `System.Windows.Documents.FixedDocument` — Compare fixed-document text order, selection, search and navigation with WPF.
 - `System.Windows.Documents.FixedPage` — Check native fixed-page reading order, text ranges, hit testing and selection.
 - `System.Windows.Documents.Floater` — Compare narrow centered strips with native word fitting. The fallback wraps on both sides when both fit, otherwise below the floater.
-- `System.Windows.Documents.PageContent` — Check HTTPS page retrieval and intranet security-zone handling.
 - `System.Windows.Documents.Paragraph` — Check indentation, collapsing margins, keep rules, widows and orphans.
 - `System.Windows.DragDrop` — Check cross-process color records, binary and JSON data, and storage media other than global memory.
 - `System.Windows.Interop.HwndHost` — Check per-pixel layered child updates, native macOS hosting and real Wayland interaction.

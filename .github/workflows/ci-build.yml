@@ -132,6 +132,12 @@ jobs:
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: dotnet test --project tests/RPF.Shader.Performance.Tests -c Release -f net11.0 -- --report-trx
+      - name: Fixed document and page HTTP contracts
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Presentation.Tests -c Release -f net11.0 --
+          --treenode-filter "/*/*/HttpFixedSourceTests/*" --report-trx
       - name: Frame and decoder contracts
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen

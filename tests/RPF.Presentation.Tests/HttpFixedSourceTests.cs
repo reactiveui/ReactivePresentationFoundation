@@ -77,13 +77,16 @@ public sealed class HttpFixedSourceTests
     /// <summary>Unsupported HTTP streams preserve each caller's WPF diagnostic.</summary>
     /// <param name="documentExtension">The document suffix.</param>
     /// <param name="pageExtension">The page suffix.</param>
+    /// <param name="contentType">The response media type.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(".txt", ".txt")]
-    [Arguments(".fdoc", ".fpage")]
-    public async Task UnsupportedResponsePreservesCallerDiagnostic(string documentExtension, string pageExtension)
+    [Arguments(".txt", ".txt", PlainTextContentType)]
+    [Arguments(".fdoc", ".fpage", PlainTextContentType)]
+    [Arguments(".html", ".html", "text/html")]
+    [Arguments(".xbap", ".xbap", "application/x-ms-xbap")]
+    public async Task UnsupportedResponsePreservesCallerDiagnostic(string documentExtension, string pageExtension, string contentType)
     {
-        await using var server = new Server(PlainTextContentType, (int)HttpStatusCode.OK);
+        await using var server = new Server(contentType, (int)HttpStatusCode.OK);
         var document = new DocumentReference { Source = server.Source($"document{documentExtension}") };
         var page = new PageContent { Source = server.Source($"page{pageExtension}") };
 

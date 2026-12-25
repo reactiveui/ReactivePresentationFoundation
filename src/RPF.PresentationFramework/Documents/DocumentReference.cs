@@ -14,9 +14,9 @@ namespace System.Windows.Documents;
 /// the restrictive XAML reader or the BAML reader, with the WPF content type selection and exception types. Restrictive parsing
 /// blocks MediaElement and WebBrowser by default; the WPF navigation-type switch opts out and trusted types can override the filter.
 /// HTTP requests carry the default user agent, the cookies and, on Windows, the default credentials for local, intranet and trusted
-/// zone hosts, as WPF's web request helper does; the Windows calls compile but were not run, and the HTTPS runtime is unverified.
+/// zone hosts when the Windows settings provider is installed.
 /// Registered package streams are disposed on failed conversion and disposal exceptions propagate, where WPF retains the streams on
-/// the tested failure paths. HTML and XBAP conversion are not part of the loader. See docs/documents/fixed-documents-and-xps.md.
+/// the tested failure paths. HTML and XBAP responses raise ApplicationException. See docs/documents/fixed-documents-and-xps.md.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext

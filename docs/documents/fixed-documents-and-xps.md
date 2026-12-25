@@ -59,6 +59,12 @@ Sizes are in [device-independent units](../fundamentals/layout.md). This page is
 
 `PageContent.Source` can name a page file instead of holding the page. RPF then loads the page when the viewer needs it.
 
+## Load a fixed document or page over HTTPS
+
+Set `DocumentReference.Source` or `PageContent.Source` to an HTTPS URI. Serve loose XAML as `application/xaml+xml`. A response with `text/plain` also loads when the final path ends in `.xaml`. Both loaders reject `text/html` and `application/x-ms-xbap` with `ApplicationException`.
+
+On Windows, the desktop host installs the Internet settings provider. A standalone caller without that provider can get a different default-credential decision for a host name such as `localhost`.
+
 ## Save an XPS file
 
 Save XPS when an app or process you already have needs it. An XPS file is a package. A package is a ZIP file with named parts and links between them, handled by `System.IO.Packaging`. Each page is its own part, and it links to the fonts and images it uses.
