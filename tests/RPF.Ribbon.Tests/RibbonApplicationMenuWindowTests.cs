@@ -21,6 +21,12 @@ public sealed class RibbonApplicationMenuWindowTests
     /// <summary>The height of the window.</summary>
     private const double WindowHeight = 600;
 
+    /// <summary>The overlay button in the popup.</summary>
+    private const string PopupToggleName = "PART_PopupToggleButton";
+
+    /// <summary>The region reserved for the submenu.</summary>
+    private const string PlaceholderName = "PART_SubmenuPlaceholder";
+
     /// <summary>The label of the menu.</summary>
     private const string Label = "File";
 
@@ -59,11 +65,10 @@ public sealed class RibbonApplicationMenuWindowTests
         var (window, menu) = Show();
         var popup = Find<Popup>(menu, "PART_Popup");
         var toggle = Find<RibbonToggleButton>(menu, "PART_ToggleButton");
-        var popupToggle = Find<RibbonToggleButton>(menu, "PART_PopupToggleButton");
+        var popupToggle = Find<RibbonToggleButton>(menu, PopupToggleName);
         var closedTip = ToolTipService.GetIsEnabled(menu);
 
-        menu.IsDropDownOpen = true;
-        RibbonMenuScene.Pump();
+        OpenAndArrange(menu);
         var host = RibbonTestSetup.Hosts.FindOwned(window);
         var opened = (popup.IsOpen, host?.IsOpen, toggle.IsChecked, popupToggle.IsChecked, ToolTipService.GetIsEnabled(menu));
         toggle.IsChecked = false;
@@ -82,10 +87,9 @@ public sealed class RibbonApplicationMenuWindowTests
     {
         var (window, menu) = Show();
         var toggle = Find<RibbonToggleButton>(menu, "PART_ToggleButton");
-        var popupToggle = Find<RibbonToggleButton>(menu, "PART_PopupToggleButton");
+        var popupToggle = Find<RibbonToggleButton>(menu, PopupToggleName);
 
-        menu.IsDropDownOpen = true;
-        RibbonMenuScene.Pump();
+        OpenAndArrange(menu);
         var host = RibbonTestSetup.Hosts.FindOwned(window);
         var origin = menu.PointToScreen(default);
         var bounds = host?.PopupBounds ?? Rect.Empty;
@@ -104,9 +108,8 @@ public sealed class RibbonApplicationMenuWindowTests
     public async Task AuxiliaryPaneIsBesideTheItems()
     {
         var (window, menu) = Show();
-        menu.IsDropDownOpen = true;
-        RibbonMenuScene.Pump();
-        var placeholder = Find<Border>(menu, "PART_SubmenuPlaceholder");
+        OpenAndArrange(menu);
+        var placeholder = Find<Border>(menu, PlaceholderName);
         var mainPane = Find<Border>(menu, "MainPaneBorder");
         var auxiliary = (Button)Find<ContentPresenter>(menu, AuxiliaryName).Content;
         var footer = (Button)Find<ContentPresenter>(menu, FooterName).Content;
@@ -129,22 +132,22 @@ public sealed class RibbonApplicationMenuWindowTests
     public async Task SubmenuOfATopLevelItemCoversTheAuxiliaryPane()
     {
         var (window, menu) = Show();
-        menu.IsDropDownOpen = true;
-        RibbonMenuScene.Pump();
+        OpenAndArrange(menu);
         var item = (RibbonApplicationMenuItem)menu.ItemContainerGenerator.ContainerFromIndex(0)!;
-        var placeholder = Find<Border>(menu, "PART_SubmenuPlaceholder");
+        var placeholder = Find<Border>(menu, PlaceholderName);
         var popup = Find<Popup>(item, "PART_Popup");
 
         item.IsSubmenuOpen = true;
         RibbonMenuScene.Pump();
+        var paneSize = (placeholder.ActualWidth, placeholder.ActualHeight);
         var state = (popup.IsOpen, ReferenceEquals(popup.PlacementTarget, placeholder), popup.Width, popup.Height);
         var dropDownHeight = item.DropDownHeight;
         var placement = popup.Placement;
         item.IsSubmenuOpen = false;
         window.Close();
 
-        await Assert.That(state).IsEqualTo((true, true, placeholder.ActualWidth, placeholder.ActualHeight));
-        await Assert.That(dropDownHeight).IsEqualTo(placeholder.ActualHeight);
+        await Assert.That(state).IsEqualTo((true, true, paneSize.ActualWidth, paneSize.ActualHeight));
+        await Assert.That(dropDownHeight).IsEqualTo(paneSize.ActualHeight);
         await Assert.That(placement).IsEqualTo(PlacementMode.Relative);
     }
 
@@ -322,6 +325,21 @@ public sealed class RibbonApplicationMenuWindowTests
         await Assert.That(expanded).IsEqualTo((true, System.Windows.Automation.ExpandCollapseState.Expanded));
         await Assert.That(collapsed).IsEqualTo((false, System.Windows.Automation.ExpandCollapseState.Collapsed));
         await Assert.That(children).IsGreaterThanOrEqualTo(ItemCount);
+    }
+
+    /// <summary>Waits for the separate popup root to complete layout before sampling screen coordinates.</summary>
+    /// <param name="menu">The application menu to open.</param>
+    private static void OpenAndArrange(RibbonApplicationMenu menu)
+    {
+        menu.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        var placeholder = Find<Border>(menu, PlaceholderName);
+        var toggle = Find<RibbonToggleButton>(menu, PopupToggleName);
+        if (!RibbonMenuScene.PumpUntil(() => placeholder.IsArrangeValid && placeholder.ActualHeight > 0 && toggle.IsArrangeValid))
+        {
+            Window.GetWindow(menu)?.Close();
+            throw new TimeoutException("The application menu popup did not finish layout.");
+        }
     }
 
     /// <summary>Shows a menu with items, an auxiliary pane and a footer pane in a window.</summary>

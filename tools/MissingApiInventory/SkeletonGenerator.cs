@@ -87,7 +87,14 @@ internal static class SkeletonGenerator
             }
         }
 
-        var assembly = refContext.LoadFromAssemblyPath(Path.Combine(wpfDir, args[4]));
+        var reference = MemberDiff.FindAssembly(wpf, args[4]);
+        if (reference is null)
+        {
+            Console.Error.WriteLine("Expected an assembly file name from the WPF reference directory.");
+            return 2;
+        }
+
+        var assembly = refContext.LoadFromAssemblyPath(reference);
         var written = 0;
         foreach (var type in assembly.GetTypes().Where(t => t.IsPublic && !have.Contains(t.FullName!) && t.FullName!.Contains(filter, StringComparison.Ordinal)).OrderBy(t => t.FullName, StringComparer.Ordinal))
         {

@@ -25,6 +25,7 @@ internal static partial class PluginRelease
     /// <param name="version">The expected release version.</param>
     private static void ValidatePackage(string path, string version)
     {
+        PluginReleaseWorkspace.RejectLink(path);
         using var archive = ZipFile.OpenRead(path);
         var entries = new List<string>();
         string? prefix = null;

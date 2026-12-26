@@ -239,34 +239,34 @@ public sealed class LinuxMetricsSourceTests
 
         /// <summary>Adds a GSettings value.</summary>
         /// <param name="schema">The schema.</param>
-        /// <param name="key">The key.</param>
+        /// <param name="settingName">The key.</param>
         /// <param name="value">The value.</param>
         /// <returns>The settings.</returns>
-        public FakeSettings Gnome(string schema, string key, string value)
+        public FakeSettings Gnome(string schema, string settingName, string value)
         {
-            _gnome[(schema, key)] = value;
+            _gnome[(schema, settingName)] = value;
             return this;
         }
 
         /// <summary>Adds a KDE value.</summary>
         /// <param name="file">The file.</param>
         /// <param name="group">The group.</param>
-        /// <param name="key">The key.</param>
+        /// <param name="settingName">The key.</param>
         /// <param name="value">The value.</param>
         /// <returns>The settings.</returns>
-        public FakeSettings Kde(string file, string group, string key, string value)
+        public FakeSettings Kde(string file, string group, string settingName, string value)
         {
-            _kde[(file, group, key)] = value;
+            _kde[(file, group, settingName)] = value;
             return this;
         }
 
         /// <summary>Adds a GTK value.</summary>
-        /// <param name="key">The key.</param>
+        /// <param name="settingName">The key.</param>
         /// <param name="value">The value.</param>
         /// <returns>The settings.</returns>
-        public FakeSettings Gtk(string key, string value)
+        public FakeSettings Gtk(string settingName, string value)
         {
-            _gtk[key] = value;
+            _gtk[settingName] = value;
             return this;
         }
 

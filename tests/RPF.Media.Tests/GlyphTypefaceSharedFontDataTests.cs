@@ -2,12 +2,13 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Collections.Concurrent;
 using RPF.FontOracle;
 
 namespace RPF.Media.Tests;
 
 /// <summary>Checks that typefaces of one font file share its parsed data, and that the sharing follows the file.</summary>
+/// <remarks>Clearing or evicting the shared cache in another test invalidates reference and allocation checks.</remarks>
+[NotInParallel]
 public sealed class GlyphTypefaceSharedFontDataTests
 {
     /// <summary>The size that a font file is padded to, so that a copy of it is easy to see in the allocation of a typeface.</summary>
@@ -178,39 +179,25 @@ public sealed class GlyphTypefaceSharedFontDataTests
     {
         using var directory = new TemporaryDirectory();
         var uri = directory.Write(FontFileName, ControlledTrueTypeFont.Create(curve: Identity()));
-        var results = new ConcurrentBag<OpenTypeFontData>();
-        var errors = new ConcurrentBag<Exception>();
-        var start = new Barrier(Threads);
-        var tasks = new Task[Threads];
+        using var start = new Barrier(Threads);
+        var tasks = new Task<OpenTypeFontData>[Threads];
         for (var index = 0; index < Threads; index++)
         {
             tasks[index] = Task.Run(() =>
             {
-                try
-                {
-                    start.SignalAndWait();
-                    results.Add(new OpenTypeFontSource(uri, Array.MaxLength).Load());
-                }
-                catch (Exception exception)
-                {
-                    errors.Add(exception);
-                }
+                start.SignalAndWait();
+                return new OpenTypeFontSource(uri, Array.MaxLength).Load();
             });
         }
 
-        await Task.WhenAll(tasks);
+        var results = await Task.WhenAll(tasks);
         var winner = new OpenTypeFontSource(uri, Array.MaxLength).Load();
 
-        await Assert.That(errors.Count).IsEqualTo(0);
-        await Assert.That(results.Count).IsEqualTo(Threads);
-        var shared = 0;
+        // Add returns the published instance even if several readers parsed the file.
         foreach (var result in results)
         {
-            shared += ReferenceEquals(result, winner) ? 1 : 0;
+            await Assert.That(result).IsSameReferenceAs(winner);
         }
-
-        // Threads that raced on the first load may each have parsed a copy before one was published; every later load shares it.
-        await Assert.That(shared).IsGreaterThan(0);
     }
 
     /// <summary>The cache keeps no more than its entry bound, drops the least recently used face first and refuses data above its byte bound.</summary>

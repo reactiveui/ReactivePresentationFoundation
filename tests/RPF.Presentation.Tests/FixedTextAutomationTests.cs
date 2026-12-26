@@ -35,7 +35,7 @@ public sealed class FixedTextAutomationTests
     private const int BackThree = 3;
 
     /// <summary>The text of the whole document.</summary>
-    private const string DocumentText = "AB CD EA\nBB DD";
+    private const string DocumentText = "AB CD EA\r\nBB DD";
 
     /// <summary>The text of the first paragraph.</summary>
     private const string FirstParagraph = "AB CD EA";
@@ -135,6 +135,20 @@ public sealed class FixedTextAutomationTests
         await Assert.That(text.SupportedTextSelection).IsEqualTo(SupportedTextSelection.Single);
         await Assert.That(text.DocumentRange.GetText(-1)).IsEqualTo(DocumentText);
         await Assert.That(text.DocumentRange.GetText(TwoCharacters)).IsEqualTo("AB");
+    }
+
+    /// <summary>WPF counts carriage return and line feed separately when limiting the returned text.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DocumentRangeLimitsCountBothCharactersOfTheParagraphBreak()
+    {
+        var range = TextOf(Host()).DocumentRange;
+        for (var length = 0; length <= DocumentText.Length; length++)
+        {
+            await Assert.That(range.GetText(length)).IsEqualTo(DocumentText[..length]);
+        }
+
+        await Assert.That(range.GetText(int.MaxValue)).IsEqualTo(DocumentText);
     }
 
     /// <summary>The selection range follows the selection of the viewer, and selecting a range selects its text in the viewer.</summary>

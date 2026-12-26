@@ -16,7 +16,7 @@ internal sealed class GnomeHighContrastSource : IHighContrastSource, IDisposable
     private const string Schema = "org.gnome.desktop.a11y.interface";
 
     /// <summary>The key of the high contrast setting.</summary>
-    private const string Key = "high-contrast";
+    private const string HighContrastSetting = "high-contrast";
 
     /// <summary>The environment variable that overrides the GTK theme.</summary>
     private const string ThemeVariable = "GTK_THEME";
@@ -63,7 +63,7 @@ internal sealed class GnomeHighContrastSource : IHighContrastSource, IDisposable
                 return null;
             }
 
-            var hasKey = NativeMethods.SettingsSchemaHasKey(schema, Key) != 0;
+            var hasKey = NativeMethods.SettingsSchemaHasKey(schema, HighContrastSetting) != 0;
             NativeMethods.ReleaseSettingsSchema(schema);
             return hasKey ? new GSettingsHandle(NativeMethods.OpenSettings(Schema)) : null;
         }
@@ -91,7 +91,7 @@ internal sealed class GnomeHighContrastSource : IHighContrastSource, IDisposable
                 return _value;
             }
 
-            _value = _settings.ReadBoolean(Key);
+            _value = _settings.ReadBoolean(HighContrastSetting);
             _stamp = stamp;
             _known = true;
             return _value;

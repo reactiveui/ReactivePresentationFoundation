@@ -98,7 +98,7 @@ public sealed class FlowFigureTallTests
     [Test]
     public async Task AFigureWithALargeHeightIsLimitedToTheContentArea()
     {
-        var document = Document(Anchored(MakeFigure(new(FigureLines * FourLinePage), FigureLines, 0), new('x', FollowingCharacters)));
+        var document = Document(Anchored(MakeFigure(new(FigureLines * FourLinePage), FigureLines, 0), BreakableText(FollowingCharacters, BesideCount)));
         var paginator = Paginate(document, PageWidth, FourLinePage);
         using var page = paginator.GetPage(0);
         var host = HostOf(ColumnsOf(page)[0]);
@@ -115,7 +115,7 @@ public sealed class FlowFigureTallTests
     [Test]
     public async Task AFigureIsNotSplitAcrossPages()
     {
-        var document = Document(Anchored(MakeFigure(new(FigureLines * FourLinePage), FigureLines, 0), new('x', FollowingCharacters)));
+        var document = Document(Anchored(MakeFigure(new(FigureLines * FourLinePage), FigureLines, 0), BreakableText(FollowingCharacters, BesideCount)));
         var paginator = Paginate(document, PageWidth, FourLinePage);
 
         await Assert.That(paginator.PageCount).IsGreaterThan(1);
@@ -131,7 +131,7 @@ public sealed class FlowFigureTallTests
     [Test]
     public async Task AFigureWhoseHeightFollowsItsContentIsLimitedToTheContentArea()
     {
-        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), FigureLines, 0), new('x', FollowingCharacters)));
+        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), FigureLines, 0), BreakableText(FollowingCharacters, BesideCount)));
         var paginator = Paginate(document, PageWidth, FourLinePage);
         using var page = paginator.GetPage(0);
         var host = HostOf(ColumnsOf(page)[0]);
@@ -148,7 +148,7 @@ public sealed class FlowFigureTallTests
     [Test]
     public async Task TheMarginsOfAFigureCountAgainstTheContentArea()
     {
-        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), FigureLines, FigureMargin), new('x', FollowingCharacters)));
+        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), FigureLines, FigureMargin), BreakableText(FollowingCharacters, BesideCount)));
         var paginator = Paginate(document, PageWidth, FourLinePage);
         using var page = paginator.GetPage(0);
         var host = HostOf(ColumnsOf(page)[0]);
@@ -164,7 +164,7 @@ public sealed class FlowFigureTallTests
     [Test]
     public async Task AFigureThatFitsTheContentAreaKeepsItsContentHeight()
     {
-        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), SmallFigureLines, 0), new('x', FollowingCharacters)));
+        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), SmallFigureLines, 0), BreakableText(FollowingCharacters, BesideCount)));
         var paginator = Paginate(document, PageWidth, FourLinePage);
         using var page = paginator.GetPage(0);
         var host = HostOf(ColumnsOf(page)[0]);
@@ -180,7 +180,7 @@ public sealed class FlowFigureTallTests
     [Test]
     public async Task ADocumentWithoutPagesDoesNotLimitAFigureThatFollowsItsContent()
     {
-        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), LongFigureLines, 0), new('x', LongText)));
+        var document = Document(Anchored(MakeFigure(new(1, FigureUnitType.Auto), LongFigureLines, 0), BreakableText(LongText, BesideCount)));
         var editor = Create(document);
         const int after = LongFigureLines * ParagraphUnits;
         const int below = after + LongText;

@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>UIAutomationClientSideProviders</AssemblyName>
     <PackageId>RPF.UIAutomationClientSideProviders</PackageId>
-    <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by ReactiveUI.RPF.Sdk. -->
+    <!-- Not yet in the release package set (tools/InspectPackages.cs) or referenced by ReactiveUI.RPF.Sdk. -->
     <IsPackable>false</IsPackable>
     <Description>RPF's implementation of the WPF UIAutomationClientSideProviders assembly: the table of client-side provider descriptions.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>

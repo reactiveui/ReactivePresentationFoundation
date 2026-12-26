@@ -73,15 +73,15 @@ public sealed partial class InvalidatePropertyIntegrationTests
     [Test]
     public async Task DynamicResourceProducerSurvivesRefresh()
     {
-        const string Key = "invalidate-live-resource";
+        const string ResourceName = "invalidate-live-resource";
         var target = new TextBlock();
-        target.Resources[Key] = "first";
-        target.SetResourceReference(TextBlock.TextProperty, Key);
+        target.Resources[ResourceName] = "first";
+        target.SetResourceReference(TextBlock.TextProperty, ResourceName);
         target.InvalidateProperty(TextBlock.TextProperty);
-        target.Resources[Key] = "second";
+        target.Resources[ResourceName] = "second";
         target.InvalidateProperty(TextBlock.TextProperty);
         var observed1 = target.Text == "second";
-        target.Resources[Key] = "third";
+        target.Resources[ResourceName] = "third";
         var observed2 = target.Text == "third";
 
         await Assert.That(observed1).IsTrue().Because("Refresh must retain the accepted resource origin and its live producer.");

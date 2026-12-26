@@ -50,9 +50,6 @@ public sealed class FlowFigureTests
     /// <summary>The width of a text of four characters.</summary>
     private const double FourCharacters = PairWidth + PairWidth;
 
-    /// <summary>The number of different digits.</summary>
-    private const int DigitCount = 10;
-
     /// <summary>The previous text measurement service.</summary>
     private ITextMeasurer? _previousMeasurer;
 
@@ -73,7 +70,7 @@ public sealed class FlowFigureTests
     [Test]
     public async Task PixelWidthFigureWrapsTextBesideIt()
     {
-        var editor = Create(Document(Anchored(MakeFigure(FigureWidth, "ab"), Digits(LongText))));
+        var editor = Create(Document(Anchored(MakeFigure(FigureWidth, "ab"), BreakableText(LongText, BesideCount))));
 
         var content = editor.GetCharacterRect(0);
         var beside = editor.GetCharacterRect(AfterPair);
@@ -105,7 +102,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.HorizontalAnchor = FigureHorizontalAnchor.ContentRight;
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(0).X).IsEqualTo(Inset + ContentWidth - FigureWidth);
         await Assert.That(editor.GetCharacterRect(AfterPair).X).IsEqualTo(Inset);
@@ -118,7 +115,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.HorizontalAnchor = FigureHorizontalAnchor.ContentCenter;
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(0).X).IsEqualTo(Inset + CenterLeft);
     }
@@ -130,7 +127,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.HorizontalAnchor = FigureHorizontalAnchor.ColumnRight;
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(0).X).IsEqualTo(Inset + ContentWidth - FigureWidth);
     }
@@ -142,7 +139,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.HorizontalOffset = Offset;
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(0).X).IsEqualTo(Inset + Offset);
         await Assert.That(editor.GetCharacterRect(AfterPair).X).IsEqualTo(Inset + Offset + FigureWidth);
@@ -155,7 +152,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.VerticalOffset = LineHeight;
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(0).Y).IsEqualTo(Inset + LineHeight);
         await Assert.That(editor.GetCharacterRect(AfterPair).X).IsEqualTo(Inset);
@@ -169,7 +166,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.WrapDirection = WrapDirection.None;
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         var below = editor.GetCharacterRect(AfterPair);
 
@@ -187,8 +184,8 @@ public sealed class FlowFigureTests
         var atRight = MakeFigure(FigureWidth, "ab");
         atRight.WrapDirection = WrapDirection.Left;
         atRight.HorizontalAnchor = FigureHorizontalAnchor.ContentRight;
-        var leftEditor = Create(Document(Anchored(atLeft, Digits(LongText))));
-        var rightEditor = Create(Document(Anchored(atRight, Digits(LongText))));
+        var leftEditor = Create(Document(Anchored(atLeft, BreakableText(LongText, BesideCount))));
+        var rightEditor = Create(Document(Anchored(atRight, BreakableText(LongText, BesideCount))));
 
         await Assert.That(leftEditor.GetCharacterRect(AfterPair).Y).IsEqualTo(Inset + LineHeight);
         await Assert.That(rightEditor.GetCharacterRect(AfterPair).Y).IsEqualTo(Inset);
@@ -202,7 +199,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.Width = new(Half, FigureUnitType.Content);
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(AfterPair).X).IsEqualTo(Inset + (ContentWidth * Half));
     }
@@ -214,7 +211,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.Width = new(Half, FigureUnitType.Column);
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(AfterPair).X).IsEqualTo(Inset + (ContentWidth * Half));
     }
@@ -226,7 +223,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.Width = new(Quarter, FigureUnitType.Page);
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect(AfterPair).X).IsEqualTo(Inset + (ContentWidth * Quarter));
     }
@@ -238,7 +235,7 @@ public sealed class FlowFigureTests
     {
         var figure = new Figure();
         figure.Blocks.Add(TextParagraph("abcd"));
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         await Assert.That(editor.GetCharacterRect("abcd".Length + "\r\n".Length).X).IsEqualTo(Inset + FourCharacters);
     }
@@ -250,7 +247,7 @@ public sealed class FlowFigureTests
     {
         var figure = MakeFigure(FigureWidth, "ab");
         figure.Height = new(TallFigure);
-        var editor = Create(Document(Anchored(figure, Digits(LongText))));
+        var editor = Create(Document(Anchored(figure, BreakableText(LongText, BesideCount))));
 
         var last = editor.GetCharacterRect(AfterPair + (BesideLines * BesideCount) - 1);
         var below = editor.GetCharacterRect(AfterPair + (BesideLines * BesideCount));
@@ -323,19 +320,5 @@ public sealed class FlowFigureTests
         paragraph.Inlines.Add(figure);
         paragraph.Inlines.Add(new Run(text));
         return paragraph;
-    }
-
-    /// <summary>Creates a text of digits without spaces.</summary>
-    /// <param name="count">The number of characters.</param>
-    /// <returns>The text.</returns>
-    private static string Digits(int count)
-    {
-        var builder = new System.Text.StringBuilder();
-        for (var index = 0; index < count; index++)
-        {
-            _ = builder.Append((char)('0' + (index % DigitCount)));
-        }
-
-        return builder.ToString();
     }
 }

@@ -92,7 +92,6 @@ public sealed class JpegXrDecoderTests
     [Arguments("fmt2", "Gray8", "3bf7478ef55f3fec66279407fd7591af5ed48b1ed9158889cee571cf3491ffbd")]
     [Arguments("fmt3", "Gray16", "8f8d20a1ea0432e6d1cee4cfb9f48decfc824ded17414af68dc2552b73f1a59d")]
     [Arguments("fmt8", "Gray32Float", "8a216ec0484359e7ba1677318c07a6d46fad397a9ce73cbb5bfe4d4f1eae767c")]
-    [Arguments("fmt17", "Cmyk32", "2a50e5af8306054d6b2e68e11d3d5b37851ed0630d65e3e9876f1a2c964abc1f")]
     [Arguments("fmt22", "Bgra32", "b9192dd468e4d197cd48e785a9c4a9af38527e8605ef646cd3db63d02bbb28fc")]
     [Arguments("fmt30", "Bgr565", "be63c7bf989eda7c2e8aad4a93eaec931124d4d208c124650433f4edfb1eb930")]
     [Arguments("alpha_planar_lossy", "Bgra32", "7cc6535df8e662044c760fb1fd9ed84117771ae60f521ec178652ab1d4bb7bda")]
@@ -197,6 +196,29 @@ public sealed class JpegXrDecoderTests
     {
         var image = BitmapSource.Decode(Fixture(name));
         await Assert.That(Hash(Pixels(image))).IsEqualTo(expected);
+    }
+
+    /// <summary>CMYK decoding retains native samples on request and displays an opaque WIC bitmap by default.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CmykDisplayAndNativeSamples()
+    {
+        const string Name = "fmt17";
+        const string Native = "2a50e5af8306054d6b2e68e11d3d5b37851ed0630d65e3e9876f1a2c964abc1f";
+        const string Display = "fbc98b9fd30e6b749803e726627ff47a59449a7ecd5b1a923228815e125d71d5";
+        await using var stream = new MemoryStream(Fixture(Name), false);
+        var original = new WmpBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0];
+        var frame = DecodeFrame(Name);
+        var image = ReadDisplayImage(Name);
+        await Assert.That(original.Format).IsEqualTo(PixelFormats.Cmyk32);
+        await Assert.That(Hash(Pixels(original))).IsEqualTo(Native);
+        await Assert.That(Hash(Pixels(ReadDisplayImage(Name, BitmapCreateOptions.PreservePixelFormat)))).IsEqualTo(Native);
+        await Assert.That(frame.Format).IsEqualTo(PixelFormats.Bgr32);
+        await Assert.That(Hash(Pixels(frame))).IsEqualTo(Hash(Pixels(image)));
+        if (OperatingSystem.IsWindows())
+        {
+            await Assert.That(Hash(Pixels(frame))).IsEqualTo(Display);
+        }
     }
 
     /// <summary>Checks display dimensions and format for float, CMYK and subsampled sources.</summary>

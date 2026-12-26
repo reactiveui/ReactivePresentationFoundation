@@ -5,6 +5,7 @@
 using System.Reflection;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
+using System.Windows.Automation.Text;
 using System.Windows.Documents;
 using System.Windows.Input;
 
@@ -12,7 +13,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>
 /// Checks the units of text that a fixed document and a document sequence give through <c>ITextView</c> and <c>ITextPointer</c>: the caret unit and backspace
-/// unit positions across runs, pages and documents, the word, line and paragraph moves and ranges across documents, a Find match that spans runs, pages and
+/// unit positions across runs, pages and documents, the word, line and paragraph moves and ranges across documents, searches within runs, ranges spanning pages and
 /// documents, and a mouse drag that crosses a document boundary. The sequence has three documents of two pages, each page with one line of three letters.
 /// </summary>
 [NotInParallel]
@@ -479,7 +480,7 @@ public sealed class FixedSequenceUnitTests
         var whole = text.DocumentRange.GetText(-1);
         var found = text.DocumentRange.FindText("BC", false, true);
 
-        await Assert.That(whole).IsEqualTo("ABCD\nCDC");
+        await Assert.That(whole).IsEqualTo("ABCD\r\nCDC");
         await Assert.That(found).IsNotNull();
         await Assert.That(found!.GetText(-1)).IsEqualTo("BC");
     }
@@ -496,39 +497,49 @@ public sealed class FixedSequenceUnitTests
         await Assert.That(text.DocumentRange.FindText("BAB", false, true)!.GetText(-1)).IsEqualTo(BabText);
     }
 
-    /// <summary>A search finds a match that spans two pages of one document.</summary>
+    /// <summary>A range spans two pages of a document, but a search cannot match the page break.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task AFindMatchSpansTwoPagesOfADocument()
+    public async Task SearchAndRangeAcrossTwoPagesOfADocument()
     {
         var fixture = Host();
         var text = PatternOf(fixture.Viewer);
 
-        var found = text.DocumentRange.FindText("A\nB", false, true);
+        await Assert.That(text.DocumentRange.FindText("A\nB", false, true)).IsNull();
+        var found = text.DocumentRange.FindText(AbaText, false, true);
+        _ = found.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, AbaText.Length - 1);
+        var next = text.DocumentRange.FindText(BabText, false, true);
+        _ = next.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, 1 - BabText.Length);
+        found.MoveEndpointByRange(TextPatternRangeEndpoint.End, next, TextPatternRangeEndpoint.End);
 
         await Assert.That(found).IsNotNull();
-        await Assert.That(found!.GetText(-1)).IsEqualTo("A\nB");
+        await Assert.That(found!.GetText(-1)).IsEqualTo("A\r\nB");
         await Assert.That(ReferenceOf(RangeStart(found))).IsSameReferenceAs(fixture.Sequence.References[0]);
         await Assert.That(ReferenceOf(RangeEnd(found))).IsSameReferenceAs(fixture.Sequence.References[0]);
     }
 
-    /// <summary>A search finds a match that spans the end of one document and the start of the next, forward and backward.</summary>
+    /// <summary>Search treats document breaks as boundaries while selection spans the documents.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task AFindMatchSpansTwoDocuments()
+    public async Task SearchAndRangeAcrossTwoDocuments()
     {
         var fixture = Host();
         var text = PatternOf(fixture.Viewer);
 
-        var forward = text.DocumentRange.FindText("B\nC", false, true);
-        var backward = text.DocumentRange.FindText("D\nE", true, true);
+        await Assert.That(text.DocumentRange.FindText("B\nC", false, true)).IsNull();
+        await Assert.That(text.DocumentRange.FindText("D\nE", true, true)).IsNull();
+        var forward = text.DocumentRange.FindText(BabText, false, true);
+        _ = forward.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, BabText.Length - 1);
+        forward.MoveEndpointByRange(TextPatternRangeEndpoint.End, text.DocumentRange.FindText("C", false, true), TextPatternRangeEndpoint.End);
+        var backward = text.DocumentRange.FindText("E", false, true);
+        backward.MoveEndpointByRange(TextPatternRangeEndpoint.Start, text.DocumentRange.FindText("D", true, true), TextPatternRangeEndpoint.Start);
 
         await Assert.That(forward).IsNotNull();
-        await Assert.That(forward!.GetText(-1)).IsEqualTo("B\nC");
+        await Assert.That(forward!.GetText(-1)).IsEqualTo("B\r\nC");
         await Assert.That(ReferenceOf(RangeStart(forward))).IsSameReferenceAs(fixture.Sequence.References[0]);
         await Assert.That(ReferenceOf(RangeEnd(forward))).IsSameReferenceAs(fixture.Sequence.References[1]);
         await Assert.That(backward).IsNotNull();
-        await Assert.That(backward!.GetText(-1)).IsEqualTo("D\nE");
+        await Assert.That(backward!.GetText(-1)).IsEqualTo("D\r\nE");
         await Assert.That(ReferenceOf(RangeStart(backward))).IsSameReferenceAs(fixture.Sequence.References[1]);
         await Assert.That(ReferenceOf(RangeEnd(backward))).IsSameReferenceAs(fixture.Sequence.References[2]);
         forward.Select();

@@ -8,6 +8,42 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks that project metadata cannot redirect designer scratch cleanup.</summary>
 public sealed class DesignerProjectPathTests
 {
+    /// <summary>A broken sibling feature does not prevent a page from resolving its own local resources.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NestedPageRetainsLocalResourcesWhenProjectCompilationFails()
+    {
+        var project = Directory.CreateTempSubdirectory("rpf-designer-feature-").FullName;
+        try
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(project, "Feature")).FullName;
+            await File.WriteAllTextAsync(Path.Combine(project, "Probe.csproj"), "<Project />");
+            await File.WriteAllTextAsync(Path.Combine(project, "Broken.cs"), "#error unrelated feature");
+            await File.WriteAllTextAsync(Path.Combine(folder, "Model.cs"), "namespace Feature; public sealed class Model { }");
+            const string xaml = """
+                <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             xmlns:local="clr-namespace:Feature" x:Class="Feature.Preview">
+                  <UserControl.Resources><ResourceDictionary><local:Model x:Key="Model" /></ResourceDictionary></UserControl.Resources>
+                  <Grid />
+                </UserControl>
+                """;
+            var response = new DesignerSession().Handle(new RenderRequest
+            {
+                Xaml = xaml,
+                ProjectDirectory = project,
+                FilePath = Path.Combine(folder, "Preview.xaml"),
+            });
+
+            await Assert.That(response.Ok).IsTrue();
+            await Assert.That(response.RootType).IsEqualTo("UserControl");
+        }
+        finally
+        {
+            Directory.Delete(project, recursive: true);
+        }
+    }
+
     /// <summary>A project-controlled assembly name cannot escape the designer scratch directory.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

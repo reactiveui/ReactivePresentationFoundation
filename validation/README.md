@@ -48,7 +48,6 @@ A **harness** is a small project or script that checks one behavior.
 | [InputSerializerAot](InputSerializerAot/README.md) | Key and mouse value serializers. |
 | ItemsTextAot | Trim metadata for item text. |
 | [JpegDpiAot](JpegDpiAot/README.md) | JPEG resolution reading. |
-| [LocalWindowsCaptureV810](LocalWindowsCaptureV810/README.md) | Local Windows capture runner. |
 | Matrix3DProjectiveOracle | Projective 3D transforms on real WPF. |
 | [MenuSharedLab](MenuSharedLab/README.md) | Menu XAML built three ways. |
 | MetadataPrerequisite | Metadata lookup from a WPF-compiled assembly. |
@@ -82,7 +81,6 @@ A **harness** is a small project or script that checks one behavior.
 | [WpfPublicPlaceShutdown](WpfPublicPlaceShutdown/README.md) | Shutdown while the WPF folder dialog opens. |
 | [WpfSdkSwitch](WpfSdkSwitch/README.md) | Moving a WPF project to the RPF SDK. |
 | [wsl2](wsl2/README.md) | Fedora WSL2 test machine profile and installer tests. |
-| XamlAmbientAccessParity | Metadata comparison for ambient and access types. |
 | [XamlArrayAot](XamlArrayAot/README.md) | Array creation. |
 | [XamlArrayGeneratorAot](XamlArrayGeneratorAot/README.md) | Generated array registration. |
 | [XamlArrayWriterAot](XamlArrayWriterAot/README.md) | Array types in the XAML writer. |

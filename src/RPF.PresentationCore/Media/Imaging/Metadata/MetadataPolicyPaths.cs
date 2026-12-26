@@ -357,7 +357,7 @@ png|System.Photo.DateTaken|Remove|/[*]tEXt/Creation Time
     /// <param name="policy">The policy name.</param>
     /// <param name="kind">The kind of path list: <see cref="Read"/>, <see cref="Write"/> or <see cref="Remove"/>.</param>
     /// <returns>The paths in documented order, or an empty array when the policy does not exist for the container.</returns>
-    internal static string[] Get(string format, string policy, string kind) => Lists.TryGetValue($"{format}|{policy}|{kind}", out var paths) ? paths : [];
+    internal static string[] Get(string format, string policy, string kind) => Lists.TryGetValue($"{(format == "wmphoto" ? "tiff" : format)}|{policy}|{kind}", out var paths) ? paths : [];
 
     /// <summary>Determines whether a path addresses one of the Windows XP tags, which store null-terminated UTF-16 text as bytes.</summary>
     /// <param name="path">The path.</param>

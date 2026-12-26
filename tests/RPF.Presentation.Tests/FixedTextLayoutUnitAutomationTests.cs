@@ -114,6 +114,9 @@ public sealed class FixedTextLayoutUnitAutomationTests
     /// <summary>The name of the movement to the previous character.</summary>
     private const string PreviousCharacter = "PreviousCharacter";
 
+    /// <summary>The lower line in the overlapping and formatted glyph fixtures.</summary>
+    private const string LowerLineText = "BB DD";
+
     /// <summary>The text of the first paragraph.</summary>
     private const string FirstParagraph = "AB CD DE AB";
 
@@ -127,10 +130,10 @@ public sealed class FixedTextLayoutUnitAutomationTests
     private const string FourthParagraph = "AB";
 
     /// <summary>The text of the first page.</summary>
-    private const string FirstPage = $"{FirstParagraph}\n{SecondParagraph}";
+    private const string FirstPage = $"{FirstParagraph}\r\n{SecondParagraph}";
 
     /// <summary>The text of the whole document.</summary>
-    private const string WholeText = $"{FirstPage}\n{ThirdParagraph}\n{FourthParagraph}";
+    private const string WholeText = $"{FirstPage}\r\n{ThirdParagraph}\r\n{FourthParagraph}";
 
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
@@ -252,9 +255,9 @@ public sealed class FixedTextLayoutUnitAutomationTests
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Line, 1)).IsEqualTo(1);
         await Assert.That(range.GetText(-1)).IsEqualTo("CD DE AB");
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Line, 1)).IsEqualTo(1);
-        await Assert.That(range.GetText(-1)).IsEqualTo("CD DE AB\nBC DE");
+        await Assert.That(range.GetText(-1)).IsEqualTo("CD DE AB\r\nBC DE");
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, -1)).IsEqualTo(-1);
-        await Assert.That(range.GetText(-1)).IsEqualTo(" CD DE AB\nBC DE");
+        await Assert.That(range.GetText(-1)).IsEqualTo(" CD DE AB\r\nBC DE");
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Line, BackTwoLines)).IsEqualTo(BackTwoLines);
         await Assert.That(range.GetText(-1)).IsEqualTo(" CD");
     }
@@ -281,22 +284,47 @@ public sealed class FixedTextLayoutUnitAutomationTests
         await Assert.That(range.GetText(-1)).IsEqualTo(FirstPage);
     }
 
+    /// <summary>A later run with a large baseline must not intercept hits on earlier lines.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RangeFromPointUsesTheGlyphBaselineInsideOverlappingLayoutBoxes()
+    {
+        var first = new Glyphs { FontUri = GlyphsFontFixture.Source, UnicodeString = FirstLineText, FontRenderingEmSize = Em, Fill = Brushes.Black, OriginX = Left, OriginY = FirstTop + Em };
+        var last = new Glyphs { FontUri = GlyphsFontFixture.Source, UnicodeString = LowerLineText, FontRenderingEmSize = Em, Fill = Brushes.Black, OriginX = Left, OriginY = ParagraphTop + Em };
+        var text = TextOf(HostPages([first, last]));
+        var range = text.RangeFromPoint(first.PointToScreen(new(Left + 1, FirstTop + MiddleOfLine)));
+        range.ExpandToEnclosingUnit(TextUnit.Character);
+        await Assert.That(range.GetText(-1)).IsEqualTo("A");
+    }
+
+    /// <summary>Only literal line feeds in the underlying glyph text participate in automation searches.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AutomationSearchDistinguishesLiteralAndStructuralLineBreaks()
+    {
+        var text = TextOf(HostPages([Label("AB", FirstTop), Label("AB\nAC", ParagraphTop)]));
+        var range = text.DocumentRange;
+        await Assert.That(range.GetText(-1)).IsEqualTo("AB\r\nAB\nAC");
+        await Assert.That(range.FindText("B\r\nA", false, false)).IsNull();
+        await Assert.That(range.FindText("B\nA", false, false).GetText(-1)).IsEqualTo("B\nA");
+    }
+
     /// <summary>A range expands to the run of equal formatting that holds its start: a glyph run of another colour is a unit of its own.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task TheFormatUnitIsARunOfEqualFormatting()
     {
-        var text = TextOf(HostPages([Label(FirstLineText, FirstTop), Label("EA", SecondTop, Brushes.Blue), Label("BB DD", ParagraphTop)]));
+        var text = TextOf(HostPages([Label(FirstLineText, FirstTop), Label("EA", SecondTop, Brushes.Blue), Label(LowerLineText, ParagraphTop)]));
         var range = text.DocumentRange;
 
         range.ExpandToEnclosingUnit(TextUnit.Format);
         await Assert.That(range.GetText(-1)).IsEqualTo("AB CD ");
         await Assert.That(range.Move(TextUnit.Format, 1)).IsEqualTo(1);
-        await Assert.That(range.GetText(-1)).IsEqualTo("EA");
+        await Assert.That(range.GetText(-1)).IsEqualTo("EA\r\n");
         await Assert.That(range.Move(TextUnit.Format, 1)).IsEqualTo(1);
-        await Assert.That(range.GetText(-1)).IsEqualTo("BB DD");
+        await Assert.That(range.GetText(-1)).IsEqualTo(LowerLineText);
         await Assert.That(range.Move(TextUnit.Format, -1)).IsEqualTo(-1);
-        await Assert.That(range.GetText(-1)).IsEqualTo("EA");
+        await Assert.That(range.GetText(-1)).IsEqualTo("EA\r\n");
     }
 
     /// <summary>The document unit is the whole text, a range does not move by it, and an end moves to the edge of the text.</summary>
@@ -312,7 +340,7 @@ public sealed class FixedTextLayoutUnitAutomationTests
 
         var end = range.Clone();
         await Assert.That(end.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Document, 1)).IsEqualTo(1);
-        await Assert.That(end.GetText(-1)).IsEqualTo("EA BD\nAB");
+        await Assert.That(end.GetText(-1)).IsEqualTo("EA BD\r\nAB");
         await Assert.That(end.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Document, 1)).IsEqualTo(0);
     }
 
@@ -353,7 +381,7 @@ public sealed class FixedTextLayoutUnitAutomationTests
         await Assert.That(range.CompareEndpoints(TextPatternRangeEndpoint.Start, range, TextPatternRangeEndpoint.End)).IsEqualTo(0);
 
         range.MoveEndpointByRange(TextPatternRangeEndpoint.Start, document, TextPatternRangeEndpoint.Start);
-        await Assert.That(range.GetText(-1)).IsEqualTo(FirstParagraph);
+        await Assert.That(range.GetText(-1)).IsEqualTo($"{FirstParagraph}\r\n");
     }
 
     /// <summary>

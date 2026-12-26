@@ -421,9 +421,9 @@ internal static class InPlaceGifUpdater
                 continue;
             }
 
-            var key = index == 0 ? "plaintext" : string.Create(CultureInfo.InvariantCulture, $"plaintext[{index}]");
+            var blockName = index == 0 ? "plaintext" : string.Create(CultureInfo.InvariantCulture, $"plaintext[{index}]");
             index++;
-            if (!PatchPlainText(file, extension, Block(before, key), Block(after, key)))
+            if (!PatchPlainText(file, extension, Block(before, blockName), Block(after, blockName)))
             {
                 return false;
             }

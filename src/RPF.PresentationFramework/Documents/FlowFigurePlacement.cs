@@ -80,6 +80,23 @@ internal static partial class FlowFigurePlacement
     internal static double GetLimit(FigureVerticalAnchor anchor, double bandTop, in FlowPageContext page) =>
         GetReferenceTop(anchor, bandTop, page) + GetReferenceHeight(anchor, page);
 
+    /// <summary>Finds the column that holds a coordinate.</summary>
+    /// <param name="slabs">The columns.</param>
+    /// <param name="y">The coordinate.</param>
+    /// <returns>The index of the column, or -1.</returns>
+    internal static int FindBand(List<FlowSlab> slabs, double y)
+    {
+        for (var index = 0; index < slabs.Count; index++)
+        {
+            if (y >= slabs[index].Top - Tolerance && y < slabs[index].Bottom - Tolerance)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
     /// <summary>Checks whether the anchor line of a figure starts its column because the figure leaves no room beside it.</summary>
     /// <param name="figure">The figure.</param>
     /// <param name="slabs">The columns.</param>
@@ -135,22 +152,5 @@ internal static partial class FlowFigurePlacement
         var next = band < slabs.Count ? slabs[band].Top : Math.Min(slabs[anchorBand].Bottom, bandTop + page.ContentHeight);
         top = Math.Max(figure.AnchorTop, GetAlignedTop(figure, next, page));
         return Math.Max(top, GetReachOfEarlierColumns(figure, slabs, columns, band, next, page));
-    }
-
-    /// <summary>Finds the column that holds a coordinate.</summary>
-    /// <param name="slabs">The columns.</param>
-    /// <param name="y">The coordinate.</param>
-    /// <returns>The index of the column, or -1.</returns>
-    private static int FindBand(List<FlowSlab> slabs, double y)
-    {
-        for (var index = 0; index < slabs.Count; index++)
-        {
-            if (y >= slabs[index].Top - Tolerance && y < slabs[index].Bottom - Tolerance)
-            {
-                return index;
-            }
-        }
-
-        return -1;
     }
 }

@@ -377,7 +377,7 @@ public sealed class FixedSequenceTextTests
         var fixture = Host();
         var text = PatternOf(fixture.Viewer);
 
-        await Assert.That(text.DocumentRange.GetText(-1)).IsEqualTo(AllText);
+        await Assert.That(text.DocumentRange.GetText(-1)).IsEqualTo("ABA\r\nBAB\r\nCDC\r\nDCD\r\nEAE\r\nEBE");
         await Assert.That(text.DocumentRange.GetText(TwoCharacters)).IsEqualTo("AB");
         var range = text.DocumentRange.FindText(BabText, false, true);
         _ = range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Paragraph, 1);
@@ -386,7 +386,7 @@ public sealed class FixedSequenceTextTests
         var selection = text.GetSelection();
 
         await Assert.That(selection.Length).IsEqualTo(1);
-        await Assert.That(selection[0].GetText(-1)).IsEqualTo(BoundaryText);
+        await Assert.That(selection[0].GetText(-1)).IsEqualTo("BAB\r\nCDC");
         await Assert.That(ReferenceOf(RangeStart(selection[0]))).IsSameReferenceAs(fixture.Sequence.References[0]);
         await Assert.That(ReferenceOf(RangeEnd(selection[0]))).IsSameReferenceAs(fixture.Sequence.References[1]);
     }
@@ -425,7 +425,7 @@ public sealed class FixedSequenceTextTests
         await Assert.That(range.GetText(-1)).IsEqualTo(CdcText);
         await Assert.That(ReferenceOf(RangeStart(range))).IsSameReferenceAs(fixture.Sequence.References[1]);
         _ = range.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Paragraph, -1);
-        await Assert.That(range.GetText(-1)).IsEqualTo(BoundaryText);
+        await Assert.That(range.GetText(-1)).IsEqualTo("BAB\r\nCDC");
         await Assert.That(ReferenceOf(RangeStart(range))).IsSameReferenceAs(fixture.Sequence.References[0]);
     }
 

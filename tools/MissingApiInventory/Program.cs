@@ -61,11 +61,18 @@ static HashSet<string> Members(Type t)
 
 // Prints MISSING|fullName|kind|memberCount for public top-level WPF types that RPF does not define.
 var rpfPathArg = args[0];
-var wpfName = args[1];
-var refs = Directory.GetFiles(wpfDir, "*.dll").Concat(Directory.GetFiles(fxDir, "*.dll")).ToArray();
+var wpfFiles = Directory.GetFiles(wpfDir, "*.dll");
+var reference = MemberDiff.FindAssembly(wpfFiles, args[1]);
+if (reference is null)
+{
+    Console.Error.WriteLine("Expected an assembly file name from the WPF reference directory.");
+    return 2;
+}
+
+var refs = wpfFiles.Concat(Directory.GetFiles(fxDir, "*.dll")).ToArray();
 var refCtx = new MetadataLoadContext(new PathAssemblyResolver(refs));
 var rpfCtx = new MetadataLoadContext(new PathAssemblyResolver(refs.Append(rpfPathArg)));
-var wpfTypesAsm = refCtx.LoadFromAssemblyPath(Path.Combine(wpfDir, wpfName));
+var wpfTypesAsm = refCtx.LoadFromAssemblyPath(reference);
 var rpfAsmArg = rpfCtx.LoadFromAssemblyPath(rpfPathArg);
 var have = new HashSet<string>(rpfAsmArg.GetTypes().Where(t => t.IsPublic).Select(t => t.FullName!));
 foreach (var wt in wpfTypesAsm.GetTypes().Where(t => t.IsPublic && !t.IsNested).OrderBy(t => t.FullName))

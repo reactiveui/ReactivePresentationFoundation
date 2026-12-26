@@ -41,6 +41,26 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
     testImplementation("junit:junit:4.13.2")
+    // Align the IDE test framework's transitive modules without changing the plugin runtime.
+    add("intellijPlatformTestDependencies", platform("io.opentelemetry:opentelemetry-bom:1.69.1"))
+    constraints {
+        add("intellijPlatformTestDependencies", "com.github.luben:zstd-jni:1.6.0-3")
+        add("intellijPlatformTestDependencies", "org.ow2.asm:asm:9.11.1")
+        add("intellijPlatformTestDependencies", "org.ow2.asm:asm-tree:9.11.1")
+        add("intellijPlatformTestDependencies", "org.ow2.asm:asm-analysis:9.11.1")
+        add("intellijPlatformTestDependencies", "tools.jackson.core:jackson-core:3.1.10")
+        add("intellijPlatformTestDependencies", "tools.jackson.core:jackson-databind:3.1.10")
+    }
+}
+
+// The Gradle plugin provisions a separate IDE Starter JVM for testUi even
+// when there are no UI-driver tests. Our platform fixtures run in test.
+if (!layout.projectDirectory.dir("src/testUi").asFile.isDirectory) {
+    configurations.named("testUiImplementation") {
+        withDependencies {
+            removeAll { it.group == "com.jetbrains.intellij.tools" && it.name.startsWith("ide-starter-") }
+        }
+    }
 }
 
 intellijPlatform {

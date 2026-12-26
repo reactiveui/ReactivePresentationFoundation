@@ -4,7 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>RPF.Designer.Host</AssemblyName>
     <RootNamespace>RPF.Designer.Host</RootNamespace>
-    <InvariantGlobalization>true</InvariantGlobalization>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>

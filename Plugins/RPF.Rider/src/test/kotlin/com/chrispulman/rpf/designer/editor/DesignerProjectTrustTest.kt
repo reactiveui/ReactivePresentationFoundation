@@ -3,7 +3,7 @@ package com.chrispulman.rpf.designer.editor
 import com.chrispulman.rpf.designer.host.DesignerHost
 import com.chrispulman.rpf.designer.host.RenderRequest
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
-import com.intellij.ide.impl.TrustedProjects
+import com.intellij.ide.trustedProjects.TrustedProjects
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.util.concurrent.TimeUnit
 
@@ -11,7 +11,7 @@ class DesignerProjectTrustTest : BasePlatformTestCase() {
     fun testUntrustedProjectCannotOpenOrRenderDesigner() {
         val settings = RpfDesignerSettings.getInstance()
         val enableForAllXaml = settings.enableForAllXaml
-        val wasTrusted = TrustedProjects.isTrusted(project)
+        val wasTrusted = TrustedProjects.isProjectTrusted(project)
         try {
             settings.enableForAllXaml = true
             TrustedProjects.setProjectTrusted(project, false)
@@ -31,7 +31,7 @@ class DesignerProjectTrustTest : BasePlatformTestCase() {
     fun testTrustedProjectKeepsDesignerAvailable() {
         val settings = RpfDesignerSettings.getInstance()
         val enableForAllXaml = settings.enableForAllXaml
-        val wasTrusted = TrustedProjects.isTrusted(project)
+        val wasTrusted = TrustedProjects.isProjectTrusted(project)
         try {
             settings.enableForAllXaml = true
             TrustedProjects.setProjectTrusted(project, true)

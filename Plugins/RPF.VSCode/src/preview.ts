@@ -119,6 +119,8 @@ export class XamlPreview implements vscode.Disposable {
     this.panel.dispose();
   }
 
+  private readonly messageToken = randomBytes(32).toString('hex');
+
   private html(media: vscode.Uri): string {
     const web = this.panel.webview;
     const nonce = randomBytes(16).toString('base64');
@@ -130,7 +132,7 @@ export class XamlPreview implements vscode.Disposable {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${web.cspSource}; style-src ${web.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${css}"><title>XAML Preview</title></head>
-<body data-icon="${icon}"><div id="app"></div><script nonce="${nonce}" src="${js}"></script></body></html>`;
+<body data-message-token="${this.messageToken}" data-icon="${icon}"><div id="app"></div><script nonce="${nonce}" src="${js}"></script></body></html>`;
   }
 
   private scheduleRender(delay?: number): void {
@@ -140,7 +142,7 @@ export class XamlPreview implements vscode.Disposable {
   }
 
   private post(message: unknown): void {
-    void this.panel.webview.postMessage(message);
+    void this.panel.webview.postMessage({ ...(message as Record<string, unknown>), messageToken: this.messageToken });
   }
 
   private async render(): Promise<void> {

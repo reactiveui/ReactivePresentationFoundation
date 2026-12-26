@@ -158,6 +158,11 @@ public abstract partial class BitmapDecoder
     /// <param name="cacheOption">The cache option.</param>
     private static void ValidateOnLoad(byte[] bytes, IImageFrameDecoder host, BitmapCacheOption cacheOption)
     {
+        if (BitmapContainers.Detect(bytes) == BitmapContainerFormat.Tiff)
+        {
+            ImageHeaderProbe.ValidateTiffLayout(bytes);
+        }
+
         if (cacheOption != BitmapCacheOption.OnLoad || host is not IImageContainerOnLoadValidator validator)
         {
             return;
@@ -277,6 +282,11 @@ public abstract partial class BitmapDecoder
         /// <returns>The frozen thumbnail, or null.</returns>
         internal BitmapSource? DecodeFrameThumbnail(int frameIndex, BitmapSource frame)
         {
+            if (Format == BitmapContainerFormat.Wmp)
+            {
+                return JpegXrDecoder.DecodeThumbnail(bytes, frameIndex);
+            }
+
             if (host is not IImageFrameThumbnailDecoder thumbnailDecoder)
             {
                 return null;
@@ -433,10 +443,7 @@ public abstract partial class BitmapDecoder
                 var root = i < metadataRoots.Count ? metadataRoots[i] : null;
                 var contexts = EmbeddedColorProfiles.Read(bytes, Format, i, root);
                 var corrected = ApplyColorProfile(ref snapshot, contexts);
-                if (Format == BitmapContainerFormat.Tiff && (options & BitmapCreateOptions.PreservePixelFormat) == 0)
-                {
-                    snapshot = CachedBitmap.ToRenderingFormat(snapshot);
-                }
+                snapshot = SelectDisplayFormat(snapshot);
 
                 var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, root is null ? null : BitmapMetadata.CreateDecoded(root, Format == BitmapContainerFormat.Tiff), contexts);
                 frame.IsColorCorrected = corrected;
@@ -477,6 +484,19 @@ public abstract partial class BitmapDecoder
 
                 throw mapped;
             }
+        }
+
+        /// <summary>Chooses the WIC display layout unless original samples were requested.</summary>
+        /// <param name="snapshot">The decoded frame.</param>
+        /// <returns>The frame in the requested layout.</returns>
+        private BitmapSource SelectDisplayFormat(BitmapSource snapshot)
+        {
+            return (options & BitmapCreateOptions.PreservePixelFormat) != 0 ? snapshot : Format switch
+            {
+                BitmapContainerFormat.Tiff => CachedBitmap.ToRenderingFormat(TiffDisplayConversion.Convert(snapshot)),
+                BitmapContainerFormat.Wmp when snapshot.Format == PixelFormats.Cmyk32 => CachedBitmap.ToRenderingFormat(snapshot),
+                _ => snapshot,
+            };
         }
 
         /// <summary>Converts the pixels of a frame through its embedded profile when the options of the decoder ask for it.</summary>

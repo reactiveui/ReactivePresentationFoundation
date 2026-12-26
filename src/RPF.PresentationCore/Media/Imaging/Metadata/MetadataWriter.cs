@@ -66,7 +66,7 @@ internal static class MetadataWriter
 
         if (MetadataPadding.IsKey(segments[^1]) && MetadataPadding.Supports(node.Format))
         {
-            node.Values[MetadataPadding.Key] = value is uint ? value : throw new ArgumentException("The padding must be a uint value (VT_UI4).");
+            node.Values[MetadataPadding.PaddingPropertyName] = value is uint ? value : throw new ArgumentException("The padding must be a uint value (VT_UI4).");
             return;
         }
 

@@ -543,6 +543,18 @@ internal sealed partial class FixedTextView
             _ = transform.TryTransform(point, out point);
         }
 
+        // The layout rectangle extends from zero to the baseline and can cover earlier lines.
+        // Let the page snap to the nearest line when only this empty area was hit.
+        if (glyphs.ToGlyphRun() is { } run)
+        {
+            var bounds = run.ComputeAlignmentBox();
+            bounds.Offset(run.BaselineOrigin.X, run.BaselineOrigin.Y);
+            if (!bounds.Contains(point))
+            {
+                return null;
+            }
+        }
+
         GlyphRunHitTest(glyphs, point.X, out var charIndex, out var edge);
         return CreateTextPointer(new(scope.CreateFixedNode(page, glyphs), charIndex), edge);
     }

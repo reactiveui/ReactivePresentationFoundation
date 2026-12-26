@@ -4,6 +4,7 @@ import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.ex.FileEditorProviderManager
 import com.intellij.openapi.command.undo.UndoManager
+import com.intellij.openapi.roots.ModuleRootModificationUtil
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.PlatformTestUtil
@@ -33,6 +34,8 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
                 Files.createDirectories(target.parent)
                 Files.copy(f.toPath(), target, StandardCopyOption.REPLACE_EXISTING)
             }
+        val root = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(samples)!!
+        ModuleRootModificationUtil.addContentRoot(module, root)
     }
 
     override fun tearDown() {

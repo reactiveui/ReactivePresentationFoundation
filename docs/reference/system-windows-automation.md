@@ -448,6 +448,8 @@ A peer is the easiest way to provide automation. Use these interfaces only when 
 | `ProviderOptions` | enum | Says what kind of provider this is. | Values: `ClientSideProvider`, `ServerSideProvider`, `NonClientAreaProvider`, `OverrideProvider`, `ProviderOwnsSetFocus`, `UseComThreading` |
 | `AutomationInteropProvider` | static class | Raises events for your provider and finds the provider of a window. | `ClientsAreListening`, `RaiseAutomationEvent`, `RaiseAutomationPropertyChangedEvent`, `RaiseStructureChangedEvent`, `HostProviderFromHandle`, `ReturnRawElementProvider` |
 
+When a Windows client requests text, the provider bridge exposes document ranges, selections and screen rectangles. The optional Text2 interfaces supply caret and annotation ranges. Item-container searches accept a starting provider and a property value, including a string name or an integer control type.
+
 Check `ClientsAreListening` before you build event data. `ReturnRawElementProvider` returns zero when the system has no native request to answer.
 
 <details>

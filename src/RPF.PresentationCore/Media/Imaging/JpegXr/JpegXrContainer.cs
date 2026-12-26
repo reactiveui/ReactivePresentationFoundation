@@ -87,6 +87,9 @@ internal sealed class JpegXrContainer
     /// <summary>Gets the container pixel format.</summary>
     internal JpegXrNativeFormat Format { get; private set; }
 
+    /// <summary>Gets a value indicating whether this directory describes a reduced thumbnail.</summary>
+    internal bool IsThumbnail { get; private set; }
+
     /// <summary>Gets the offset of the directory in the file.</summary>
     internal int DirectoryOffset { get; private set; }
 
@@ -245,6 +248,10 @@ internal sealed class JpegXrContainer
 
             data.Slice((int)value, GuidLength).CopyTo(_pixelFormat);
             _hasPixelFormat = true;
+        }
+        else if (tag == 0xBC04)
+        {
+            IsThumbnail = (value & 1) != 0;
         }
         else if (tag == OrientationTag)
         {

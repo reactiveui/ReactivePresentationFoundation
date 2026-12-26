@@ -62,6 +62,33 @@ public sealed class TiffCodingTests
     /// <summary>The largest 16-bit sample.</summary>
     private const uint WordMaximum = 65_535;
 
+    /// <summary>Public TIFF decoding rejects raw YCbCr during creation, as WPF does.</summary>
+    /// <param name="options">The pixel format policy.</param>
+    /// <param name="cacheOption">The caching policy.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(BitmapCreateOptions.None, BitmapCacheOption.Default)]
+    [Arguments(BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.Default)]
+    [Arguments(BitmapCreateOptions.None, BitmapCacheOption.OnLoad)]
+    [Arguments(BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad)]
+    public async Task PublicDecoderRejectsRawYCbCr(BitmapCreateOptions options, BitmapCacheOption cacheOption)
+    {
+        ImageServices.Decoder = new SkiaImageDecoder();
+        await using var stream = new MemoryStream(Fixture("ycbcr-raw.tiff"));
+        await Assert.That(() => BitmapDecoder.Create(stream, options, cacheOption)).Throws<FileFormatException>();
+    }
+
+    /// <summary>Public TIFF decoding continues to accept JPEG YCbCr.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PublicDecoderAcceptsJpegYCbCr()
+    {
+        ImageServices.Decoder = new SkiaImageDecoder();
+        await using var stream = new MemoryStream(Fixture("jpeg-ycbcr.tiff"));
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames.Count).IsEqualTo(1);
+    }
+
     /// <summary>A CCITT, LZW or uncompressed bilevel image decodes as <c>BlackWhite</c> with one bit per pixel, one meaning white.</summary>
     /// <param name="name">The fixture.</param>
     /// <returns>The asynchronous assertions.</returns>
