@@ -26,6 +26,6 @@
     <Compile Include="$(FixtureRoot)/DispatcherTestAssembly.cs;$(FixtureRoot)/DispatcherTestExecutor.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/InMemoryClipboardBackend.cs;$(FixtureRoot)/ContentPointerTextMeasurer.cs;$(FixtureRoot)/GlyphsFontFixture.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
-    <Compile Include="$(FixtureRoot)/FixedText*AutomationTests.cs;$(FixtureRoot)/FixedSequenceUnitTests.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(FixtureRoot)/FixedText*AutomationTests.cs;$(FixtureRoot)/FixedSequenceUnitTests.cs;$(FixtureRoot)/FlowFigurePageTests.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

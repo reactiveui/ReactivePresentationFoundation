@@ -22,6 +22,15 @@ internal readonly record struct FlowFigureInfo(
     double OffsetY,
     int Column)
 {
+    /// <summary>Gets the offset of the first clipped line relative to the anchor, or zero when all lines fit.</summary>
+    internal int ClipStart { get; init; }
+
+    /// <summary>Gets the exclusive end of the clipped content relative to the anchor.</summary>
+    internal int ClipEnd { get; init; }
+
+    /// <summary>Gets the top of the last line of the paragraph containing the figure.</summary>
+    internal double LastLineTop { get; init; }
+
     /// <summary>Gets the height of the margin box of the figure.</summary>
     internal double Height => Area.Bottom - Area.Top;
 }

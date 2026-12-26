@@ -1,6 +1,6 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **14 types with open code work** · **32 open items**
+**WPF 11.0.0** · **15 types with open code work** · **33 open items**
 
 All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 43 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
@@ -37,21 +37,22 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 4 | 10 | 0 | 0 | 20 |
+| PresentationFramework | 7 | 4 | 9 | 0 | 0 | 20 |
 | PresentationCore | 8 | 1 | 7 | 0 | 0 | 16 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **14** | **5** | **17** | **7** | **0** | **43** |
+| **Total** | **15** | **5** | **16** | **7** | **0** | **43** |
 
-The 14 types below account for **32 open code items**. Parentheses give the item count for each type.
+The 15 types below account for **33 open code items**. Parentheses give the item count for each type.
 
-### Open code work (14 entries)
+### Open code work (15 entries)
 
 #### PresentationFramework.dll
 
 - `Microsoft.Win32.OpenFolderDialog` (15) — Complete GTK option updates, shortcut cancellation, worker exhaustion handling and safe enumeration during changes. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, custom places, shutdown, modal ownership, Wayland parenting without `xdg-foreign`, Cocoa options and live Native AOT interaction.
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
+- `System.Windows.Documents.Figure` (1) — Move an unbreakable word below a full-height figure when it cannot fit beside it. With a 200 × 64 page, a 60 DIP figure, 16 DIP lines and a 6.597 DIP advance, WPF starts a 25-character word on page 1 and RPF splits it on page 0. Clipped run positions and figure boundaries match WPF 11 in 17 Windows comparisons with explicit line breaks. Windows and Fedora passed all 139 targeted pagination tests without skips, including the [page lookup tests](../tests/RPF.Presentation.Tests/FlowFigurePageTests.cs).
 - `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
 - `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.
 - `System.Windows.SystemParameters` (2) — Resolve the KDE desktop icon size approximation and fixed portable fallbacks for frame, scrollbar and caption dimensions.
@@ -95,14 +96,13 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (17 entries)
+### Awaiting Windows/macOS verification only (16 entries)
 
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkCanvas` — Compare Windows Tablet PC recognition and native clipboard formats. Verify macOS interaction.
 - `System.Windows.Controls.TextBox` — Compare editing commands, overtype, page scrolling and mixed-direction selection rendering.
 - `System.Windows.Documents.Block` — Check box layout, line stacking, breaks, floater clearance and hyphenation.
-- `System.Windows.Documents.Figure` — Resolve clipped figure placement. WPF maps the clipped end to page −1 and RPF to page 0. Compare fragmentation with controlled font metrics.
 - `System.Windows.Documents.Floater` — Compare narrow centered strips with native word fitting. The fallback wraps on both sides when both fit, otherwise below the floater.
 - `System.Windows.Documents.Paragraph` — Check indentation, collapsing margins, keep rules, widows and orphans.
 - `System.Windows.DragDrop` — Check cross-process color records, binary and JSON data, and storage media other than global memory.

@@ -617,14 +617,52 @@ public partial class RichTextBox
 
         /// <summary>Records a figure with the place the layout gave it.</summary>
         /// <param name="box">The box of the floater or figure.</param>
-        private void AddFigure(FlowBlockBox box)
+        /// <param name="paragraph">The paragraph containing the anchor.</param>
+        private void AddFigure(FlowBlockBox box, FlowBlockBox paragraph)
         {
             if (box.Kind != FlowBlockKind.Figure || box.Source is not Figure figure)
             {
                 return;
             }
 
-            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.AnchorArea, figure.CanDelayPlacement, figure.VerticalAnchor, figure.HorizontalAnchor, figure.VerticalOffset, box.AnchorColumn));
+            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.AnchorArea, figure.CanDelayPlacement, figure.VerticalAnchor, figure.HorizontalAnchor, figure.VerticalOffset, box.AnchorColumn)
+            {
+                ClipStart = FirstClippedLine(box, box.ContentBounds.Bottom, box.TextStart) - box.AnchorOffset,
+                ClipEnd = box.TextEnd - box.AnchorOffset,
+                LastLineTop = lines.TryGetValue(paragraph.FirstLine + paragraph.LineCount - 1, out var last) ? last.Top : box.AnchorTop,
+            });
+        }
+
+        /// <summary>Finds the first line that does not fit in the finite figure subpage.</summary>
+        /// <param name="box">The figure or one of its blocks.</param>
+        /// <param name="bottom">The bottom of the figure content area.</param>
+        /// <param name="contentStart">The first line is always placed, even when taller than the figure.</param>
+        /// <returns>The first clipped offset, or the end of the box when all lines fit.</returns>
+        private int FirstClippedLine(FlowBlockBox box, double bottom, int contentStart)
+        {
+            if (box.Kind == FlowBlockKind.Paragraph)
+            {
+                for (var index = 0; index < box.LineCount; index++)
+                {
+                    if (lines.TryGetValue(box.FirstLine + index, out var line) && line.Bottom > bottom && line.Start > contentStart)
+                    {
+                        return line.Start;
+                    }
+                }
+            }
+            else
+            {
+                foreach (var child in box.Children)
+                {
+                    var start = FirstClippedLine(child, bottom, contentStart);
+                    if (start < child.TextEnd)
+                    {
+                        return start;
+                    }
+                }
+            }
+
+            return box.TextEnd;
         }
 
         /// <summary>Collects the lines of the content of a floater.</summary>
@@ -670,7 +708,7 @@ public partial class RichTextBox
                     var bounds = child.MarginBounds;
                     piece = piece < 0 && child.FloaterOrdinal >= 0 ? obstacles.Count : piece;
                     obstacles.Add(CreateObstacle(child, bounds));
-                    AddFigure(child);
+                    AddFigure(child, box);
                 }
             }
 

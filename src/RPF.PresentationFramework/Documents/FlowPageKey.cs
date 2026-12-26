@@ -15,6 +15,7 @@ namespace System.Windows.Documents;
 /// <param name="ColumnGap">The column gap.</param>
 /// <param name="IsFlexible">Whether columns are flexible.</param>
 /// <param name="LineHeight">The line height of the document.</param>
+/// <param name="LineStacking">Whether explicit line heights are exact or minimum heights.</param>
 /// <param name="FontSize">The font size of the document.</param>
 /// <param name="TextOptions">The text options that the viewer of the document sets.</param>
 internal readonly record struct FlowPageKey(
@@ -29,6 +30,7 @@ internal readonly record struct FlowPageKey(
     double ColumnGap,
     bool IsFlexible,
     double LineHeight,
+    LineStackingStrategy LineStacking,
     double FontSize,
     FlowTextOptionsKey TextOptions)
 {
@@ -47,6 +49,7 @@ internal readonly record struct FlowPageKey(
         document.ColumnGap,
         document.IsColumnWidthFlexible,
         document.LineHeight,
+        document.LineStackingStrategy,
         document.FontSize,
         FlowTextOptionsKey.Read(document));
 

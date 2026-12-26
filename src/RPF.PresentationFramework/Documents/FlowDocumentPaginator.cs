@@ -30,6 +30,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         NumberSubstitution.CultureOverrideProperty,
         NumberSubstitution.SubstitutionProperty,
         FrameworkContentElement.LanguageProperty,
+        FlowDocument.LineHeightProperty,
+        FlowDocument.LineStackingStrategyProperty,
     ];
 
     /// <summary>Stores the document that is paginated.</summary>
@@ -77,8 +79,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Stores whether the columns show the layout of the editor of the last pagination, which is not so when embedded user interface elements need an editor for each column.</summary>
     private bool _sharesLayout;
 
-    /// <summary>Stores whether the document holds figures, whose columns are not clipped at the sides because a figure can reach past its column.</summary>
-    private bool _hasFigures;
+    /// <summary>Stores the figures of the document, whose columns are not clipped at the sides because a figure can reach past its column.</summary>
+    private List<FlowFigureInfo>? _figures;
 
     /// <summary>Stores what the pagination of the next revision continues from, or null when the last pagination cannot be continued from.</summary>
     private FlowPaginationBaseline? _baseline;
@@ -171,7 +173,30 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         }
 
         Paginate();
-        return GetPageOfSlab(FindSlab(pointer.Utf16Offset));
+        var offset = pointer.Utf16Offset;
+        if (_figures is { } figures)
+        {
+            for (var index = 0; index < figures.Count; index++)
+            {
+                var figure = figures[index];
+                var relative = offset - figure.AnchorOffset;
+                if (relative >= figure.ClipStart && relative < figure.ClipEnd)
+                {
+                    // A complete paragraph covers its entire text range. A split paragraph
+                    // only maps the lines that fit inside the figure's finite subpage.
+                    var anchor = FlowFigurePlacement.FindBand(_slabs, figure.AnchorTop);
+                    var last = FlowFigurePlacement.FindBand(_slabs, figure.LastLineTop);
+                    if (anchor >= 0 && last > anchor && GetPageOfSlab(anchor) != GetPageOfSlab(last))
+                    {
+                        return -1;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return GetPageOfSlab(FindSlab(offset));
     }
 
     /// <inheritdoc/>
@@ -424,7 +449,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _layoutHost = run.LayoutHost;
         _committedHostStale = false;
         _sharesLayout = run.SharesLayout;
-        _hasFigures = run.HasFigures;
+        _figures = run.Figures;
         _baseline = run.Result;
         _reusedBlocks = run.ReusedBlocks;
         _reusedBands = run.ReusedBands;
