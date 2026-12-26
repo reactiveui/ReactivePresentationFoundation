@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **14 types with open code work** · **32 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 46 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 45 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,12 +37,12 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 4 | 13 | 0 | 0 | 23 |
+| PresentationFramework | 6 | 4 | 12 | 0 | 0 | 22 |
 | PresentationCore | 8 | 1 | 7 | 0 | 0 | 16 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **14** | **5** | **20** | **7** | **0** | **46** |
+| **Total** | **14** | **5** | **19** | **7** | **0** | **45** |
 
 The 14 types below account for **32 open code items**. Parentheses give the item count for each type.
 
@@ -95,7 +95,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (20 entries)
+### Awaiting Windows/macOS verification only (19 entries)
 
 #### PresentationFramework.dll
 
@@ -109,7 +109,6 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Documents.Paragraph` — Check indentation, collapsing margins, keep rules, widows and orphans.
 - `System.Windows.DragDrop` — Check cross-process color records, binary and JSON data, and storage media other than global memory.
 - `System.Windows.Interop.HwndHost` — Check per-pixel layered child updates, native macOS hosting and real Wayland interaction.
-- `System.Windows.Markup.Localizer.BamlLocalizer` — Check converter selection, deferred resources and markup extensions. A missing owner assembly stops WPF during construction while RPF still allows plain-text translation.
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` — Verify native touch and stylus input over a transformed visual surface.
 - `System.Windows.Shell.JumpList` — Verify shell categories, rejected entries and items removed by the user.
 
