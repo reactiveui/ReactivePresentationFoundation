@@ -196,7 +196,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
             }
         }
 
-        return GetPageOfSlab(FindSlab(offset));
+        return GetPageOfSlab(FindPointerSlab(pointer, offset));
     }
 
     /// <inheritdoc/>
@@ -271,6 +271,22 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _paginatedRevision = -1;
         _run = null;
         ScheduleRefresh();
+    }
+
+    /// <summary>Distinguishes an anchor end from the first character after it at the same UTF-16 offset.</summary>
+    /// <param name="pointer">The position in the document.</param>
+    /// <param name="offset">Its text offset.</param>
+    /// <returns>The column containing the position.</returns>
+    private int FindPointerSlab(TextPointer pointer, int offset)
+    {
+        static bool IsAnchorEnd(TextPointer position, LogicalDirection direction) =>
+            position.GetPointerContext(direction) == TextPointerContext.ElementEnd && position.GetAdjacentElement(direction) is AnchoredBlock;
+
+        var slab = FindSlab(offset);
+        return slab > 0 && _slabs[slab].TextStart == offset && _slabs[slab - 1].TextEnd == offset &&
+            (IsAnchorEnd(pointer, LogicalDirection.Forward) || IsAnchorEnd(pointer, LogicalDirection.Backward))
+            ? slab - 1
+            : slab;
     }
 
     /// <summary>Finds the band that shows an offset: the last band that starts at or before it and does not leave it to another band.</summary>

@@ -145,7 +145,7 @@ jobs:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -c Release -f net11.0 --
-          --treenode-filter "/*/*/(HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests)/*" --report-trx
+          --treenode-filter "/*/*/(HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests)/*" --report-trx
       - name: Frame and decoder contracts
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen

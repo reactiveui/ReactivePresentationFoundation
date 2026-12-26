@@ -798,6 +798,8 @@ public partial class RichTextBox
                 FinishLine(true);
             }
 
+            FitBesideAnchors(text, size.Width);
+
             if (canSplit && size.Width > _lineRight - _lineStart && text.Length > 1)
             {
                 AppendLongToken(text, start, element, face, symbolStart, effects);

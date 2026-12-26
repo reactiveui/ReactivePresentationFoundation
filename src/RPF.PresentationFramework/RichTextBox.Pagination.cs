@@ -575,14 +575,44 @@ public partial class RichTextBox
         /// <param name="box">The paragraph box.</param>
         private void AddParagraph(FlowBlockBox box)
         {
+            var separateAnchor = AddLeadingAnchor(box);
             var first = bases.Units + units.Count;
             var count = Math.Max(1, box.LineCount);
             for (var line = 0; line < count; line++)
             {
-                units.Add(CreateLineUnit(box, line, count, first));
+                units.Add(CreateLineUnit(box, line, count, first, separateAnchor));
             }
 
             AddObstacles(box);
+        }
+
+        /// <summary>Records an anchor separately when its first word starts below it.</summary>
+        /// <param name="box">The paragraph containing the anchor.</param>
+        /// <returns>Whether the first line starts a separate pagination unit.</returns>
+        private bool AddLeadingAnchor(FlowBlockBox box)
+        {
+            if (box.Children.Count == 0 || !lines.TryGetValue(box.FirstLine, out var line))
+            {
+                return false;
+            }
+
+            foreach (var child in box.Children)
+            {
+                if (child.Kind is FlowBlockKind.Figure or FlowBlockKind.Floater &&
+                    child.TextEnd <= line.Start && child.MarginBounds.Bottom <= line.Top && line.Top > box.Bounds.Top)
+                {
+                    units.Add(new(box.Bounds.Top, line.Top, box.TextStart, line.Start)
+                    {
+                        BlockFirst = bases.Units + units.Count,
+                        KeepWithNext = true,
+                        BreakBefore = TakeBreak(),
+                    });
+                    _describedUnitCount++;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Creates the unit of one line of a paragraph.</summary>
@@ -590,11 +620,12 @@ public partial class RichTextBox
         /// <param name="line">The index of the line in the paragraph.</param>
         /// <param name="count">The number of lines of the paragraph.</param>
         /// <param name="first">The index of the unit of the first line.</param>
+        /// <param name="separateAnchor">Whether the leading anchor has its own unit.</param>
         /// <returns>The unit.</returns>
-        private FlowPaginationUnit CreateLineUnit(FlowBlockBox box, int line, int count, int first)
+        private FlowPaginationUnit CreateLineUnit(FlowBlockBox box, int line, int count, int first, bool separateAnchor)
         {
             var extent = lines.TryGetValue(box.FirstLine + line, out var found) ? found : new(box.Bounds.Y, box.Bounds.Bottom, box.TextStart, box.TextEnd);
-            var top = line == 0 ? box.Bounds.Y : extent.Top;
+            var top = line == 0 && !separateAnchor ? box.Bounds.Y : extent.Top;
             var bottom = line == count - 1 ? box.Bounds.Bottom : extent.Bottom;
             var unit = new FlowPaginationUnit(top, bottom, extent.Start, extent.End)
             {
