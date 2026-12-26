@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <FixtureRoot>../RPF.Presentation.Tests</FixtureRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Controls.Primitives" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="System.Reflection" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="RPF.Core" />
+  </ItemGroup>
+  <!-- Run the same display-independent viewer cases in the shared coverage jobs and the presentation matrix. -->
+  <ItemGroup>
+    <Compile Include="$(FixtureRoot)/DispatcherTestAssembly.cs;$(FixtureRoot)/DispatcherTestExecutor.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(FixtureRoot)/InMemoryClipboardBackend.cs;$(FixtureRoot)/ContentPointerTextMeasurer.cs;$(FixtureRoot)/GlyphsFontFixture.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
+    <Compile Include="$(FixtureRoot)/FixedText*AutomationTests.cs;$(FixtureRoot)/FixedSequenceUnitTests.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

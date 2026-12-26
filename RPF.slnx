@@ -91,6 +91,7 @@
     <Project Path="tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj" />
     <Project Path="tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj" />
     <Project Path="tests/RPF.Core.Tests/RPF.Core.Tests.csproj" />
+    <Project Path="tests/RPF.FixedText.Tests/RPF.FixedText.Tests.csproj" />
     <Project Path="tests/RPF.Cleanup.Tests/RPF.Cleanup.Tests.csproj" />
     <Project Path="tests/RPF.Dashboard.Tests/RPF.Dashboard.Tests.csproj" />
     <Project Path="tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" />

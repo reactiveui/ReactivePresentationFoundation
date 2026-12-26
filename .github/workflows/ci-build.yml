@@ -36,7 +36,9 @@ jobs:
       linuxPackages: libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
       # These projects need no display, printer or FFmpeg.
       testProjects: |
+        tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj
         tests/RPF.Core.Tests/RPF.Core.Tests.csproj
+        tests/RPF.FixedText.Tests/RPF.FixedText.Tests.csproj
         tests/RPF.Gpu.Tests/RPF.Gpu.Tests.csproj
         tests/RPF.Media.Tests/RPF.Media.Tests.csproj
         tests/RPF.Platform.Tests/RPF.Platform.Tests.csproj
