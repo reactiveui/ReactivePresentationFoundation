@@ -2,12 +2,20 @@ package com.chrispulman.rpf.designer.editor
 
 import com.chrispulman.rpf.designer.host.DesignerHost
 import com.chrispulman.rpf.designer.host.RenderRequest
+import com.chrispulman.rpf.designer.Observations
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
 import com.intellij.ide.trustedProjects.TrustedProjects
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.LocalFileSystem
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
-class DesignerProjectTrustTest : BasePlatformTestCase() {
+class DesignerProjectTrustTest(private val results: Observations, private val project: Project, private val samples: Path) {
+    private fun file(name: String) = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(
+        Files.writeString(samples.resolve(name), "<Grid />")
+    )!!
+
     fun testUntrustedProjectCannotOpenOrRenderDesigner() {
         val settings = RpfDesignerSettings.getInstance()
         val enableForAllXaml = settings.enableForAllXaml
@@ -15,13 +23,13 @@ class DesignerProjectTrustTest : BasePlatformTestCase() {
         try {
             settings.enableForAllXaml = true
             TrustedProjects.setProjectTrusted(project, false)
-            val file = myFixture.configureByText("Untrusted.xaml", "<Grid />").virtualFile
+            val file = file("Untrusted.xaml")
 
-            assertFalse(RpfXamlEditorProvider().accept(project, file))
+            results.truth(false, RpfXamlEditorProvider().accept(project, file))
 
             val result = project.getService(DesignerHost::class.java).render(request(file.path)).get(1, TimeUnit.SECONDS)
-            assertFalse(result.ok)
-            assertEquals("Trust this project before using the RPF XAML Designer.", result.diagnostics.single().message)
+            results.truth(false, result.ok)
+            results.compare("Trust this project before using the RPF XAML Designer.", result.diagnostics.single().message)
         } finally {
             TrustedProjects.setProjectTrusted(project, wasTrusted)
             settings.enableForAllXaml = enableForAllXaml
@@ -35,9 +43,9 @@ class DesignerProjectTrustTest : BasePlatformTestCase() {
         try {
             settings.enableForAllXaml = true
             TrustedProjects.setProjectTrusted(project, true)
-            val file = myFixture.configureByText("Trusted.xaml", "<Grid />").virtualFile
+            val file = file("Trusted.xaml")
 
-            assertTrue(RpfXamlEditorProvider().accept(project, file))
+            results.truth(RpfXamlEditorProvider().accept(project, file))
         } finally {
             TrustedProjects.setProjectTrusted(project, wasTrusted)
             settings.enableForAllXaml = enableForAllXaml

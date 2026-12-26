@@ -48,4 +48,4 @@ cd Plugins/RPF.Rider
 ./gradlew runIde -PopenProject=<path to a project>
 ```
 
-The ZIP is written to `build/distributions/`. Add `-PriderLocalPath=<folder>` to use an installed Rider. The tests run on IntelliJ IDEA or another JetBrains editor of the same build, not on Rider.
+The ZIP is written to `build/distributions/`. Add `-PriderLocalPath=<folder>` to use an installed Rider. For tests, use IntelliJ IDEA of the same build. Leave `riderLocalPath` empty or point it to IDEA. The Gradle test task launches a headless IDE with a test-only plugin, opens temporary copies of the samples, and runs TUnit on .NET 10 against the recorded results. The test plugin stays out of the distribution ZIP.

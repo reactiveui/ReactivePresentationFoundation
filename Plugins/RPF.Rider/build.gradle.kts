@@ -1,4 +1,4 @@
-import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import java.nio.file.Files
 
 plugins {
     id("java")
@@ -14,7 +14,6 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
 }
-
 
 repositories {
     mavenCentral()
@@ -38,23 +37,11 @@ dependencies {
         } else {
             rider(providers.gradleProperty("riderVersion"), configure = { useInstaller = false })
         }
-        testFramework(TestFrameworkType.Platform)
-    }
-    testImplementation("junit:junit:4.13.2")
-    // Align the IDE test framework's transitive modules without changing the plugin runtime.
-    add("intellijPlatformTestDependencies", platform("io.opentelemetry:opentelemetry-bom:1.69.1"))
-    constraints {
-        add("intellijPlatformTestDependencies", "com.github.luben:zstd-jni:1.6.0-3")
-        add("intellijPlatformTestDependencies", "org.ow2.asm:asm:9.11.1")
-        add("intellijPlatformTestDependencies", "org.ow2.asm:asm-tree:9.11.1")
-        add("intellijPlatformTestDependencies", "org.ow2.asm:asm-analysis:9.11.1")
-        add("intellijPlatformTestDependencies", "tools.jackson.core:jackson-core:3.1.10")
-        add("intellijPlatformTestDependencies", "tools.jackson.core:jackson-databind:3.1.10")
     }
 }
 
 // The Gradle plugin provisions a separate IDE Starter JVM for testUi even
-// when there are no UI-driver tests. Our platform fixtures run in test.
+// when there are no UI-driver tests. The checks run in a separate headless IDE.
 if (!layout.projectDirectory.dir("src/testUi").asFile.isDirectory) {
     configurations.named("testUiImplementation") {
         withDependencies {
@@ -101,16 +88,6 @@ tasks {
         // ./gradlew runIde -PopenProject=<path to a solution, project or folder>
         providers.gradleProperty("openProject").orNull?.let { args = listOf(it) }
     }
-    prepareTestSandbox {
-        dependsOn(publishDesignerHost)
-        from(hostOutput) { into("${rootProject.name}/host") }
-    }
-    test {
-        dependsOn(publishDesignerHost)
-        systemProperty("rpf.samples", layout.projectDirectory.dir("../../samples").asFile.absolutePath)
-        systemProperty("rpf.designer.host", hostOutput.get().asFile.absolutePath)
-        testLogging { events("passed", "failed", "skipped"); showStandardStreams = true }
-    }
     prepareSandbox {
         dependsOn(publishDesignerHost)
         from(hostOutput) { into("${rootProject.name}/host") }
@@ -124,4 +101,45 @@ tasks {
         sourceCompatibility = "21"
         targetCompatibility = "21"
     }
+}
+
+// Run the acceptance driver as a separate plugin in its own IDE sandbox.
+val designerChecksJar = tasks.register<Jar>("designerChecksJar") {
+    archiveClassifier.set("checks")
+    from(sourceSets.test.get().output.classesDirs)
+    from("src/test/resources")
+}
+
+val checksPlatform = providers.provider { intellijPlatform.platformPath.toFile() }
+val samplesDir = layout.projectDirectory.dir("../../samples")
+val observations = layout.buildDirectory.file("designer-checks/observations.json")
+intellijPlatformTesting.runIde.register("runDesignerChecks") {
+    localPath.fileProvider(checksPlatform)
+    prepareSandboxTask {
+        dependsOn(publishDesignerHost)
+        from(hostOutput) { into("${rootProject.name}/host") }
+        from(designerChecksJar) { into("rpf-designer-checks/lib") }
+    }
+    task {
+        val report = observations.get().asFile
+        doFirst { Files.deleteIfExists(report.toPath()) }
+        args("rpfDesignerChecks")
+        systemProperty("idea.load.plugins.id", "com.chrispulman.rpf.designer.checks")
+        systemProperty("java.awt.headless", "true")
+        systemProperty("rpf.samples", samplesDir.asFile.absolutePath)
+        systemProperty("rpf.designer.host", hostOutput.get().asFile.absolutePath)
+        systemProperty("rpf.results", report.absolutePath)
+    }
+}
+
+val verifyDesigner = tasks.register<Exec>("verifyDesigner") {
+    dependsOn("runDesignerChecks")
+    environment("RPF_DESIGNER_OBSERVATIONS", observations.get().asFile.absolutePath)
+    commandLine("dotnet", "run", "--project", "src/test/dotnet", "-c", "Release", "--", "--minimum-expected-tests", "15")
+}
+
+tasks.test {
+    // Kotlin drives the IDE. TUnit runs the assertions in the verification task.
+    dependsOn(verifyDesigner)
+    testClassesDirs = files()
 }

@@ -1,0 +1,11 @@
+<idea-plugin>
+    <id>com.chrispulman.rpf.designer.checks</id>
+    <name>RPF Designer Acceptance Checks</name>
+    <vendor>Chris Pulman</vendor>
+    <version>1</version>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.chrispulman.rpf.designer</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <appStarter id="rpfDesignerChecks" implementation="com.chrispulman.rpf.designer.DesignerChecks"/>
+    </extensions>
+</idea-plugin>
