@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **14 types with open code work** · **32 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 41 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 40 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,12 +37,12 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 4 | 8 | 0 | 0 | 18 |
+| PresentationFramework | 6 | 4 | 7 | 0 | 0 | 17 |
 | PresentationCore | 8 | 1 | 7 | 0 | 0 | 16 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **14** | **5** | **15** | **7** | **0** | **41** |
+| **Total** | **14** | **5** | **14** | **7** | **0** | **40** |
 
 The 14 types below account for **32 open code items**. Parentheses give the item count for each type.
 
@@ -95,14 +95,13 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (15 entries)
+### Awaiting Windows/macOS verification only (14 entries)
 
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkCanvas` — Compare Windows Tablet PC recognition and native clipboard formats. Verify macOS interaction.
 - `System.Windows.Controls.TextBox` — Compare editing commands, overtype, page scrolling and mixed-direction selection rendering.
 - `System.Windows.Documents.Block` — Check box layout, line stacking, breaks, floater clearance and hyphenation.
-- `System.Windows.Documents.Paragraph` — Check indentation, collapsing margins, keep rules, widows and orphans.
 - `System.Windows.DragDrop` — Check cross-process color records, binary and JSON data, and storage media other than global memory.
 - `System.Windows.Interop.HwndHost` — Check per-pixel layered child updates, native macOS hosting and real Wayland interaction.
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` — Verify native touch and stylus input over a transformed visual surface.

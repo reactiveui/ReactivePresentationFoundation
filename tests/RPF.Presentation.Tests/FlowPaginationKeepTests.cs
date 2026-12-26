@@ -107,13 +107,13 @@ public sealed class FlowPaginationKeepTests
         await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(TwoLines, 'e'));
     }
 
-    /// <summary>Widow lines are moved to the next page together with enough lines before them.</summary>
+    /// <summary>WPF applies MinOrphanLines to the fragment on the following page.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MinWidowLinesMovesLinesToTheNextPage()
+    public async Task MinOrphanLinesMovesLinesToTheNextPage()
     {
         var paragraph = LinesParagraph(FiveLines);
-        paragraph.MinWidowLines = TwoLines;
+        paragraph.MinOrphanLines = TwoLines;
         var paginator = Paginate(Document(paragraph), HundredWide, FourLinePage);
 
         await Assert.That(PageText(paginator, 0)).IsEqualTo(Lines(ThreeLines));
@@ -123,10 +123,10 @@ public sealed class FlowPaginationKeepTests
     /// <summary>A paragraph that would leave too few lines at the end of a page moves to the next page.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MinOrphanLinesMovesTheParagraph()
+    public async Task MinWidowLinesMovesTheParagraph()
     {
         var paragraph = LinesParagraph(ThreeLines, 'd');
-        paragraph.MinOrphanLines = TwoLines;
+        paragraph.MinWidowLines = TwoLines;
         var document = Document(LinesParagraph(ThreeLines), paragraph);
         var paginator = Paginate(document, HundredWide, FourLinePage);
 
@@ -146,6 +146,64 @@ public sealed class FlowPaginationKeepTests
 
         await Assert.That(PageText(paginator, 0)).IsEqualTo(Lines(ThreeLines));
         await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(1, 'd') + Lines(TwoLines, 'e'));
+    }
+
+    /// <summary>The two gravities at a wrapped page boundary select opposite pages of the same run.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WrappedRunBoundaryUsesPointerDirection()
+    {
+        var run = new Run(Lines(TwoLines));
+        var paragraph = new Paragraph(run) { Margin = default };
+        var paginator = (DynamicDocumentPaginator)Paginate(Document(LinesParagraph(ThreeLines), paragraph), HundredWide, FourLinePage);
+        var start = run.ContentStart;
+
+        await Assert.That(paginator.GetPageNumber(start.GetPositionAtOffset(CharactersPerHundred, LogicalDirection.Backward)!)).IsEqualTo(0);
+        await Assert.That(paginator.GetPageNumber(start.GetPositionAtOffset(CharactersPerHundred, LogicalDirection.Forward)!)).IsEqualTo(1);
+    }
+
+    /// <summary>A keep chain cannot force a split inside an indivisible successor.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task KeepTogetherTakesPriorityOverAnImpossibleKeepWithNext()
+    {
+        var heading = LinesParagraph(ThreeLines);
+        heading.KeepWithNext = true;
+        var body = LinesParagraph(TwoLines, 'd');
+        body.KeepTogether = true;
+        var paginator = Paginate(Document(heading, body), HundredWide, FourLinePage);
+
+        await Assert.That(PageText(paginator, 0)).IsEqualTo(Lines(ThreeLines));
+        await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(TwoLines, 'd'));
+    }
+
+    /// <summary>The last lines of a continued heading cannot pull half of its successor onto their page.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ContinuedHeadingRespectsNextParagraphKeep()
+    {
+        var heading = LinesParagraph(SixLines, 'b');
+        heading.KeepWithNext = true;
+        var body = LinesParagraph(TwoLines, 'h');
+        body.KeepTogether = true;
+        var paginator = Paginate(Document(LinesParagraph(1), heading, body), HundredWide, FourLinePage);
+
+        await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(ThreeLines, 'e'));
+        await Assert.That(PageText(paginator, TwoPages)).IsEqualTo(Lines(TwoLines, 'h'));
+    }
+
+    /// <summary>An oversized kept paragraph still respects the minimum on the following page.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OversizedKeepRespectsTheFinalFragmentMinimum()
+    {
+        var paragraph = LinesParagraph(FiveLines);
+        paragraph.KeepTogether = true;
+        paragraph.MinOrphanLines = TwoLines;
+        var paginator = Paginate(Document(paragraph), HundredWide, FourLinePage);
+
+        await Assert.That(PageText(paginator, 0)).IsEqualTo(Lines(ThreeLines));
+        await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(TwoLines, 'd'));
     }
 
     /// <summary>A table row that does not fit the rest of the page moves to the next page as a whole.</summary>

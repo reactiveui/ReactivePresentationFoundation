@@ -123,6 +123,9 @@ internal static partial class FlowPaginationPlanner
     /// <returns>The index of the first unit of the next band.</returns>
     private static int AdjustBoundary(FlowPaginationModel model, int first, int boundary, double limit)
     {
+        // If an earlier KeepWithNext cannot fit, retain the split already required
+        // by the following paragraph instead of cutting through that paragraph.
+        var fallback = boundary;
         var candidate = boundary;
         while (candidate > first)
         {
@@ -132,10 +135,15 @@ internal static partial class FlowPaginationPlanner
                 return candidate;
             }
 
+            if (moved > first && model.Units[candidate - 1].BlockFirst == model.Units[candidate].BlockFirst)
+            {
+                fallback = moved;
+            }
+
             candidate = moved;
         }
 
-        return boundary;
+        return fallback;
     }
 
     /// <summary>Checks a boundary against the rules and returns a better one when it breaks one.</summary>
@@ -171,25 +179,25 @@ internal static partial class FlowPaginationPlanner
         var next = units[boundary];
         var blockFirst = next.BlockFirst;
         var startsHere = blockFirst >= first;
-        if (next.KeepTogether && startsHere)
+        if (next.KeepTogether && blockFirst > first)
         {
             return blockFirst;
         }
 
         var before = boundary - Math.Max(blockFirst, first);
-        if (startsHere && before < next.MinOrphanLines)
+        if (startsHere && before < next.MinWidowLines)
         {
             return blockFirst;
         }
 
         var after = blockFirst + next.BlockCount - boundary;
-        if (after >= next.MinWidowLines)
+        if (after >= next.MinOrphanLines)
         {
             return boundary;
         }
 
-        var moved = boundary - (next.MinWidowLines - after);
-        return startsHere && moved - blockFirst < next.MinOrphanLines ? blockFirst : moved;
+        var moved = boundary - (next.MinOrphanLines - after);
+        return startsHere && moved - blockFirst < next.MinWidowLines ? blockFirst : moved;
     }
 
     /// <summary>Moves a boundary out of the vertical range of a floater or figure.</summary>

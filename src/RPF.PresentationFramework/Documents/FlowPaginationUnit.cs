@@ -50,10 +50,10 @@ internal sealed class FlowPaginationUnit(double top, double bottom, int textStar
     internal bool KeepWithNext { get; set; }
 
     /// <summary>Gets or sets the least number of lines of the block that stay at the end of a page.</summary>
-    internal int MinOrphanLines { get; set; }
+    internal int MinWidowLines { get; set; }
 
     /// <summary>Gets or sets the least number of lines of the block that move to the start of the next page.</summary>
-    internal int MinWidowLines { get; set; }
+    internal int MinOrphanLines { get; set; }
 
     /// <summary>Gets the top, bottom and text range of every line inside the unit, as groups of four, when the unit may be split inside; otherwise null.</summary>
     internal double[]? InnerLines => _innerLines;

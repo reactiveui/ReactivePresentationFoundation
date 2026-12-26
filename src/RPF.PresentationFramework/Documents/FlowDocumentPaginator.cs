@@ -273,7 +273,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         ScheduleRefresh();
     }
 
-    /// <summary>Distinguishes an anchor end from the first character after it at the same UTF-16 offset.</summary>
+    /// <summary>Resolves anchor ends and backward positions inside a run at a shared page boundary.</summary>
     /// <param name="pointer">The position in the document.</param>
     /// <param name="offset">Its text offset.</param>
     /// <returns>The column containing the position.</returns>
@@ -284,7 +284,10 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         var slab = FindSlab(offset);
         return slab > 0 && _slabs[slab].TextStart == offset && _slabs[slab - 1].TextEnd == offset &&
-            (IsAnchorEnd(pointer, LogicalDirection.Forward) || IsAnchorEnd(pointer, LogicalDirection.Backward))
+            (IsAnchorEnd(pointer, LogicalDirection.Forward) || IsAnchorEnd(pointer, LogicalDirection.Backward) ||
+             (pointer.LogicalDirection == LogicalDirection.Backward &&
+              pointer.GetPointerContext(LogicalDirection.Backward) == TextPointerContext.Text &&
+              pointer.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text))
             ? slab - 1
             : slab;
     }
