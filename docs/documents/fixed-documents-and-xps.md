@@ -59,6 +59,12 @@ Sizes are in [device-independent units](../fundamentals/layout.md). This page is
 
 `PageContent.Source` can name a page file instead of holding the page. RPF then loads the page when the viewer needs it.
 
+## Read fixed text through UI Automation
+
+The viewer's text pattern exposes glyphs in reading order. Set both `Glyphs.OriginX` and `Glyphs.OriginY` to define the baseline, even when you also use attached page offsets. A glyph element's layout rectangle can extend above its first character.
+
+`ITextRangeProvider.GetText` separates paragraphs and pages with CRLF. A length limit counts each UTF-16 code unit, so a prefix can end between the carriage return and line feed. `FindText` matches literal line feeds inside glyph text. A search stops at a paragraph, page or document boundary. A selection can span those boundaries by moving its endpoints.
+
 ## Load a fixed document or page over HTTPS
 
 Set `DocumentReference.Source` or `PageContent.Source` to an HTTPS URI. Serve loose XAML as `application/xaml+xml`. A response with `text/plain` also loads when the final path ends in `.xaml`. Both loaders reject `text/html` and `application/x-ms-xbap` with `ApplicationException`.

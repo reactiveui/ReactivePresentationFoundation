@@ -219,7 +219,7 @@ public sealed class FixedTextUnitAutomationTests
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Paragraph, 1)).IsEqualTo(1);
         await Assert.That(range.GetText(-1)).IsEqualTo(FirstParagraph);
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Paragraph, 1)).IsEqualTo(1);
-        await Assert.That(range.GetText(-1)).IsEqualTo($"{FirstParagraph}\n{SecondParagraph}");
+        await Assert.That(range.GetText(-1)).IsEqualTo($"{FirstParagraph}\r\n{SecondParagraph}");
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Paragraph, 1)).IsEqualTo(1);
         await Assert.That(range.GetText(-1)).IsEqualTo(SecondParagraph);
         await Assert.That(range.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Word, -1)).IsEqualTo(-1);
