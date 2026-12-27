@@ -59,6 +59,22 @@ internal static class LinePreparer
         }
     }
 
+    /// <summary>Counts the leading space clusters in a shaped run.</summary>
+    /// <param name="run">The shaped clusters.</param>
+    /// <param name="text">The source text.</param>
+    /// <param name="offset">The run start.</param>
+    /// <returns>The number of initial spaces.</returns>
+    private static int LeadingSpaces(ShapedRunData run, string text, int offset)
+    {
+        var spaces = 0;
+        while (spaces < run.ClusterCount && text[offset + run.GetClusterStart(spaces)] is ' ' or '\u00A0')
+        {
+            spaces++;
+        }
+
+        return spaces;
+    }
+
     /// <summary>Shapes a part of a text piece that has one level.</summary>
     /// <param name="context">The line context.</param>
     /// <param name="segments">Receives the segments.</param>
@@ -90,9 +106,25 @@ internal static class LinePreparer
         var offset = 0;
         foreach (var run in shaped)
         {
+            // WPF exposes leading spaces separately, but shapes them with the
+            // following text so that pair adjustments survive the boundary.
+            var spaces = LeadingSpaces(run, text, offset);
+            if (spaces > 0 && spaces < run.ClusterCount)
+            {
+                Append(run.Slice(0, spaces));
+                Append(run.Slice(spaces, run.ClusterCount - spaces));
+            }
+            else
+            {
+                Append(run);
+            }
+        }
+
+        void Append(ShapedRunData run)
+        {
             var segment = new LineSegment(LineSegmentKind.Text, piece.Run, piece.Index + start + offset, run.Length, properties)
             {
-                Text = shaped.Count == 1 ? text : text.Substring(offset, run.Length),
+                Text = run.Length == text.Length ? text : text.Substring(offset, run.Length),
                 Shaped = run,
                 Effects = piece.Effects,
                 Level = level,

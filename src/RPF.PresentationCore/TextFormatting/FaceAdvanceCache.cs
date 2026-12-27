@@ -24,7 +24,11 @@ internal sealed class FaceAdvanceCache
     {
         _characterMap = face.CharacterToGlyphMap;
         _advanceWidths = face.AdvanceWidths;
+        Kerning = face.FontData.ReadKerning();
     }
+
+    /// <summary>Gets horizontal adjustment pairs in design units.</summary>
+    internal OpenTypeKerning Kerning { get; }
 
     /// <summary>Determines whether the face has a glyph for a code point.</summary>
     /// <param name="codePoint">The code point.</param>

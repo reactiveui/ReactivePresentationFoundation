@@ -157,7 +157,7 @@ public sealed partial class TextFormatterTests
         private static readonly int[] TypographicWords = [0x3E8, 0x2BD, -0xD3, 0x5B, 0x259, -0x83, 0x35, 0x38F, 0x137, 0x80, -1, 0x04];
 
         /// <summary>The font file, created on first use.</summary>
-        private static readonly Lazy<Uri> File = new(CreateFile);
+        private static readonly Lazy<Uri> File = new(static () => CreateFile(null));
 
         /// <summary>The face used to compute expected advances.</summary>
         private static readonly Lazy<GlyphTypeface> Face = new(static () => new(File.Value));
@@ -180,14 +180,28 @@ public sealed partial class TextFormatterTests
         /// <returns>The advance.</returns>
         internal static double Advance(char character) => Face.Value.AdvanceWidths[Face.Value.CharacterToGlyphMap[character]];
 
+        /// <summary>Builds a face with an optional kerning table.</summary>
+        /// <param name="table">The test table.</param>
+        /// <returns>The file-backed face.</returns>
+        internal static Typeface WithKerning(byte[] table)
+        {
+            var file = CreateFile(table);
+            var face = new GlyphTypeface(file);
+            using var names = face.FamilyNames!.Values.GetEnumerator();
+            return names.MoveNext()
+                ? new(new FontFamily($"{file.AbsoluteUri}#{names.Current}"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
+                : throw new InvalidOperationException("The test font declares no family name.");
+        }
+
         /// <summary>Writes the font to a temporary file that is deleted when the process exits.</summary>
+        /// <param name="kerning">Optional kern table.</param>
         /// <returns>The URI of the font file.</returns>
-        private static Uri CreateFile()
+        private static Uri CreateFile(byte[]? kerning)
         {
             var directory = Path.Combine(Path.GetTempPath(), $"rpf-lines-{Guid.NewGuid():N}");
             _ = Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, "lines.ttf");
-            System.IO.File.WriteAllBytes(path, ControlledTrueTypeFont.CreateLineMetrics(TypographicWords));
+            System.IO.File.WriteAllBytes(path, ControlledTrueTypeFont.CreateLineMetrics(TypographicWords, kerning));
             AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(directory, true);
             return new(path);
         }

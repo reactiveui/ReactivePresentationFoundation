@@ -140,6 +140,31 @@ internal sealed class GlyphRunAdvanceWidths : IList<double>
     /// <inheritdoc/>
     public void RemoveAt(int index) => throw new NotSupportedException(FixedSizeMessage);
 
+    /// <summary>Applies the compact glyph precision to a formatter-owned buffer before publication.</summary>
+    /// <param name="size">The rendering em size.</param>
+    /// <param name="advances">The glyph advances, separate from the line's ideal cluster widths.</param>
+    internal static void RoundAdvances(double size, Span<double> advances)
+    {
+        if (size > CompactSizeLimit || size <= 0)
+        {
+            return;
+        }
+
+        var scale = UnitsPerEm / size;
+        foreach (var advance in advances)
+        {
+            if (advance * scale is > short.MaxValue or < short.MinValue)
+            {
+                return;
+            }
+        }
+
+        for (var i = 0; i < advances.Length; i++)
+        {
+            advances[i] = Math.Round((advances[i] / size) * UnitsPerEm) * (1.0 / UnitsPerEm) * size;
+        }
+    }
+
     /// <summary>Converts a stored value back to drawing units.</summary>
     /// <param name="value">The compact value.</param>
     /// <returns>The value in drawing units.</returns>

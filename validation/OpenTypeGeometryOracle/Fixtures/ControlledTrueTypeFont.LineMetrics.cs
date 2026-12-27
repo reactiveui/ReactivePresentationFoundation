@@ -9,11 +9,17 @@ internal static partial class ControlledTrueTypeFont
 {
     /// <summary>Creates a uniquely named font from twelve independent SFNT metric words.</summary>
     /// <param name="words">Units, hhea ascent/descent/gap, typo ascent/descent/gap, Win ascent/descent, selection, OS/2 length (-1 full, -2 absent), and version.</param>
+    /// <param name="kerning">Optional raw kern table for pair positioning tests.</param>
     /// <returns>The checksum-correct standalone font.</returns>
-    internal static byte[] CreateLineMetrics(int[]? words = null)
+    internal static byte[] CreateLineMetrics(int[]? words = null, byte[]? kerning = null)
     {
         words ??= [0x3E8, 0x2BD, -0xD3, 0x5B, 0x259, -0x83, 0x35, 0x38F, 0x137, 0, -1, 0x04];
         var tables = CopyFixtureTables(Create(unitsPerEm: words[0], curve: new(Guid.NewGuid().ToString("N"), null, null)));
+        if (kerning is not null)
+        {
+            tables[0x6B65726E] = kerning;
+        }
+
         var hhea = tables[0x68686561];
         U16(hhea, 0x04, words[1]);
         U16(hhea, 0x06, words[0x02]);

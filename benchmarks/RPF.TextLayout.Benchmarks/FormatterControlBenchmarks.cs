@@ -34,14 +34,14 @@ public class FormatterControlBenchmarks
     private TextParagraphProperties? _paragraph;
 
     /// <summary>Gets or sets the input kind.</summary>
-    [Params("SoftHyphen", "WordJoiner", "Zwj")]
+    [Params("SoftHyphen", "SoftHyphenSpaces", "WordJoiner", "Zwj")]
     public string Input { get; set; } = "SoftHyphen";
 
     /// <summary>Runs the control workloads for independent CPU and allocation capture.</summary>
     /// <returns>The observable sum of widths and distances.</returns>
     public static double Profile()
     {
-        var soft = new FormatterControlBenchmarks { Input = "SoftHyphen" };
+        var soft = new FormatterControlBenchmarks { Input = "SoftHyphenSpaces" };
         var joiner = new FormatterControlBenchmarks { Input = "WordJoiner" };
         var zwj = new FormatterControlBenchmarks { Input = "Zwj" };
         var rtl = new FormatterHitDistanceBenchmarks { Input = "Rtl" };
@@ -71,6 +71,7 @@ public class FormatterControlBenchmarks
     {
         var text = Input switch
         {
+            "SoftHyphenSpaces" => "alpha\u00ad beta gamma\u00ad  delta",
             "SoftHyphen" => "alpha\u00adbeta gamma\u00addelta",
             "Zwj" => "A\u200dBC\u200dDE\u200dF",
             "WordJoiner" => "alpha\u2060beta gamma\u2060delta",

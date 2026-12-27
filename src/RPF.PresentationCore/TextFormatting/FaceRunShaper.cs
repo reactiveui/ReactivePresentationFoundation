@@ -34,11 +34,36 @@ internal sealed class FaceRunShaper : IRunShaper
             return false;
         }
 
-        if (TryShapeSimple(text, (primary, properties.FontRenderingEmSize), rightToLeft, units, output))
+        var first = output.Count;
+        if (!TryShapeSimple(text, (primary, properties.FontRenderingEmSize), rightToLeft, units, output))
         {
-            return true;
+            ShapeRunes(text, properties, rightToLeft, units, output, primary);
         }
 
+        var kerning = !rightToLeft && properties.TypographyProperties?.Kerning != false;
+        for (var i = first; i < output.Count; i++)
+        {
+            var run = output[i];
+            if (kerning)
+            {
+                run.ApplyKerning(Caches.GetValue(run.Face!, static key => new(key)), properties.FontRenderingEmSize, units);
+            }
+
+            GlyphRunAdvanceWidths.RoundAdvances(properties.FontRenderingEmSize, run.GlyphAdvances);
+        }
+
+        return true;
+    }
+
+    /// <summary>Shapes text requiring fallback, variation selectors or combining marks.</summary>
+    /// <param name="text">The source text.</param>
+    /// <param name="properties">The run properties.</param>
+    /// <param name="rightToLeft">The run direction.</param>
+    /// <param name="units">The formatting units.</param>
+    /// <param name="output">Receives the shaped runs.</param>
+    /// <param name="primary">The primary face.</param>
+    private static void ShapeRunes(string text, TextRunProperties properties, bool rightToLeft, in LineUnits units, List<ShapedRunData> output, GlyphTypeface primary)
+    {
         var first = output.Count;
         var segment = new Segment(primary);
         foreach (var rune in text.EnumerateRunes())
@@ -65,7 +90,6 @@ internal sealed class FaceRunShaper : IRunShaper
         }
 
         segment.AddTo(output, rightToLeft, output.Count == first);
-        return true;
     }
 
     /// <summary>Writes single-face ASCII and simple joined clusters directly into final-size glyph arrays.</summary>
