@@ -17,8 +17,17 @@ internal static class LinuxChangeStamp
     private const long Mix = 31;
 
     /// <summary>The files, relative to the configuration directory.</summary>
-    private static readonly string[] Files = ["dconf/user", "gtk-3.0/settings.ini", "gtk-4.0/settings.ini", "kdeglobals", "kcminputrc",
-        LinuxDesktopSettings.PlasmaLayout, LinuxDesktopSettings.PlasmaShell, LinuxDesktopSettings.ActivityConfig, LinuxDesktopSettings.ActivityState];
+    private static readonly string[] Files =
+    [
+        "dconf/user",
+        "gtk-3.0/settings.ini",
+        "gtk-4.0/settings.ini",
+        "kdeglobals",
+        "kcminputrc",
+        LinuxDesktopSettings.PlasmaLayout,
+        LinuxDesktopSettings.PlasmaShell,
+        LinuxDesktopSettings.ActivityConfig,
+    ];
 
     /// <summary>Guards the last answer.</summary>
     private static readonly Lock Gate = new();
@@ -29,6 +38,9 @@ internal static class LinuxChangeStamp
     /// <summary>The directory the paths belong to.</summary>
     private static string? _directory;
 
+    /// <summary>The activity manager state file used for the last answer.</summary>
+    private static string? _activityState;
+
     /// <summary>The last answer.</summary>
     private static long _stamp;
 
@@ -37,20 +49,24 @@ internal static class LinuxChangeStamp
 
     /// <summary>Reads the stamp of a configuration directory, reusing an answer that is less than half a second old.</summary>
     /// <param name="directory">The directory of the configuration files of the user.</param>
+    /// <param name="activityState">The activity state file, or null for the current session.</param>
     /// <returns>The stamp; it differs after any of the files was written to, created or removed.</returns>
-    internal static long Read(string directory)
+    internal static long Read(string directory, string? activityState = null)
     {
         lock (Gate)
         {
+            activityState ??= LinuxDesktopSettings.ActivityState;
+            var sameSource = string.Equals(_directory, directory, StringComparison.Ordinal) && string.Equals(_activityState, activityState, StringComparison.Ordinal);
             var now = Math.Max(1, Environment.TickCount64);
-            if (_at != 0 && now - _at < ReuseInterval && string.Equals(_directory, directory, StringComparison.Ordinal))
+            if (_at != 0 && now - _at < ReuseInterval && sameSource)
             {
                 return _stamp;
             }
 
-            if (!string.Equals(_directory, directory, StringComparison.Ordinal) || _paths is null)
+            if (!sameSource || _paths is null)
             {
                 _directory = directory;
+                _activityState = activityState;
                 _paths = new string[Files.Length];
                 for (var index = 0; index < Files.Length; index++)
                 {
@@ -64,6 +80,7 @@ internal static class LinuxChangeStamp
                 stamp = unchecked((stamp * Mix) + File.GetLastWriteTimeUtc(path).Ticks);
             }
 
+            stamp = unchecked((stamp * Mix) + File.GetLastWriteTimeUtc(activityState).Ticks);
             _stamp = stamp;
             _at = now;
             return stamp;

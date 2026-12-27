@@ -21,19 +21,6 @@
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertTextAlignment.cs" Link="MacAlertTextAlignment.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostGeometry.cs" Link="HwndHostGeometry.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostWindowPos.cs" Link="HwndHostWindowPos.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/DesktopFontStrings.cs" Link="DesktopFontStrings.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.Plasma.cs" Link="DesktopIniFile.Plasma.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.cs" Link="DesktopIniFile.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/ILinuxSettings.cs" Link="ILinuxSettings.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.cs" Link="LinuxMetricsSource.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Fonts.cs" Link="LinuxMetricsSource.Fonts.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Snapshot.cs" Link="LinuxMetricsSource.Snapshot.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Shell.cs" Link="LinuxMetricsSource.Shell.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/ILinuxChangeStamp.cs" Link="ILinuxChangeStamp.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricCall.cs" Link="WindowsMetricCall.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricKind.cs" Link="WindowsMetricKind.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricMapping.cs" Link="WindowsMetricMapping.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricMapping.NonClient.cs" Link="WindowsMetricMapping.NonClient.cs" />
     <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
     <!-- The theme assembly PresentationFramework loads by name for its theme dictionary, as an application references it through the SDK. -->
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />

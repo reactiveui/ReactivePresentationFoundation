@@ -117,6 +117,54 @@ public sealed class ShellMetricsTests
         await Assert.That(Metric(source, SystemMetric.SmallIconHeight)).IsEqualTo(KdeSmallIcon);
     }
 
+    /// <summary>Reads the same layout with distinct activity state files and both slider generations.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PlasmaFilesSelectActiveLayoutAndRespectMigration()
+    {
+        const int legacy = 256;
+        const int expanded = 160;
+        const int other = 48;
+        const string activity = "[main]\ncurrentActivity=work\n";
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var config = root.CreateSubdirectory("config").FullName;
+            var state = Path.Combine(root.FullName, "kactivitymanagerdstaterc");
+            await File.WriteAllTextAsync(Path.Combine(config, "kactivitymanagerdrc"), "[main]\ncurrentActivity=home\n");
+            await File.WriteAllTextAsync(Path.Combine(config, "plasma-org.kde.plasma.desktop-appletsrc"), """
+                [Containments][12]
+                activityId=work
+                lastScreen=0
+                plugin=org.kde.plasma.folder
+                [Containments][12][General]
+                iconSize=6
+                [Containments][13]
+                activityId=home
+                lastScreen=0
+                plugin=org.kde.plasma.folder
+                [Containments][13][General]
+                iconSize=2
+                """);
+            var legacySource = new LinuxDesktopSettings(config, state, isKde: true);
+            await Assert.That(legacySource.PlasmaIconSize).IsEqualTo(other);
+            await File.WriteAllTextAsync(state, activity);
+            var source = new LinuxMetricsSource(new LinuxDesktopSettings(config, state, isKde: true));
+            await Assert.That(Metric(source, SystemMetric.IconWidth)).IsEqualTo(legacy);
+            await Assert.That(Metric(source, SystemMetric.IconHeight)).IsEqualTo(legacy);
+
+            await File.WriteAllTextAsync(Path.Combine(config, "plasmashellrc"), "[Updates]\nperformed=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/maintain_max_icon_size.js\n");
+            var migrated = new LinuxDesktopSettings(config, state, isKde: true);
+            await Assert.That(migrated.PlasmaIconSize).IsEqualTo(expanded);
+            var missingState = new LinuxDesktopSettings(config, Path.Combine(root.FullName, "missing"), isKde: true);
+            await Assert.That(missingState.PlasmaIconSize).IsEqualTo(other);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>The Folder View stores the position of a slider, including zero, rather than a pixel count.</summary>
     /// <param name="setting">The saved slider position.</param>
     /// <param name="expanded">Whether the expanded scale has been installed.</param>
