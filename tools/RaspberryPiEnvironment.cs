@@ -203,7 +203,7 @@ namespace RPF.Tools
             await Console.Out.WriteLineAsync(
                 $"Usage: dotnet run tools/RaspberryPiEnvironment.cs -- {CheckMode}|{PrepareMode}|{RunMode}|{PlanMode} [options]");
             await Console.Out.WriteLineAsync("Use --help to show this text.");
-            await Console.Out.WriteLineAsync("Options: --host user@pi, --repo path, --evidence artifacts/path.json (new file)");
+            await Console.Out.WriteLineAsync("Options: --host user@pi, --repo path, --evidence artifacts/path.json (new file, create any subdirectories first)");
             await Console.Out.WriteLineAsync($"         --install-dependencies ({PrepareMode} only)");
             await Console.Out.WriteLineAsync($"         --for {CheckMode}|{PrepareMode}|{RunMode} ({PlanMode} only)");
             await Console.Out.WriteLineAsync($"         -- command arguments ({RunMode} only)");
@@ -390,7 +390,7 @@ namespace RPF.Tools
             options = options with { Evidence = evidence };
             var transcript = PluginReleaseWorkspace.Resolve(Environment.CurrentDirectory, $"{evidence}.log");
 
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(evidence)!);
+            _ = Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "artifacts"));
             await using var reportFile = new FileStream(evidence, FileMode.CreateNew, FileAccess.Write, FileShare.None);
 
             var exitCode = 1;

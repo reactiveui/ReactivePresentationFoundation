@@ -12,12 +12,15 @@ internal static partial class PluginRelease
     /// <summary>Validates and prepares release data for ValidatePackages.</summary>
     /// <param name="directory">The directory value.</param>
     /// <param name="version">The version value.</param>
-    private static void ValidatePackages(string directory, string version)
+    /// <param name="fixture">Whether to inspect the fixed self-test files.</param>
+    /// <returns>The verified files for subsequent signature operations.</returns>
+    private static (string Vsix, string Zip) ValidatePackages(string directory, string version, bool fixture = false)
     {
-        foreach (var name in new[] { $"rpf-xaml-designer-{version}.vsix", $"rpf-rider-{version}.zip" })
-        {
-            ValidatePackage(Path.Combine(directory, name), version);
-        }
+        var vsix = PluginReleaseWorkspace.FindPackage(directory, fixture ? FixtureVsix : $"rpf-xaml-designer-{version}.vsix");
+        var zip = PluginReleaseWorkspace.FindPackage(directory, fixture ? FixtureZip : $"rpf-rider-{version}.zip");
+        ValidatePackage(vsix, version);
+        ValidatePackage(zip, version);
+        return (vsix, zip);
     }
 
     /// <summary>Checks a package host, documentation, version, and branding.</summary>

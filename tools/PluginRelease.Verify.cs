@@ -12,12 +12,11 @@ internal static partial class PluginRelease
     /// <summary>Verifies package content and author provenance.</summary>
     /// <param name="directory">The directory value.</param>
     /// <param name="version">The version value.</param>
+    /// <param name="fixture">Whether to verify the self-test files.</param>
     /// <returns>A task completing with the release result.</returns>
-    private static async Task Verify(string directory, string version)
+    private static async Task Verify(string directory, string version, bool fixture = false)
     {
-        ValidatePackages(directory, version);
-        var vsix = Path.Combine(directory, $"rpf-xaml-designer-{version}.vsix");
-        var zip = Path.Combine(directory, $"rpf-rider-{version}.zip");
+        var (vsix, zip) = ValidatePackages(directory, version, fixture);
         var certificate = Path.Combine(directory, AuthorCertificate);
         PluginReleaseWorkspace.RejectLink(certificate);
         PluginReleaseWorkspace.RejectLink($"{vsix}.manifest");

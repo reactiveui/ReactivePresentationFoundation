@@ -39,6 +39,29 @@ public sealed class PluginReleaseWorkspaceTests
         await Assert.That(() => PluginReleaseWorkspace.Resolve(Environment.CurrentDirectory, path)).Throws<ArgumentException>();
     }
 
+    /// <summary>Package selection requires an exact local name without path or glob expansion.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SelectsExactPackage()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            const string name = "rpf-rider-1.2.3.zip";
+            var package = Path.Combine(root.FullName, name);
+            await File.WriteAllTextAsync(package, string.Empty);
+            await Assert.That(PluginReleaseWorkspace.FindPackage(root.FullName, name)).IsEqualTo(package);
+            foreach (var invalid in new[] { package, $"../{name}", "*.zip", "rpf-rider-1.2.4.zip", name.ToUpperInvariant() })
+            {
+                await Assert.That(() => PluginReleaseWorkspace.FindPackage(root.FullName, invalid)).Throws<FileNotFoundException>();
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Links to both existing and absent release directories are refused.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -59,6 +82,9 @@ public sealed class PluginReleaseWorkspaceTests
             }
 
             await Assert.That(() => PluginReleaseWorkspace.Resolve(root.FullName, workspace.FullName)).Throws<IOException>();
+            const string archive = "linked.zip";
+            _ = File.CreateSymbolicLink(Path.Combine(workspace.FullName, archive), Path.Combine(root.FullName, "missing.zip"));
+            await Assert.That(() => PluginReleaseWorkspace.FindPackage(workspace.FullName, archive)).Throws<IOException>();
             _ = Directory.CreateDirectory(target);
             await Assert.That(() => PluginReleaseWorkspace.Resolve(root.FullName, workspace.FullName)).Throws<IOException>();
         }

@@ -31,6 +31,25 @@ internal static class PluginReleaseWorkspace
         return directory;
     }
 
+    /// <summary>Resolves only a literal child already present in the verified package directory.</summary>
+    /// <param name="directory">The package directory.</param>
+    /// <param name="name">The expected package name, including the release version.</param>
+    /// <returns>The matching regular file.</returns>
+    internal static string FindPackage(string directory, string name)
+    {
+        RejectLink(directory);
+        foreach (var entry in new DirectoryInfo(directory).EnumerateFiles())
+        {
+            if (string.Equals(entry.Name, name, StringComparison.Ordinal))
+            {
+                RejectLink(entry.FullName);
+                return entry.FullName;
+            }
+        }
+
+        throw new FileNotFoundException("The requested package is missing from the release directory.", name);
+    }
+
     /// <summary>Rejects symlinks, including broken links and Windows junctions.</summary>
     /// <param name="path">An existing or prospective workspace component.</param>
     internal static void RejectLink(string path)

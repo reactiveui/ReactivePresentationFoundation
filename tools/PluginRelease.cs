@@ -97,7 +97,7 @@ namespace RPF.Tools
                 }
                 else if (arguments[0] == "inspect")
                 {
-                    ValidatePackages(Path.Combine(directory, "unsigned"), version);
+                    _ = ValidatePackages(Path.Combine(directory, "unsigned"), version);
                 }
                 else if (arguments[0] == "self-test")
                 {
