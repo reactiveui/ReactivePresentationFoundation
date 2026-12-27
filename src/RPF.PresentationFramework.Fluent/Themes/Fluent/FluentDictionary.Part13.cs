@@ -25,7 +25,7 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(DataGridRowHeader));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
         var border4 = new FrameworkElementFactory(typeof(Border), "rowHeaderBorder");
@@ -51,7 +51,7 @@ internal sealed partial class FluentDictionary
             {
                 Path = new(Text02, Validation.HasErrorProperty),
                 RelativeSource = new(RelativeSourceMode.FindAncestor) { AncestorType = typeof(DataGridRow) },
-                Converter = (IValueConverter)_resources[ResourceKeys.BooleanToVisibilityConverter]!
+                Converter = (IValueConverter)_resources[TextBooleanToVisibilityConverter]!
             });
         stackPanel5.AppendChild(control7);
         border4.AppendChild(stackPanel5);
@@ -68,11 +68,11 @@ internal sealed partial class FluentDictionary
     {
         var thumb8 = new FrameworkElementFactory(typeof(Thumb), "PART_TopHeaderGripper");
         thumb8.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Top);
-        thumb8.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.RowHeaderGripperStyle]!);
+        thumb8.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextRowHeaderGripperStyle]!);
         grid3.AppendChild(thumb8);
         var thumb9 = new FrameworkElementFactory(typeof(Thumb), "PART_BottomHeaderGripper");
         thumb9.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Bottom);
-        thumb9.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.RowHeaderGripperStyle]!);
+        thumb9.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextRowHeaderGripperStyle]!);
         grid3.AppendChild(thumb9);
         grid3.SetValue(VisualStateManager.VisualStateGroupsProperty, ThemeBuildSupport.Groups(Create118));
     }
@@ -85,8 +85,8 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("DataGridColumnHeaderForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("DataGridColumnHeaderBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("DataGridHeaderBorderBrush")));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[ResourceKeys.DataGridColumnHeaderMinHeight]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.DataGridColumnHeaderPadding)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[TextDataGridColumnHeaderMinHeigh]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextDataGridColumnHeaderPadding)));
         style1.Setters.Add(new Setter(DataGridColumnHeader.SeparatorBrushProperty, new DynamicResourceExtension("DataGridHeaderSeparatorBrush")));
         style1.Setters.Add(new Setter(DataGridColumnHeader.SeparatorVisibilityProperty, Visibility.Visible));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf("0 0 0 1")));
@@ -134,20 +134,20 @@ internal sealed partial class FluentDictionary
         textBlock10.SetValue(Grid.ColumnProperty, 1);
         textBlock10.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Top);
         textBlock10.SetValue(UIElement.VisibilityProperty, Visibility.Hidden);
-        textBlock10.SetResourceReference(FrameworkElement.MarginProperty, ResourceKeys.DataGridSortIndicatorIconMargin);
-        textBlock10.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock10.SetResourceReference(TextBlock.FontSizeProperty, ResourceKeys.DataGridSortIndicatorIconFontSize);
+        textBlock10.SetResourceReference(FrameworkElement.MarginProperty, TextDataGridSortIndicatorIconMar);
+        textBlock10.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock10.SetResourceReference(TextBlock.FontSizeProperty, TextDataGridSortIndicatorIconFon);
         textBlock10.SetValue(TextBlock.TextProperty, "\uf090");
         grid6.AppendChild(textBlock10);
         var thumb11 = new FrameworkElementFactory(typeof(Thumb), "PART_LeftHeaderGripper");
         thumb11.SetValue(Grid.ColumnSpanProperty, Int2);
         thumb11.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
-        thumb11.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ColumnHeaderGripperStyle]!);
+        thumb11.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextColumnHeaderGripperStyle]!);
         grid6.AppendChild(thumb11);
         var thumb12 = new FrameworkElementFactory(typeof(Thumb), "PART_RightHeaderGripper");
         thumb12.SetValue(Grid.ColumnSpanProperty, Int2);
         thumb12.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
-        thumb12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ColumnHeaderGripperStyle]!);
+        thumb12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextColumnHeaderGripperStyle]!);
         grid6.AppendChild(thumb12);
     }
 
@@ -155,7 +155,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create128()
     {
-        return new(typeof(Control), (Style)_resources[ResourceKeys.DefaultDataGridColumnFloatingHeaderStyle]!);
+        return new(typeof(Control), (Style)_resources[TextDefaultDataGridColumnFloatin]!);
     }
 
     /// <summary>Creates top level resource 59 of the dictionary (line 1467 of the XAML).</summary>
@@ -164,24 +164,24 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(DataGrid));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
-        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ControlFillColorDefaultBrush)));
+        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextControlFillColorDefaultBrush)));
         style1.Setters.Add(new Setter(DataGrid.RowBackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorPrimaryBrush)));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
-        style1.Setters.Add(new Setter(DataGrid.HorizontalGridLinesBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
-        style1.Setters.Add(new Setter(DataGrid.VerticalGridLinesBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorPrimaryBrush)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(DataGrid.HorizontalGridLinesBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(DataGrid.VerticalGridLinesBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text1)));
         style1.Setters.Add(new Setter(DataGrid.RowDetailsVisibilityModeProperty, DataGridRowDetailsVisibilityMode.VisibleWhenSelected));
         style1.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, true));
         style1.Setters.Add(new Setter(ScrollViewer.PanningModeProperty, PanningMode.Both));
         style1.Setters.Add(new Setter(Stylus.IsFlicksEnabledProperty, false));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
-        style1.Setters.Add(new Setter(DataGrid.RowStyleProperty, (Style)_resources[ResourceKeys.DefaultDataGridRowStyle]!));
-        style1.Setters.Add(new Setter(DataGrid.RowHeaderStyleProperty, (Style)_resources[ResourceKeys.DefaultDataGridRowHeaderStyle]!));
-        style1.Setters.Add(new Setter(DataGrid.CellStyleProperty, (Style)_resources[ResourceKeys.DefaultDataGridCellStyle]!));
-        style1.Setters.Add(new Setter(DataGrid.ColumnHeaderStyleProperty, (Style)_resources[ResourceKeys.DefaultDataGridColumnHeaderStyle]!));
-        style1.Setters.Add(new Setter(DataGrid.DropLocationIndicatorStyleProperty, (Style)_resources[ResourceKeys.DefaultDataGridHeaderDropSeparatorStyle]!));
-        style1.Setters.Add(new Setter(DataGrid.DragIndicatorStyleProperty, (Style)_resources[ResourceKeys.DefaultDataGridColumnFloatingHeaderStyle]!));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(DataGrid.RowStyleProperty, (Style)_resources[TextDefaultDataGridRowStyle]!));
+        style1.Setters.Add(new Setter(DataGrid.RowHeaderStyleProperty, (Style)_resources[TextDefaultDataGridRowHeaderStyl]!));
+        style1.Setters.Add(new Setter(DataGrid.CellStyleProperty, (Style)_resources[TextDefaultDataGridCellStyle]!));
+        style1.Setters.Add(new Setter(DataGrid.ColumnHeaderStyleProperty, (Style)_resources[TextDefaultDataGridColumnHeaderS]!));
+        style1.Setters.Add(new Setter(DataGrid.DropLocationIndicatorStyleProperty, (Style)_resources[TextDefaultDataGridHeaderDropSep]!));
+        style1.Setters.Add(new Setter(DataGrid.DragIndicatorStyleProperty, (Style)_resources[TextDefaultDataGridColumnFloatin]!));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), "border");
         border3.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
@@ -202,13 +202,13 @@ internal sealed partial class FluentDictionary
     private Style Create140()
     {
         var style1 = new Style(typeof(CheckBox));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorPrimaryBrush)));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.DataGridCheckBoxBorderThemeThickness]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.DataGridCheckBoxPadding]!));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorPrimaryBrush)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextDataGridCheckBoxBorderThemeT]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextDataGridCheckBoxPadding]!));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
@@ -225,8 +225,8 @@ internal sealed partial class FluentDictionary
         bulletDecorator3.SetValue(FrameworkElement.VerticalAlignmentProperty, new TemplateBindingExtension(FrameworkElement.VerticalAlignmentProperty));
         bulletDecorator3.SetValue(BulletDecorator.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         var border4 = new FrameworkElementFactory(typeof(Border), TextControlBorderIconPresenter);
-        border4.SetValue(FrameworkElement.WidthProperty, (double)_resources[ResourceKeys.DataGridCheckBoxHeight]!);
-        border4.SetValue(FrameworkElement.HeightProperty, (double)_resources[ResourceKeys.DataGridCheckBoxWidth]!);
+        border4.SetValue(FrameworkElement.WidthProperty, (double)_resources[TextDataGridCheckBoxHeight]!);
+        border4.SetValue(FrameworkElement.HeightProperty, (double)_resources[TextDataGridCheckBoxWidth]!);
         border4.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
         border4.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         Create141(border4);
@@ -251,10 +251,10 @@ internal sealed partial class FluentDictionary
         textBlock6.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0));
         textBlock6.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
         textBlock6.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-        textBlock6.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.DataGridCheckBoxIconSize]!);
+        textBlock6.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextDataGridCheckBoxIconSize]!);
         textBlock6.SetValue(TextBlock.FontWeightProperty, FontWeights.Bold);
-        textBlock6.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock6.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.DataGridCheckBoxCheckedGlyph]!);
+        textBlock6.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock6.SetValue(TextBlock.TextProperty, (string)_resources[TextDataGridCheckBoxCheckedGlyph]!);
         textBlock6.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
         textBlock6.SetValue(TextBlock.ForegroundProperty, ThemeBuildSupport.Fresh(Create142));
         grid5.AppendChild(textBlock6);
@@ -266,7 +266,7 @@ internal sealed partial class FluentDictionary
     private void Create143(FrameworkElementFactory bulletDecorator3)
     {
         var contentPresenter5 = new FrameworkElementFactory(typeof(ContentPresenter), TextContentPresenter);
-        contentPresenter5.SetValue(FrameworkElement.MarginProperty, (Thickness)_resources[ResourceKeys.DataGridCheckBoxContentMargin]!);
+        contentPresenter5.SetValue(FrameworkElement.MarginProperty, (Thickness)_resources[TextDataGridCheckBoxContentMargi]!);
         contentPresenter5.SetValue(FrameworkElement.HorizontalAlignmentProperty, new TemplateBindingExtension(Control.HorizontalContentAlignmentProperty));
         contentPresenter5.SetValue(FrameworkElement.VerticalAlignmentProperty, new TemplateBindingExtension(Control.VerticalContentAlignmentProperty));
         contentPresenter5.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
@@ -284,16 +284,16 @@ internal sealed partial class FluentDictionary
         trigger6.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0), TextContentPresenter));
         controlTemplate2.Triggers.Add(trigger6);
         var trigger7 = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = null };
-        trigger7.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[ResourceKeys.DataGridCheckBoxIndeterminateGlyph]!, TextControlIcon));
+        trigger7.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[TextDataGridCheckBoxIndeterminat]!, TextControlIcon));
         trigger7.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextControlIcon));
         var solidColorBrush8 = new SolidColorBrush { Opacity = 1.0 };
-        ThemeBuildSupport.SetResourceReference(solidColorBrush8, SolidColorBrush.ColorProperty, ResourceKeys.SystemAccentColorSecondary);
+        ThemeBuildSupport.SetResourceReference(solidColorBrush8, SolidColorBrush.ColorProperty, TextSystemAccentColorSecondary);
         trigger7.Setters.Add(new Setter(Border.BackgroundProperty, solidColorBrush8, TextControlBorderIconPresenter));
         controlTemplate2.Triggers.Add(trigger7);
         var trigger9 = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
         trigger9.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextControlIcon));
         var solidColorBrush10 = new SolidColorBrush { Opacity = 1.0 };
-        ThemeBuildSupport.SetResourceReference(solidColorBrush10, SolidColorBrush.ColorProperty, ResourceKeys.SystemAccentColorSecondary);
+        ThemeBuildSupport.SetResourceReference(solidColorBrush10, SolidColorBrush.ColorProperty, TextSystemAccentColorSecondary);
         trigger9.Setters.Add(new Setter(Border.BackgroundProperty, solidColorBrush10, TextControlBorderIconPresenter));
         controlTemplate2.Triggers.Add(trigger9);
         var multiTrigger11 = new MultiTrigger();
@@ -305,7 +305,7 @@ internal sealed partial class FluentDictionary
         multiTrigger12.Conditions.Add(new Condition { Property = UIElement.IsMouseOverProperty, Value = true });
         multiTrigger12.Conditions.Add(new Condition { Property = ToggleButton.IsCheckedProperty, Value = null });
         var solidColorBrush13 = new SolidColorBrush { Opacity = Double0_8 };
-        ThemeBuildSupport.SetResourceReference(solidColorBrush13, SolidColorBrush.ColorProperty, ResourceKeys.SystemAccentColorSecondary);
+        ThemeBuildSupport.SetResourceReference(solidColorBrush13, SolidColorBrush.ColorProperty, TextSystemAccentColorSecondary);
         multiTrigger12.Setters.Add(new Setter(Border.BackgroundProperty, solidColorBrush13, TextControlBorderIconPresenter));
         controlTemplate2.Triggers.Add(multiTrigger12);
         Create145(controlTemplate2);
@@ -315,7 +315,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create146()
     {
-        var style1 = new Style(typeof(CheckBox), (Style)_resources[ResourceKeys.DataGridCheckBoxElementDefaultStyle]!);
+        var style1 = new Style(typeof(CheckBox), (Style)_resources[TextDataGridCheckBoxElementDefau]!);
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         return style1;
     }
@@ -324,37 +324,37 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create147()
     {
-        return new(typeof(DataGridColumnHeadersPresenter), (Style)_resources[ResourceKeys.DefaultDataGridColumnHeadersPresenterStyle]!);
+        return new(typeof(DataGridColumnHeadersPresenter), (Style)_resources[TextDefaultDataGridColumnHeaders]!);
     }
 
     /// <summary>Creates top level resource 64 of the dictionary (line 1670 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create148()
     {
-        return new(typeof(DataGridColumnHeader), (Style)_resources[ResourceKeys.DefaultDataGridColumnHeaderStyle]!);
+        return new(typeof(DataGridColumnHeader), (Style)_resources[TextDefaultDataGridColumnHeaderS]!);
     }
 
     /// <summary>Creates top level resource 65 of the dictionary (line 1672 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create149()
     {
-        return new(typeof(Separator), (Style)_resources[ResourceKeys.DefaultDataGridHeaderDropSeparatorStyle]!);
+        return new(typeof(Separator), (Style)_resources[TextDefaultDataGridHeaderDropSep]!);
     }
 
     /// <summary>Creates top level resource 67 of the dictionary (line 1675 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create151()
     {
-        return new(typeof(DataGrid), (Style)_resources[ResourceKeys.DefaultDataGridStyle]!);
+        return new(typeof(DataGrid), (Style)_resources[TextDefaultDataGridStyle]!);
     }
 
     /// <summary>Creates top level resource 69 of the dictionary (line 1739 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create157()
     {
-        var style1 = new Style(typeof(Calendar), (Style)_resources[ResourceKeys.DefaultCalendarStyle]!);
+        var style1 = new Style(typeof(Calendar), (Style)_resources[TextDefaultCalendarStyle]!);
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("DatePickerPopupBackground")));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.OverlayCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextOverlayCornerRadius)));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text10)));
         var dropShadowEffect2 = new DropShadowEffect { BlurRadius = Double20, Direction = Double270, Opacity = Double0_25, ShadowDepth = Double6 };
         ThemeBuildSupport.Freeze(dropShadowEffect2);
@@ -368,19 +368,19 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(DatePicker));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
-        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlContextMenu)));
-        style1.Setters.Add(new Setter(DatePicker.CalendarStyleProperty, new DynamicResourceExtension(ResourceKeys.DatePickerCalendarStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(TextDefaultControlContextMenu)));
+        style1.Setters.Add(new Setter(DatePicker.CalendarStyleProperty, new DynamicResourceExtension(TextDatePickerCalendarStyle)));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("DatePickerForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("DatePickerBackground")));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlElevationBorderBrush)));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.DatePickerBorderThickness]!));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinHeight)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextTextControlElevationBorderBr)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextDatePickerBorderThickness]!));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextTextControlThemeMinHeight)));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Stretch));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemePadding)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextTextControlThemePadding)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(DatePicker.IsTodayHighlightedProperty, true));
         style1.Setters.Add(new Setter(DatePicker.SelectedDateFormatProperty, DatePickerFormat.Short));
@@ -444,20 +444,20 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text1)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
         style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, new Binding { Path = new(FrameworkElement.ActualHeightProperty), RelativeSource = RelativeSource.Self }));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextButtonLayoutBorder);
-        border3.SetResourceReference(FrameworkElement.MarginProperty, ResourceKeys.DatePickerCalendarButtonMargin);
+        border3.SetResourceReference(FrameworkElement.MarginProperty, TextDatePickerCalendarButtonMarg);
         border3.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
         border3.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
         border3.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
         border3.SetValue(Border.CornerRadiusProperty, new TemplateBindingExtension(Border.CornerRadiusProperty));
         var textBlock4 = new FrameworkElementFactory(typeof(TextBlock), TextGlyphElement);
         textBlock4.SetValue(TextElement.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        textBlock4.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock4.SetResourceReference(TextBlock.FontSizeProperty, ResourceKeys.DatePickerCalendarButtonIconSize);
-        textBlock4.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.DatePickerCalendarGlyph]!);
+        textBlock4.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock4.SetResourceReference(TextBlock.FontSizeProperty, TextDatePickerCalendarButtonIcon);
+        textBlock4.SetValue(TextBlock.TextProperty, (string)_resources[TextDatePickerCalendarGlyph]!);
         textBlock4.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         textBlock4.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
         border3.AppendChild(textBlock4);
@@ -478,14 +478,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create164()
     {
-        return new(typeof(DatePickerTextBox), (Style)_resources[ResourceKeys.DefaultDatePickerTextBoxStyle]!);
+        return new(typeof(DatePickerTextBox), (Style)_resources[TextDefaultDatePickerTextBoxStyl]!);
     }
 
     /// <summary>Creates top level resource 72 of the dictionary (line 1839 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create165()
     {
-        return new(typeof(DatePicker), (Style)_resources[ResourceKeys.DefaultDatePickerStyle]!);
+        return new(typeof(DatePicker), (Style)_resources[TextDefaultDatePickerStyle]!);
     }
 
     /// <summary>Creates top level resource 87 of the dictionary (line 1953 of the XAML).</summary>
@@ -517,9 +517,9 @@ internal sealed partial class FluentDictionary
         grid6.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text05052));
         grid6.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create76));
         var textBlock7 = new FrameworkElementFactory(typeof(TextBlock), TextControlChevronIcon);
-        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.ExpanderChevronSize]!);
+        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextExpanderChevronSize]!);
         textBlock7.SetValue(TextBlock.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         Create186(textBlock7);
         grid6.AppendChild(textBlock7);
         grid2.AppendChild(grid6);
@@ -533,7 +533,7 @@ internal sealed partial class FluentDictionary
     private void Create186(FrameworkElementFactory textBlock7)
     {
         textBlock7.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ExpanderChevronDownGlyph]!);
+        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[TextExpanderChevronDownGlyph]!);
     }
 
     /// <summary>Creates top level resource 88 of the dictionary (line 1986 of the XAML).</summary>
@@ -565,9 +565,9 @@ internal sealed partial class FluentDictionary
         grid6.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text05052));
         grid6.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create76));
         var textBlock7 = new FrameworkElementFactory(typeof(TextBlock), TextControlChevronIcon);
-        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.ExpanderChevronSize]!);
+        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextExpanderChevronSize]!);
         textBlock7.SetValue(TextBlock.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         Create190(textBlock7);
         grid6.AppendChild(textBlock7);
         grid2.AppendChild(grid6);
@@ -581,7 +581,7 @@ internal sealed partial class FluentDictionary
     private void Create190(FrameworkElementFactory textBlock7)
     {
         textBlock7.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ExpanderChevronUpGlyph]!);
+        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[TextExpanderChevronUpGlyph]!);
     }
 
     /// <summary>Creates top level resource 89 of the dictionary (line 2019 of the XAML).</summary>
@@ -613,9 +613,9 @@ internal sealed partial class FluentDictionary
         grid6.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text05052));
         grid6.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create76));
         var textBlock7 = new FrameworkElementFactory(typeof(TextBlock), TextControlChevronIcon);
-        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.ExpanderChevronSize]!);
+        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextExpanderChevronSize]!);
         textBlock7.SetValue(TextBlock.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         Create194(textBlock7);
         grid6.AppendChild(textBlock7);
         grid2.AppendChild(grid6);
@@ -629,7 +629,7 @@ internal sealed partial class FluentDictionary
     private void Create194(FrameworkElementFactory textBlock7)
     {
         textBlock7.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ExpanderChevronLeftGlyph]!);
+        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[TextExpanderChevronLeftGlyph]!);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 2034 of the XAML).</summary>
@@ -637,7 +637,7 @@ internal sealed partial class FluentDictionary
     private void Create195(ControlTemplate controlTemplate1)
     {
         var trigger8 = new Trigger { Property = FrameworkElement.FlowDirectionProperty, Value = FlowDirection.RightToLeft };
-        trigger8.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[ResourceKeys.ExpanderChevronRightGlyph]!, TextControlChevronIcon));
+        trigger8.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[TextExpanderChevronRightGlyph]!, TextControlChevronIcon));
         controlTemplate1.Triggers.Add(trigger8);
         var trigger9 = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
         var doubleAnimation12 = new DoubleAnimation { To = Double180, Duration = ThemeBuildSupport.DurationOf(Text000000167) };
@@ -686,9 +686,9 @@ internal sealed partial class FluentDictionary
         grid6.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text05052));
         grid6.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create76));
         var textBlock7 = new FrameworkElementFactory(typeof(TextBlock), TextControlChevronIcon);
-        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.ExpanderChevronSize]!);
+        textBlock7.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextExpanderChevronSize]!);
         textBlock7.SetValue(TextBlock.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock7.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         Create198(textBlock7);
         grid6.AppendChild(textBlock7);
         grid2.AppendChild(grid6);
@@ -702,7 +702,7 @@ internal sealed partial class FluentDictionary
     private void Create198(FrameworkElementFactory textBlock7)
     {
         textBlock7.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ExpanderChevronRightGlyph]!);
+        textBlock7.SetValue(TextBlock.TextProperty, (string)_resources[TextExpanderChevronRightGlyph]!);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 2070 of the XAML).</summary>
@@ -710,7 +710,7 @@ internal sealed partial class FluentDictionary
     private void Create199(ControlTemplate controlTemplate1)
     {
         var trigger8 = new Trigger { Property = FrameworkElement.FlowDirectionProperty, Value = FlowDirection.RightToLeft };
-        trigger8.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[ResourceKeys.ExpanderChevronLeftGlyph]!, TextControlChevronIcon));
+        trigger8.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[TextExpanderChevronLeftGlyph]!, TextControlChevronIcon));
         controlTemplate1.Triggers.Add(trigger8);
         var trigger9 = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
         var doubleAnimation12 = new DoubleAnimation { To = Double180, Duration = ThemeBuildSupport.DurationOf(Text000000167) };
@@ -735,18 +735,18 @@ internal sealed partial class FluentDictionary
     private Style Create200()
     {
         var style1 = new Style(typeof(Expander));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ExpanderHeaderBackground")));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("ExpanderHeaderForeground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("ExpanderHeaderBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.ExpanderBorderThemeThickness]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.ExpanderPadding]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextExpanderBorderThemeThickness]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextExpanderPadding]!));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Normal));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
         style1.Setters.Add(new Setter(Expander.IsExpandedProperty, false));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -793,8 +793,8 @@ internal sealed partial class FluentDictionary
             new Binding { Path = new(Expander.IsExpandedProperty), RelativeSource = RelativeSource.TemplatedParent, Mode = BindingMode.TwoWay });
         toggleButton5.SetValue(UIElement.IsEnabledProperty, new TemplateBindingExtension(UIElement.IsEnabledProperty));
         toggleButton5.SetValue(FrameworkElement.OverridesDefaultStyleProperty, true);
-        toggleButton5.SetValue(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultExpanderToggleButtonDownStyle]!);
-        toggleButton5.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, ResourceKeys.DefaultControlFocusVisualStyle);
+        toggleButton5.SetValue(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultExpanderToggleButtonD]!);
+        toggleButton5.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, TextDefaultControlFocusVisualSty);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 2158 of the XAML).</summary>

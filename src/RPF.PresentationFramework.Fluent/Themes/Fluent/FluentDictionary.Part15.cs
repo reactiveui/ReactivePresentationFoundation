@@ -23,7 +23,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create311()
     {
-        return new(typeof(Page), (Style)_resources[ResourceKeys.DefaultPageStyle]!);
+        return new(typeof(Page), (Style)_resources[TextDefaultPageStyle]!);
     }
 
     /// <summary>Creates top level resource 146 of the dictionary (line 3346 of the XAML).</summary>
@@ -33,9 +33,9 @@ internal sealed partial class FluentDictionary
         var style1 = new Style(typeof(PasswordBox));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
         style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(ResourceKeys.DefaultPasswordBoxContextMenu)));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextControlForeground)));
-        style1.Setters.Add(new Setter(PasswordBox.CaretBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlForeground)));
-        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.TextControlBackground)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextControlForeground)));
+        style1.Setters.Add(new Setter(PasswordBox.CaretBrushProperty, new DynamicResourceExtension(TextTextControlForeground)));
+        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextTextControlBackground)));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("TextControlBorderBrush")));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.PasswordBoxBorderThemeThickness]!));
         style1.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden));
@@ -43,16 +43,16 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Top));
         style1.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.IBeam));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinHeight)));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinWidth)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemePadding)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextTextControlThemeMinHeight)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(TextTextControlThemeMinWidth)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextTextControlThemePadding)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.AllowDropProperty, true));
         style1.Setters.Add(new Setter(ScrollViewer.PanningModeProperty, PanningMode.VerticalFirst));
         style1.Setters.Add(new Setter(PasswordBox.PasswordCharProperty, '\u25cf'));
         style1.Setters.Add(new Setter(Stylus.IsFlicksEnabledProperty, false));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(PasswordBox.SelectionBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlSelectionHighlightColor)));
+        style1.Setters.Add(new Setter(PasswordBox.SelectionBrushProperty, new DynamicResourceExtension(TextTextControlSelectionHighligh)));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
         var border4 = new FrameworkElementFactory(typeof(Border), TextContentBorder);
         border4.SetValue(FrameworkElement.MinWidthProperty, new TemplateBindingExtension(FrameworkElement.MinWidthProperty));
@@ -79,13 +79,13 @@ internal sealed partial class FluentDictionary
     private Style Create323()
     {
         var style1 = new Style(typeof(RadioButton));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("RadioButtonBackground")));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("RadioButtonForeground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("RadioButtonBorderBrush")));
         style1.Setters.Add(new Setter(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text4)));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.RadioButtonPadding]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextRadioButtonPadding]!));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
@@ -129,7 +129,7 @@ internal sealed partial class FluentDictionary
         ellipse8.SetValue(FrameworkElement.HeightProperty, Double20);
         ellipse8.SetResourceReference(Shape.FillProperty, "RadioButtonOuterEllipseFill");
         ellipse8.SetResourceReference(Shape.StrokeProperty, "RadioButtonOuterEllipseStroke");
-        ellipse8.SetValue(Shape.StrokeThicknessProperty, (double)_resources[ResourceKeys.RadioButtonStrokeThickness]!);
+        ellipse8.SetValue(Shape.StrokeThicknessProperty, (double)_resources[TextRadioButtonStrokeThickness]!);
         ellipse8.SetValue(FrameworkElement.UseLayoutRoundingProperty, false);
         grid7.AppendChild(ellipse8);
         var ellipse9 = new FrameworkElementFactory(typeof(Ellipse), TextCheckOuterEllipse);
@@ -138,12 +138,12 @@ internal sealed partial class FluentDictionary
         ellipse9.SetResourceReference(Shape.FillProperty, "RadioButtonOuterEllipseCheckedFill");
         ellipse9.SetValue(UIElement.OpacityProperty, 0.0);
         ellipse9.SetResourceReference(Shape.StrokeProperty, "RadioButtonOuterEllipseCheckedStroke");
-        ellipse9.SetValue(Shape.StrokeThicknessProperty, (double)_resources[ResourceKeys.RadioButtonStrokeThickness]!);
+        ellipse9.SetValue(Shape.StrokeThicknessProperty, (double)_resources[TextRadioButtonStrokeThickness]!);
         ellipse9.SetValue(FrameworkElement.UseLayoutRoundingProperty, false);
         grid7.AppendChild(ellipse9);
         var ellipse10 = new FrameworkElementFactory(typeof(Ellipse), TextCheckGlyph);
-        ellipse10.SetValue(FrameworkElement.WidthProperty, (double)_resources[ResourceKeys.RadioButtonCheckGlyphSize]!);
-        ellipse10.SetValue(FrameworkElement.HeightProperty, (double)_resources[ResourceKeys.RadioButtonCheckGlyphSize]!);
+        ellipse10.SetValue(FrameworkElement.WidthProperty, (double)_resources[TextRadioButtonCheckGlyphSize]!);
+        ellipse10.SetValue(FrameworkElement.HeightProperty, (double)_resources[TextRadioButtonCheckGlyphSize]!);
         ellipse10.SetResourceReference(Shape.FillProperty, "RadioButtonCheckGlyphFill");
         ellipse10.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text05052));
         ellipse10.SetValue(UIElement.OpacityProperty, 0.0);
@@ -160,7 +160,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create334()
     {
-        return new(typeof(RadioButton), (Style)_resources[ResourceKeys.DefaultRadioButtonStyle]!);
+        return new(typeof(RadioButton), (Style)_resources[TextDefaultRadioButtonStyle]!);
     }
 
     /// <summary>Creates top level resource 151 of the dictionary (line 3623 of the XAML).</summary>
@@ -168,18 +168,18 @@ internal sealed partial class FluentDictionary
     private Style Create335()
     {
         var style1 = new Style(typeof(RepeatButton));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("RepeatButtonBackground")));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("RepeatButtonForeground")));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.RepeatButtonBorderThemeThickness]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.RepeatButtonPadding]!));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextRepeatButtonBorderThemeThick]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextRepeatButtonPadding]!));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Center));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Normal));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextContentBorder);
@@ -207,7 +207,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create338()
     {
-        return new(typeof(RepeatButton), (Style)_resources[ResourceKeys.DefaultRepeatButtonStyle]!);
+        return new(typeof(RepeatButton), (Style)_resources[TextDefaultRepeatButtonStyle]!);
     }
 
     /// <summary>Creates top level resource 153 of the dictionary (line 3668 of the XAML).</summary>
@@ -216,16 +216,16 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(ResizeGrip));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(ResourceKeys.ResizeGripMinWidth)));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.ResizeGripMinHeight)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(TextResizeGripMinWidth)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextResizeGripMinHeight)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
         grid3.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         grid3.SetValue(Panel.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
         var textBlock4 = new FrameworkElementFactory(typeof(TextBlock));
-        textBlock4.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock4.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ResizeGripIconGlyph]!);
-        textBlock4.SetResourceReference(TextBlock.FontSizeProperty, ResourceKeys.ResizeGripIconSize);
+        textBlock4.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock4.SetValue(TextBlock.TextProperty, (string)_resources[TextResizeGripIconGlyph]!);
+        textBlock4.SetResourceReference(TextBlock.FontSizeProperty, TextResizeGripIconSize);
         textBlock4.SetResourceReference(TextBlock.ForegroundProperty, "ResizeGripForeground");
         grid3.AppendChild(textBlock4);
         var controlTemplate2 = new ControlTemplate(typeof(ResizeGrip)) { VisualTree = grid3 };
@@ -237,14 +237,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create340()
     {
-        return new(typeof(ResizeGrip), (Style)_resources[ResourceKeys.DefaultResizeGripStyle]!);
+        return new(typeof(ResizeGrip), (Style)_resources[TextDefaultResizeGripStyle]!);
     }
 
     /// <summary>Creates top level resource 156 of the dictionary (line 3737 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create345()
     {
-        return new(typeof(RichTextBox), (Style)_resources[ResourceKeys.DefaultRichTextBoxStyle]!);
+        return new(typeof(RichTextBox), (Style)_resources[TextDefaultRichTextBoxStyle]!);
     }
 
     /// <summary>Creates top level resource 157 of the dictionary (line 3747 of the XAML).</summary>
@@ -253,9 +253,9 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(RepeatButton));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("ScrollBarButtonArrowForeground")));
-        style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, (double)_resources[ResourceKeys.LineButtonWidth]!));
-        style1.Setters.Add(new Setter(FrameworkElement.HeightProperty, (double)_resources[ResourceKeys.LineButtonHeight]!));
-        style1.Setters.Add(new Setter(Control.FontSizeProperty, (double)_resources[ResourceKeys.ScrollBarButtonArrowIconFontSize]!));
+        style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, (double)_resources[TextLineButtonWidth]!));
+        style1.Setters.Add(new Setter(FrameworkElement.HeightProperty, (double)_resources[TextLineButtonHeight]!));
+        style1.Setters.Add(new Setter(Control.FontSizeProperty, (double)_resources[TextScrollBarButtonArrowIconFont]!));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -272,7 +272,7 @@ internal sealed partial class FluentDictionary
         textBlock4.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         textBlock4.SetValue(TextBlock.FontSizeProperty, new TemplateBindingExtension(Control.FontSizeProperty));
         textBlock4.SetValue(TextBlock.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        textBlock4.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock4.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         textBlock4.SetBinding(
             TextBlock.TextProperty,
             new Binding { Path = new(ContentControl.ContentProperty), RelativeSource = RelativeSource.TemplatedParent, Mode = BindingMode.OneWay });
@@ -289,14 +289,14 @@ internal sealed partial class FluentDictionary
     /// <param name="trigger5">The object to add to.</param>
     private void Create347(Trigger trigger5)
     {
-        var doubleAnimation8 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ButtonHoverAnimationDuration]! };
+        var doubleAnimation8 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextButtonHoverAnimationDuration]! };
         doubleAnimation8.SetValue(Storyboard.TargetNameProperty, TextBorder);
         doubleAnimation8.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(Text01, Border.BackgroundProperty, Brush.OpacityProperty));
         var storyboard7 = new Storyboard();
         storyboard7.Children.Add(doubleAnimation8);
         var beginStoryboard6 = new BeginStoryboard { Storyboard = storyboard7 };
         trigger5.EnterActions.Add(beginStoryboard6);
-        var doubleAnimation11 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ButtonHoverAnimationDuration]! };
+        var doubleAnimation11 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextButtonHoverAnimationDuration]! };
         doubleAnimation11.SetValue(Storyboard.TargetNameProperty, TextBorder);
         doubleAnimation11.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(Text01, Border.BackgroundProperty, Brush.OpacityProperty));
         var storyboard10 = new Storyboard();
@@ -332,10 +332,10 @@ internal sealed partial class FluentDictionary
         repeatButton7.SetValue(Grid.RowProperty, 0);
         repeatButton7.SetValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left);
         repeatButton7.SetValue(ButtonBase.CommandProperty, ScrollBar.LineUpCommand);
-        repeatButton7.SetValue(ContentControl.ContentProperty, _resources[ResourceKeys.ScrollBarCaretUpGlyph]!);
+        repeatButton7.SetValue(ContentControl.ContentProperty, _resources[TextScrollBarCaretUpGlyph]!);
         repeatButton7.SetValue(UIElement.OpacityProperty, 0.0);
         repeatButton7.SetValue(AutomationProperties.NameProperty, "Scroll Up");
-        repeatButton7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarLineButtonStyle]!);
+        repeatButton7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarLineButtonStyle]!);
         grid2.AppendChild(repeatButton7);
         Create351(grid2);
         var controlTemplate1 = new ControlTemplate(typeof(ScrollBar)) { VisualTree = grid2 };
@@ -353,14 +353,14 @@ internal sealed partial class FluentDictionary
         track8.SetValue(Track.IsDirectionReversedProperty, true);
         var repeatButton9 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton9.SetValue(ButtonBase.CommandProperty, ScrollBar.PageUpCommand);
-        repeatButton9.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarPageButtonStyle]!);
+        repeatButton9.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarPageButtonStyle]!);
         var thumb10 = new FrameworkElementFactory(typeof(Thumb));
         thumb10.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0));
         thumb10.SetValue(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text0));
-        thumb10.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarThumbStyle]!);
+        thumb10.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarThumbStyle]!);
         var repeatButton11 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton11.SetValue(ButtonBase.CommandProperty, ScrollBar.PageDownCommand);
-        repeatButton11.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarPageButtonStyle]!);
+        repeatButton11.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarPageButtonStyle]!);
         track8.AppendChild(repeatButton9);
         track8.AppendChild(repeatButton11);
         track8.AppendChild(thumb10);
@@ -369,10 +369,10 @@ internal sealed partial class FluentDictionary
         repeatButton12.SetValue(Grid.RowProperty, Int2);
         repeatButton12.SetValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left);
         repeatButton12.SetValue(ButtonBase.CommandProperty, ScrollBar.LineDownCommand);
-        repeatButton12.SetValue(ContentControl.ContentProperty, _resources[ResourceKeys.ScrollBarCaretDownGlyph]!);
+        repeatButton12.SetValue(ContentControl.ContentProperty, _resources[TextScrollBarCaretDownGlyph]!);
         repeatButton12.SetValue(UIElement.OpacityProperty, 0.0);
         repeatButton12.SetValue(AutomationProperties.NameProperty, "Scroll Down");
-        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarLineButtonStyle]!);
+        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarLineButtonStyle]!);
         grid2.AppendChild(repeatButton12);
     }
 
@@ -382,16 +382,16 @@ internal sealed partial class FluentDictionary
     {
         var trigger8 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
         trigger8.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ScrollBarTrackFillPointerOver")));
-        var doubleAnimation11 = new DoubleAnimation { From = Double4, To = Double8, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation11 = new DoubleAnimation { From = Double4, To = Double8, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation11.SetValue(Storyboard.TargetNameProperty, TextPART_Track);
         doubleAnimation11.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(FrameworkElement.WidthProperty));
-        var doubleAnimation12 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation12 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation12.SetValue(Storyboard.TargetNameProperty, TextPART_Border);
         doubleAnimation12.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation13 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation13 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation13.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollUp);
         doubleAnimation13.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation14 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation14 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation14.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollDown);
         doubleAnimation14.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
         var storyboard10 = new Storyboard();
@@ -401,16 +401,16 @@ internal sealed partial class FluentDictionary
         storyboard10.Children.Add(doubleAnimation14);
         var beginStoryboard9 = new BeginStoryboard { Storyboard = storyboard10 };
         trigger8.EnterActions.Add(beginStoryboard9);
-        var doubleAnimation17 = new DoubleAnimation { From = Double8, To = Double4, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation17 = new DoubleAnimation { From = Double8, To = Double4, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation17.SetValue(Storyboard.TargetNameProperty, TextPART_Track);
         doubleAnimation17.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(FrameworkElement.WidthProperty));
-        var doubleAnimation18 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation18 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation18.SetValue(Storyboard.TargetNameProperty, TextPART_Border);
         doubleAnimation18.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation19 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation19 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation19.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollUp);
         doubleAnimation19.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation20 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation20 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation20.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollDown);
         doubleAnimation20.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
         var storyboard16 = new Storyboard();
@@ -450,10 +450,10 @@ internal sealed partial class FluentDictionary
         repeatButton7.SetValue(Grid.ColumnProperty, 0);
         repeatButton7.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         repeatButton7.SetValue(ButtonBase.CommandProperty, ScrollBar.LineLeftCommand);
-        repeatButton7.SetValue(ContentControl.ContentProperty, _resources[ResourceKeys.ScrollBarCaretLeftGlyph]!);
+        repeatButton7.SetValue(ContentControl.ContentProperty, _resources[TextScrollBarCaretLeftGlyph]!);
         repeatButton7.SetValue(UIElement.OpacityProperty, 0.0);
         repeatButton7.SetValue(AutomationProperties.NameProperty, "Scroll Left");
-        repeatButton7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarLineButtonStyle]!);
+        repeatButton7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarLineButtonStyle]!);
         grid2.AppendChild(repeatButton7);
         Create354(grid2);
         var controlTemplate1 = new ControlTemplate(typeof(ScrollBar)) { VisualTree = grid2 };
@@ -472,14 +472,14 @@ internal sealed partial class FluentDictionary
         track8.SetValue(Track.IsDirectionReversedProperty, false);
         var repeatButton9 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton9.SetValue(ButtonBase.CommandProperty, ScrollBar.PageLeftCommand);
-        repeatButton9.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarPageButtonStyle]!);
+        repeatButton9.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarPageButtonStyle]!);
         var thumb10 = new FrameworkElementFactory(typeof(Thumb));
         thumb10.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0));
         thumb10.SetValue(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text0));
-        thumb10.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarThumbStyle]!);
+        thumb10.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarThumbStyle]!);
         var repeatButton11 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton11.SetValue(ButtonBase.CommandProperty, ScrollBar.PageRightCommand);
-        repeatButton11.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarPageButtonStyle]!);
+        repeatButton11.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarPageButtonStyle]!);
         track8.AppendChild(repeatButton9);
         track8.AppendChild(repeatButton11);
         track8.AppendChild(thumb10);
@@ -488,10 +488,10 @@ internal sealed partial class FluentDictionary
         repeatButton12.SetValue(Grid.ColumnProperty, Int2);
         repeatButton12.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         repeatButton12.SetValue(ButtonBase.CommandProperty, ScrollBar.LineRightCommand);
-        repeatButton12.SetValue(ContentControl.ContentProperty, _resources[ResourceKeys.ScrollBarCaretRightGlyph]!);
+        repeatButton12.SetValue(ContentControl.ContentProperty, _resources[TextScrollBarCaretRightGlyph]!);
         repeatButton12.SetValue(UIElement.OpacityProperty, 0.0);
         repeatButton12.SetValue(AutomationProperties.NameProperty, "Scroll Right");
-        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.ScrollBarLineButtonStyle]!);
+        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextScrollBarLineButtonStyle]!);
         grid2.AppendChild(repeatButton12);
     }
 
@@ -501,16 +501,16 @@ internal sealed partial class FluentDictionary
     {
         var trigger8 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
         trigger8.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ScrollBarTrackFillPointerOver")));
-        var doubleAnimation11 = new DoubleAnimation { From = Double4, To = Double8, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation11 = new DoubleAnimation { From = Double4, To = Double8, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation11.SetValue(Storyboard.TargetNameProperty, TextPART_Track);
         doubleAnimation11.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(FrameworkElement.HeightProperty));
-        var doubleAnimation12 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation12 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation12.SetValue(Storyboard.TargetNameProperty, TextPART_Border);
         doubleAnimation12.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation13 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation13 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation13.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollLeft);
         doubleAnimation13.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation14 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation14 = new DoubleAnimation { From = 0.0, To = 1.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation14.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollRight);
         doubleAnimation14.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
         var storyboard10 = new Storyboard();
@@ -520,16 +520,16 @@ internal sealed partial class FluentDictionary
         storyboard10.Children.Add(doubleAnimation14);
         var beginStoryboard9 = new BeginStoryboard { Storyboard = storyboard10 };
         trigger8.EnterActions.Add(beginStoryboard9);
-        var doubleAnimation17 = new DoubleAnimation { From = Double8, To = Double4, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation17 = new DoubleAnimation { From = Double8, To = Double4, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation17.SetValue(Storyboard.TargetNameProperty, TextPART_Track);
         doubleAnimation17.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(FrameworkElement.HeightProperty));
-        var doubleAnimation18 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation18 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation18.SetValue(Storyboard.TargetNameProperty, TextPART_Border);
         doubleAnimation18.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation19 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation19 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation19.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollLeft);
         doubleAnimation19.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
-        var doubleAnimation20 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[ResourceKeys.ScrollAnimationDuration]! };
+        var doubleAnimation20 = new DoubleAnimation { From = 1.0, To = 0.0, Duration = (Duration)_resources[TextScrollAnimationDuration]! };
         doubleAnimation20.SetValue(Storyboard.TargetNameProperty, TextPART_ButtonScrollRight);
         doubleAnimation20.SetValue(Storyboard.TargetPropertyProperty, new PropertyPath(UIElement.OpacityProperty));
         var storyboard16 = new Storyboard();
@@ -556,12 +556,12 @@ internal sealed partial class FluentDictionary
         var trigger2 = new Trigger { Property = ScrollBar.OrientationProperty, Value = Orientation.Horizontal };
         trigger2.Setters.Add(new Setter(FrameworkElement.WidthProperty, double.NaN));
         trigger2.Setters.Add(new Setter(FrameworkElement.HeightProperty, Double12));
-        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.HorizontalScrollBarTemplate]!));
+        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextHorizontalScrollBarTemplate]!));
         style1.Triggers.Add(trigger2);
         var trigger3 = new Trigger { Property = ScrollBar.OrientationProperty, Value = Orientation.Vertical };
         trigger3.Setters.Add(new Setter(FrameworkElement.WidthProperty, Double12));
         trigger3.Setters.Add(new Setter(FrameworkElement.HeightProperty, double.NaN));
-        trigger3.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.VerticalScrollBarTemplate]!));
+        trigger3.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextVerticalScrollBarTemplate]!));
         style1.Triggers.Add(trigger3);
         return style1;
     }
@@ -570,14 +570,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create357()
     {
-        return new(typeof(ScrollBar), (Style)_resources[ResourceKeys.DefaultScrollBarStyle]!);
+        return new(typeof(ScrollBar), (Style)_resources[TextDefaultScrollBarStyle]!);
     }
 
     /// <summary>Creates top level resource 165 of the dictionary (line 3976 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create359()
     {
-        return new(typeof(Separator), (Style)_resources[ResourceKeys.DefaultSeparatorStyle]!);
+        return new(typeof(Separator), (Style)_resources[TextDefaultSeparatorStyle]!);
     }
 
     /// <summary>Creates top level resource 168 of the dictionary (line 4034 of the XAML).</summary>
@@ -597,7 +597,7 @@ internal sealed partial class FluentDictionary
         var tickBar6 = new FrameworkElementFactory(typeof(TickBar), TextTopTick);
         tickBar6.SetValue(Grid.RowProperty, 0);
         tickBar6.SetValue(FrameworkElement.HeightProperty, Double6);
-        tickBar6.SetResourceReference(TickBar.FillProperty, ResourceKeys.SliderTickBarFill);
+        tickBar6.SetResourceReference(TickBar.FillProperty, TextSliderTickBarFill);
         tickBar6.SetValue(TickBar.PlacementProperty, TickBarPlacement.Top);
         tickBar6.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         tickBar6.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
@@ -630,7 +630,7 @@ internal sealed partial class FluentDictionary
         var tickBar10 = new FrameworkElementFactory(typeof(TickBar), TextBottomTick);
         tickBar10.SetValue(Grid.RowProperty, Int2);
         tickBar10.SetValue(FrameworkElement.HeightProperty, Double6);
-        tickBar10.SetResourceReference(TickBar.FillProperty, ResourceKeys.SliderTickBarFill);
+        tickBar10.SetResourceReference(TickBar.FillProperty, TextSliderTickBarFill);
         tickBar10.SetValue(TickBar.PlacementProperty, TickBarPlacement.Bottom);
         tickBar10.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         tickBar10.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
@@ -640,12 +640,12 @@ internal sealed partial class FluentDictionary
         track11.SetValue(Grid.RowSpanProperty, Int3);
         var repeatButton12 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton12.SetValue(ButtonBase.CommandProperty, Slider.DecreaseLarge);
-        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.SliderButtonStyle]!);
+        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextSliderButtonStyle]!);
         var thumb13 = new FrameworkElementFactory(typeof(Thumb), TextThumb);
-        thumb13.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.SliderThumbStyle]!);
+        thumb13.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextSliderThumbStyle]!);
         var repeatButton14 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton14.SetValue(ButtonBase.CommandProperty, Slider.IncreaseLarge);
-        repeatButton14.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.SliderButtonStyle]!);
+        repeatButton14.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextSliderButtonStyle]!);
         track11.AppendChild(repeatButton12);
         track11.AppendChild(repeatButton14);
         track11.AppendChild(thumb13);
@@ -668,7 +668,7 @@ internal sealed partial class FluentDictionary
         grid2.AppendChild(columnDefinition5);
         var tickBar6 = new FrameworkElementFactory(typeof(TickBar), TextTopTick);
         tickBar6.SetValue(FrameworkElement.WidthProperty, Double6);
-        tickBar6.SetResourceReference(TickBar.FillProperty, ResourceKeys.SliderTickBarFill);
+        tickBar6.SetResourceReference(TickBar.FillProperty, TextSliderTickBarFill);
         tickBar6.SetValue(TickBar.PlacementProperty, TickBarPlacement.Left);
         tickBar6.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         tickBar6.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
@@ -702,7 +702,7 @@ internal sealed partial class FluentDictionary
         var tickBar10 = new FrameworkElementFactory(typeof(TickBar), TextBottomTick);
         tickBar10.SetValue(Grid.ColumnProperty, Int2);
         tickBar10.SetValue(FrameworkElement.WidthProperty, Double6);
-        tickBar10.SetResourceReference(TickBar.FillProperty, ResourceKeys.SliderTickBarFill);
+        tickBar10.SetResourceReference(TickBar.FillProperty, TextSliderTickBarFill);
         tickBar10.SetValue(TickBar.PlacementProperty, TickBarPlacement.Right);
         tickBar10.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         tickBar10.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
@@ -712,12 +712,12 @@ internal sealed partial class FluentDictionary
         track11.SetValue(Grid.ColumnSpanProperty, Int3);
         var repeatButton12 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton12.SetValue(ButtonBase.CommandProperty, Slider.DecreaseLarge);
-        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.SliderButtonStyle]!);
+        repeatButton12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextSliderButtonStyle]!);
         var thumb13 = new FrameworkElementFactory(typeof(Thumb), TextThumb);
-        thumb13.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.SliderThumbStyle]!);
+        thumb13.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextSliderThumbStyle]!);
         var repeatButton14 = new FrameworkElementFactory(typeof(RepeatButton));
         repeatButton14.SetValue(ButtonBase.CommandProperty, Slider.IncreaseLarge);
-        repeatButton14.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.SliderButtonStyle]!);
+        repeatButton14.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextSliderButtonStyle]!);
         track11.AppendChild(repeatButton12);
         track11.AppendChild(repeatButton14);
         track11.AppendChild(thumb13);
@@ -729,16 +729,16 @@ internal sealed partial class FluentDictionary
     private Style Create374()
     {
         var style1 = new Style(typeof(Slider));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var trigger2 = new Trigger { Property = Slider.OrientationProperty, Value = Orientation.Horizontal };
         trigger2.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, Double104));
-        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.HorizontalSliderTemplate]!));
+        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextHorizontalSliderTemplate]!));
         style1.Triggers.Add(trigger2);
         var trigger3 = new Trigger { Property = Slider.OrientationProperty, Value = Orientation.Vertical };
         trigger3.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double104));
-        trigger3.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.VerticalSliderTemplate]!));
+        trigger3.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextVerticalSliderTemplate]!));
         style1.Triggers.Add(trigger3);
         return style1;
     }
@@ -747,7 +747,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create378()
     {
-        return new(typeof(StatusBarItem), (Style)_resources[ResourceKeys.DefaultStatusBarItemStyle]!);
+        return new(typeof(StatusBarItem), (Style)_resources[TextDefaultStatusBarItemStyle]!);
     }
 
     /// <summary>Creates top level resource 179 of the dictionary (line 4276 of the XAML).</summary>
@@ -763,17 +763,17 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text0)));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
-        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultTopTabControlStyle]!));
+        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultTopTabControlStyle]!));
         var trigger2 = new Trigger { Property = TabControl.TabStripPlacementProperty, Value = Dock.Bottom };
-        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultBottomTabControlStyle]!));
+        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultBottomTabControlStyle]!));
         trigger2.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text00012)));
         style1.Triggers.Add(trigger2);
         var trigger3 = new Trigger { Property = TabControl.TabStripPlacementProperty, Value = Dock.Left };
-        trigger3.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultLeftTabControlStyle]!));
+        trigger3.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultLeftTabControlStyle]!));
         trigger3.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf("1,0,0,0")));
         style1.Triggers.Add(trigger3);
         var trigger4 = new Trigger { Property = TabControl.TabStripPlacementProperty, Value = Dock.Right };
-        trigger4.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultRightTabControlStyle]!));
+        trigger4.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultRightTabControlStyle]!));
         trigger4.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf("0,0,1,0")));
         style1.Triggers.Add(trigger4);
         return style1;
@@ -783,14 +783,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create402()
     {
-        return new(typeof(TabControl), (Style)_resources[ResourceKeys.DefaultTabControlStyle]!);
+        return new(typeof(TabControl), (Style)_resources[TextDefaultTabControlStyle]!);
     }
 
     /// <summary>Creates top level resource 182 of the dictionary (line 4370 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create403()
     {
-        return new(typeof(TabItem), (Style)_resources[ResourceKeys.DefaultTabItemStyle]!);
+        return new(typeof(TabItem), (Style)_resources[TextDefaultTabItemStyle]!);
     }
 
     /// <summary>Creates top level resource 183 of the dictionary (line 4377 of the XAML).</summary>
@@ -798,7 +798,7 @@ internal sealed partial class FluentDictionary
     private Style Create404()
     {
         var style1 = new Style(typeof(TextBlock));
-        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.BodyTextBlockFontSize]!));
+        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[TextBodyTextBlockFontSize]!));
         style1.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.SemiBold));
         style1.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
         style1.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
@@ -810,8 +810,8 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create405()
     {
-        var style1 = new Style(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
-        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.CaptionTextBlockFontSize]!));
+        var style1 = new Style(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
+        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[TextCaptionTextBlockFontSize]!));
         style1.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.Normal));
         return style1;
     }
@@ -820,7 +820,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create406()
     {
-        var style1 = new Style(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
+        var style1 = new Style(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
         style1.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.Normal));
         return style1;
     }
@@ -829,15 +829,15 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create407()
     {
-        return new(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
+        return new(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
     }
 
     /// <summary>Creates top level resource 187 of the dictionary (line 4392 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create408()
     {
-        var style1 = new Style(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
-        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.SubtitleTextBlockFontSize]!));
+        var style1 = new Style(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
+        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[TextSubtitleTextBlockFontSize]!));
         return style1;
     }
 
@@ -845,8 +845,8 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create409()
     {
-        var style1 = new Style(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
-        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.TitleTextBlockFontSize]!));
+        var style1 = new Style(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
+        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[TextTitleTextBlockFontSize]!));
         return style1;
     }
 
@@ -854,8 +854,8 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create410()
     {
-        var style1 = new Style(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
-        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.TitleLargeTextBlockFontSize]!));
+        var style1 = new Style(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
+        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[TextTitleLargeTextBlockFontSize]!));
         return style1;
     }
 
@@ -863,8 +863,8 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create411()
     {
-        var style1 = new Style(typeof(TextBlock), (Style)_resources[ResourceKeys.BaseTextBlockStyle]!);
-        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.DisplayTextBlockFontSize]!));
+        var style1 = new Style(typeof(TextBlock), (Style)_resources[TextBaseTextBlockStyle]!);
+        style1.Setters.Add(new Setter(TextBlock.FontSizeProperty, (double)_resources[TextDisplayTextBlockFontSize]!));
         return style1;
     }
 
@@ -916,11 +916,11 @@ internal sealed partial class FluentDictionary
         button7.SetValue(FrameworkElement.MinWidthProperty, Double30);
         button7.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
         button7.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Stretch);
-        button7.SetValue(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.TextBoxClearButtonPadding]!);
+        button7.SetValue(Control.PaddingProperty, (Thickness)_resources[TextTextBoxClearButtonPadding]!);
         button7.SetBinding(ButtonBase.CommandProperty, new Binding { Path = new("TemplateButtonCommand"), RelativeSource = RelativeSource.TemplatedParent });
         var textBlock8 = new FrameworkElementFactory(typeof(TextBlock), TextGlyphElement);
-        textBlock8.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock8.SetResourceReference(TextBlock.FontSizeProperty, ResourceKeys.TextBoxIconFontSize);
+        textBlock8.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock8.SetResourceReference(TextBlock.FontSizeProperty, TextTextBoxIconFontSize);
         textBlock8.SetValue(TextBlock.TextProperty, Text926);
         textBlock8.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
         textBlock8.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);

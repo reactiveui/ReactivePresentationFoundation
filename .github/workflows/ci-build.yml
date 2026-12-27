@@ -43,6 +43,7 @@ jobs:
         tests/RPF.Media.Tests/RPF.Media.Tests.csproj
         tests/RPF.Platform.Tests/RPF.Platform.Tests.csproj
         tests/RPF.Ribbon.Tests/RPF.Ribbon.Tests.csproj
+        tests/RPF.Themes.Tests/RPF.Themes.Tests.csproj
       testTimeout: '30m'
       # The repository has no CODECOV_TOKEN secret, and an upload without one fails the job.
       uploadCodecov: false

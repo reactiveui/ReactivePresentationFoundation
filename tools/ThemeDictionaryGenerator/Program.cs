@@ -12,6 +12,7 @@ for (var i = 0; i < args.Length; i++)
         case "--assembly": options.AssemblyName = args[++i]; break;
         case "--resource": options.ResourceName = args[++i]; break;
         case "--source-label": options.SourceLabel = args[++i]; break;
+        case "--named-control": options.NamedControls.Add(args[++i]); break;
         case "--test-mode": options.TestMode = true; break;
         case "--initializer-only": options.InitializerOnly = true; break;
         case "--extern-alias": options.ExternAlias = args[++i]; break;

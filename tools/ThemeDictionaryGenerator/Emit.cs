@@ -29,9 +29,11 @@ internal sealed partial class Generator
         }
 
         part++;
-        foreach (var batch in Batch(constants, 150))
+        var batches = Batch(constants, 150).ToList();
+        var splitKeys = batches.Count(static batch => batch.Any(static c => c.IsResourceKey)) > 1;
+        foreach (var batch in batches)
         {
-            files.Add(ConstantsFile(batch, part++));
+            files.Add(ConstantsFile(batch, part++, splitKeys));
         }
 
         var statics = _methods.Where(static m => !m.IsInstance).ToList();
@@ -218,7 +220,7 @@ internal sealed partial class Generator
         return ($"{_o.ClassName}.cs", sb.ToString());
     }
 
-    private (string Name, string Content) ConstantsFile(List<(string Name, string Type, string Value, string Doc, bool IsResourceKey)> batch, int part)
+    private (string Name, string Content) ConstantsFile(List<(string Name, string Type, string Value, string Doc, bool IsResourceKey)> batch, int part, bool splitKeys)
     {
         var sb = new StringBuilder();
         _ = sb.Append(Header());
@@ -237,7 +239,8 @@ internal sealed partial class Generator
         var keys = batch.Where(static c => c.IsResourceKey).ToList();
         if (keys.Count > 0)
         {
-            _ = sb.Append($"{Indent}/// <summary>The dictionary's named XAML resources.</summary>\n{Indent}private static partial class ResourceKeys\n{Indent}{{\n");
+            var modifier = splitKeys ? "partial " : string.Empty;
+            _ = sb.Append($"{Indent}/// <summary>The dictionary's named XAML resources.</summary>\n{Indent}private static {modifier}class ResourceKeys\n{Indent}{{\n");
             foreach (var key in keys)
             {
                 _ = sb.Append($"{Indent}{Indent}/// <summary>{key.Doc}</summary>\n{Indent}{Indent}internal const string {key.Name} = {key.Value};\n\n");

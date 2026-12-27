@@ -24,13 +24,13 @@ internal sealed partial class FluentDictionary
         var trigger38 = new Trigger { Property = Expander.ExpandDirectionProperty, Value = ExpandDirection.Right };
         trigger38.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Right, TextContentPresenterGrid));
         trigger38.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Left, TextToggleButtonBorder));
-        trigger38.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultExpanderToggleButtonRightStyle]!, TextHeaderSite));
+        trigger38.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultExpanderToggleButtonR]!, TextHeaderSite));
         trigger38.Setters.Add(new Setter(UIElement.RenderTransformProperty, new DynamicResourceExtension("WidthAnimationNegative"), TextContentPresenterBorder));
         controlTemplate2.Triggers.Add(trigger38);
         var trigger39 = new Trigger { Property = Expander.ExpandDirectionProperty, Value = ExpandDirection.Up };
         trigger39.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Top, TextContentPresenterGrid));
         trigger39.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Bottom, TextToggleButtonBorder));
-        trigger39.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultExpanderToggleButtonUpStyle]!, TextHeaderSite));
+        trigger39.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultExpanderToggleButtonU]!, TextHeaderSite));
         trigger39.Setters.Add(new Setter(UIElement.RenderTransformProperty, new DynamicResourceExtension("HeightAnimationPositive"), TextContentPresenterBorder));
         controlTemplate2.Triggers.Add(trigger39);
         var trigger40 = new Trigger { Property = Expander.ExpandDirectionProperty, Value = ExpandDirection.Down };
@@ -39,7 +39,7 @@ internal sealed partial class FluentDictionary
         var trigger41 = new Trigger { Property = Expander.ExpandDirectionProperty, Value = ExpandDirection.Left };
         trigger41.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Left, TextContentPresenterGrid));
         trigger41.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Right, TextToggleButtonBorder));
-        trigger41.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultExpanderToggleButtonLeftStyle]!, TextHeaderSite));
+        trigger41.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultExpanderToggleButtonL]!, TextHeaderSite));
         trigger41.Setters.Add(new Setter(UIElement.RenderTransformProperty, new DynamicResourceExtension("WidthAnimationPositive"), TextContentPresenterBorder));
         controlTemplate2.Triggers.Add(trigger41);
         var trigger42 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
@@ -56,7 +56,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create212()
     {
-        return new(typeof(Expander), (Style)_resources[ResourceKeys.DefaultExpanderStyle]!);
+        return new(typeof(Expander), (Style)_resources[TextDefaultExpanderStyle]!);
     }
 
     /// <summary>Creates top level resource 94 of the dictionary (line 2348 of the XAML).</summary>
@@ -80,11 +80,11 @@ internal sealed partial class FluentDictionary
                     Path = new(Control.VerticalContentAlignmentProperty),
                     RelativeSource = new(RelativeSourceMode.FindAncestor) { AncestorType = typeof(ItemsControl) }
                 }));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultCollectionFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultCollectionFocusVisual)));
         style1.Setters.Add(new Setter(KeyboardNavigation.IsTabStopProperty, true));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("FrameMenuItemBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("FrameMenuItemBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.FrameMenuItemBorderThickness]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextFrameMenuItemBorderThickness]!));
         style1.Setters.Add(new Setter(UIElement.FocusableProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         style1.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding { Path = new(Text02, JournalEntry.NameProperty) }));
@@ -149,22 +149,22 @@ internal sealed partial class FluentDictionary
         trigger10.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, TextHeaderPresenter));
         controlTemplate2.Triggers.Add(trigger10);
         var trigger11 = new Trigger { Property = JournalEntryUnifiedViewConverter.JournalEntryPositionProperty, Value = JournalEntryPosition.Current };
-        var textBlock12 = new TextBlock { Text = (string)_resources[ResourceKeys.FrameMenuiItemCurrentGlyph]! };
-        textBlock12.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        var textBlock12 = new TextBlock { Text = (string)_resources[TextFrameMenuiItemCurrentGlyph]! };
+        textBlock12.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         trigger11.Setters.Add(new Setter(ContentPresenter.ContentProperty, textBlock12, TextIcon));
         controlTemplate2.Triggers.Add(trigger11);
         var multiTrigger13 = new MultiTrigger();
         multiTrigger13.Conditions.Add(new Condition { Property = MenuItem.IsHighlightedProperty, Value = true });
         multiTrigger13.Conditions.Add(new Condition { Property = JournalEntryUnifiedViewConverter.JournalEntryPositionProperty, Value = JournalEntryPosition.Forward });
-        var textBlock14 = new TextBlock { Text = (string)_resources[ResourceKeys.FrameMenuItemArrowRightGlyph]! };
-        textBlock14.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        var textBlock14 = new TextBlock { Text = (string)_resources[TextFrameMenuItemArrowRightGlyph]! };
+        textBlock14.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         multiTrigger13.Setters.Add(new Setter(ContentPresenter.ContentProperty, textBlock14, TextIcon));
         controlTemplate2.Triggers.Add(multiTrigger13);
         var multiTrigger15 = new MultiTrigger();
         multiTrigger15.Conditions.Add(new Condition { Property = MenuItem.IsHighlightedProperty, Value = true });
         multiTrigger15.Conditions.Add(new Condition { Property = JournalEntryUnifiedViewConverter.JournalEntryPositionProperty, Value = JournalEntryPosition.Back });
-        var textBlock16 = new TextBlock { Text = (string)_resources[ResourceKeys.FrameMenuItemArrowLeftGlyph]! };
-        textBlock16.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        var textBlock16 = new TextBlock { Text = (string)_resources[TextFrameMenuItemArrowLeftGlyph]! };
+        textBlock16.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         multiTrigger15.Setters.Add(new Setter(ContentPresenter.ContentProperty, textBlock16, TextIcon));
         controlTemplate2.Triggers.Add(multiTrigger15);
         var trigger17 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
@@ -188,15 +188,15 @@ internal sealed partial class FluentDictionary
         menuItem5.SetValue(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem5.SetValue(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem5.SetValue(MenuItem.CommandProperty, NavigationCommands.BrowseBack);
-        menuItem5.SetResourceReference(Control.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        menuItem5.SetValue(HeaderedItemsControl.HeaderProperty, _resources[ResourceKeys.FrameMenuItemArrowLeftGlyph]!);
+        menuItem5.SetResourceReference(Control.FontFamilyProperty, TextSymbolThemeFontFamily);
+        menuItem5.SetValue(HeaderedItemsControl.HeaderProperty, _resources[TextFrameMenuItemArrowLeftGlyph]!);
         menu4.AppendChild(menuItem5);
         var menuItem6 = new FrameworkElementFactory(typeof(MenuItem));
         menuItem6.SetValue(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem6.SetValue(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem6.SetValue(MenuItem.CommandProperty, NavigationCommands.BrowseForward);
-        menuItem6.SetResourceReference(Control.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        menuItem6.SetValue(HeaderedItemsControl.HeaderProperty, _resources[ResourceKeys.FrameMenuItemArrowRightGlyph]!);
+        menuItem6.SetResourceReference(Control.FontFamilyProperty, TextSymbolThemeFontFamily);
+        menuItem6.SetValue(HeaderedItemsControl.HeaderProperty, _resources[TextFrameMenuItemArrowRightGlyph]!);
         menu4.AppendChild(menuItem6);
         var separator7 = new FrameworkElementFactory(typeof(Separator));
         menu4.AppendChild(separator7);
@@ -218,17 +218,17 @@ internal sealed partial class FluentDictionary
     /// <param name="menuItem8">The object to add to.</param>
     private void Create219(FrameworkElementFactory menuItem8)
     {
-        menuItem8.SetValue(ItemsControl.ItemContainerStyleProperty, (Style)_resources[ResourceKeys.FrameNavigationButtonJournalEntryStyle]!);
+        menuItem8.SetValue(ItemsControl.ItemContainerStyleProperty, (Style)_resources[TextFrameNavigationButtonJournal]!);
         menuItem8.SetBinding(
             MenuItem.IsSubmenuOpenProperty,
             new Binding { Path = new(Text02, MenuItem.IsSubmenuOpenProperty), RelativeSource = RelativeSource.TemplatedParent, Mode = BindingMode.TwoWay });
         var textBlock9 = new FrameworkElementFactory(typeof(TextBlock));
-        textBlock9.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock9.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.FrameMenuItemChevronDownGlyph]!);
+        textBlock9.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock9.SetValue(TextBlock.TextProperty, (string)_resources[TextFrameMenuItemChevronDownGlyp]!);
         menuItem8.AppendChild(textBlock9);
         var binding11 = new Binding { Path = new(Frame.BackStackProperty), RelativeSource = RelativeSource.TemplatedParent };
         var binding12 = new Binding { Path = new(Frame.ForwardStackProperty), RelativeSource = RelativeSource.TemplatedParent };
-        var multiBinding10 = new MultiBinding { Converter = (IMultiValueConverter)_resources[ResourceKeys.JournalEntryUnifiedViewConverter]! };
+        var multiBinding10 = new MultiBinding { Converter = (IMultiValueConverter)_resources[TextJournalEntryUnifiedViewConve]! };
         multiBinding10.Bindings.Add(binding11);
         multiBinding10.Bindings.Add(binding12);
         menuItem8.SetBinding(ItemsControl.ItemsSourceProperty, multiBinding10);
@@ -241,7 +241,7 @@ internal sealed partial class FluentDictionary
         var style1 = new Style(typeof(Frame));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("FrameForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("FrameBackground")));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.FramePadding)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextFramePadding)));
         style1.Setters.Add(new Setter(UIElement.FocusableProperty, false));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border));
@@ -254,12 +254,12 @@ internal sealed partial class FluentDictionary
         var controlTemplate2 = new ControlTemplate(typeof(Frame)) { VisualTree = border3 };
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         var trigger5 = new Trigger { Property = Frame.NavigationUIVisibilityProperty, Value = NavigationUIVisibility.Visible };
-        trigger5.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.FrameTemplateKey]!));
+        trigger5.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextFrameTemplateKey]!));
         style1.Triggers.Add(trigger5);
         var multiTrigger6 = new MultiTrigger();
         multiTrigger6.Conditions.Add(new Condition { Property = Frame.JournalOwnershipProperty, Value = JournalOwnership.OwnsJournal });
         multiTrigger6.Conditions.Add(new Condition { Property = Frame.NavigationUIVisibilityProperty, Value = NavigationUIVisibility.Automatic });
-        multiTrigger6.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.FrameTemplateKey]!));
+        multiTrigger6.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextFrameTemplateKey]!));
         style1.Triggers.Add(multiTrigger6);
         return style1;
     }
@@ -268,7 +268,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create223()
     {
-        return new(typeof(Frame), (Style)_resources[ResourceKeys.DefaultFrameStyle]!);
+        return new(typeof(Frame), (Style)_resources[TextDefaultFrameStyle]!);
     }
 
     /// <summary>Creates top level resource 98 of the dictionary (line 2490 of the XAML).</summary>
@@ -279,9 +279,9 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.IsTabStopProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Stretch));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.GridsplitterMinHeight)));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(ResourceKeys.GridsplitterMinHeight)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.GridsplitterPadding)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextGridsplitterMinHeight)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(TextGridsplitterMinHeight)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextGridsplitterPadding)));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("GridsplitterForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("GridsplitterBackground")));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Center));
@@ -291,12 +291,12 @@ internal sealed partial class FluentDictionary
         border3.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
         border3.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
         var rectangle4 = new FrameworkElementFactory(typeof(Rectangle), TextPART_Thumb);
-        rectangle4.SetResourceReference(FrameworkElement.WidthProperty, ResourceKeys.GridsplitterThumbWidth);
-        rectangle4.SetResourceReference(FrameworkElement.HeightProperty, ResourceKeys.GridsplitterThumbHeight);
+        rectangle4.SetResourceReference(FrameworkElement.WidthProperty, TextGridsplitterThumbWidth);
+        rectangle4.SetResourceReference(FrameworkElement.HeightProperty, TextGridsplitterThumbHeight);
         rectangle4.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Control.PaddingProperty));
         rectangle4.SetValue(Shape.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        rectangle4.SetValue(Rectangle.RadiusXProperty, (double)_resources[ResourceKeys.GridsplitterThumbRadius]!);
-        rectangle4.SetValue(Rectangle.RadiusYProperty, (double)_resources[ResourceKeys.GridsplitterThumbRadius]!);
+        rectangle4.SetValue(Rectangle.RadiusXProperty, (double)_resources[TextGridsplitterThumbRadius]!);
+        rectangle4.SetValue(Rectangle.RadiusYProperty, (double)_resources[TextGridsplitterThumbRadius]!);
         border3.AppendChild(rectangle4);
         var controlTemplate2 = new ControlTemplate(typeof(GridSplitter)) { VisualTree = border3 };
         var trigger5 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
@@ -314,7 +314,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create227()
     {
-        return new(typeof(GridSplitter), (Style)_resources[ResourceKeys.DefaultGridSplitterStyle]!);
+        return new(typeof(GridSplitter), (Style)_resources[TextDefaultGridSplitterStyle]!);
     }
 
     /// <summary>Creates top level resource 101 of the dictionary (line 2545 of the XAML).</summary>
@@ -346,7 +346,7 @@ internal sealed partial class FluentDictionary
         grid3.AppendChild(border4);
         var canvas6 = new FrameworkElementFactory(typeof(Canvas));
         var thumb7 = new FrameworkElementFactory(typeof(Thumb), "PART_HeaderGripper");
-        thumb7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.DefaultGridViewColumnHeaderGripper]!);
+        thumb7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextDefaultGridViewColumnHeaderG]!);
         canvas6.AppendChild(thumb7);
         grid3.AppendChild(canvas6);
         var controlTemplate2 = new ControlTemplate(typeof(GridViewColumnHeader)) { VisualTree = grid3 };
@@ -411,7 +411,7 @@ internal sealed partial class FluentDictionary
             {
                 Path = new("TemplatedParent.View.ColumnHeaderContainerStyle"),
                 RelativeSource = RelativeSource.TemplatedParent,
-                FallbackValue = _resources[ResourceKeys.DefaultGridViewColumnHeaderStyle]!
+                FallbackValue = _resources[TextDefaultGridViewColumnHeaderS]!
             });
         gridViewHeaderRowPresenter10.SetBinding(
             GridViewHeaderRowPresenter.ColumnHeaderTemplateProperty,
@@ -438,63 +438,63 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create242()
     {
-        return new(typeof(GroupBox), (Style)_resources[ResourceKeys.DefaultGroupBoxStyle]!);
+        return new(typeof(GroupBox), (Style)_resources[TextDefaultGroupBoxStyle]!);
     }
 
     /// <summary>Creates top level resource 110 of the dictionary (line 2725 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create246()
     {
-        return new(typeof(Hyperlink), (Style)_resources[ResourceKeys.DefaultHyperlinkStyle]!);
+        return new(typeof(Hyperlink), (Style)_resources[TextDefaultHyperlinkStyle]!);
     }
 
     /// <summary>Creates top level resource 112 of the dictionary (line 2737 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create248()
     {
-        return new(typeof(ItemsControl), (Style)_resources[ResourceKeys.DefaultItemsControlStyle]!);
+        return new(typeof(ItemsControl), (Style)_resources[TextDefaultItemsControlStyle]!);
     }
 
     /// <summary>Creates top level resource 114 of the dictionary (line 2744 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create250()
     {
-        return new(typeof(Label), (Style)_resources[ResourceKeys.DefaultLabelStyle]!);
+        return new(typeof(Label), (Style)_resources[TextDefaultLabelStyle]!);
     }
 
     /// <summary>Creates top level resource 116 of the dictionary (line 2782 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create254()
     {
-        return new(typeof(ListBox), (Style)_resources[ResourceKeys.DefaultListBoxStyle]!);
+        return new(typeof(ListBox), (Style)_resources[TextDefaultListBoxStyle]!);
     }
 
     /// <summary>Creates top level resource 118 of the dictionary (line 2828 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create258()
     {
-        return new(typeof(ListBoxItem), (Style)_resources[ResourceKeys.DefaultListBoxItemStyle]!);
+        return new(typeof(ListBoxItem), (Style)_resources[TextDefaultListBoxItemStyle]!);
     }
 
     /// <summary>Creates top level resource 122 of the dictionary (line 2874 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create264()
     {
-        var style1 = new Style(typeof(ListView), (Style)_resources[ResourceKeys.BaseListViewStyle]!);
-        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.ListViewTemplate]!));
+        var style1 = new Style(typeof(ListView), (Style)_resources[TextBaseListViewStyle]!);
+        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextListViewTemplate]!));
         var dataTrigger2 = new DataTrigger
         {
             Binding = new Binding
             {
                 Path = new(ListView.ViewProperty),
                 RelativeSource = RelativeSource.Self,
-                Converter = (IValueConverter)_resources[ResourceKeys.ViewIsGridViewConverter]!
+                Converter = (IValueConverter)_resources[TextViewIsGridViewConverter]!
             },
             Value = true
         };
-        dataTrigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.GridViewTemplate]!));
+        dataTrigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextGridViewTemplate]!));
         dataTrigger2.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, new DynamicResourceExtension(GridView.GridViewItemContainerStyleKey)));
-        dataTrigger2.Setters.Add(new Setter(GridView.ColumnHeaderContainerStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultGridViewColumnHeaderStyle)));
+        dataTrigger2.Setters.Add(new Setter(GridView.ColumnHeaderContainerStyleProperty, new DynamicResourceExtension(TextDefaultGridViewColumnHeaderS)));
         style1.Triggers.Add(dataTrigger2);
         return style1;
     }
@@ -503,17 +503,17 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create265()
     {
-        return new(typeof(ListView), (Style)_resources[ResourceKeys.DefaultListViewStyle]!);
+        return new(typeof(ListView), (Style)_resources[TextDefaultListViewStyle]!);
     }
 
     /// <summary>Creates top level resource 124 of the dictionary (line 2885 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create266()
     {
-        var style1 = new Style(typeof(ListView), (Style)_resources[ResourceKeys.BaseListViewStyle]!);
+        var style1 = new Style(typeof(ListView), (Style)_resources[TextBaseListViewStyle]!);
         style1.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, new DynamicResourceExtension(GridView.GridViewItemContainerStyleKey)));
-        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.GridViewTemplate]!));
-        style1.Setters.Add(new Setter(GridView.ColumnHeaderContainerStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultGridViewColumnHeaderStyle)));
+        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextGridViewTemplate]!));
+        style1.Setters.Add(new Setter(GridView.ColumnHeaderContainerStyleProperty, new DynamicResourceExtension(TextDefaultGridViewColumnHeaderS)));
         return style1;
     }
 
@@ -524,16 +524,16 @@ internal sealed partial class FluentDictionary
         var style1 = new Style(typeof(ListViewItem));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("ListViewItemForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[ResourceKeys.ListViewItemMinHeight]!));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, (double)_resources[ResourceKeys.ListViewItemMinWidth]!));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[TextListViewItemMinHeight]!));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, (double)_resources[TextListViewItemMinWidth]!));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text1)));
-        style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, new DynamicResourceExtension(ResourceKeys.ListViewItemMargin)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.ListViewItemPadding)));
+        style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, new DynamicResourceExtension(TextListViewItemMargin)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextListViewItemPadding)));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultCollectionFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultCollectionFocusVisual)));
         var border3 = new FrameworkElementFactory(typeof(Border), TextBorder);
         border3.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0));
         border3.SetValue(Border.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text0));
@@ -562,7 +562,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create270()
     {
-        var style1 = new Style(typeof(ListViewItem), (Style)_resources[ResourceKeys.DefaultListViewItemStyle]!);
+        var style1 = new Style(typeof(ListViewItem), (Style)_resources[TextDefaultListViewItemStyle]!);
         style1.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf("6,0,6,0")));
         style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension("GridViewItemContainerMinHeight")));
         var border3 = new FrameworkElementFactory(typeof(Border), TextRootBorder);
@@ -599,21 +599,21 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create272()
     {
-        return new(typeof(ListViewItem), (Style)_resources[ResourceKeys.DefaultListViewItemStyle]!);
+        return new(typeof(ListViewItem), (Style)_resources[TextDefaultListViewItemStyle]!);
     }
 
     /// <summary>Creates top level resource 129 of the dictionary (line 2986 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create274()
     {
-        return new(typeof(Menu), (Style)_resources[ResourceKeys.DefaultMenuStyle]!);
+        return new(typeof(Menu), (Style)_resources[TextDefaultMenuStyle]!);
     }
 
     /// <summary>Creates top level resource 131 of the dictionary (line 3959 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create277()
     {
-        return new(typeof(ScrollViewer), (Style)_resources[ResourceKeys.DefaultScrollViewerStyle]!);
+        return new(typeof(ScrollViewer), (Style)_resources[TextDefaultScrollViewerStyle]!);
     }
 
     /// <summary>Creates top level resource 132 of the dictionary (line 2989 of the XAML).</summary>
@@ -694,7 +694,7 @@ internal sealed partial class FluentDictionary
         border12.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create77));
         var scrollViewer13 = new FrameworkElementFactory(typeof(ScrollViewer));
         scrollViewer13.SetValue(ScrollViewer.CanContentScrollProperty, true);
-        scrollViewer13.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.MenuItemScrollViewerStyle]!);
+        scrollViewer13.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextMenuItemScrollViewerStyle]!);
         var grid14 = new FrameworkElementFactory(typeof(Grid));
         var itemsPresenter15 = new FrameworkElementFactory(typeof(ItemsPresenter), TextItemsPresenter);
         itemsPresenter15.SetValue(KeyboardNavigation.DirectionalNavigationProperty, KeyboardNavigationMode.Cycle);
@@ -755,7 +755,7 @@ internal sealed partial class FluentDictionary
     private void Create293(ControlTemplate controlTemplate1)
     {
         var trigger9 = new Trigger { Property = MenuItem.IsHighlightedProperty, Value = true };
-        trigger9.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.MenuBarItemBackgroundSelected), TextBorder));
+        trigger9.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(TextMenuBarItemBackgroundSelecte), TextBorder));
         controlTemplate1.Triggers.Add(trigger9);
         var trigger10 = new Trigger { Property = MenuItem.IconProperty, Value = null };
         trigger10.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, TextIcon));
@@ -764,10 +764,10 @@ internal sealed partial class FluentDictionary
         trigger11.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "CheckBoxIconBorder"));
         controlTemplate1.Triggers.Add(trigger11);
         var trigger12 = new Trigger { Property = MenuItem.IsCheckedProperty, Value = true };
-        trigger12.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[ResourceKeys.MenuItemCheckedGlyph]!, "CheckBoxIcon"));
+        trigger12.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[TextMenuItemCheckedGlyph]!, "CheckBoxIcon"));
         controlTemplate1.Triggers.Add(trigger12);
         var trigger13 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger13.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorDisabledBrush)));
+        trigger13.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorDisabledBrush)));
         controlTemplate1.Triggers.Add(trigger13);
         var trigger14 = new Trigger { Property = MenuItem.InputGestureTextProperty, Value = Text192 };
         trigger14.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, "InputGestureText"));
@@ -833,9 +833,9 @@ internal sealed partial class FluentDictionary
         var textBlock13 = new FrameworkElementFactory(typeof(TextBlock), "Chevron");
         textBlock13.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("0,3,0,0"));
         textBlock13.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-        textBlock13.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock13.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
         textBlock13.SetValue(TextBlock.FontSizeProperty, new TemplateBindingExtension(Control.FontSizeProperty));
-        textBlock13.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.MenuItemChevronRightGlyph]!);
+        textBlock13.SetValue(TextBlock.TextProperty, (string)_resources[TextMenuItemChevronRightGlyph]!);
         grid12.AppendChild(textBlock13);
         grid6.AppendChild(grid12);
     }
@@ -865,7 +865,7 @@ internal sealed partial class FluentDictionary
         border13.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create77));
         var scrollViewer14 = new FrameworkElementFactory(typeof(ScrollViewer));
         scrollViewer14.SetValue(ScrollViewer.CanContentScrollProperty, true);
-        scrollViewer14.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.MenuItemScrollViewerStyle]!);
+        scrollViewer14.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextMenuItemScrollViewerStyle]!);
         var itemsPresenter15 = new FrameworkElementFactory(typeof(ItemsPresenter), TextItemsPresenter);
         itemsPresenter15.SetValue(KeyboardNavigation.DirectionalNavigationProperty, KeyboardNavigationMode.Cycle);
         itemsPresenter15.SetValue(KeyboardNavigation.TabNavigationProperty, KeyboardNavigationMode.Cycle);
@@ -900,7 +900,7 @@ internal sealed partial class FluentDictionary
                     Path = new(Control.VerticalContentAlignmentProperty),
                     RelativeSource = new(RelativeSourceMode.FindAncestor) { AncestorType = typeof(ItemsControl) }
                 }));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultCollectionFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultCollectionFocusVisual)));
         style1.Setters.Add(new Setter(KeyboardNavigation.IsTabStopProperty, true));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
@@ -934,7 +934,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create303()
     {
-        return new(typeof(MenuItem), (Style)_resources[ResourceKeys.DefaultMenuItemStyle]!);
+        return new(typeof(MenuItem), (Style)_resources[TextDefaultMenuItemStyle]!);
     }
 
     /// <summary>Creates top level resource 140 of the dictionary (line 3257 of the XAML).</summary>
@@ -953,15 +953,15 @@ internal sealed partial class FluentDictionary
         menuItem5.SetValue(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem5.SetValue(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem5.SetValue(MenuItem.CommandProperty, NavigationCommands.BrowseBack);
-        menuItem5.SetResourceReference(Control.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        menuItem5.SetValue(HeaderedItemsControl.HeaderProperty, _resources[ResourceKeys.NavigationWindowMenuItemArrowLeftGlyph]!);
+        menuItem5.SetResourceReference(Control.FontFamilyProperty, TextSymbolThemeFontFamily);
+        menuItem5.SetValue(HeaderedItemsControl.HeaderProperty, _resources[TextNavigationWindowMenuItemArro]!);
         menu4.AppendChild(menuItem5);
         var menuItem6 = new FrameworkElementFactory(typeof(MenuItem));
         menuItem6.SetValue(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem6.SetValue(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         menuItem6.SetValue(MenuItem.CommandProperty, NavigationCommands.BrowseForward);
-        menuItem6.SetResourceReference(Control.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        menuItem6.SetValue(HeaderedItemsControl.HeaderProperty, _resources[ResourceKeys.NavigationWindowMenuItemArrowRightGlyph]!);
+        menuItem6.SetResourceReference(Control.FontFamilyProperty, TextSymbolThemeFontFamily);
+        menuItem6.SetValue(HeaderedItemsControl.HeaderProperty, _resources[TextNavigationWindowMenuItemArro2]!);
         menu4.AppendChild(menuItem6);
         var separator7 = new FrameworkElementFactory(typeof(Separator));
         menu4.AppendChild(separator7);
@@ -983,17 +983,17 @@ internal sealed partial class FluentDictionary
     /// <param name="menuItem8">The object to add to.</param>
     private void Create305(FrameworkElementFactory menuItem8)
     {
-        menuItem8.SetValue(ItemsControl.ItemContainerStyleProperty, (Style)_resources[ResourceKeys.FrameNavigationButtonJournalEntryStyle]!);
+        menuItem8.SetValue(ItemsControl.ItemContainerStyleProperty, (Style)_resources[TextFrameNavigationButtonJournal]!);
         menuItem8.SetBinding(
             MenuItem.IsSubmenuOpenProperty,
             new Binding { Path = new(Text02, MenuItem.IsSubmenuOpenProperty), RelativeSource = RelativeSource.TemplatedParent, Mode = BindingMode.TwoWay });
         var textBlock9 = new FrameworkElementFactory(typeof(TextBlock));
-        textBlock9.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
-        textBlock9.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.NavigationWindowMenuItemChevronDownGlyph]!);
+        textBlock9.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock9.SetValue(TextBlock.TextProperty, (string)_resources[TextNavigationWindowMenuItemChev]!);
         menuItem8.AppendChild(textBlock9);
         var binding11 = new Binding { Path = new(Text02, NavigationWindow.BackStackProperty), RelativeSource = RelativeSource.TemplatedParent };
         var binding12 = new Binding { Path = new(Text02, NavigationWindow.ForwardStackProperty), RelativeSource = RelativeSource.TemplatedParent };
-        var multiBinding10 = new MultiBinding { Converter = (IMultiValueConverter)_resources[ResourceKeys.JournalEntryUnifiedViewConverter]! };
+        var multiBinding10 = new MultiBinding { Converter = (IMultiValueConverter)_resources[TextJournalEntryUnifiedViewConve]! };
         multiBinding10.Bindings.Add(binding11);
         multiBinding10.Bindings.Add(binding12);
         menuItem8.SetBinding(ItemsControl.ItemsSourceProperty, multiBinding10);
@@ -1007,7 +1007,7 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("NavigationWindowForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("NavigationWindowBackground")));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.NavigationWindowTemplateKey]!));
+        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextNavigationWindowTemplateKey]!));
         return style1;
     }
 
@@ -1015,6 +1015,6 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create309()
     {
-        return new(typeof(NavigationWindow), (Style)_resources[ResourceKeys.DefaultNavigationWindowStyle]!);
+        return new(typeof(NavigationWindow), (Style)_resources[TextDefaultNavigationWindowStyle]!);
     }
 }
