@@ -102,10 +102,10 @@ internal sealed partial class FluentDictionary
         multiTrigger7.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextWindowResizeGrip));
         controlTemplate1.Triggers.Add(multiTrigger7);
         var dataTrigger8 = new DataTrigger { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true };
-        dataTrigger8.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextWindowBackground)));
+        dataTrigger8.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.WindowBackground)));
         controlTemplate1.Triggers.Add(dataTrigger8);
         var dataTrigger9 = new DataTrigger { Binding = new Binding { Source = ThemeBuildSupport.DisableFluentThemeWindowBackdrop() }, Value = true };
-        dataTrigger9.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextWindowBackground)));
+        dataTrigger9.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.WindowBackground)));
         controlTemplate1.Triggers.Add(dataTrigger9);
         Create473(controlTemplate1);
         return controlTemplate1;
@@ -116,7 +116,7 @@ internal sealed partial class FluentDictionary
     private static void Create473(ControlTemplate controlTemplate1)
     {
         var dataTrigger10 = new DataTrigger { Binding = new Binding { Source = ThemeBuildSupport.IsWindows11OrNewer() }, Value = false };
-        dataTrigger10.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextWindowBackground)));
+        dataTrigger10.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.WindowBackground)));
         controlTemplate1.Triggers.Add(dataTrigger10);
     }
 
@@ -125,10 +125,10 @@ internal sealed partial class FluentDictionary
     private static void Create475(Style style1)
     {
         var dataTrigger11 = new DataTrigger { Binding = new Binding { Source = ThemeBuildSupport.DisableFluentThemeWindowBackdrop() }, Value = true };
-        dataTrigger11.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextWindowBackground)));
+        dataTrigger11.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.WindowBackground)));
         style1.Triggers.Add(dataTrigger11);
         var dataTrigger12 = new DataTrigger { Binding = new Binding { Source = ThemeBuildSupport.IsWindows11OrNewer() }, Value = false };
-        dataTrigger12.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextWindowBackground)));
+        dataTrigger12.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.WindowBackground)));
         style1.Triggers.Add(dataTrigger12);
     }
 }

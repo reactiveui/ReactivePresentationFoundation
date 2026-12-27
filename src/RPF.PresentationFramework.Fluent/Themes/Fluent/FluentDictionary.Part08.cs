@@ -426,8 +426,8 @@ internal sealed partial class FluentDictionary
         trigger7.Setters.Add(new Setter(UIElement.OpacityProperty, Double0_45, TextPART_Thumb));
         controlTemplate2.Triggers.Add(trigger7);
         var trigger8 = new Trigger { Property = FrameworkElement.CursorProperty, Value = Cursors.SizeNS };
-        trigger8.Setters.Add(new Setter(FrameworkElement.WidthProperty, new DynamicResourceExtension(TextGridsplitterThumbHeight), TextPART_Thumb));
-        trigger8.Setters.Add(new Setter(FrameworkElement.HeightProperty, new DynamicResourceExtension(TextGridsplitterThumbWidth), TextPART_Thumb));
+        trigger8.Setters.Add(new Setter(FrameworkElement.WidthProperty, new DynamicResourceExtension(ResourceKeys.GridsplitterThumbHeight), TextPART_Thumb));
+        trigger8.Setters.Add(new Setter(FrameworkElement.HeightProperty, new DynamicResourceExtension(ResourceKeys.GridsplitterThumbWidth), TextPART_Thumb));
         controlTemplate2.Triggers.Add(trigger8);
     }
 
@@ -439,7 +439,7 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Canvas.RightProperty, DoubleMinus4));
         style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, Double8));
         style1.Setters.Add(new Setter(FrameworkElement.HeightProperty, new Binding { Path = new("ActualHeight"), RelativeSource = RelativeSource.TemplatedParent }));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         var border3 = new FrameworkElementFactory(typeof(Border), TextRootGrid);
         border3.SetValue(Border.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
         border3.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
@@ -469,7 +469,7 @@ internal sealed partial class FluentDictionary
         trigger9.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("GridViewColumnHeaderBorderBrushPressed"), TextHeaderBorder));
         controlTemplate2.Triggers.Add(trigger9);
         var trigger10 = new Trigger { Property = FrameworkElement.HeightProperty, Value = double.NaN };
-        trigger10.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextGridViewColumnHeaderMinHeigh)));
+        trigger10.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.GridViewColumnHeaderMinHeight)));
         controlTemplate2.Triggers.Add(trigger10);
         var trigger11 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger11.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("GridViewColumnHeaderBackgroundDisabled"), TextHeaderBorder));
@@ -490,7 +490,7 @@ internal sealed partial class FluentDictionary
         border10.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
         var controlTemplate9 = new ControlTemplate(typeof(GridViewColumnHeader)) { VisualTree = border10 };
         var trigger11 = new Trigger { Property = FrameworkElement.HeightProperty, Value = double.NaN };
-        trigger11.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextGridViewColumnHeaderMinHeigh)));
+        trigger11.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.GridViewColumnHeaderMinHeight)));
         controlTemplate9.Triggers.Add(trigger11);
         trigger8.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate9));
         style1.Triggers.Add(trigger8);
@@ -605,10 +605,10 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(GroupBox));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, new DynamicResourceExtension(TextGroupBoxBorderThickness)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, new DynamicResourceExtension(ResourceKeys.GroupBoxBorderThickness)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("GroupBoxBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("GroupBoxBorderBrush")));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextGroupBoxPadding)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.GroupBoxPadding)));
         var border3 = new FrameworkElementFactory(typeof(Border));
         border3.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
         border3.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
@@ -623,8 +623,8 @@ internal sealed partial class FluentDictionary
         grid4.AppendChild(rowDefinition6);
         var contentPresenter7 = new FrameworkElementFactory(typeof(ContentPresenter));
         contentPresenter7.SetValue(Grid.RowProperty, 0);
-        contentPresenter7.SetResourceReference(TextElement.FontSizeProperty, TextGroupBoxHeaderFontSize);
-        contentPresenter7.SetResourceReference(FrameworkElement.MarginProperty, TextGroupBoxHeaderMargin);
+        contentPresenter7.SetResourceReference(TextElement.FontSizeProperty, ResourceKeys.GroupBoxHeaderFontSize);
+        contentPresenter7.SetResourceReference(FrameworkElement.MarginProperty, ResourceKeys.GroupBoxHeaderMargin);
         contentPresenter7.SetValue(ContentPresenter.ContentSourceProperty, TextHeader);
         contentPresenter7.SetResourceReference(TextElement.ForegroundProperty, "GroupBoxHeaderForeground");
         contentPresenter7.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
@@ -809,10 +809,10 @@ internal sealed partial class FluentDictionary
                     Path = new(Control.VerticalContentAlignmentProperty),
                     RelativeSource = new(RelativeSourceMode.FindAncestor) { AncestorType = typeof(ItemsControl) }
                 }));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultCollectionFocusVisual)));
-        style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, new DynamicResourceExtension(TextListBoxItemMargin)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultCollectionFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, new DynamicResourceExtension(ResourceKeys.ListBoxItemMargin)));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text1)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextListBoxItemPadding)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.ListBoxItemPadding)));
         style1.Setters.Add(new Setter(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text0)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -961,11 +961,11 @@ internal sealed partial class FluentDictionary
         var multiTrigger7 = new MultiTrigger();
         multiTrigger7.Conditions.Add(new Condition { Property = UIElement.IsEnabledProperty, Value = true });
         multiTrigger7.Conditions.Add(new Condition { Property = UIElement.IsMouseOverProperty, Value = true });
-        multiTrigger7.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(TextListViewItemBackgroundPointe), TextBorder));
+        multiTrigger7.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ListViewItemBackgroundPointerOver), TextBorder));
         controlTemplate2.Triggers.Add(multiTrigger7);
         var trigger8 = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
         trigger8.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextActiveRectangle));
-        trigger8.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(TextListViewItemBackgroundPointe), TextBorder));
+        trigger8.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ListViewItemBackgroundPointerOver), TextBorder));
         controlTemplate2.Triggers.Add(trigger8);
     }
 
@@ -974,10 +974,10 @@ internal sealed partial class FluentDictionary
     private static void Create271(ControlTemplate controlTemplate2)
     {
         var trigger7 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-        trigger7.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(TextListViewItemBackgroundPointe), TextRootBorder));
+        trigger7.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ListViewItemBackgroundPointerOver), TextRootBorder));
         controlTemplate2.Triggers.Add(trigger7);
         var trigger8 = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
-        trigger8.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(TextListViewItemBackgroundPointe), TextRootBorder));
+        trigger8.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ListViewItemBackgroundPointerOver), TextRootBorder));
         trigger8.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextActiveRectangle));
         controlTemplate2.Triggers.Add(trigger8);
         var multiTrigger9 = new MultiTrigger();

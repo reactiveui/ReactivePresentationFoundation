@@ -116,6 +116,8 @@ internal sealed partial class Interner
         return new ConstantTable(this, counts);
     }
 
+    public HashSet<string> ResourceKeys { get; } = new(StringComparer.Ordinal);
+
     public Func<string, bool>? ForceConstant { get; set; }
 
     internal string StringAt(int index) => _strings[index];
@@ -147,7 +149,14 @@ internal sealed class ConstantTable
         {
             if (counts[i] >= MinimumUses || interner.StringAt(i).Length > LongText || (interner.ForceConstant?.Invoke(interner.StringAt(i)) ?? false))
             {
-                _stringConstants[i] = Unique(StringName(interner.StringAt(i), i));
+                var text = interner.StringAt(i);
+                // Keep valid XAML keys intact in their own scope, including long names
+                // that would otherwise be truncated or acquire a numeric suffix.
+                _stringConstants[i] = interner.ResourceKeys.Contains(text) && text.Length > 0
+                    && text != "ResourceKeys" && char.IsAsciiLetterUpper(text[0])
+                    && text.All(static c => char.IsAsciiLetterOrDigit(c) || c == '_')
+                    ? "ResourceKeys." + text
+                    : Unique(StringName(text, i));
             }
         }
 
@@ -161,18 +170,25 @@ internal sealed class ConstantTable
         }
     }
 
-    public IEnumerable<(string Name, string Type, string Value, string Doc)> Constants()
+    public IEnumerable<(string Name, string Type, string Value, string Doc, bool IsResourceKey)> Constants()
     {
         foreach (var (index, name) in _stringConstants.OrderBy(p => p.Key))
         {
             var text = _interner.StringAt(index);
-            yield return (name, "string", QuoteLong(text), StringDoc(text, index));
+            if (name.StartsWith("ResourceKeys.", StringComparison.Ordinal))
+            {
+                yield return (text, "string", $"nameof({text})", $"The resource key {text}.", true);
+            }
+            else
+            {
+                yield return (name, "string", QuoteLong(text), StringDoc(text, index), false);
+            }
         }
 
         foreach (var (index, name) in _numberConstants.OrderBy(p => p.Key))
         {
             var (kind, value) = _interner.NumberAt(index);
-            yield return (name, kind, NumberLiteral(kind, value), $"The number {NumberText(value)} as {(kind == "int" ? "an integer" : "a " + kind)} value.");
+            yield return (name, kind, NumberLiteral(kind, value), $"The number {NumberText(value)} as {(kind == "int" ? "an integer" : "a " + kind)} value.", false);
         }
     }
 

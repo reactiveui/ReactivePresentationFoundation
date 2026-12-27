@@ -23,14 +23,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create4()
     {
-        return new() { BasedOn = (Style)_resources[TextDefaultControlFocusVisualSty]! };
+        return new() { BasedOn = (Style)_resources[ResourceKeys.DefaultControlFocusVisualStyle]! };
     }
 
     /// <summary>Creates top level resource 5 of the dictionary (line 41 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private SolidColorBrush Create5()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorLightPrimary]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorLightPrimary]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -39,7 +39,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create6()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorLightSecondary]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorLightSecondary]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -48,7 +48,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create7()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorLightTertiary]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorLightTertiary]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -57,7 +57,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create8()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorLightDisabled]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorLightDisabled]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -66,7 +66,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create9()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorLightInverse]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorLightInverse]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -75,7 +75,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create10()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorDarkPrimary]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorDarkPrimary]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -84,7 +84,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create11()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorDarkSecondary]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorDarkSecondary]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -93,7 +93,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create12()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorDarkTertiary]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorDarkTertiary]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -102,7 +102,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create13()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorDarkDisabled]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorDarkDisabled]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -111,7 +111,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create14()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextTextFillColorDarkInverse]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.TextFillColorDarkInverse]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -120,7 +120,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create15()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextApplicationBackgroundColorLi]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.ApplicationBackgroundColorLight]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -129,7 +129,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create16()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextApplicationBackgroundColorDa]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.ApplicationBackgroundColorDark]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -138,7 +138,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create17()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextControlStrongFillColorLight]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.ControlStrongFillColorLight]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -147,7 +147,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private SolidColorBrush Create18()
     {
-        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[TextControlStrongFillColorDark]! };
+        var solidColorBrush1 = new SolidColorBrush { Color = (Color)_resources[ResourceKeys.ControlStrongFillColorDark]! };
         ThemeBuildSupport.Freeze(solidColorBrush1);
         return solidColorBrush1;
     }
@@ -157,18 +157,18 @@ internal sealed partial class FluentDictionary
     private Style Create19()
     {
         var style1 = new Style(typeof(ButtonBase));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ButtonBackground")));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("ButtonForeground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("ButtonBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextButtonBorderThemeThickness]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextButtonPadding]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.ButtonBorderThemeThickness]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.ButtonPadding]!));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Center));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Normal));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextContentBorder);
@@ -197,18 +197,18 @@ internal sealed partial class FluentDictionary
     private Style Create22()
     {
         var style1 = new Style(typeof(Button));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("AccentButtonBackground")));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("AccentButtonForeground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("AccentButtonBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextButtonBorderThemeThickness]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextButtonPadding]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.ButtonBorderThemeThickness]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.ButtonPadding]!));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Center));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Normal));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextContentBorder);
@@ -236,14 +236,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create25()
     {
-        return new(typeof(ButtonBase), (Style)_resources[TextDefaultButtonStyle]!);
+        return new(typeof(ButtonBase), (Style)_resources[ResourceKeys.DefaultButtonStyle]!);
     }
 
     /// <summary>Creates top level resource 22 of the dictionary (line 180 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create26()
     {
-        return new(typeof(Button), (Style)_resources[TextDefaultButtonStyle]!);
+        return new(typeof(Button), (Style)_resources[ResourceKeys.DefaultButtonStyle]!);
     }
 
     /// <summary>Creates top level resource 26 of the dictionary (line 476 of the XAML).</summary>
@@ -251,10 +251,10 @@ internal sealed partial class FluentDictionary
     private Style Create53()
     {
         var style1 = new Style(typeof(Calendar));
-        style1.Setters.Add(new Setter(Calendar.CalendarButtonStyleProperty, (Style)_resources[TextDefaultCalendarButtonStyle]!));
-        style1.Setters.Add(new Setter(Calendar.CalendarDayButtonStyleProperty, (Style)_resources[TextDefaultCalendarDayButtonStyl]!));
-        style1.Setters.Add(new Setter(Calendar.CalendarItemStyleProperty, (Style)_resources[TextDefaultCalendarItemStyle]!));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextCalendarViewForeground)));
+        style1.Setters.Add(new Setter(Calendar.CalendarButtonStyleProperty, (Style)_resources[ResourceKeys.DefaultCalendarButtonStyle]!));
+        style1.Setters.Add(new Setter(Calendar.CalendarDayButtonStyleProperty, (Style)_resources[ResourceKeys.DefaultCalendarDayButtonStyle]!));
+        style1.Setters.Add(new Setter(Calendar.CalendarItemStyleProperty, (Style)_resources[ResourceKeys.DefaultCalendarItemStyle]!));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.CalendarViewForeground)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("CalendarViewBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("CalendarViewBorderBrush")));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center));
@@ -286,7 +286,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create54()
     {
-        return new(typeof(Calendar), (Style)_resources[TextDefaultCalendarStyle]!);
+        return new(typeof(Calendar), (Style)_resources[ResourceKeys.DefaultCalendarStyle]!);
     }
 
     /// <summary>Creates top level resource 28 of the dictionary (line 506 of the XAML).</summary>
@@ -294,13 +294,13 @@ internal sealed partial class FluentDictionary
     private Style Create55()
     {
         var style1 = new Style(typeof(CheckBox));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("CheckBoxBackgroundUnchecked")));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("CheckBoxForegroundUnchecked")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("CheckBoxBorderBrushUnchecked")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextCheckBoxBorderThickness]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextCheckBoxPadding]!));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.CheckBoxBorderThickness]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.CheckBoxPadding]!));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
@@ -308,8 +308,8 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Normal));
         style1.Setters.Add(new Setter(KeyboardNavigation.IsTabStopProperty, true));
         style1.Setters.Add(new Setter(UIElement.FocusableProperty, true));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, (double)_resources[TextCheckBoxMinWidth]!));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[TextCheckBoxHeight]!));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, (double)_resources[ResourceKeys.CheckBoxMinWidth]!));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[ResourceKeys.CheckBoxHeight]!));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextRootBorder);
@@ -337,26 +337,26 @@ internal sealed partial class FluentDictionary
     private void Create57(FrameworkElementFactory grid4)
     {
         var border7 = new FrameworkElementFactory(typeof(Border), TextControlBorderIconPresenter);
-        border7.SetValue(FrameworkElement.WidthProperty, (double)_resources[TextCheckBoxSize]!);
-        border7.SetValue(FrameworkElement.HeightProperty, (double)_resources[TextCheckBoxSize]!);
+        border7.SetValue(FrameworkElement.WidthProperty, (double)_resources[ResourceKeys.CheckBoxSize]!);
+        border7.SetValue(FrameworkElement.HeightProperty, (double)_resources[ResourceKeys.CheckBoxSize]!);
         border7.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         border7.SetResourceReference(Border.BackgroundProperty, "CheckBoxCheckBackgroundFillUnchecked");
         border7.SetValue(Border.CornerRadiusProperty, new TemplateBindingExtension(Border.CornerRadiusProperty));
         var border8 = new FrameworkElementFactory(typeof(Border), TextStrokeBorder);
         border8.SetResourceReference(Border.BorderBrushProperty, "CheckBoxCheckBackgroundStrokeUnchecked");
-        border8.SetValue(Border.BorderThicknessProperty, (Thickness)_resources[TextCheckBoxBorderThickness]!);
+        border8.SetValue(Border.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.CheckBoxBorderThickness]!);
         border8.SetValue(Border.CornerRadiusProperty, new TemplateBindingExtension(Border.CornerRadiusProperty));
         var grid9 = new FrameworkElementFactory(typeof(Grid));
         var textBlock10 = new FrameworkElementFactory(typeof(TextBlock), TextControlIcon);
         textBlock10.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0));
         textBlock10.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
         textBlock10.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-        textBlock10.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextCheckBoxIconSize]!);
+        textBlock10.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.CheckBoxIconSize]!);
         textBlock10.SetValue(TextBlock.FontWeightProperty, FontWeights.Bold);
         textBlock10.SetResourceReference(TextBlock.ForegroundProperty, "CheckBoxCheckGlyphForeground");
-        textBlock10.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
+        textBlock10.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
         textBlock10.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
-        textBlock10.SetValue(TextBlock.TextProperty, (string)_resources[TextCheckBoxCheckedGlyph]!);
+        textBlock10.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.CheckBoxCheckedGlyph]!);
         grid9.AppendChild(textBlock10);
         border8.AppendChild(grid9);
         border7.AppendChild(border8);
@@ -381,7 +381,7 @@ internal sealed partial class FluentDictionary
         trigger8.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, Double30));
         controlTemplate2.Triggers.Add(trigger8);
         var trigger9 = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = null };
-        trigger9.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[TextCheckBoxIndeterminateGlyph]!, TextControlIcon));
+        trigger9.Setters.Add(new Setter(TextBlock.TextProperty, (string)_resources[ResourceKeys.CheckBoxIndeterminateGlyph]!, TextControlIcon));
         trigger9.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextControlIcon));
         trigger9.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("CheckBoxCheckBackgroundFillIndeterminate"), TextControlBorderIconPresenter));
         trigger9.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("CheckBoxCheckBackgroundStrokeIndeterminate"), TextStrokeBorder));
@@ -410,7 +410,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create63()
     {
-        return new(typeof(CheckBox), (Style)_resources[TextDefaultCheckBoxStyle]!);
+        return new(typeof(CheckBox), (Style)_resources[ResourceKeys.DefaultCheckBoxStyle]!);
     }
 
     /// <summary>Creates top level resource 33 of the dictionary (line 745 of the XAML).</summary>
@@ -418,12 +418,12 @@ internal sealed partial class FluentDictionary
     private Style Create70()
     {
         var style1 = new Style(typeof(ComboBoxItem));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextComboBoxForeground)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxForeground)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
-        style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, (Thickness)_resources[TextComboBoxItemMargin]!));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[TextComboBoxItemContentMargin]!));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, (Thickness)_resources[ResourceKeys.ComboBoxItemMargin]!));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, (Thickness)_resources[ResourceKeys.ComboBoxItemContentMargin]!));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
@@ -503,7 +503,7 @@ internal sealed partial class FluentDictionary
         toggleButton7.SetBinding(
             ToggleButton.IsCheckedProperty,
             new Binding { Path = new(ComboBox.IsDropDownOpenProperty), RelativeSource = RelativeSource.TemplatedParent, Mode = BindingMode.TwoWay });
-        toggleButton7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextDefaultComboBoxToggleButtonS]!);
+        toggleButton7.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.DefaultComboBoxToggleButtonStyle]!);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 790 of the XAML).</summary>
@@ -516,9 +516,9 @@ internal sealed partial class FluentDictionary
         textBlock8.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         textBlock8.SetValue(UIElement.IsHitTestVisibleProperty, false);
         textBlock8.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text0505));
-        textBlock8.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
-        textBlock8.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextComboBoxChevronSize]!);
-        textBlock8.SetValue(TextBlock.TextProperty, (string)_resources[TextComboBoxChevronDownGlyph]!);
+        textBlock8.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock8.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.ComboBoxChevronSize]!);
+        textBlock8.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ComboBoxChevronDownGlyph]!);
         textBlock8.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create76));
         grid2.AppendChild(textBlock8);
         var popup9 = new FrameworkElementFactory(typeof(Popup), TextPART_Popup);
@@ -533,7 +533,7 @@ internal sealed partial class FluentDictionary
         border10.SetResourceReference(Border.BackgroundProperty, "ComboBoxDropDownBackground");
         border10.SetResourceReference(Border.BorderBrushProperty, "ComboBoxDropDownBorderBrush");
         border10.SetValue(Border.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf("1.5"));
-        border10.SetResourceReference(Border.CornerRadiusProperty, TextPopupCornerRadius);
+        border10.SetResourceReference(Border.CornerRadiusProperty, ResourceKeys.PopupCornerRadius);
         border10.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         border10.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create77));
         var grid11 = new FrameworkElementFactory(typeof(Grid));
@@ -580,7 +580,7 @@ internal sealed partial class FluentDictionary
     private void Create81(ControlTemplate controlTemplate1)
     {
         var trigger17 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
-        trigger17.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[TextComboBoxPopupMinHeight]!, TextDropDownBorder));
+        trigger17.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[ResourceKeys.ComboBoxPopupMinHeight]!, TextDropDownBorder));
         controlTemplate1.Triggers.Add(trigger17);
         var trigger18 = new Trigger { Property = Popup.AllowsTransparencyProperty, Value = false, SourceName = TextPART_Popup };
         trigger18.Setters.Add(new Setter(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text0), TextDropDownBorder));
@@ -635,7 +635,7 @@ internal sealed partial class FluentDictionary
         textBox6.SetValue(Control.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
         textBox6.SetValue(Control.FontSizeProperty, new TemplateBindingExtension(Control.FontSizeProperty));
         textBox6.SetValue(TextBoxBase.IsReadOnlyProperty, new TemplateBindingExtension(ComboBox.IsReadOnlyProperty));
-        textBox6.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextDefaultComboBoxTextBoxStyle]!);
+        textBox6.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.DefaultComboBoxTextBoxStyle]!);
         textBox6.SetValue(AutomationProperties.NameProperty, new TemplateBindingExtension(AutomationProperties.NameProperty));
         grid2.AppendChild(textBox6);
         var border7 = new FrameworkElementFactory(typeof(Border), TextDropDownOverlay);
@@ -655,7 +655,7 @@ internal sealed partial class FluentDictionary
     /// <param name="border7">The object to add to.</param>
     private void Create84(FrameworkElementFactory border7)
     {
-        border7.SetValue(Border.CornerRadiusProperty, (CornerRadius)_resources[TextComboBoxDropDownButtonBackgr]!);
+        border7.SetValue(Border.CornerRadiusProperty, (CornerRadius)_resources[ResourceKeys.ComboBoxDropDownButtonBackgroundCornerRadius]!);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 886 of the XAML).</summary>
@@ -669,7 +669,7 @@ internal sealed partial class FluentDictionary
         toggleButton8.SetBinding(
             ToggleButton.IsCheckedProperty,
             new Binding { Path = new(ComboBox.IsDropDownOpenProperty), RelativeSource = RelativeSource.TemplatedParent, Mode = BindingMode.TwoWay });
-        toggleButton8.SetValue(FrameworkElement.StyleProperty, (Style)_resources[TextDefaultComboBoxToggleButtonS]!);
+        toggleButton8.SetValue(FrameworkElement.StyleProperty, (Style)_resources[ResourceKeys.DefaultComboBoxToggleButtonStyle]!);
         grid2.AppendChild(toggleButton8);
         var textBlock9 = new FrameworkElementFactory(typeof(TextBlock), TextChevronIcon);
         textBlock9.SetValue(Grid.ColumnProperty, 1);
@@ -677,9 +677,9 @@ internal sealed partial class FluentDictionary
         textBlock9.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         textBlock9.SetValue(UIElement.IsHitTestVisibleProperty, false);
         textBlock9.SetValue(UIElement.RenderTransformOriginProperty, ThemeBuildSupport.PointOf(Text0505));
-        textBlock9.SetResourceReference(TextBlock.FontFamilyProperty, TextSymbolThemeFontFamily);
-        textBlock9.SetValue(TextBlock.FontSizeProperty, (double)_resources[TextComboBoxChevronSize]!);
-        textBlock9.SetValue(TextBlock.TextProperty, (string)_resources[TextComboBoxChevronDownGlyph]!);
+        textBlock9.SetResourceReference(TextBlock.FontFamilyProperty, ResourceKeys.SymbolThemeFontFamily);
+        textBlock9.SetValue(TextBlock.FontSizeProperty, (double)_resources[ResourceKeys.ComboBoxChevronSize]!);
+        textBlock9.SetValue(TextBlock.TextProperty, (string)_resources[ResourceKeys.ComboBoxChevronDownGlyph]!);
         textBlock9.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create76));
         grid2.AppendChild(textBlock9);
         var popup10 = new FrameworkElementFactory(typeof(Popup), TextPART_Popup);
@@ -729,7 +729,7 @@ internal sealed partial class FluentDictionary
     private void Create90(ControlTemplate controlTemplate1)
     {
         var trigger17 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
-        trigger17.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[TextComboBoxPopupMinHeight]!, TextDropDownBorder));
+        trigger17.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, (double)_resources[ResourceKeys.ComboBoxPopupMinHeight]!, TextDropDownBorder));
         controlTemplate1.Triggers.Add(trigger17);
         var trigger18 = new Trigger { Property = Popup.AllowsTransparencyProperty, Value = false, SourceName = TextPART_Popup };
         trigger18.Setters.Add(new Setter(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text0), TextDropDownBorder));
@@ -744,7 +744,7 @@ internal sealed partial class FluentDictionary
         controlTemplate1.Triggers.Add(trigger20);
         var trigger21 = new Trigger { Property = UIElement.IsFocusedProperty, Value = true };
         trigger21.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension("ComboBoxForegroundFocused"), TextPART_EditableTextBox));
-        trigger21.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(TextComboBoxEditableDropDownGlyp), TextChevronIcon));
+        trigger21.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxEditableDropDownGlyphForeground), TextChevronIcon));
         controlTemplate1.Triggers.Add(trigger21);
         var trigger22 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true, SourceName = TextToggleButton };
         trigger22.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ComboBoxDropDownBackgroundPointerOver"), TextDropDownOverlay));
@@ -766,12 +766,12 @@ internal sealed partial class FluentDictionary
     private Style Create93()
     {
         var style1 = new Style(typeof(ComboBox));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
-        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(TextDefaultControlContextMenu)));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextComboBoxForeground)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
+        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlContextMenu)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxForeground)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ComboBoxBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("ComboBoxBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextComboBoxBorderThemeThickness]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.ComboBoxBorderThemeThickness]!));
         style1.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
         style1.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto));
         style1.Setters.Add(new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto));
@@ -780,17 +780,17 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextTextControlThemeMinHeight)));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(TextTextControlThemeMinWidth)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextComboBoxPadding)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinHeight)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinWidth)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxPadding)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(Popup.PopupAnimationProperty, PopupAnimation.None));
         style1.Setters.Add(new Setter(Popup.PlacementProperty, PlacementMode.Bottom));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextDefaultComboBoxTemplate]!));
+        style1.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.DefaultComboBoxTemplate]!));
         var trigger2 = new Trigger { Property = ComboBox.IsEditableProperty, Value = true };
-        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[TextEditableComboBoxTemplate]!));
+        trigger2.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)_resources[ResourceKeys.EditableComboBoxTemplate]!));
         style1.Triggers.Add(trigger2);
         return style1;
     }
@@ -799,14 +799,14 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create94()
     {
-        return new(typeof(ComboBoxItem), (Style)_resources[TextDefaultComboBoxItemStyle]!);
+        return new(typeof(ComboBoxItem), (Style)_resources[ResourceKeys.DefaultComboBoxItemStyle]!);
     }
 
     /// <summary>Creates top level resource 38 of the dictionary (line 1017 of the XAML).</summary>
     /// <returns>The created object.</returns>
     private Style Create95()
     {
-        return new(typeof(ComboBox), (Style)_resources[TextDefaultComboBoxStyle]!);
+        return new(typeof(ComboBox), (Style)_resources[ResourceKeys.DefaultComboBoxStyle]!);
     }
 
     /// <summary>Creates top level resource 40 of the dictionary (line 1028 of the XAML).</summary>
@@ -818,7 +818,7 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("ContextMenuForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ContextMenuBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("ContextMenuBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextContextMenuBorderThickness]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.ContextMenuBorderThickness]!));
         style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, Double140));
         style1.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text0)));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0)));
@@ -854,7 +854,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create101()
     {
-        return new(typeof(ContextMenu), (Style)_resources[TextDefaultContextMenuStyle]!);
+        return new(typeof(ContextMenu), (Style)_resources[ResourceKeys.DefaultContextMenuStyle]!);
     }
 
     /// <summary>Creates top level resource 45 of the dictionary (line 1102 of the XAML).</summary>
@@ -889,7 +889,7 @@ internal sealed partial class FluentDictionary
     private VisualStateGroup[] Create108()
     {
         var visualState2 = new VisualState { Name = TextNormal };
-        var easingColorKeyFrame6 = new EasingColorKeyFrame { KeyTime = ThemeBuildSupport.KeyTimeOf(Text0), Value = (Color)_resources[TextControlMouseOverColor]! };
+        var easingColorKeyFrame6 = new EasingColorKeyFrame { KeyTime = ThemeBuildSupport.KeyTimeOf(Text0), Value = (Color)_resources[ResourceKeys.ControlMouseOverColor]! };
         ThemeBuildSupport.Freeze(easingColorKeyFrame6);
         var colorAnimationUsingKeyFrames5 = new ColorAnimationUsingKeyFrames();
         colorAnimationUsingKeyFrames5.SetValue(Storyboard.TargetNameProperty, TextBorder);
@@ -918,7 +918,7 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double32));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text0)));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, (Style)_resources[TextDataGridCellFocusVisual]!));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, (Style)_resources[ResourceKeys.DataGridCellFocusVisual]!));
         var border3 = new FrameworkElementFactory(typeof(Border), TextBorder);
         border3.SetValue(FrameworkElement.HorizontalAlignmentProperty, new TemplateBindingExtension(FrameworkElement.HorizontalAlignmentProperty));
         border3.SetValue(FrameworkElement.VerticalAlignmentProperty, new TemplateBindingExtension(FrameworkElement.VerticalAlignmentProperty));

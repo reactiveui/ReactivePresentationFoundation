@@ -17,24 +17,24 @@ internal sealed partial class FluentDictionary
     {
         _resources.Add("TextBoxClearButtonHeight", Double24);
         _resources.Add("ClearGlyph", Text926);
-        _resources.Add(TextTextBoxIconFontSize, Double12);
-        _resources.Add(TextTextBoxClearButtonMargin, ThemeBuildSupport.ThicknessOf(Text0444));
-        _resources.Add(TextTextBoxClearButtonPadding, ThemeBuildSupport.ThicknessOf("0,0,-2,0"));
-        _resources.Add(TextDefaultTextBoxBaseStyle, Create412());
-        _resources.Add(TextDefaultTextBoxControlTemplat, Create416());
-        _resources.Add(TextDefaultTextBoxInvalidationSt, Create423());
-        _resources.Add(TextDefaultTextBoxStyle, Create424());
+        _resources.Add(ResourceKeys.TextBoxIconFontSize, Double12);
+        _resources.Add(ResourceKeys.TextBoxClearButtonMargin, ThemeBuildSupport.ThicknessOf(Text0444));
+        _resources.Add(ResourceKeys.TextBoxClearButtonPadding, ThemeBuildSupport.ThicknessOf("0,0,-2,0"));
+        _resources.Add(ResourceKeys.DefaultTextBoxBaseStyle, Create412());
+        _resources.Add(ResourceKeys.DefaultTextBoxControlTemplate, Create416());
+        _resources.Add(ResourceKeys.DefaultTextBoxInvalidationStyle, Create423());
+        _resources.Add(ResourceKeys.DefaultTextBoxStyle, Create424());
         _resources.Add(typeof(TextBoxBase), Create425());
         _resources.Add(typeof(TextBox), Create426());
-        _resources.Add(TextDefaultThumbStyle, Create427());
+        _resources.Add(ResourceKeys.DefaultThumbStyle, Create427());
         _resources.Add(typeof(Thumb), Create428());
-        _resources.Add(TextToggleButtonPadding, ThemeBuildSupport.ThicknessOf(Text115116));
-        _resources.Add(TextToggleButtonBorderThemeThick, ThemeBuildSupport.ThicknessOf(Text1));
+        _resources.Add(ResourceKeys.ToggleButtonPadding, ThemeBuildSupport.ThicknessOf(Text115116));
+        _resources.Add(ResourceKeys.ToggleButtonBorderThemeThickness, ThemeBuildSupport.ThicknessOf(Text1));
         _resources.Add("ToggleButtonIconMargin", ThemeBuildSupport.ThicknessOf(Text0080));
-        _resources.Add(TextDefaultToggleButtonStyle, Create429());
+        _resources.Add(ResourceKeys.DefaultToggleButtonStyle, Create429());
         _resources.Add(typeof(ToggleButton), Create434());
-        _resources.Add(TextToolBarChevronDownGlyph, Text244);
-        _resources.Add(TextToolBarButtonBaseStyle, Create435());
+        _resources.Add(ResourceKeys.ToolBarChevronDownGlyph, Text244);
+        _resources.Add(ResourceKeys.ToolBarButtonBaseStyle, Create435());
         _resources.Add(ToolBar.ButtonStyleKey, Create436());
         _resources.Add(ToolBar.ToggleButtonStyleKey, Create434());
         _resources.Add(ToolBar.CheckBoxStyleKey, Create63());
@@ -48,33 +48,33 @@ internal sealed partial class FluentDictionary
         _resources.Add(ToolBar.MenuStyleKey, Create274());
         _resources.Add(ToolBar.SeparatorStyleKey, Create359());
         _resources.Add(ToolBar.TextBoxStyleKey, Create443());
-        _resources.Add(TextToolBarThumbStyle, Create444());
-        _resources.Add(TextToolBarOverflowButtonStyle, Create445());
+        _resources.Add(ResourceKeys.ToolBarThumbStyle, Create444());
+        _resources.Add(ResourceKeys.ToolBarOverflowButtonStyle, Create445());
         _resources.Add(typeof(ToolBar), Create446());
         _resources.Add(typeof(ToolBarTray), Create451());
-        _resources.Add(TextToolTipBorderPadding, ThemeBuildSupport.ThicknessOf("9,6,9,8"));
-        _resources.Add(TextToolTipMaxWidth, Double320);
-        _resources.Add(TextToolTipBorderThemeThickness, ThemeBuildSupport.ThicknessOf(Text1));
-        _resources.Add(TextDefaultToolTipStyle, Create452());
+        _resources.Add(ResourceKeys.ToolTipBorderPadding, ThemeBuildSupport.ThicknessOf("9,6,9,8"));
+        _resources.Add(ResourceKeys.ToolTipMaxWidth, Double320);
+        _resources.Add(ResourceKeys.ToolTipBorderThemeThickness, ThemeBuildSupport.ThicknessOf(Text1));
+        _resources.Add(ResourceKeys.DefaultToolTipStyle, Create452());
         _resources.Add(typeof(ToolTip), Create454());
-        _resources.Add(TextDefaultTreeViewStyle, Create455());
+        _resources.Add(ResourceKeys.DefaultTreeViewStyle, Create455());
         _resources.Add(typeof(TreeView), Create458());
-        _resources.Add(TextTreeViewItemChevronSize, Double10);
+        _resources.Add(ResourceKeys.TreeViewItemChevronSize, Double10);
         _resources.Add("TreeViewItemFontSize", Double14);
-        _resources.Add(TextTreeViewChevronRightGlyph, Text520);
-        _resources.Add(TextTreeViewChevronLeftGlyph, Text518);
-        _resources.Add(TextExpandCollapseToggleButtonSt, Create459());
-        _resources.Add(TextDefaultTreeViewItemStyle, Create462());
+        _resources.Add(ResourceKeys.TreeViewChevronRightGlyph, Text520);
+        _resources.Add(ResourceKeys.TreeViewChevronLeftGlyph, Text518);
+        _resources.Add(ResourceKeys.ExpandCollapseToggleButtonStyle, Create459());
+        _resources.Add(ResourceKeys.DefaultTreeViewItemStyle, Create462());
         _resources.Add(typeof(TreeViewItem), Create469());
-        _resources.Add(TextDefaultUserControlStyle, Create470());
+        _resources.Add(ResourceKeys.DefaultUserControlStyle, Create470());
         _resources.Add(typeof(UserControl), Create471());
     }
 
     /// <summary>Adds the top level resources 409 to 411 to the dictionary.</summary>
     private void Build494()
     {
-        _resources.Add(TextWindowTemplateKey, Create472());
-        _resources.Add(TextDefaultWindowStyle, Create474());
+        _resources.Add(ResourceKeys.WindowTemplateKey, Create472());
+        _resources.Add(ResourceKeys.DefaultWindowStyle, Create474());
         _resources.Add(typeof(Window), Create476());
     }
 }

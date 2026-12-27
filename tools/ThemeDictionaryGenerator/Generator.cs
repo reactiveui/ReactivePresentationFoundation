@@ -328,6 +328,7 @@ internal sealed partial class Generator
     {
         if (!MarkupExtensionText.IsMarkup(key))
         {
+            _ = _i.ResourceKeys.Add(key);
             return _i.Str(key);
         }
 

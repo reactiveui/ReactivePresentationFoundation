@@ -124,6 +124,19 @@ public sealed class FluentDictionaryTests
         }
     }
 
+    /// <summary>The original Fluent keys must resolve the border, menu and base style for password controls.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PasswordControlResourcesRetainTheirXamlKeys()
+    {
+        var styles = new ResourceDictionary { Source = new(StylesSource, UriKind.Absolute) };
+        await Assert.That((Thickness)styles["PasswordBoxBorderThemeThickness"]!).IsEqualTo(new(1));
+        await Assert.That(styles["DefaultPasswordBoxContextMenu"]).IsTypeOf<ContextMenu>();
+        var controlStyle = (Style)styles[typeof(PasswordBox)]!;
+        await Assert.That(controlStyle.BasedOn).IsSameReferenceAs(styles["DefaultPasswordBoxStyle"]);
+        await Assert.That(controlStyle.BasedOn!.TargetType).IsEqualTo(typeof(PasswordBox));
+    }
+
     /// <summary>The accent colors of the dictionaries are the accent colors of the system.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

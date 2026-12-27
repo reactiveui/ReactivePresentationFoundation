@@ -27,10 +27,10 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(ToggleButton));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextComboBoxForeground)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxForeground)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextContentBorder);
         border3.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
@@ -68,7 +68,7 @@ internal sealed partial class FluentDictionary
         trigger9.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension("ComboBoxItemForegroundSelected"), TextPART_ContentPresenter));
         controlTemplate2.Triggers.Add(trigger9);
         var trigger10 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger10.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextComboBoxForegroundDisabled)));
+        trigger10.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxForegroundDisabled)));
         controlTemplate2.Triggers.Add(trigger10);
     }
 
@@ -118,7 +118,7 @@ internal sealed partial class FluentDictionary
         var trigger24 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger24.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ComboBoxBackgroundDisabled"), TextContentBorder));
         trigger24.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("ComboBoxBorderBrushDisabled"), TextContentBorder));
-        trigger24.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(TextComboBoxForegroundDisabled), TextPART_ContentPresenter));
+        trigger24.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxForegroundDisabled), TextPART_ContentPresenter));
         trigger24.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("ComboBoxDropDownGlyphForegroundDisabled"), TextChevronIcon));
         controlTemplate1.Triggers.Add(trigger24);
     }
@@ -131,7 +131,7 @@ internal sealed partial class FluentDictionary
         border11.SetValue(Border.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf("1.5"));
         border11.SetResourceReference(Border.BackgroundProperty, "ComboBoxDropDownBackground");
         border11.SetResourceReference(Border.BorderBrushProperty, "ComboBoxDropDownBorderBrush");
-        border11.SetResourceReference(Border.CornerRadiusProperty, TextPopupCornerRadius);
+        border11.SetResourceReference(Border.CornerRadiusProperty, ResourceKeys.PopupCornerRadius);
         border11.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         border11.SetValue(UIElement.RenderTransformProperty, ThemeBuildSupport.Fresh(Create77));
         var grid12 = new FrameworkElementFactory(typeof(Grid));
@@ -157,7 +157,7 @@ internal sealed partial class FluentDictionary
     /// <param name="multiTrigger24">The object to add to.</param>
     private static void Create91(MultiTrigger multiTrigger24)
     {
-        multiTrigger24.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(TextComboBoxEditableDropDownGlyp), TextChevronIcon));
+        multiTrigger24.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxEditableDropDownGlyphForeground), TextChevronIcon));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 968 of the XAML).</summary>
@@ -167,14 +167,14 @@ internal sealed partial class FluentDictionary
         var multiTrigger25 = new MultiTrigger();
         multiTrigger25.Conditions.Add(new Condition { Property = UIElement.IsFocusedProperty, Value = true });
         multiTrigger25.Conditions.Add(new Condition { Property = ButtonBase.IsPressedProperty, Value = true, SourceName = TextToggleButton });
-        multiTrigger25.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(TextComboBoxEditableDropDownGlyp), TextChevronIcon));
+        multiTrigger25.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxEditableDropDownGlyphForeground), TextChevronIcon));
         multiTrigger25.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension("ComboBoxForegroundFocusedPressed"), TextPART_EditableTextBox));
         multiTrigger25.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ComboBoxFocusedDropDownBackgroundPointerPressed"), TextDropDownOverlay));
         controlTemplate1.Triggers.Add(multiTrigger25);
         var trigger26 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger26.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ComboBoxBackgroundDisabled"), TextContentBorder));
         trigger26.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("ComboBoxBorderBrushDisabled"), TextContentBorder));
-        trigger26.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(TextComboBoxForegroundDisabled), TextPART_EditableTextBox));
+        trigger26.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.ComboBoxForegroundDisabled), TextPART_EditableTextBox));
         trigger26.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("ComboBoxDropDownGlyphForegroundDisabled"), TextChevronIcon));
         controlTemplate1.Triggers.Add(trigger26);
     }
@@ -227,11 +227,11 @@ internal sealed partial class FluentDictionary
     private static LinearGradientBrush Create103()
     {
         var gradientStop2 = new GradientStop { Offset = 0.0 };
-        ThemeBuildSupport.SetResourceReference(gradientStop2, GradientStop.ColorProperty, TextControlLightColor);
+        ThemeBuildSupport.SetResourceReference(gradientStop2, GradientStop.ColorProperty, ResourceKeys.ControlLightColor);
         var gradientStop3 = new GradientStop { Offset = Double0_5 };
-        ThemeBuildSupport.SetResourceReference(gradientStop3, GradientStop.ColorProperty, TextControlMediumColor);
+        ThemeBuildSupport.SetResourceReference(gradientStop3, GradientStop.ColorProperty, ResourceKeys.ControlMediumColor);
         var gradientStop4 = new GradientStop { Offset = 1.0 };
-        ThemeBuildSupport.SetResourceReference(gradientStop4, GradientStop.ColorProperty, TextControlLightColor);
+        ThemeBuildSupport.SetResourceReference(gradientStop4, GradientStop.ColorProperty, ResourceKeys.ControlLightColor);
         var linearGradientBrush1 = new LinearGradientBrush { StartPoint = ThemeBuildSupport.PointOf("0.5,0"), EndPoint = ThemeBuildSupport.PointOf("0.5,1") };
         linearGradientBrush1.GradientStops.Add(gradientStop2);
         linearGradientBrush1.GradientStops.Add(gradientStop3);
@@ -273,7 +273,7 @@ internal sealed partial class FluentDictionary
     private static object Create107()
     {
         var solidColorBrush1 = new SolidColorBrush();
-        ThemeBuildSupport.SetResourceReference(solidColorBrush1, SolidColorBrush.ColorProperty, TextGlyphColor);
+        ThemeBuildSupport.SetResourceReference(solidColorBrush1, SolidColorBrush.ColorProperty, ResourceKeys.GlyphColor);
         return solidColorBrush1;
     }
 
@@ -480,9 +480,9 @@ internal sealed partial class FluentDictionary
     private static Style Create120()
     {
         var style1 = new Style(typeof(Control));
-        style1.Setters.Add(new Setter(UIElement.OpacityProperty, new DynamicResourceExtension(TextDataGridColumnFloatingHeader)));
+        style1.Setters.Add(new Setter(UIElement.OpacityProperty, new DynamicResourceExtension(ResourceKeys.DataGridColumnFloatingHeaderOpacity)));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("DataGridColumnFloatingHeaderBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, new DynamicResourceExtension(TextDataGridColumnFloatingHeader2)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, new DynamicResourceExtension(ResourceKeys.DataGridColumnFloatingHeaderBorderThickness)));
         var border3 = new FrameworkElementFactory(typeof(Border));
         border3.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
         border3.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
@@ -504,8 +504,8 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(Separator));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("DataGridHeaderDropSeparatorBackground")));
-        style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, new DynamicResourceExtension(TextDataGridHeaderDropSeparatorW)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextDataGridHeaderDropSeparatorP)));
+        style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, new DynamicResourceExtension(ResourceKeys.DataGridHeaderDropSeparatorWidth)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.DataGridHeaderDropSeparatorPadding)));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         var border3 = new FrameworkElementFactory(typeof(Border));
         border3.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
@@ -513,7 +513,7 @@ internal sealed partial class FluentDictionary
         border3.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Control.PaddingProperty));
         border3.SetValue(FrameworkElement.WidthProperty, new TemplateBindingExtension(FrameworkElement.WidthProperty));
         border3.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
-        border3.SetResourceReference(Border.CornerRadiusProperty, TextDataGridHeaderDropSeparatorC);
+        border3.SetResourceReference(Border.CornerRadiusProperty, ResourceKeys.DataGridHeaderDropSeparatorCornerRadius);
         var controlTemplate2 = new ControlTemplate(typeof(Separator)) { VisualTree = border3 };
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
@@ -753,7 +753,7 @@ internal sealed partial class FluentDictionary
     private static VisualStateGroup[] Create137()
     {
         var easingColorKeyFrame5 = new EasingColorKeyFrame { KeyTime = ThemeBuildSupport.KeyTimeOf(Text0) };
-        ThemeBuildSupport.SetResourceReference(easingColorKeyFrame5, ColorKeyFrame.ValueProperty, TextControlLightColor);
+        ThemeBuildSupport.SetResourceReference(easingColorKeyFrame5, ColorKeyFrame.ValueProperty, ResourceKeys.ControlLightColor);
         var colorAnimationUsingKeyFrames4 = new ColorAnimationUsingKeyFrames();
         colorAnimationUsingKeyFrames4.SetValue(Storyboard.TargetNameProperty, "border");
         colorAnimationUsingKeyFrames4.SetValue(
@@ -803,14 +803,14 @@ internal sealed partial class FluentDictionary
         multiTrigger14.Conditions.Add(new Condition { Property = UIElement.IsMouseOverProperty, Value = true });
         multiTrigger14.Conditions.Add(new Condition { Property = ToggleButton.IsCheckedProperty, Value = true });
         var solidColorBrush15 = new SolidColorBrush { Opacity = Double0_8 };
-        ThemeBuildSupport.SetResourceReference(solidColorBrush15, SolidColorBrush.ColorProperty, TextSystemAccentColorSecondary);
+        ThemeBuildSupport.SetResourceReference(solidColorBrush15, SolidColorBrush.ColorProperty, ResourceKeys.SystemAccentColorSecondary);
         multiTrigger14.Setters.Add(new Setter(Border.BackgroundProperty, solidColorBrush15, TextControlBorderIconPresenter));
         controlTemplate2.Triggers.Add(multiTrigger14);
         var trigger16 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger16.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ControlFillColorDisabledBrush"), TextControlBorderIconPresenter));
         trigger16.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("ControlStrokeColorDefaultBrush"), TextControlBorderIconPresenter));
-        trigger16.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorDisabledBrush), TextControlIcon));
-        trigger16.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorDisabledBrush)));
+        trigger16.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorDisabledBrush), TextControlIcon));
+        trigger16.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorDisabledBrush)));
         controlTemplate2.Triggers.Add(trigger16);
     }
 
@@ -935,12 +935,12 @@ internal sealed partial class FluentDictionary
         var trigger8 = new Trigger { Property = UIElement.IsKeyboardFocusWithinProperty, Value = true };
         trigger8.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("DatePickerBackgroundFocused"), TextBorderElement));
         trigger8.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("TextControlElevationBorderFocusedBrush"), TextBorderElement));
-        trigger8.Setters.Add(new Setter(Border.BorderThicknessProperty, new DynamicResourceExtension(TextTextControlBorderThemeThickn2), TextBorderElement));
+        trigger8.Setters.Add(new Setter(Border.BorderThicknessProperty, new DynamicResourceExtension(ResourceKeys.TextControlBorderThemeThicknessFocused), TextBorderElement));
         controlTemplate2.Triggers.Add(trigger8);
         var trigger9 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger9.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ControlFillColorDisabledBrush"), TextBorderElement));
         trigger9.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("ControlStrokeColorDefaultBrush"), TextBorderElement));
-        trigger9.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorDisabledBrush)));
+        trigger9.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorDisabledBrush)));
         controlTemplate2.Triggers.Add(trigger9);
     }
 

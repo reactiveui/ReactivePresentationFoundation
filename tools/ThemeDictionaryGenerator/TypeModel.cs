@@ -392,6 +392,12 @@ internal sealed class TypeModel : IDisposable
             return type.FullName!;
         }
 
+        // Theme converters can be internal to the assembly containing the generated code.
+        if (type.IsNotPublic)
+        {
+            _ = _localTypes.Add(type);
+        }
+
         UsedNamespaces.Add(type.Namespace ?? string.Empty);
         if (string.Equals(type.Namespace, "Microsoft.Windows.Themes", StringComparison.Ordinal))
         {
@@ -416,6 +422,7 @@ internal sealed class TypeModel : IDisposable
         return _allTypeNames!.Contains(name);
     }
 
+    private readonly HashSet<Type> _localTypes = [];
     private HashSet<string>? _allTypeNames;
 
     private void EnsureTypes()
@@ -428,7 +435,7 @@ internal sealed class TypeModel : IDisposable
             {
                 foreach (var type in SafeTypes(assembly))
                 {
-                    if (type.IsPublic && type.Namespace is { } ns)
+                    if ((type.IsPublic || _localTypes.Contains(type)) && type.Namespace is { } ns)
                     {
                         if (!_namespaceTypes.TryGetValue(ns, out var names))
                         {
@@ -476,7 +483,7 @@ internal sealed class TypeModel : IDisposable
 
         foreach (var ns in UsedNamespaces)
         {
-            if (_namespaceTypes.TryGetValue(ns, out var names) && names.Overlaps(tokens))
+            if (_namespaceTypes!.TryGetValue(ns, out var names) && names.Overlaps(tokens))
             {
                 yield return ns;
             }

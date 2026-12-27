@@ -66,7 +66,7 @@ internal sealed partial class FluentDictionary
         border9.SetValue(FrameworkElement.HeightProperty, Double4);
         border9.SetValue(UIElement.VisibilityProperty, Visibility.Hidden);
         border9.SetValue(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text2));
-        border9.SetResourceReference(Border.BackgroundProperty, TextSliderThumbBackground);
+        border9.SetResourceReference(Border.BackgroundProperty, ResourceKeys.SliderThumbBackground);
         border9.SetValue(Border.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text0));
     }
 
@@ -79,7 +79,7 @@ internal sealed partial class FluentDictionary
         border10.SetValue(UIElement.VisibilityProperty, Visibility.Hidden);
         border10.SetValue(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text2));
         border10.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0000));
-        border10.SetResourceReference(Border.BackgroundProperty, TextSliderThumbBackground);
+        border10.SetResourceReference(Border.BackgroundProperty, ResourceKeys.SliderThumbBackground);
         border10.SetValue(Border.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text0));
         canvas8.AppendChild(border10);
     }
@@ -116,7 +116,7 @@ internal sealed partial class FluentDictionary
     {
         border9.SetValue(UIElement.VisibilityProperty, Visibility.Hidden);
         border9.SetValue(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text2));
-        border9.SetResourceReference(Border.BackgroundProperty, TextSliderThumbBackground);
+        border9.SetResourceReference(Border.BackgroundProperty, ResourceKeys.SliderThumbBackground);
         border9.SetValue(Border.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text0));
     }
 
@@ -129,7 +129,7 @@ internal sealed partial class FluentDictionary
         border10.SetValue(UIElement.VisibilityProperty, Visibility.Hidden);
         border10.SetValue(Border.CornerRadiusProperty, ThemeBuildSupport.CornerRadiusOf(Text2));
         border10.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0000));
-        border10.SetResourceReference(Border.BackgroundProperty, TextSliderThumbBackground);
+        border10.SetResourceReference(Border.BackgroundProperty, ResourceKeys.SliderThumbBackground);
         border10.SetValue(Border.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text0));
         canvas8.AppendChild(border10);
     }
@@ -139,7 +139,7 @@ internal sealed partial class FluentDictionary
     private static Style Create375()
     {
         var style1 = new Style(typeof(Separator));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent)));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("6,0")));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text1100)));
@@ -161,9 +161,9 @@ internal sealed partial class FluentDictionary
     private static Style Create376()
     {
         var style1 = new Style(typeof(StatusBar));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextFillColorPrimaryBrush)));
-        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextControlFillColorDefaultBrush)));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextFillColorPrimaryBrush)));
+        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ControlFillColorDefaultBrush)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.ControlElevationBorderBrush)));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text1)));
         style1.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text12)));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0)));
@@ -175,7 +175,7 @@ internal sealed partial class FluentDictionary
     private static Style Create377()
     {
         var style1 = new Style(typeof(StatusBarItem));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextStatusBarItemPadding)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.StatusBarItemPadding)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("StatusBarItemBackground")));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
@@ -393,7 +393,7 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Stretch));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Stretch));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
-        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(TextDefaultControlFocusVisualSty)));
+        style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlFocusVisualStyle)));
         style1.Setters.Add(new Setter(KeyboardNavigation.IsTabStopProperty, true));
         style1.Setters.Add(new Setter(UIElement.FocusableProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -527,26 +527,26 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(TextBoxBase));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
-        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(TextDefaultControlContextMenu)));
-        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextControlForeground)));
-        style1.Setters.Add(new Setter(TextBoxBase.CaretBrushProperty, new DynamicResourceExtension(TextTextControlForeground)));
-        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextTextControlBackground)));
-        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(TextTextControlElevationBorderBr)));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, new DynamicResourceExtension(TextTextControlBorderThemeThickn)));
+        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(ResourceKeys.DefaultControlContextMenu)));
+        style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextControlForeground)));
+        style1.Setters.Add(new Setter(TextBoxBase.CaretBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlForeground)));
+        style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.TextControlBackground)));
+        style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlElevationBorderBrush)));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, new DynamicResourceExtension(ResourceKeys.TextControlBorderThemeThickness)));
         style1.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden));
         style1.Setters.Add(new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Top));
         style1.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.IBeam));
-        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(TextTextControlThemeMinHeight)));
-        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(TextTextControlThemeMinWidth)));
-        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(TextTextControlThemePadding)));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinHeight)));
+        style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemeMinWidth)));
+        style1.Setters.Add(new Setter(Control.PaddingProperty, new DynamicResourceExtension(ResourceKeys.TextControlThemePadding)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.AllowDropProperty, true));
         style1.Setters.Add(new Setter(ScrollViewer.PanningModeProperty, PanningMode.VerticalFirst));
         style1.Setters.Add(new Setter(Stylus.IsFlicksEnabledProperty, false));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-        style1.Setters.Add(new Setter(TextBoxBase.SelectionBrushProperty, new DynamicResourceExtension(TextTextControlSelectionHighligh)));
+        style1.Setters.Add(new Setter(TextBoxBase.SelectionBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlSelectionHighlightColor)));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
         var border4 = new FrameworkElementFactory(typeof(Border), TextContentBorder);
         border4.SetValue(FrameworkElement.MinWidthProperty, new TemplateBindingExtension(FrameworkElement.MinWidthProperty));
@@ -570,7 +570,7 @@ internal sealed partial class FluentDictionary
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("TextControlButtonForeground")));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("TextControlButtonBackground")));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("TextControlButtonBorderBrush")));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(FrameworkElement.WidthProperty, new Binding { Path = new(FrameworkElement.ActualHeightProperty), RelativeSource = RelativeSource.Self }));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         var border3 = new FrameworkElementFactory(typeof(Border), TextButtonLayoutBorder);
@@ -612,9 +612,9 @@ internal sealed partial class FluentDictionary
     /// <param name="trigger14">The object to add to.</param>
     private static void Create421(Trigger trigger14)
     {
-        trigger14.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(TextTextControlBackgroundDisable), TextContentBorder));
-        trigger14.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(TextTextControlBorderBrushDisabl), TextContentBorder));
-        trigger14.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextControlForegroundDisable), TextPART_ContentHost));
+        trigger14.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.TextControlBackgroundDisabled), TextContentBorder));
+        trigger14.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(ResourceKeys.TextControlBorderBrushDisabled), TextContentBorder));
+        trigger14.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ResourceKeys.TextControlForegroundDisabled), TextPART_ContentHost));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 4547 of the XAML).</summary>
@@ -638,7 +638,7 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(Thumb));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("ThumbBackground")));
-        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(TextControlCornerRadius)));
+        style1.Setters.Add(new Setter(Border.CornerRadiusProperty, new DynamicResourceExtension(ResourceKeys.ControlCornerRadius)));
         style1.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
         style1.Setters.Add(new Setter(Control.IsTabStopProperty, false));
@@ -868,7 +868,7 @@ internal sealed partial class FluentDictionary
     private static Style Create451()
     {
         var style1 = new Style(typeof(ToolBarTray));
-        style1.Setters.Add(new Setter(ToolBarTray.BackgroundProperty, new DynamicResourceExtension(TextControlFillColorDefaultBrush)));
+        style1.Setters.Add(new Setter(ToolBarTray.BackgroundProperty, new DynamicResourceExtension(ResourceKeys.ControlFillColorDefaultBrush)));
         style1.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0)));
         return style1;
     }

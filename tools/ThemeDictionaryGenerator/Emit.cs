@@ -218,15 +218,33 @@ internal sealed partial class Generator
         return ($"{_o.ClassName}.cs", sb.ToString());
     }
 
-    private (string Name, string Content) ConstantsFile(List<(string Name, string Type, string Value, string Doc)> batch, int part)
+    private (string Name, string Content) ConstantsFile(List<(string Name, string Type, string Value, string Doc, bool IsResourceKey)> batch, int part)
     {
         var sb = new StringBuilder();
         _ = sb.Append(Header());
         _ = sb.Append(ClassOpen($"Part {part.ToString(CultureInfo.InvariantCulture)} of the theme dictionary {_o.ResourceName}: the values that the dictionary uses more than once."));
         foreach (var c in batch)
         {
+            if (c.IsResourceKey)
+            {
+                continue;
+            }
+
             var value = c.Value.Contains('\n', StringComparison.Ordinal) ? "\n" + Indent + Indent + c.Value.Replace("\n", "\n" + Indent + Indent, StringComparison.Ordinal) : " " + c.Value;
             _ = sb.Append($"{Indent}/// <summary>{c.Doc}</summary>\n{Indent}private const {c.Type} {c.Name} ={value};\n\n");
+        }
+
+        var keys = batch.Where(static c => c.IsResourceKey).ToList();
+        if (keys.Count > 0)
+        {
+            _ = sb.Append($"{Indent}/// <summary>The dictionary's named XAML resources.</summary>\n{Indent}private static partial class ResourceKeys\n{Indent}{{\n");
+            foreach (var key in keys)
+            {
+                _ = sb.Append($"{Indent}{Indent}/// <summary>{key.Doc}</summary>\n{Indent}{Indent}internal const string {key.Name} = {key.Value};\n\n");
+            }
+
+            sb.Length--;
+            _ = sb.Append($"{Indent}}}\n\n");
         }
 
         sb.Length -= 1;
