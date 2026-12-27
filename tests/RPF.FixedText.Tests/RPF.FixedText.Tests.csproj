@@ -17,15 +17,17 @@
     <Using Include="System.Windows.Controls.Primitives" />
     <Using Include="System.Windows.Media" />
     <Using Include="System.Windows.Threading" />
+    <Using Include="System.ComponentModel" />
     <Using Include="System.Reflection" />
     <Using Include="RPF.Presentation" />
     <Using Include="RPF.Core" />
   </ItemGroup>
-  <!-- Run the same display-independent viewer cases in the shared coverage jobs and the presentation matrix. -->
+  <!-- Run the same display-independent viewer and formatter cases in the shared coverage jobs and the presentation matrix. -->
   <ItemGroup>
     <Compile Include="$(FixtureRoot)/DispatcherTestAssembly.cs;$(FixtureRoot)/DispatcherTestExecutor.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/InMemoryClipboardBackend.cs;$(FixtureRoot)/ContentPointerTextMeasurer.cs;$(FixtureRoot)/GlyphsFontFixture.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
+    <Compile Include="$(FixtureRoot)/ReflectionFallbackCacheIsolation.cs;$(FixtureRoot)/TextFormatterTests*.cs" Link="Formatter/%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/FixedText*AutomationTests.cs;$(FixtureRoot)/FixedSequenceUnitTests.cs;$(FixtureRoot)/FlowFigurePageTests.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
