@@ -118,9 +118,23 @@ internal sealed partial class LinuxMetricsSource
     private bool TryGetShellMetric(SystemMetric metric, out double value) => metric switch
     {
         SystemMetric.CursorWidth or SystemMetric.CursorHeight => TryGetCursorSize(out value),
-        SystemMetric.IconWidth or SystemMetric.IconHeight => TryLength(_settings.ReadKdeSetting(KdeGlobals, KdeDesktopIconsGroup, KdeIconSizeKey), out value),
+        SystemMetric.IconWidth or SystemMetric.IconHeight => TryGetDesktopIconSize(out value),
         _ => TryGetSmallIconSize(metric == SystemMetric.SmallIconHeight, out value),
     };
+
+    /// <summary>Reads the desktop Folder View before the legacy KDE global icon preference.</summary>
+    /// <param name="value">The icon size in logical pixels.</param>
+    /// <returns>Whether a desktop icon size is available.</returns>
+    private bool TryGetDesktopIconSize(out double value)
+    {
+        if (_settings.IsKde && _settings.PlasmaIconSize is > 0 and int pixels)
+        {
+            value = pixels;
+            return true;
+        }
+
+        return TryLength(_settings.ReadKdeSetting(KdeGlobals, KdeDesktopIconsGroup, KdeIconSizeKey), out value);
+    }
 
     /// <summary>Reads the size of the mouse cursor.</summary>
     /// <param name="value">The size in pixels; the cursor is square.</param>

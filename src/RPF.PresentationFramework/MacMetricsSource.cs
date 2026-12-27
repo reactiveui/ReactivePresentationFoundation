@@ -52,6 +52,16 @@ internal sealed class MacMetricsSource : ISystemMetricsSource
             return TryGetScreenMetric(metric, out value);
         }
 
+        if (metric is SystemMetric.WindowCaptionHeight or SystemMetric.CaptionHeight)
+        {
+            return TryGetCaptionHeight(out value);
+        }
+
+        if (metric is SystemMetric.VerticalScrollBarWidth or SystemMetric.HorizontalScrollBarHeight or SystemMetric.ScrollWidth or SystemMetric.ScrollHeight)
+        {
+            return TryGetScrollerThickness(out value);
+        }
+
         return IsMotionMetric(metric) ? TryGetReducedMotion(out value) : TryGetInputMetric(metric, out value);
     }
 
@@ -87,6 +97,56 @@ internal sealed class MacMetricsSource : ISystemMetricsSource
     private static bool IsMotionMetric(SystemMetric metric) =>
         metric is >= SystemMetric.ClientAreaAnimation and <= SystemMetric.UIEffects
         && metric is not (SystemMetric.MenuFade or SystemMetric.ToolTipFade or SystemMetric.SelectionFade or SystemMetric.ListBoxSmoothScrolling);
+
+    /// <summary>Measures a standard title bar without allocating or presenting a window.</summary>
+    /// <param name="value">The difference between the upper edges in logical points.</param>
+    /// <returns>Whether AppKit returned a positive height.</returns>
+    private static bool TryGetCaptionHeight(out double value)
+    {
+        const nuint Titled = 1;
+        const double ContentSize = 100;
+        value = 0;
+        var window = NativeMethods.GetObjectiveCClass("NSWindow");
+        if (window == 0)
+        {
+            return false;
+        }
+
+        var selector = NativeMethods.RegisterObjectiveCSelector("frameRectForContentRect:styleMask:");
+        var content = new NativeMethods.CoreGraphicsRect(0, 0, ContentSize, ContentSize);
+        NativeMethods.CoreGraphicsRect frame;
+        if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
+        {
+            NativeMethods.GetMacWindowFrameStret(out frame, window, selector, content, Titled);
+        }
+        else
+        {
+            frame = NativeMethods.GetMacWindowFrame(window, selector, content, Titled);
+        }
+
+        value = frame.Y + frame.Height - ContentSize;
+        return double.IsFinite(value) && value > 0;
+    }
+
+    /// <summary>Reads the regular scroller thickness in the user's preferred overlay or legacy style.</summary>
+    /// <param name="value">The thickness in logical points.</param>
+    /// <returns>Whether AppKit returned a usable thickness.</returns>
+    private static bool TryGetScrollerThickness(out double value)
+    {
+        const nuint Regular = 0;
+        value = 0;
+        var scroller = NativeMethods.GetObjectiveCClass("NSScroller");
+        if (scroller == 0)
+        {
+            return false;
+        }
+
+        var preferred = NativeMethods.RegisterObjectiveCSelector("preferredScrollerStyle");
+        var style = NativeMethods.SendObjectiveCMessage(scroller, preferred);
+        var selector = NativeMethods.RegisterObjectiveCSelector("scrollerWidthForControlSize:scrollerStyle:");
+        value = NativeMethods.GetScrollerWidth(scroller, selector, Regular, style);
+        return double.IsFinite(value) && value > 0;
+    }
 
     /// <summary>Reads a class property of NSEvent that is a time in seconds.</summary>
     /// <param name="property">The name of the property.</param>

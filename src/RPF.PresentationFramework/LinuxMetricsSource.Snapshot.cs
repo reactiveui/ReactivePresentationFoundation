@@ -123,6 +123,14 @@ internal sealed partial class LinuxMetricsSource
                 continue;
             }
 
+            // A desktop icon is square. Resolve the active containment only once per settings change.
+            if (metric == SystemMetric.IconHeight)
+            {
+                snapshot.Present[index] = snapshot.Present[(int)SystemMetric.IconWidth];
+                snapshot.Values[index] = snapshot.Values[(int)SystemMetric.IconWidth];
+                continue;
+            }
+
             snapshot.Present[index] = ReadMetric(metric, out snapshot.Values[index]);
         }
 

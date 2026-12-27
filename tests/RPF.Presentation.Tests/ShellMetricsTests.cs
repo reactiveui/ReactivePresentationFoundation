@@ -117,6 +117,87 @@ public sealed class ShellMetricsTests
         await Assert.That(Metric(source, SystemMetric.SmallIconHeight)).IsEqualTo(KdeSmallIcon);
     }
 
+    /// <summary>The Folder View stores the position of a slider, including zero, rather than a pixel count.</summary>
+    /// <param name="setting">The saved slider position.</param>
+    /// <param name="expanded">Whether the expanded scale has been installed.</param>
+    /// <param name="pixels">The corresponding logical size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("", false, 64)]
+    [Arguments("iconSize=0", false, 22)]
+    [Arguments("iconSize=1", false, 32)]
+    [Arguments("iconSize=2", false, 48)]
+    [Arguments("iconSize=3", false, 64)]
+    [Arguments("iconSize=4", false, 96)]
+    [Arguments("iconSize=5", false, 128)]
+    [Arguments("iconSize=6", false, 256)]
+    [Arguments("iconSize=6", true, 160)]
+    [Arguments("iconSize=7", true, 192)]
+    [Arguments("iconSize=8", true, 224)]
+    [Arguments("iconSize=9", true, 256)]
+    public async Task PlasmaFolderSliderMapsToLogicalPixels(string setting, bool expanded, int pixels)
+    {
+        var layout = DesktopIniFile.Parse($"[Containments][12]\nplugin=org.kde.plasma.folder\n[Containments][12][General]\n{setting}");
+        await Assert.That(layout.PlasmaIconSize(null, expanded)).IsEqualTo(pixels);
+    }
+
+    /// <summary>Only the current primary desktop supplies a size, and a desktop switch refreshes both axes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PlasmaUsesCurrentPrimaryDesktop()
+    {
+        const double workSize = 96;
+        const double homeSize = 48;
+        var layout = DesktopIniFile.Parse("""
+            [Containments][1]
+            plugin=org.kde.panel
+            [Containments][1][Applets][2]
+            plugin=org.kde.plasma.folder
+            [Containments][3]
+            lastScreen=1
+            activityId=work
+            plugin=org.kde.plasma.folder
+            [Containments][4]
+            lastScreen=0
+            activityId=home
+            plugin=org.kde.plasma.folder
+            [Containments][4][General]
+            iconSize=2
+            [Containments][5]
+            activityId=work
+            lastScreen=0
+            plugin=org.kde.plasma.folder
+            [Containments][5][General]
+            iconSize=4
+            """);
+        await Assert.That(layout.PlasmaIconSize(null, false)).IsNull();
+        await Assert.That(layout.PlasmaIconSize("other", false)).IsNull();
+        var settings = new FakeSettings { IsKde = true, PlasmaIconSize = layout.PlasmaIconSize("work", false) }
+            .Kde(KdeGlobals, DesktopIconsGroup, SizeKey, "64");
+        var source = new LinuxMetricsSource(settings);
+        await Assert.That(Metric(source, SystemMetric.IconWidth)).IsEqualTo(workSize);
+        settings.PlasmaIconSize = layout.PlasmaIconSize("home", false);
+        await Assert.That(Metric(source, SystemMetric.IconHeight)).IsEqualTo(workSize);
+        settings.ChangeStamp++;
+        await Assert.That(Metric(source, SystemMetric.IconWidth)).IsEqualTo(homeSize);
+        await Assert.That(Metric(source, SystemMetric.IconHeight)).IsEqualTo(homeSize);
+    }
+
+    /// <summary>Unknown slider values leave the existing global setting in effect.</summary>
+    /// <param name="position">The invalid slider position.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("-1")]
+    [Arguments("7")]
+    [Arguments("invalid")]
+    public async Task InvalidPlasmaSizeUsesGlobalPreference(string position)
+    {
+        var layout = DesktopIniFile.Parse($"[Containments][12]\nplugin=org.kde.plasma.folder\n[Containments][12][General]\niconSize={position}");
+        var settings = new FakeSettings { IsKde = true, PlasmaIconSize = layout.PlasmaIconSize(null, false) }
+            .Kde(KdeGlobals, DesktopIconsGroup, SizeKey, "64");
+        await Assert.That(Metric(new(settings), SystemMetric.IconWidth)).IsEqualTo(KdeDesktopIcon);
+    }
+
     /// <summary>Verifies the cursor size and the menu icon size of the GTK settings file reach the metrics, with the width and the height apart.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -294,6 +375,9 @@ public sealed class ShellMetricsTests
 
         /// <inheritdoc/>
         public bool IsKde { get; init; }
+
+        /// <inheritdoc/>
+        public int? PlasmaIconSize { get; set; }
 
         /// <inheritdoc/>
         public long ChangeStamp { get; set; }

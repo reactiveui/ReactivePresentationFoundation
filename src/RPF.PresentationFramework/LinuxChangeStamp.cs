@@ -17,7 +17,8 @@ internal static class LinuxChangeStamp
     private const long Mix = 31;
 
     /// <summary>The files, relative to the configuration directory.</summary>
-    private static readonly string[] Files = ["dconf/user", "gtk-3.0/settings.ini", "gtk-4.0/settings.ini", "kdeglobals", "kcminputrc"];
+    private static readonly string[] Files = ["dconf/user", "gtk-3.0/settings.ini", "gtk-4.0/settings.ini", "kdeglobals", "kcminputrc",
+        LinuxDesktopSettings.PlasmaLayout, LinuxDesktopSettings.PlasmaShell, LinuxDesktopSettings.ActivityConfig, LinuxDesktopSettings.ActivityState];
 
     /// <summary>Guards the last answer.</summary>
     private static readonly Lock Gate = new();

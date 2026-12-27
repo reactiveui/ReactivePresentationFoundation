@@ -22,6 +22,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostGeometry.cs" Link="HwndHostGeometry.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostWindowPos.cs" Link="HwndHostWindowPos.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/DesktopFontStrings.cs" Link="DesktopFontStrings.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.Plasma.cs" Link="DesktopIniFile.Plasma.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.cs" Link="DesktopIniFile.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/ILinuxSettings.cs" Link="ILinuxSettings.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.cs" Link="LinuxMetricsSource.cs" />

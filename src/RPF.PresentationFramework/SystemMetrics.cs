@@ -139,6 +139,35 @@ internal static partial class SystemMetrics
     /// <returns>The value of the source, or the default.</returns>
     internal static bool GetBoolean(SystemMetric metric, bool fallback) => TryGet(metric, out var value) ? value != 0 : fallback;
 
+    /// <summary>Reads the cached frame axes under one lock, falling back to normal lookups on expiry.</summary>
+    /// <param name="includeCaption">Whether the top edge includes the title bar.</param>
+    /// <param name="width">The portable side border width.</param>
+    /// <param name="height">The portable top and bottom border height.</param>
+    /// <param name="caption">The portable title bar height.</param>
+    /// <returns>The thickness of the frame in logical units.</returns>
+    internal static Thickness GetWindowFrame(bool includeCaption, double width, double height, double caption)
+    {
+        const int Side = (int)SystemMetric.ResizeFrameVerticalBorderWidth;
+        const int Edge = (int)SystemMetric.ResizeFrameHorizontalBorderHeight;
+        const int Title = (int)SystemMetric.WindowCaptionHeight;
+        lock (Gate)
+        {
+            var now = Environment.TickCount64;
+            if (IsCurrent(Side, now) && IsCurrent(Edge, now) && (!includeCaption || IsCurrent(Title, now)))
+            {
+                width = Present[Side] ? Values[Side] : width;
+                height = Present[Edge] ? Values[Edge] : height;
+                caption = Present[Title] ? Values[Title] : caption;
+                return new(width, includeCaption ? height + caption : height, width, height);
+            }
+        }
+
+        // A desktop provider may call back into the framework. Never query it under Gate.
+        width = SystemParameters.ResizeFrameVerticalBorderWidth;
+        height = SystemParameters.ResizeFrameHorizontalBorderHeight;
+        return new(width, includeCaption ? height + SystemParameters.WindowCaptionHeight : height, width, height);
+    }
+
     /// <summary>Gets a metric.</summary>
     /// <param name="metric">The metric.</param>
     /// <param name="value">The value.</param>
@@ -148,7 +177,7 @@ internal static partial class SystemMetrics
         var index = (int)metric;
         lock (Gate)
         {
-            if (ReadAt[index] != 0 && Environment.TickCount64 - ReadAt[index] < MaximumAge)
+            if (IsCurrent(index, Environment.TickCount64))
             {
                 value = Values[index];
                 return Present[index];
@@ -281,6 +310,12 @@ internal static partial class SystemMetrics
 
         return present && font != NotifiedFonts[index] && !ObservablyEqual(in NotifiedFonts[index], in font);
     }
+
+    /// <summary>Checks the age of a cached metric while holding the metrics lock.</summary>
+    /// <param name="index">The metric index.</param>
+    /// <param name="now">The current tick count.</param>
+    /// <returns>Whether the metric has a current answer, including a cached absence.</returns>
+    private static bool IsCurrent(int index, long now) => ReadAt[index] != 0 && now - ReadAt[index] < MaximumAge;
 
     /// <summary>Reads a metric from the source in use.</summary>
     /// <param name="metric">The metric.</param>

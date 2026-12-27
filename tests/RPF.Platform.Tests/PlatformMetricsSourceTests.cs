@@ -34,6 +34,29 @@ public sealed class PlatformMetricsSourceTests
     /// <summary>The value the desktop source answers every metric with.</summary>
     private const double DesktopValue = 77;
 
+    /// <summary>Window chrome and scrollbars consume the dimensions of the running desktop.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task DesktopFrameAndScrollBarDimensionsAgree()
+    {
+        var width = SystemParameters.ResizeFrameVerticalBorderWidth;
+        var height = SystemParameters.ResizeFrameHorizontalBorderHeight;
+        var caption = SystemParameters.WindowCaptionHeight;
+        await Assert.That(caption).IsGreaterThan(0);
+        await Assert.That(SystemParameters.WindowResizeBorderThickness).IsEqualTo(new(width, height, width, height));
+        await Assert.That(SystemParameters.WindowNonClientFrameThickness).IsEqualTo(new(width, height + caption, width, height));
+        await Assert.That(SystemParameters.VerticalScrollBarWidth).IsGreaterThan(0);
+        await Assert.That(SystemParameters.HorizontalScrollBarHeight).IsGreaterThan(0);
+        if (OperatingSystem.IsMacOS())
+        {
+            await Assert.That(SystemParameters.CaptionHeight).IsEqualTo(caption);
+            await Assert.That(SystemParameters.ScrollWidth).IsEqualTo(SystemParameters.VerticalScrollBarWidth);
+            await Assert.That(SystemParameters.ScrollHeight).IsEqualTo(SystemParameters.HorizontalScrollBarHeight);
+            await Assert.That(SystemParameters.VerticalScrollBarWidth).IsEqualTo(SystemParameters.HorizontalScrollBarHeight);
+        }
+    }
+
     /// <summary>The screens of the primary screen alone map to the metrics of the screen and its work area, which is the screen.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

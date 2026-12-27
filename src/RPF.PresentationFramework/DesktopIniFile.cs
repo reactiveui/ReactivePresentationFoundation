@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>A settings file of a Linux desktop in the key file format: [group] headers and key=value lines. KDE and GTK keep their settings in such files.</summary>
-internal sealed class DesktopIniFile
+internal sealed partial class DesktopIniFile
 {
     /// <summary>The values by group and key.</summary>
     private readonly Dictionary<(string Group, string Key), string> _values = new();

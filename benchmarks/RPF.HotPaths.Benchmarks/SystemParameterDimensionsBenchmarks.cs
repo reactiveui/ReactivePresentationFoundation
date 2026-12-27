@@ -9,6 +9,21 @@ namespace RPF.HotPaths.Benchmarks;
 /// <summary>Measures warmed public window metric reads through the platform cache.</summary>
 public class SystemParameterDimensionsBenchmarks
 {
+    /// <summary>Reads the composite frame dimensions that window chrome consumes.</summary>
+    /// <returns>The sum of the four sides of each frame.</returns>
+    [Benchmark]
+    public double ReadFrames()
+    {
+        var resize = SystemParameters.WindowResizeBorderThickness;
+        var frame = SystemParameters.WindowNonClientFrameThickness;
+        return resize.Left + resize.Top + resize.Right + resize.Bottom + frame.Left + frame.Top + frame.Right + frame.Bottom;
+    }
+
+    /// <summary>Reads the desktop icon dimensions through the public cache.</summary>
+    /// <returns>The sum of the width and height.</returns>
+    [Benchmark]
+    public double ReadIcons() => SystemParameters.IconWidth + SystemParameters.IconHeight;
+
     /// <summary>Reads representative frame, caption and scrollbar dimensions.</summary>
     /// <returns>The sum, consumed by the benchmark harness.</returns>
     [Benchmark]

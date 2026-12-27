@@ -15,6 +15,10 @@ internal static partial class SystemMetrics
     {
         AddOnce(names, PropertyName(metric));
         AddOnce(names, DerivedPropertyName(metric));
+        if (metric is SystemMetric.ResizeFrameHorizontalBorderHeight or SystemMetric.ResizeFrameVerticalBorderWidth)
+        {
+            AddOnce(names, nameof(SystemParameters.WindowResizeBorderThickness));
+        }
     }
 
     /// <summary>Adds a name to a list unless it is null or already there.</summary>
@@ -124,6 +128,8 @@ internal static partial class SystemMetrics
     /// <returns>The name of the property; null when no other property depends on the metric.</returns>
     private static string? DerivedPropertyName(SystemMetric metric) => metric switch
     {
+        SystemMetric.ResizeFrameHorizontalBorderHeight or SystemMetric.ResizeFrameVerticalBorderWidth or SystemMetric.WindowCaptionHeight
+            => nameof(SystemParameters.WindowNonClientFrameThickness),
         SystemMetric.MenuAnimation or SystemMetric.MenuFade => nameof(SystemParameters.MenuPopupAnimation),
         SystemMetric.ToolTipAnimation or SystemMetric.ToolTipFade => nameof(SystemParameters.ToolTipPopupAnimation),
         SystemMetric.ComboBoxAnimation => nameof(SystemParameters.ComboBoxPopupAnimation),

@@ -1,6 +1,6 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **14 types with open code work** · **32 open items**
+**WPF 11.0.0** · **14 types with open code work** · **31 open items**
 
 All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 40 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
@@ -44,7 +44,7 @@ Each core type appears in one category. The open item count measures separate co
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
 | **Total** | **14** | **5** | **14** | **7** | **0** | **40** |
 
-The 14 types below account for **32 open code items**. Parentheses give the item count for each type.
+The 14 types below account for **31 open code items**. Parentheses give the item count for each type.
 
 ### Open code work (14 entries)
 
@@ -54,7 +54,7 @@ The 14 types below account for **32 open code items**. Parentheses give the item
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
 - `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
 - `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.
-- `System.Windows.SystemParameters` (2) — Resolve the KDE desktop icon size approximation and fixed portable fallbacks for frame, scrollbar and caption dimensions.
+- `System.Windows.SystemParameters` (1) — Resolve remaining portable frame, scrollbar and caption dimensions on Linux and resize border dimensions on macOS. The frame uses the host's horizontal and vertical borders and caption. KDE Folder View sizes, activity changes, the expanded slider and fallback to global settings passed a file-based Fedora check. See [desktop measurements](platform/system-settings.md#window-dimensions).
 - `System.Windows.Window` (1) — Handle initial bounds across window states, DPI changes and size constraints. Check Wayland compositor sizing, macOS geometry, Windows DWM backdrops and the system menu.
 
 #### PresentationCore.dll

@@ -9,6 +9,9 @@ internal interface ILinuxSettings
     /// <summary>Gets a value indicating whether the desktop is KDE, whose settings then come before the ones of GNOME and GTK.</summary>
     bool IsKde { get; }
 
+    /// <summary>Gets the logical icon size of the primary Plasma desktop, if Folder View is active.</summary>
+    int? PlasmaIconSize => null;
+
     /// <summary>Reads a setting of GSettings, which is what GNOME keeps its settings in.</summary>
     /// <param name="schema">The schema, such as org.gnome.desktop.interface.</param>
     /// <param name="key">The key.</param>

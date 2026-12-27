@@ -159,6 +159,82 @@ public sealed class SystemParametersProviderTests
         }
     }
 
+    /// <summary>Unreported frame dimensions use their individual defaults on the first and cached reads.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameThicknessUsesPerAxisFallbacks()
+    {
+        const double side = 7.25;
+        const double edge = 4;
+        const double caption = 23;
+        var source = new FakeMetricsSource
+        {
+            [SystemMetric.ResizeFrameVerticalBorderWidth] = side,
+            [SystemMetric.WindowCaptionHeight] = double.NaN,
+        };
+        try
+        {
+            PresentationRuntime.SystemMetricsSource = source;
+            var expected = new Thickness(side, edge + caption, side, edge);
+            var first = SystemParameters.WindowNonClientFrameThickness;
+            var cached = SystemParameters.WindowNonClientFrameThickness;
+            await Assert.That(first).IsEqualTo(expected);
+            await Assert.That(cached).IsEqualTo(expected);
+            await Assert.That(SystemParameters.WindowResizeBorderThickness).IsEqualTo(new(side, edge, side, edge));
+        }
+        finally
+        {
+            PresentationRuntime.SystemMetricsSource = null;
+        }
+    }
+
+    /// <summary>Frame properties follow both axes of the resize border and only the top edge includes the caption.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameThicknessTracksIndependentBorderAndCaptionChanges()
+    {
+        const double width = 6.25;
+        const double height = 5.5;
+        const double caption = 21.75;
+        var source = new FakeMetricsSource
+        {
+            [SystemMetric.ResizeFrameVerticalBorderWidth] = width,
+            [SystemMetric.ResizeFrameHorizontalBorderHeight] = height,
+            [SystemMetric.WindowCaptionHeight] = caption,
+        };
+        List<string?> changes = [];
+        void OnChanged(object? _, PropertyChangedEventArgs e) => changes.Add(e.PropertyName);
+        try
+        {
+            PresentationRuntime.SystemMetricsSource = source;
+            PresentationRuntime.NotifySystemSettingsChanged();
+            SystemParameters.StaticPropertyChanged += OnChanged;
+            await Assert.That(SystemParameters.WindowResizeBorderThickness).IsEqualTo(new(width, height, width, height));
+            await Assert.That(SystemParameters.WindowNonClientFrameThickness).IsEqualTo(new(width, height + caption, width, height));
+
+            source[SystemMetric.WindowCaptionHeight] = caption + 1;
+            PresentationRuntime.NotifySystemSettingsChanged();
+            await Assert.That(changes).Contains(nameof(SystemParameters.WindowNonClientFrameThickness));
+            await Assert.That(changes).DoesNotContain(nameof(SystemParameters.WindowResizeBorderThickness));
+            await Assert.That(SystemParameters.WindowNonClientFrameThickness.Top).IsEqualTo(height + caption + 1);
+
+            changes.Clear();
+            source[SystemMetric.ResizeFrameVerticalBorderWidth] = height;
+            source[SystemMetric.ResizeFrameHorizontalBorderHeight] = width;
+            PresentationRuntime.NotifySystemSettingsChanged();
+            PresentationRuntime.NotifySystemSettingsChanged();
+            await Assert.That(changes.FindAll(static name => name == nameof(SystemParameters.WindowResizeBorderThickness)).Count).IsEqualTo(1);
+            await Assert.That(changes.FindAll(static name => name == nameof(SystemParameters.WindowNonClientFrameThickness)).Count).IsEqualTo(1);
+            await Assert.That(SystemParameters.WindowResizeBorderThickness).IsEqualTo(new(height, width, height, width));
+            await Assert.That(SystemParameters.WindowNonClientFrameThickness).IsEqualTo(new(height, width + caption + 1, height, width));
+        }
+        finally
+        {
+            SystemParameters.StaticPropertyChanged -= OnChanged;
+            PresentationRuntime.SystemMetricsSource = null;
+        }
+    }
+
     /// <summary>Verifies the screen parameters follow the screens of the source and the work area follows its resource key.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
