@@ -39,3 +39,44 @@ cluster starts and widths. Retaining the original single run fails the native
 run-boundary checks. Pair lookup uses the face's existing font buffer and the
 formatter rounds glyph advances in place. The traces measure line construction,
 not steady-state frame rendering. No zero-allocation claim is made.
+
+## Emergency word-joiner breaks
+
+Windows x64 Release, baseline cc540686 and the changed line breaker, with
+identical inputs on the same machine. BenchmarkDotNet ran in process without
+profilers, six warmups and 16 measurement iterations. Each operation formats
+and disposes a line. Values are mean ± error in microseconds.
+
+| Input | .NET 10 baseline | .NET 10 changed | .NET 11 baseline | .NET 11 changed |
+| --- | ---: | ---: | ---: | ---: |
+| EmergencyJoiner | 1.185 ± 0.0158 | 1.224 ± 0.0148 | 1.132 ± 0.0098 | 1.157 ± 0.0091 |
+| WordJoiner | 2.466 ± 0.0099 | 2.544 ± 0.0201 | 2.384 ± 0.0127 | 2.393 ± 0.0139 |
+
+The emergency break took 39 ns more on .NET 10 and 25 ns more on .NET 11.
+The wide line took 78 ns more on .NET 10. Its .NET 11 intervals overlap,
+so the difference there is inconclusive. The breaker tracks hanging space
+and reads nominal advances on overflow. Using visible widths alone changes
+the dependent source length and can invalidate the wrong range after edits.
+
+Separate EventPipe CPU and GCVerbose captures used 500,000 repetitions of the
+mixed control profile with EmergencyJoiner. CPU entries are self / inclusive
+samples. The GC entries are sampled decimal MB attributed to the nearest RPF
+site, excluding setup and the harness.
+
+| Site | .NET 10 baseline | .NET 10 changed | .NET 11 baseline | .NET 11 changed |
+| --- | ---: | ---: | ---: | ---: |
+| LineBreaker.Break CPU | 7 / 14 | 10 / 24 | 13 / 135 | 1 / 141 |
+| LineBreaker at PortableTextFormatter.BuildLayout | 283 | 283 | 297 | 299 |
+| LineSegment arrays at LineBreaker.ResolveOverflow | 21.5 | 22.4 | 21.7 | 21.7 |
+
+The existing breaker owns the per-line state and the segment arrays retain
+the selected line. The expanded inspection reuses the prepared segments.
+Sampling and inlining limit attribution. These values cannot establish a
+change in allocated bytes per operation.
+
+Windows WPF 11.0.0 and RPF agreed on line length, dependent length, truncation
+and overflow for 20 inputs at each ideal width from 1 through 10,000 with
+Arial, Segoe UI and Times New Roman at 10 DIPs. These 600,000 comparisons
+include repeated joiners, U+FEFF, spaces and a forced oversized first glyph.
+The controlled-font formatter suite passed 427 tests with zero skips on
+Windows and Fedora x64 under .NET 11.

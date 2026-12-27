@@ -148,6 +148,74 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.GetDistanceFromCharacterHit(new(ThreeLetters, 1))).IsEqualTo(LineAdvance("A") + (LineAdvance("B") / PairLength)).Within(LineTolerance);
     }
 
+    /// <summary>Checks WPF 11 emergency lookahead in ideal units with the controlled font.</summary>
+    /// <param name="text">The joined text.</param>
+    /// <param name="width">The available ideal width.</param>
+    /// <param name="length">The number of characters retained.</param>
+    /// <param name="dependent">The number of characters inspected beyond the break.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("AA\u2060AA", 3490, 1, 1)]
+    [Arguments("AA\u2060AA", 3491, 1, 3)]
+    [Arguments("AA\u2060AA", 5399, 3, 1)]
+    [Arguments("AA\uFEFFAA", 5399, 3, 1)]
+    [Arguments("AA\u2060\u2060AA", 3600, 4, 2)]
+    [Arguments("AA\u2060\u2060AA", 3616, 4, 1)]
+    [Arguments("A\u2060A\u2060AA", 4512, 4, 2)]
+    [Arguments("A\u2060A\u2060AA", 4800, 4, 1)]
+    [Arguments("A\u2060AAA", 96, 1, 3)]
+    [Arguments("A\u2060AAA", 128, 1, 2)]
+    public async Task WordJoinerChangesOnlyTheInspectionWidth(string text, int width, int length, int dependent)
+    {
+        var source = new ScriptSource().Add(text, new LineRun()).End();
+        using var line = FormatTextLine(source, 0, width / LineIdeal, new());
+        await Assert.That(line.Length).IsEqualTo(length);
+        await Assert.That(line.DependentLength).IsEqualTo(dependent);
+        await Assert.That(line.IsTruncated).IsTrue();
+        var letters = text[..length].Replace("\u2060", string.Empty, StringComparison.Ordinal).Replace("\uFEFF", string.Empty, StringComparison.Ordinal);
+        await Assert.That(line.Width).IsEqualTo(LineAdvance(letters)).Within(LineTolerance);
+    }
+
+    /// <summary>Hanging spaces do not expand the window used to inspect a joined word.</summary>
+    /// <param name="width">The available ideal width.</param>
+    /// <param name="dependent">The WPF dependency past the space.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(5856, 2)]
+    [Arguments(6008, 1)]
+    public async Task WordJoinerLookaheadExcludesTrailingSpaceFromExpansion(int width, int dependent)
+    {
+        const string Prefix = "AA\u2060\u2060A ";
+        var run = new LineRun();
+        var source = new ScriptSource().Add(Prefix, run).Add("AA", run).End();
+        using var line = FormatTextLine(source, 0, width / LineIdeal, new());
+        await Assert.That(line.Length).IsEqualTo(Prefix.Length);
+        await Assert.That(line.DependentLength).IsEqualTo(dependent);
+        await Assert.That(line.Width).IsEqualTo(LineAdvance("AAA")).Within(LineTolerance);
+        await Assert.That(line.WidthIncludingTrailingWhitespace).IsEqualTo(LineAdvance("AAA ")).Within(LineTolerance);
+    }
+
+    /// <summary>WPF forces the first oversized glyph before inspecting spaces and controls.</summary>
+    /// <param name="text">The input whose first glyph cannot fit.</param>
+    /// <param name="dependent">The inspected UTF-16 count.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("A A\u2060AA", 2)]
+    [Arguments("A  A", 3)]
+    [Arguments("A\u00ADAA", 2)]
+    [Arguments("A\u200BAA", 2)]
+    [Arguments("AA\u200DAA", 1)]
+    [Arguments("AA\u200D\u200DAA", 1)]
+    public async Task OversizedFirstGlyphRetainsOnlyItsOwnCluster(string text, int dependent)
+    {
+        var source = new ScriptSource().Add(text, new LineRun()).End();
+        using var line = FormatTextLine(source, 0, LineAdvance("A") - 1, new());
+        await Assert.That(line.Length).IsEqualTo(1);
+        await Assert.That(line.DependentLength).IsEqualTo(dependent);
+        await Assert.That(line.IsTruncated).IsTrue();
+        await Assert.That(line.HasOverflowed).IsTrue();
+    }
+
     /// <summary>Near the fit threshold WPF examines the next cluster beyond the first overflowing letter.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

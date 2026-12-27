@@ -1,8 +1,8 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **14 types with open code work** · **30 open items**
+**WPF 11.0.0** · **13 types with open code work** · **29 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 40 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 39 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -38,15 +38,15 @@ Each core type appears in one category. The open item count measures separate co
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
 | PresentationFramework | 6 | 4 | 7 | 0 | 0 | 17 |
-| PresentationCore | 8 | 1 | 7 | 0 | 0 | 16 |
+| PresentationCore | 7 | 1 | 7 | 0 | 0 | 15 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **14** | **5** | **14** | **7** | **0** | **40** |
+| **Total** | **13** | **5** | **14** | **7** | **0** | **39** |
 
-The 14 types below account for **30 open code items**. Parentheses give the item count for each type.
+The 13 types below account for **29 open code items**. Parentheses give the item count for each type.
 
-### Open code work (14 entries)
+### Open code work (13 entries)
 
 #### PresentationFramework.dll
 
@@ -66,7 +66,6 @@ The 14 types below account for **30 open code items**. Parentheses give the item
 - `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS.
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS.
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (1) — Match Windows rounding and wide-gamut clipping in the managed color converter.
-- `System.Windows.Media.TextFormatting.TextLine` (1) — Resolve word-joiner dependency differences at emergency breaks. On Windows, 17 Arial cases match WPF 11.0.0 for line widths, indexed run boundaries and all 95 glyph advances, including kerning before a zero-width joiner and spaces following a soft hyphen. All 409 formatter tests pass on Windows and Fedora x64 with no skips. Reversed caret edges, ordinary metrics, continuation and collapse match the tested WPF cases.
 
 ### Needs a Windows or macOS host (5 entries)
 
