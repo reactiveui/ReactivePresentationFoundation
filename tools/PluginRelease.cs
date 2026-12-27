@@ -88,7 +88,7 @@ namespace RPF.Tools
             try
             {
                 ValidateArguments(arguments);
-                var directory = PluginReleaseWorkspace.Resolve(Root, arguments[1]);
+                var directory = PluginReleaseWorkspace.Resolve(Root, arguments[0] == "self-test" ? "artifacts/plugin-signing-fixture" : "artifacts/plugins");
                 var version = arguments[2];
 
                 if (arguments[0] == BuildOperation)

@@ -1,3 +1,5 @@
+#!/usr/bin/env dotnet
+#:include PluginReleaseWorkspace.cs
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
@@ -90,7 +92,7 @@ namespace RPF.Tools
                 null,
                 Environment.CurrentDirectory,
                 mode == PlanMode ? string.Empty : Path.GetFullPath(
-                    $"raspberry-pi-{mode}-{TimeProvider.System.GetUtcNow():yyyyMMddTHHmmss}.json"),
+                    $"artifacts/raspberry-pi-{mode}-{TimeProvider.System.GetUtcNow():yyyyMMddTHHmmss}.json"),
                 false,
                 []);
 
@@ -134,7 +136,7 @@ namespace RPF.Tools
             {
                 "--host" => options with { Host = value },
                 "--repo" => options with { Repository = value },
-                "--evidence" => options with { Evidence = Path.GetFullPath(value) },
+                "--evidence" => options with { Evidence = value },
                 "--for" when options.Mode == PlanMode => options with { ActionMode = value },
                 _ => null,
             };
@@ -201,7 +203,7 @@ namespace RPF.Tools
             await Console.Out.WriteLineAsync(
                 $"Usage: dotnet run tools/RaspberryPiEnvironment.cs -- {CheckMode}|{PrepareMode}|{RunMode}|{PlanMode} [options]");
             await Console.Out.WriteLineAsync("Use --help to show this text.");
-            await Console.Out.WriteLineAsync("Options: --host user@pi, --repo path, --evidence path.json");
+            await Console.Out.WriteLineAsync("Options: --host user@pi, --repo path, --evidence artifacts/path.json (new file)");
             await Console.Out.WriteLineAsync($"         --install-dependencies ({PrepareMode} only)");
             await Console.Out.WriteLineAsync($"         --for {CheckMode}|{PrepareMode}|{RunMode} ({PlanMode} only)");
             await Console.Out.WriteLineAsync($"         -- command arguments ({RunMode} only)");
@@ -384,9 +386,12 @@ namespace RPF.Tools
         {
             var started = TimeProvider.System.GetUtcNow();
 
-            var transcript = $"{options.Evidence}.log";
+            var evidence = PluginReleaseWorkspace.Resolve(Environment.CurrentDirectory, options.Evidence);
+            options = options with { Evidence = evidence };
+            var transcript = PluginReleaseWorkspace.Resolve(Environment.CurrentDirectory, $"{evidence}.log");
 
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(options.Evidence)!);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(evidence)!);
+            await using var reportFile = new FileStream(evidence, FileMode.CreateNew, FileAccess.Write, FileShare.None);
 
             var exitCode = 1;
 
@@ -406,7 +411,7 @@ namespace RPF.Tools
                 await Console.Error.WriteLineAsync(failure);
             }
 
-            await WriteReportAsync(options, started, transcript, exitCode, failure);
+            await WriteReportAsync(reportFile, options, started, transcript, exitCode, failure);
             return exitCode;
         }
 
@@ -417,7 +422,7 @@ namespace RPF.Tools
         /// <returns>The resulting action settings or output.</returns>
         private static async Task<int> RunProcessAsync(Options options, string script, string transcript)
         {
-            await using var log = new StreamWriter(transcript);
+            await using var log = new StreamWriter(new FileStream(transcript, FileMode.CreateNew, FileAccess.Write, FileShare.Read));
             using var logLock = new SemaphoreSlim(1, 1);
             using var timeout = new CancellationTokenSource(
                 TimeSpan.FromMinutes(options.ActionMode == CheckMode ? CheckTimeoutMinutes : PrepareTimeoutMinutes));
@@ -511,12 +516,14 @@ namespace RPF.Tools
 
         /// <summary>Writes command evidence without asserting hardware acceptance.</summary>
         /// <param name="options">The selected action settings.</param>
+        /// <param name="reportFile">The exclusively created report file.</param>
         /// <param name="started">The command start time.</param>
         /// <param name="transcript">The local transcript path.</param>
         /// <param name="exitCode">The command exit code.</param>
         /// <param name="failure">The captured failure message.</param>
         /// <returns>A task that completes after the operation.</returns>
         private static async Task WriteReportAsync(
+            Stream reportFile,
             Options options,
             DateTimeOffset started,
             string transcript,
@@ -548,9 +555,7 @@ namespace RPF.Tools
                 ["verificationNote"] = "Command success does not prove browser rendering, hardware acceleration, sound, video playback or smooth scrolling. " +
                     "Attach observed Pi acceptance evidence separately.",
             };
-            await File.WriteAllTextAsync(
-                options.Evidence,
-                report.ToJsonString(ReportOptions));
+            await reportFile.WriteAsync(Encoding.UTF8.GetBytes(report.ToJsonString(ReportOptions)));
             await Console.Out.WriteLineAsync($"Evidence: {options.Evidence}");
         }
 

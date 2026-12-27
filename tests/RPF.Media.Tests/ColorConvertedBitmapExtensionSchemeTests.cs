@@ -202,6 +202,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests
             await Assert.That(server.Commands).Contains("TYPE I");
             await Assert.That(server.Commands).Contains("RETR pictures/red.bmp");
             await Assert.That(server.Commands).Contains("USER anonymous");
+            await Assert.That(server.Commands).Contains("PASS anonymous@");
         }
         finally
         {

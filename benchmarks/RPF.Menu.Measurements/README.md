@@ -7,7 +7,7 @@ This measures `Menu` construction, layout, checked state changes, header changes
 This is a plain console program that targets `net10.0`. It takes one output folder.
 
 ```sh
-dotnet run --project benchmarks/RPF.Menu.Measurements -c Release -f net10.0 -- /absolute/output-folder
+dotnet run --project benchmarks/RPF.Menu.Measurements -c Release -f net10.0
 ```
 
 The folder receives `measurement.json` and PNG images of the menus.
@@ -15,3 +15,5 @@ The folder receives `measurement.json` and PNG images of the menus.
 ## What to look for
 
 A regression is more bytes or ticks for the same workload. A cached layout should allocate nothing.
+
+The workload prints its new private temporary output directory.

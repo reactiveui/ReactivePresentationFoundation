@@ -5,10 +5,10 @@ An **oracle** is a test that takes the answer from real WPF.
 
 ## Run it
 
-Capture the palettes, then run the tests.
+Capture the palettes, then run the tests. The capture prints its new private temporary output directory.
 
 ```sh
-dotnet run --project validation/BitmapPalettesOracle/Capture/Capture.csproj -- validation/BitmapPalettesOracle/reproduced
+dotnet run --project validation/BitmapPalettesOracle/Capture/Capture.csproj
 dotnet test --project validation/BitmapPalettesOracle/Tests/Tests.csproj
 ```
 

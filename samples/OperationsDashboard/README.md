@@ -119,3 +119,7 @@ The browser screen needs a Servo engine on the portable backend. Media playback 
 ## Folders
 
 Each screen group has a folder here. Several have their own guide: [advanced controls](AdvancedControls/README.md), [binding validation](BindingValidation/README.md), [collection views](CollectionViews/README.md), [compiled bindings](CompiledBindings/README.md), [template selectors](HeaderedTemplates/README.md), [keyboard focus](KeyboardFocus/README.md), [MultiBinding](MultiBinding/README.md), [routed commands](RoutedCommand/README.md), [selector composition](SelectorComposition/README.md) and [trigger states](TriggerState/README.md).
+
+## Automation receipt output
+
+The five command, collection view, multi-binding, selector, and advanced-control scenarios accept a receipt file name through their existing environment variable or --receipt option. Receipts are created in the receipts child directory of the current working directory. Absolute paths must point directly into that directory. Existing files, nested relative paths, and symbolic links or junctions are rejected. Each run must use a new file name. Run the application from a temporary working directory when temporary output is needed. The working directory must be owned by the caller and must not be writable by untrusted users.

@@ -3,6 +3,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #:include ServoDistribution.cs
+#:include PluginReleaseWorkspace.cs
 
 using RPF.Tools;
 
@@ -10,13 +11,14 @@ const int InvalidUsage = 2;
 
 if (args.Length != 4)
 {
-    Console.OpenStandardError().Write("Usage: dotnet run --file tools/PackageServoDistribution.cs -- <rid> <input-directory> <manifest> <new-output-directory>\n"u8);
+    Console.OpenStandardError().Write("Usage: dotnet run --file tools/PackageServoDistribution.cs -- <rid> <input-directory> <manifest> <new-output-directory-under-artifacts>\n"u8);
     return InvalidUsage;
 }
 
 try
 {
-    ServoDistribution.Stage(args[0], args[1], args[2], args[3]);
+    var output = PluginReleaseWorkspace.Resolve(Environment.CurrentDirectory, args[3]);
+    ServoDistribution.Stage(args[0], args[1], args[2], output);
     return 0;
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)

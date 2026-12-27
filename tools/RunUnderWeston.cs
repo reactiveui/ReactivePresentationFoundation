@@ -3,8 +3,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-// Runs a command under a private Weston compositor so Wayland clients have a display on CI runners.
-// Usage: dotnet run tools/RunUnderWeston.cs -- <command> [arguments...]
+// Provides a private Weston display until the supervising client closes standard input.
+// Usage: dotnet run tools/RunUnderWeston.cs -- --serve
 #:include WestonCapabilities.cs
 using System.Diagnostics;
 using System.Security.Cryptography;
@@ -13,7 +13,7 @@ return await RPF.Tools.RunUnderWeston.Execute(args);
 
 namespace RPF.Tools
 {
-    /// <summary>Starts a private Weston compositor, runs one command against it, then stops the compositor.</summary>
+    /// <summary>Starts a private Weston compositor, publishes its connection details and owns its lifetime.</summary>
     internal static class RunUnderWeston
     {
         /// <summary>The Wayland socket name the compositor creates.</summary>
@@ -40,19 +40,18 @@ namespace RPF.Tools
         /// <summary>The bytes of cryptographic Xauthority entropy.</summary>
         private const int CookieLength = 16;
 
-        /// <summary>Runs the command under the compositor.</summary>
-        /// <param name="args">The command followed by its arguments.</param>
-        /// <returns>The command exit code.</returns>
+        /// <summary>Serves a private display to the calling process.</summary>
+        /// <param name="args">The required --serve switch.</param>
+        /// <returns>The server exit code.</returns>
         internal static async Task<int> Execute(string[] args)
         {
-            if (args.Length == 0)
+            if (args is not ["--serve"])
             {
-                await Console.Error.WriteLineAsync("Usage: dotnet run tools/RunUnderWeston.cs -- <command> [arguments...]");
+                await Console.Error.WriteLineAsync("Usage: dotnet run tools/RunUnderWeston.cs -- --serve");
                 return UsageExitCode;
             }
 
-            var runtimeDirectory = Path.Combine(Path.GetTempPath(), $"rpf-weston-{Guid.NewGuid():N}");
-            _ = Directory.CreateDirectory(runtimeDirectory);
+            var runtimeDirectory = Directory.CreateTempSubdirectory("rpf-weston-").FullName;
             var nestedX11 = Environment.GetEnvironmentVariable("RPF_WESTON_NESTED_X11") == "1";
             Process? xvfb = null;
             try
@@ -81,7 +80,12 @@ namespace RPF.Tools
                 try
                 {
                     await WaitForSocket(compositor, Path.Combine(runtimeDirectory, SocketName));
-                    return await RunCommand(args, runtimeDirectory, display, authority, compositor.Id, xvfb?.Id);
+
+                    // Fixed-order NUL-delimited values are data, never shell assignments.
+                    await Console.Out.WriteAsync($"{runtimeDirectory}\0{SocketName}\0{display}\0{authority}\0{compositor.Id}\0{xvfb?.Id}\0");
+                    await Console.Out.FlushAsync();
+                    _ = await Console.In.ReadLineAsync();
+                    return compositor.HasExited ? compositor.ExitCode : 0;
                 }
                 finally
                 {
@@ -245,37 +249,6 @@ namespace RPF.Tools
                     break;
                 }
             }
-        }
-
-        /// <summary>Runs the requested command with the compositor environment.</summary>
-        /// <param name="args">The command followed by its arguments.</param>
-        /// <param name="runtimeDirectory">The private runtime directory.</param>
-        /// <param name="display">The owned Xvfb display, or null for headless mode.</param>
-        /// <param name="authority">The private Xauthority path, or null for headless mode.</param>
-        /// <param name="compositorId">The owned Weston process ID.</param>
-        /// <param name="xvfbId">The owned Xvfb process ID, if nested.</param>
-        /// <returns>The command exit code.</returns>
-        private static async Task<int> RunCommand(string[] args, string runtimeDirectory, string? display, string? authority, int compositorId, int? xvfbId)
-        {
-            var start = new ProcessStartInfo(args[0]) { UseShellExecute = false };
-            for (var index = 1; index < args.Length; index++)
-            {
-                start.ArgumentList.Add(args[index]);
-            }
-
-            start.Environment[RuntimeDirectoryVariable] = runtimeDirectory;
-            start.Environment["WAYLAND_DISPLAY"] = SocketName;
-            if (display is not null)
-            {
-                start.Environment["DISPLAY"] = display;
-                start.Environment["XAUTHORITY"] = authority;
-                start.Environment["RPF_NESTED_WESTON_PID"] = compositorId.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                start.Environment["RPF_NESTED_XVFB_PID"] = xvfbId!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            }
-
-            using var process = Process.Start(start) ?? throw new InvalidOperationException($"Could not start {args[0]}.");
-            await process.WaitForExitAsync();
-            return process.ExitCode;
         }
     }
 }

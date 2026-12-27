@@ -19,7 +19,11 @@ Release packages are signed. See [sign and check the plugins](Signing/README.md)
 | `RPF.Rider` | The Rider plugin, written in Kotlin. |
 | `RPF.VSCode` | The VS Code extension, written in TypeScript. |
 | `Signing` | How release packages are signed. |
-| `tests` | A script that renders every sample XAML file through the host. |
+| `tests` | A .NET tool that renders every sample XAML file with the designer host. |
+
+## Render the samples
+
+From the root of a trusted checkout, run `dotnet run --project Plugins/tests -c Release`. The tool uses the referenced host directly, skips linked files and directories, and prints the location of a fresh temporary directory for the PNGs. It reports each file, including application and resource dictionaries with no design surface, and returns a nonzero exit code if any file fails.
 
 ## How the preview is built
 

@@ -6,6 +6,32 @@ using System.Reflection;
 /// </summary>
 internal static class MemberDiff
 {
+    /// <summary>Enumerates only regular assemblies directly in a selected build or SDK folder.</summary>
+    internal static string[] ReadAssemblies(string path)
+    {
+        var directory = new DirectoryInfo(Path.GetFullPath(path));
+        if (!directory.Exists || directory.Parent is null)
+        {
+            throw new DirectoryNotFoundException("Select an existing assembly directory below a filesystem root.");
+        }
+
+        for (var parent = directory; parent is not null; parent = parent.Parent)
+        {
+            if ((parent.Attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                throw new IOException("Assembly directories cannot cross a symbolic link or junction.");
+            }
+        }
+
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = false,
+            IgnoreInaccessible = false,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+        return directory.EnumerateFiles("*.dll", options).Select(static file => file.FullName).ToArray();
+    }
+
     /// <summary>Resolves a requested DLL only among files already enumerated in its reference directory.</summary>
     internal static string? FindAssembly(string[] files, string fileName)
     {
@@ -42,9 +68,9 @@ internal static class MemberDiff
             ? args[4..]
             : ["WindowsBase.dll", "System.Xaml.dll", "PresentationCore.dll", "PresentationFramework.dll"];
 
-        var fx = Directory.GetFiles(fxDir, "*.dll");
-        var wpf = Directory.GetFiles(wpfDir, "*.dll");
-        var rpf = Directory.GetFiles(rpfDir, "*.dll");
+        var fx = ReadAssemblies(fxDir);
+        var wpf = ReadAssemblies(wpfDir);
+        var rpf = ReadAssemblies(rpfDir);
         var rpfNames = new HashSet<string>(rpf.Select(Path.GetFileName)!, StringComparer.OrdinalIgnoreCase);
 
         // RPF assemblies win over reference assemblies of the same simple name.
@@ -131,8 +157,8 @@ internal static class MemberDiff
         }
 
         var wpfDir = Path.GetFullPath(args[1]);
-        var wpf = Directory.GetFiles(wpfDir, "*.dll");
-        var fx = Directory.GetFiles(Path.GetFullPath(args[2]), "*.dll").Where(p => !wpf.Any(w => Path.GetFileName(w) == Path.GetFileName(p)));
+        var wpf = ReadAssemblies(wpfDir);
+        var fx = ReadAssemblies(Path.GetFullPath(args[2])).Where(p => !wpf.Any(w => Path.GetFileName(w) == Path.GetFileName(p)));
         var filter = args.Length > 4 ? args[4] : string.Empty;
         using var context = new MetadataLoadContext(new PathAssemblyResolver(wpf.Concat(fx)));
         var reference = FindAssembly(wpf, args[3]);

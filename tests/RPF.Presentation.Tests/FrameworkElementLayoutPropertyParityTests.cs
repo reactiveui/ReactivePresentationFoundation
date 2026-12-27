@@ -15,9 +15,6 @@ public sealed partial class FrameworkElementLayoutPropertyParityTests
     /// <summary>The metadata name of the protected internal theme key identifier.</summary>
     private const string DefaultStyleKeyName = "DefaultStyleKey";
 
-    /// <summary>The theme key assigned through the protected accessor.</summary>
-    private const string ThemeKey = "theme-key";
-
     /// <summary>The square available size used by layout probes.</summary>
     private const double AvailableDimension = 100D;
 
@@ -113,9 +110,9 @@ public sealed partial class FrameworkElementLayoutPropertyParityTests
 
         var probe = new StyleKeyProbe();
         await Assert.That(probe.Key).IsNull();
-        probe.Key = ThemeKey;
-        await Assert.That(probe.Key).IsEqualTo(ThemeKey);
-        await Assert.That(probe.GetValue(StyleKeyProbe.Identifier)).IsEqualTo(ThemeKey);
+        probe.Key = typeof(StyleKeyProbe);
+        await Assert.That(probe.Key).IsEqualTo(typeof(StyleKeyProbe));
+        await Assert.That(probe.GetValue(StyleKeyProbe.Identifier)).IsEqualTo(typeof(StyleKeyProbe));
     }
 
     /// <summary>The public style and layout CLR properties route through their identifiers.</summary>
@@ -176,7 +173,7 @@ public sealed partial class FrameworkElementLayoutPropertyParityTests
 
         var key = new StyleKeyProbe();
         key.Measure(available);
-        key.Key = ThemeKey;
+        key.Key = typeof(StyleKeyProbe);
         await Assert.That(key.IsMeasureValid).IsFalse();
     }
 

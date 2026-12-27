@@ -14,15 +14,23 @@ internal static class Program
     private static readonly JsonSerializerOptions SnapshotOptions = new() { WriteIndented = true };
 
     /// <summary>Writes the observations into the requested output directory.</summary>
-    /// <param name="args">The optional output directory.</param>
+    /// <param name="args">No arguments are accepted.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     private static async Task Main(string[] args)
     {
-        var outputDirectory = args.Length == 0 ? Environment.CurrentDirectory : Path.GetFullPath(args[0]);
-        _ = Directory.CreateDirectory(outputDirectory);
+        if (args.Length != 0)
+        {
+            throw new ArgumentException("No output path is accepted.", nameof(args));
+        }
+
+        var outputDirectory = Directory.CreateTempSubdirectory("rpf-palettes-").FullName;
+        await using var standardOutput = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+        await standardOutput.WriteLineAsync(outputDirectory);
         var snapshot = await PaletteProbe.CaptureAsync();
         var snapshotPath = Path.Combine(outputDirectory, "wpf-10.0.13-palettes.json");
         var json = snapshot.ToJsonString(SnapshotOptions).Replace("\r\n", "\n", StringComparison.Ordinal);
-        await File.WriteAllTextAsync(snapshotPath, $"{json}\n");
+        await using var stream = new FileStream(snapshotPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await using var writer = new StreamWriter(stream);
+        await writer.WriteAsync($"{json}\n");
     }
 }

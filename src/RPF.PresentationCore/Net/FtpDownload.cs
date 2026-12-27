@@ -133,22 +133,24 @@ internal static class FtpDownload
     /// <param name="uri">The FTP URI.</param>
     private static void Login(Session session, Uri uri)
     {
-        var user = "anonymous";
-        var password = "anonymous@";
-        if (uri.UserInfo.Length > 0)
-        {
-            var separator = uri.UserInfo.IndexOf(':', StringComparison.Ordinal);
-            user = Uri.UnescapeDataString(separator < 0 ? uri.UserInfo : uri.UserInfo[..separator]);
-            password = separator < 0 ? string.Empty : Uri.UnescapeDataString(uri.UserInfo[(separator + 1)..]);
-        }
-
+        var credentials = uri.UserInfo;
+        var separator = credentials.IndexOf(':', StringComparison.Ordinal);
+        var account = separator < 0 ? credentials : credentials[..separator];
+        var user = credentials.Length == 0 ? "anonymous" : Uri.UnescapeDataString(account);
         session.Send($"USER {user}");
         if (session.Expect(PasswordRequired, LoggedIn, LoginNotNeeded) != PasswordRequired)
         {
             return;
         }
 
-        session.Send($"PASS {password}");
+        // FTP guests supply a public contact identifier. Decode a supplied secret only if the server requests it.
+        var response = credentials.Length == 0 ? "anonymous@" : string.Empty;
+        if (separator >= 0)
+        {
+            response = Uri.UnescapeDataString(credentials[(separator + 1)..]);
+        }
+
+        session.Send($"PASS {response}");
         _ = session.Expect(LoggedIn, LoginNotNeeded);
     }
 

@@ -44,16 +44,17 @@ internal static partial class Program
     private static readonly JsonSerializerOptions OutputJsonOptions = new() { WriteIndented = true };
 
     /// <summary>Runs a fresh-process sample and writes exact workload, thread and lifetime observations.</summary>
-    /// <param name="args">The output directory.</param>
+    /// <param name="args">No arguments are accepted.</param>
     private static void Main(string[] args)
     {
-        if (args.Length != 1)
+        if (args.Length != 0)
         {
-            throw new ArgumentException("Supply one output directory.", nameof(args));
+            throw new ArgumentException("No output path is accepted.", nameof(args));
         }
 
-        var output = Path.GetFullPath(args[0]);
-        _ = Directory.CreateDirectory(output);
+        var output = Directory.CreateTempSubdirectory("rpf-menu-").FullName;
+        using var standardOutput = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+        standardOutput.WriteLine(output);
         var previousMeasurer = TextServices.Measurer;
         TextServices.Measurer = new SkiaTextMeasurer();
         try

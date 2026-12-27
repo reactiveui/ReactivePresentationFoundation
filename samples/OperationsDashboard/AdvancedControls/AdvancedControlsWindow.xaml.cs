@@ -205,13 +205,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     /// <returns>The asynchronous file operation.</returns>
     private static async Task WriteReceiptAsync(string receipt)
     {
-        var path = GetReceiptPath();
+        var path = OperationsDashboard.ReceiptPath.Resolve(GetReceiptPath());
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        await System.IO.File.WriteAllTextAsync(path, receipt);
+        await using var stream = new System.IO.FileStream(path, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None);
+        await using var writer = new System.IO.StreamWriter(stream);
+        await writer.WriteAsync(receipt);
     }
 
     /// <summary>Runs deterministic automation after the first layout.</summary>

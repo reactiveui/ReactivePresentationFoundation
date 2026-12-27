@@ -92,13 +92,15 @@ public partial class MainWindow : Window
     private static async Task WriteReceiptAsync(string receipt)
     {
         System.Diagnostics.Trace.WriteLine(receipt);
-        var path = GetReceiptPath();
+        var path = OperationsDashboard.ReceiptPath.Resolve(GetReceiptPath());
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        await System.IO.File.WriteAllTextAsync(path, receipt);
+        await using var stream = new System.IO.FileStream(path, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None);
+        await using var writer = new System.IO.StreamWriter(stream);
+        await writer.WriteAsync(receipt);
     }
 
     /// <summary>Starts requested automation when all controls have entered the visual tree.</summary>

@@ -62,3 +62,7 @@ Set `RPF_REQUIRE_VSCODE_MARKETPLACE_SIGNATURE=1` to also run Microsoft's signatu
 - [JetBrains plugin signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html)
 - [ZIP Signer](https://github.com/JetBrains/marketplace-zip-signer)
 - [SafeSign](https://github.com/glennawatson/SafeSign)
+
+Release commands use the fixed `artifacts/plugins` workspace. The self-test uses
+`artifacts/plugin-signing-fixture`. The directory argument must match that location;
+custom paths and absolute paths are rejected.

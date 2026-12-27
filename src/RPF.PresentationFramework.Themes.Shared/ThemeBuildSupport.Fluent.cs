@@ -14,9 +14,6 @@ internal static partial class ThemeBuildSupport
     /// <summary>The major version of Windows 10 and Windows 11.</summary>
     private const int WindowsMajorVersion = 10;
 
-    /// <summary>The name of the switch that turns the window backdrop of the Fluent theme off.</summary>
-    private const string DisableBackdropSwitch = "Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop";
-
     /// <summary>Makes a property of an object that is not an element refer to a resource, as a DynamicResource of the XAML does for a color of a brush.</summary>
     /// <param name="target">The object.</param>
     /// <param name="property">The property.</param>
@@ -30,5 +27,5 @@ internal static partial class ThemeBuildSupport
 
     /// <summary>Gets whether the application turned the window backdrop of the Fluent theme off.</summary>
     /// <returns>Whether the switch is set.</returns>
-    internal static bool DisableFluentThemeWindowBackdrop() => AppContext.TryGetSwitch(DisableBackdropSwitch, out var disabled) && disabled;
+    internal static bool DisableFluentThemeWindowBackdrop() => !System.Windows.Appearance.WindowBackdropManager.IsBackdropEnabled;
 }

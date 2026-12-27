@@ -43,7 +43,8 @@
   const dpr = () => window.devicePixelRatio || 1;
   const persist = () => vscode.setState({ zoom, grid: showGrid, dark, leftTab });
   const sendOptions = () => vscode.postMessage({ type: 'options', zoom, dark, dpr: dpr() });
-  const el = (i) => (data ? data.elements.find((e) => e.index === i) : undefined);
+  let elementsByIndex = new Map();
+  function el(i) { return elementsByIndex.get(i); }
   const fmt = (n) => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
 
   // ---------- layout ----------
@@ -382,8 +383,16 @@
     const rows = h('div', { class: 'rows' });
     right.append(rows);
     renderPropRows(rows, e);
-    const wrap = h('select', { class: 'wrap', onchange: (ev) => { if (ev.target.value) vscode.postMessage({ type: 'wrap', index: e.index, wrapper: ev.target.value }); ev.target.value = ''; } },
-      h('option', { value: '' }, 'Wrap in…'), ...['Grid', 'StackPanel', 'Border', 'ScrollViewer', 'Canvas'].map((w) => h('option', { value: w }, w)));
+    const wrappers = ['Grid', 'StackPanel', 'Border', 'ScrollViewer', 'Canvas'];
+    function wrapSelection(ev) {
+      const wrapper = ev.currentTarget.value;
+      if (wrappers.includes(wrapper) && el(selected) === e) {
+        vscode.postMessage({ type: 'wrap', index: selected, wrapper });
+      }
+      ev.currentTarget.value = '';
+    }
+    const wrap = h('select', { class: 'wrap', onchange: wrapSelection },
+      h('option', { value: '' }, 'Wrap in…'), ...wrappers.map((w) => h('option', { value: w }, w)));
     right.append(h('div', { class: 'actions' }, wrap, h('button', { class: 'danger', onclick: () => vscode.postMessage({ type: 'delete', index: e.index }) }, 'Delete')));
   }
 
@@ -437,11 +446,15 @@
     return h('div', { class: 'row' + (isSet ? ' set' : '') }, h('label', { title: p.n + (isSet ? ' (set in XAML)' : ' (default)') }, p.n), editor);
   }
 
+  function record(v) {
+    return v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
+  }
+
+  function strings(v) { return Array.isArray(v) && v.every((s) => typeof s === 'string'); }
+  function props(v) { return record(v) && strings(Object.values(v)); }
+  function index(v) { return Number.isSafeInteger(v) && v >= -1; }
+
   function validMessage(m) {
-    const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-    const strings = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string');
-    const props = (v) => record(v) && Object.values(v).every((s) => typeof s === 'string');
-    const index = (v) => Number.isSafeInteger(v) && v >= -1;
     switch (m.type) {
       case 'busy': return true;
       case 'select': return index(m.index);
@@ -460,21 +473,21 @@
             record(m.types) && Object.values(m.types).every((a) => Array.isArray(a) && a.every((p) =>
               record(p) && ['n', 'k', 'c'].every((k) => typeof p[k] === 'string') && (p.e == null || strings(p.e)))) &&
             Array.isArray(m.elements) && m.elements.every((e) => record(e) && index(e.index) && index(e.parent) &&
+              e.parent < e.index && typeof e.container === 'boolean' &&
               typeof e.type === 'string' && (e.name == null || typeof e.name === 'string') &&
               ['x', 'y', 'width', 'height', 'depth'].every((k) => Number.isFinite(e[k])) && props(e.set) && props(e.values))));
       default: return false;
     }
   }
   // ---------- messages ----------
-  window.addEventListener('message', (ev) => {
+  const token = document.body.dataset.messageToken;
+  delete document.body.dataset.messageToken;
+
+  function receiveHostMessage(ev) {
     // VS Code forwards from its same-origin wrapper and masks window.parent.
-    // Reject opaque origins even when two sandboxed documents both report "null".
-    if (ev.origin !== window.origin) return;
-    if (!ev.isTrusted || !ev.origin || ev.origin === 'null') return;
-    const token = document.body.dataset.messageToken;
+    if (!ev.isTrusted || !ev.origin || ev.origin === 'null' || ev.origin !== window.origin) return;
     const m = ev.data;
-    if (!m || typeof m !== 'object' || Array.isArray(m) ||
-        !token || m.messageToken !== token || !validMessage(m)) return;
+    if (!token || !record(m) || m.messageToken !== token || !validMessage(m)) return;
     switch (m.type) {
       case 'init':
         dark = saved.dark !== undefined ? dark : m.dark;
@@ -495,9 +508,14 @@
         if (leftTab === 'outline') renderLeft();
         break;
       case 'render': {
-        busy = false;
         const previous = data;
         if (m.ok) {
+          const entries = new Map();
+          for (const element of m.elements) {
+            if (entries.has(element.index)) return;
+            entries.set(element.index, element);
+          }
+          elementsByIndex = entries;
           data = m;
           selected = m.selected;
           setStatus(`${m.rootType} · ${m.width}×${m.height} · ${m.elements.length} elements`, false);
@@ -506,6 +524,7 @@
           const d = (m.diagnostics || [])[0];
           setStatus(d ? `Line ${d.line}: ${d.message}` : 'Render failed', true, d ? d.line : 0);
         }
+        busy = false;
         updateToolbar();
         renderSurface();
         renderProps();
@@ -513,8 +532,9 @@
         break;
       }
     }
-  });
+  }
 
+  window.addEventListener('message', receiveHostMessage);
   updateToolbar();
   renderSurface();
   vscode.postMessage({ type: 'ready', dpr: dpr() });

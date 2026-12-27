@@ -16,6 +16,12 @@ internal static partial class PluginRelease
             throw new ArgumentException("Usage: PluginRelease.cs build|inspect|sign|verify|self-test directory release-version");
         }
 
+        var expectedDirectory = arguments[0] == "self-test" ? "artifacts/plugin-signing-fixture" : "artifacts/plugins";
+        if (!string.Equals(arguments[1].Replace('\\', '/'), expectedDirectory, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Use the fixed artifacts workspace for this operation.");
+        }
+
         var version = arguments[2];
         _ = Version.Parse(version.Split('-')[0]);
         if (!Array.Exists(version.ToCharArray(), static c => !char.IsAsciiLetterOrDigit(c) && c is not ('.' or '-')))

@@ -160,10 +160,12 @@ public partial class MainWindow : Window
         }
 
         FullScenarioStatus.Text = receipt;
-        var path = GetReceiptPath();
+        var path = OperationsDashboard.ReceiptPath.Resolve(GetReceiptPath());
         if (!string.IsNullOrWhiteSpace(path))
         {
-            await System.IO.File.WriteAllTextAsync(path, receipt);
+            await using var stream = new System.IO.FileStream(path, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None);
+        await using var writer = new System.IO.StreamWriter(stream);
+        await writer.WriteAsync(receipt);
         }
 
         _ = PrimaryWorkspace.FocusCombo();

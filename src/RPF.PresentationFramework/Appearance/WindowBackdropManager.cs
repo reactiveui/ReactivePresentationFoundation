@@ -14,9 +14,6 @@ namespace System.Windows.Appearance;
 /// </summary>
 internal static class WindowBackdropManager
 {
-    /// <summary>The name of the switch that turns the backdrop of the Fluent theme off.</summary>
-    private const string DisableBackdropSwitch = "Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop";
-
     /// <summary>Gets or sets the handler that sets the backdrop of a window, which takes the window and the name of the backdrop type.</summary>
     internal static Func<Window, string, bool>? BackdropHandler { get; set; }
 
@@ -27,7 +24,8 @@ internal static class WindowBackdropManager
     internal static Func<Window, bool, bool>? DarkModeHandler { get; set; }
 
     /// <summary>Gets a value indicating whether the backdrop is not switched off by the application.</summary>
-    internal static bool IsBackdropEnabled => !AppContext.TryGetSwitch(DisableBackdropSwitch, out var disabled) || !disabled;
+    internal static bool IsBackdropEnabled =>
+        !AppContext.TryGetSwitch("Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop", out var disabled) || !disabled;
 
     /// <summary>Tells whether the platform supports a backdrop for a window: the installed support handler decides, else the host of the window.</summary>
     /// <param name="window">The window.</param>

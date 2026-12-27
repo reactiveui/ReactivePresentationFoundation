@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace RPF.Cleanup.Tests;
@@ -21,6 +22,12 @@ public sealed class CleanupDiagnosticsTests
     /// <summary>The Git quiet option.</summary>
     private const string QuietOption = "--quiet";
 
+    /// <summary>The tracked fixture content.</summary>
+    private const string TrackedText = "tracked";
+
+    /// <summary>The cleanup source file.</summary>
+    private const string ToolSource = "CleanUp.cs";
+
     /// <summary>The tracked fixture filename.</summary>
     private const string TrackedFile = "tracked.txt";
 
@@ -31,7 +38,10 @@ public sealed class CleanupDiagnosticsTests
     private const int ProcessTimeoutMinutes = 2;
 
     /// <summary>The cleanup executable selected or built by the test runner.</summary>
-    private static readonly Lazy<Task<string>> Tool = new(BuildTool);
+    private static readonly Lazy<Task<string>> Tool = new(static () => BuildTool(false));
+
+    /// <summary>Builds the same cleaner with a test resolver for isolated signal tests.</summary>
+    private static readonly Lazy<Task<string>> SignalTool = new(static () => BuildTool(true));
 
     /// <summary>Preview reports candidates without claiming deletion; apply reports actual deletion.</summary>
     /// <returns>The asynchronous test task.</returns>
@@ -44,12 +54,13 @@ public sealed class CleanupDiagnosticsTests
             var tool = await Tool.Value;
             await RequireSuccess("git", "init", QuietOption, root.FullName);
             var tracked = Path.Combine(root.FullName, TrackedFile);
-            await File.WriteAllTextAsync(tracked, "tracked");
+            await File.WriteAllTextAsync(tracked, TrackedText);
             var output = Directory.CreateDirectory(Path.Combine(root.FullName, "bin"));
             var trackedOutput = Path.Combine(output.FullName, "tracked.dll");
             await File.WriteAllTextAsync(trackedOutput, "tracked output");
             await RequireSuccess("git", "-C", root.FullName, "add", "-f", TrackedFile, "bin/tracked.dll");
             await CommitFixture(root.FullName);
+            await RequireSuccess("git", "-C", root.FullName, "rm", "--cached", "--quiet", "bin/tracked.dll");
             var stagedOutput = Path.Combine(output.FullName, "staged.dll");
             await File.WriteAllTextAsync(stagedOutput, "staged output");
             await RequireSuccess("git", "-C", root.FullName, "add", "-f", "bin/staged.dll");
@@ -90,6 +101,45 @@ public sealed class CleanupDiagnosticsTests
         }
     }
 
+    /// <summary>Cleanup ignores a Git executable placed in the repository and PATH.</summary>
+    /// <returns>The asynchronous test task.</returns>
+    [Test]
+    public async Task CleanupIgnoresPathAndRepositoryGit()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("The shell shim requires Linux.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-cleanup-signal-");
+        try
+        {
+            var tool = await Tool.Value;
+            await RequireSuccess("git", "init", QuietOption, root.FullName);
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, TrackedFile), TrackedText);
+            await RequireSuccess("git", "-C", root.FullName, "add", TrackedFile);
+            await CommitFixture(root.FullName);
+            var git = Path.Combine(root.FullName, "git");
+            await File.WriteAllTextAsync(git, "#!/bin/sh\ntouch \"$0-ran\"\nexit 99\n");
+            File.SetUnixFileMode(git, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            var output = Directory.CreateDirectory(Path.Combine(root.FullName, "bin"));
+            var candidate = Path.Combine(output.FullName, GeneratedFile);
+            await File.WriteAllTextAsync(candidate, "abc");
+            var searchPath = string.Concat(root.FullName, Path.PathSeparator, Environment.GetEnvironmentVariable("PATH"));
+
+            var result = await RunWithPath(searchPath, null, Dotnet, tool, RootOption, root.FullName, ApplyOption);
+            await Assert.That(result.ExitCode).IsEqualTo(0);
+            await Assert.That(result.Output).Contains("Deleted 1 files, 3 bytes");
+            await Assert.That(File.Exists(candidate)).IsFalse();
+            await Assert.That(File.Exists($"{git}-ran")).IsFalse();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>A Git process terminated by a signal stops cleanup before deleting outputs.</summary>
     /// <returns>The asynchronous test task.</returns>
     [Test]
@@ -104,7 +154,7 @@ public sealed class CleanupDiagnosticsTests
         var root = Directory.CreateTempSubdirectory("rpf-cleanup-signal-");
         try
         {
-            var tool = await Tool.Value;
+            var tool = await SignalTool.Value;
             var git = Path.Combine(root.FullName, "git");
             await File.WriteAllTextAsync(git, "#!/bin/sh\nkill -TERM $$\n");
             File.SetUnixFileMode(git, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
@@ -143,9 +193,9 @@ public sealed class CleanupDiagnosticsTests
         var root = Directory.CreateTempSubdirectory("rpf-cleanup-refresh-signal-");
         try
         {
-            var tool = await Tool.Value;
+            var tool = await SignalTool.Value;
             await RequireSuccess("git", "init", QuietOption, root.FullName);
-            await File.WriteAllTextAsync(Path.Combine(root.FullName, TrackedFile), "tracked");
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, TrackedFile), TrackedText);
             await RequireSuccess("git", "-C", root.FullName, "add", TrackedFile);
             await CommitFixture(root.FullName);
             var output = Directory.CreateDirectory(Path.Combine(root.FullName, "bin"));
@@ -213,17 +263,18 @@ public sealed class CleanupDiagnosticsTests
         "fixture");
 
     /// <summary>Finds or builds the cleaner from the current checkout.</summary>
+    /// <param name="signalFixture">Whether to compile with a disposable Git shim.</param>
     /// <returns>The executable path.</returns>
-    private static async Task<string> BuildTool()
+    private static async Task<string> BuildTool(bool signalFixture)
     {
         var configured = Environment.GetEnvironmentVariable("RPF_CLEANUP_TEST_DLL");
-        if (!string.IsNullOrEmpty(configured))
+        if (!signalFixture && !string.IsNullOrEmpty(configured))
         {
             return configured;
         }
 
         var directory = new DirectoryInfo(Path.GetDirectoryName(SourceFile())!);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "tools", "CleanUp.cs")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "tools", ToolSource)))
         {
             directory = directory.Parent;
         }
@@ -234,6 +285,21 @@ public sealed class CleanupDiagnosticsTests
         }
 
         var output = Directory.CreateTempSubdirectory("rpf-cleanup-test-tool-");
+        var source = Path.Combine(directory.FullName, "tools", ToolSource);
+        if (signalFixture)
+        {
+            var fixture = output.CreateSubdirectory("fixture");
+            File.Copy(source, Path.Combine(fixture.FullName, ToolSource));
+            source = Path.Combine(fixture.FullName, ToolSource);
+            await File.WriteAllTextAsync(Path.Combine(fixture.FullName, "CleanUp.Git.cs"), """
+                namespace RPF.Tools;
+                internal static partial class CleanUp
+                {
+                    private static string GitExecutable() => "git";
+                }
+                """);
+        }
+
 #if NET11_0_OR_GREATER
         const string framework = "-p:TargetFramework=net11.0";
 #else
@@ -242,7 +308,7 @@ public sealed class CleanupDiagnosticsTests
         await RequireSuccess(
             Dotnet,
             "build",
-            Path.Combine(directory.FullName, "tools", "CleanUp.cs"),
+            source,
             "-c",
             "Release",
             framework,
@@ -270,7 +336,7 @@ public sealed class CleanupDiagnosticsTests
         var result = await Run(executable, arguments);
         if (result.ExitCode != 0)
         {
-            throw new InvalidOperationException($"{executable} failed: {result.Error}");
+            throw new InvalidOperationException($"{executable} failed: {result.Output} {result.Error}");
         }
     }
 

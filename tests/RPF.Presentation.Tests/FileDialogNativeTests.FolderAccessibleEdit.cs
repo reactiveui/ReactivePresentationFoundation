@@ -147,14 +147,14 @@ public sealed partial class FileDialogNativeTests
     /// <param name="name">The expected accessible name.</param>
     /// <param name="text">The replacement text.</param>
     /// <param name="activate">Whether to invoke the entry's activation action.</param>
-    /// <param name="retryMarker">The signal allowing a vetoed activation to be retried, if applicable.</param>
+    /// <param name="retry">The signal allowing a vetoed activation to be retried, if applicable.</param>
     /// <returns>The running client.</returns>
-    private static Process StartAccessibleEntryEdit(string path, string name, string text, bool activate, string? retryMarker)
+    private static Process StartAccessibleEntryEdit(string path, string name, string text, bool activate, bool retry)
     {
-        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
+        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardInput = retry };
         start.ArgumentList.Add(path);
         var mode = activate ? "--edit-activate-entry" : "--edit-entry";
-        if (retryMarker is not null)
+        if (retry)
         {
             mode = "--edit-activate-retry";
         }
@@ -162,10 +162,6 @@ public sealed partial class FileDialogNativeTests
         start.ArgumentList.Add(mode);
         start.ArgumentList.Add(name);
         start.ArgumentList.Add(text);
-        if (retryMarker is not null)
-        {
-            start.ArgumentList.Add(retryMarker);
-        }
 
         return Process.Start(start) ?? throw new InvalidOperationException("Could not start the AT-SPI entry editor.");
     }
@@ -182,9 +178,6 @@ public sealed partial class FileDialogNativeTests
     {
         /// <summary>The number of stable chooser observations required before retrying.</summary>
         private const int RetryDelayTicks = 4;
-
-        /// <summary>The signal permitting the client to retry a vetoed activation.</summary>
-        private readonly string _retryMarker = Path.Combine(directory, ".rpf-accessibility-retry");
 
         /// <summary>Counts stable observations after a veto.</summary>
         private int _retryTicks;
@@ -258,7 +251,7 @@ public sealed partial class FileDialogNativeTests
                     _firstWindow = window;
                 }
 
-                Client = StartAccessibleEntryEdit(clientPath, name, text, activate, veto ? _retryMarker : null);
+                Client = StartAccessibleEntryEdit(clientPath, name, text, activate, veto);
             }
 
             if (!activate && (!AccessibleEditCompleted(Client) || EntryText(entry) != text))
@@ -298,7 +291,8 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            File.WriteAllText(_retryMarker, string.Empty);
+            Client.StandardInput.Write('1');
+            Client.StandardInput.Flush();
             Retried = true;
         }
     }
