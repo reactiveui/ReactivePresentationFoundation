@@ -41,7 +41,7 @@ A **harness** is a small project or script that checks one behavior.
 | [FrameworkElementFactoryTypeRegistryAot](FrameworkElementFactoryTypeRegistryAot/README.md) | Element creation from registered types. |
 | [GlyphTypefaceOracle](GlyphTypefaceOracle/README.md) | Glyph behavior on real WPF. |
 | [GtkShortcutFailure](GtkShortcutFailure/README.md) | GLib error handling. |
-| [GtkSidebarOrdering](GtkSidebarOrdering/README.md) | A model for chooser sidebar order. |
+| [GtkSidebarOrdering](GtkSidebarOrdering/README.md) | Model and live Native AOT checks for GTK sidebar order and navigation. |
 | [IccColorAot](IccColorAot/README.md) | ICC color profiles. |
 | [IccMatrixProfile](IccMatrixProfile/README.md) | Matrix profile colors against WPF. |
 | IccProfileTransformAot | Transforms between ICC profiles. |

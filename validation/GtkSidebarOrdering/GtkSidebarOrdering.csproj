@@ -2,9 +2,20 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkShortcutOrder.cs" Link="Production/GtkShortcutOrder.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.cs" Link="Production/NativeMethods.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkSidebar.cs" Link="Production/NativeMethods.GtkSidebar.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkStartup.cs" Link="Production/NativeMethods.GtkStartup.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkStartupWayland.cs" Link="Production/NativeMethods.GtkStartupWayland.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkWaylandParent.cs" Link="Production/NativeMethods.GtkWaylandParent.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkX11Parent.cs" Link="Production/NativeMethods.GtkX11Parent.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkShortcutInstaller.cs" Link="Production/GtkShortcutInstaller.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

@@ -95,41 +95,6 @@ internal sealed partial class GtkFileDialog
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int StartupKeyHandler(nint dialog, nint keyEvent, nint data);
 
-    /// <summary>Finds the borrowed chooser widget inside a GTK dialog.</summary>
-    /// <param name="widget">The widget to inspect.</param>
-    /// <returns>The chooser widget, or zero.</returns>
-    private static nint FindStartupChooser(nint widget)
-    {
-        if (NativeMethods.IsInstanceOf(widget, NativeMethods.GetFileChooserWidgetType()) != 0)
-        {
-            return widget;
-        }
-
-        if (NativeMethods.IsInstanceOf(widget, NativeMethods.GetStartupContainerType()) == 0)
-        {
-            return 0;
-        }
-
-        var children = NativeMethods.GetStartupChildren(widget);
-        try
-        {
-            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
-            {
-                var found = FindStartupChooser(Marshal.ReadIntPtr(node));
-                if (found != 0)
-                {
-                    return found;
-                }
-            }
-
-            return 0;
-        }
-        finally
-        {
-            NativeMethods.FreeStartupChildren(children);
-        }
-    }
-
     /// <summary>Completes startup and transitions the shared chooser to interactive mode.</summary>
     /// <returns>Whether the chooser is ready to run.</returns>
     private bool PrepareFolderChooserForShow()
@@ -271,7 +236,7 @@ internal sealed partial class GtkFileDialog
     /// <returns>Whether initialization remains current.</returns>
     private bool DisablePreparationControls(nint dialog, long version)
     {
-        var content = _folderNameEntry?.FindChooserWidget() ?? FindStartupChooser(dialog);
+        var content = _folderNameEntry?.FindChooserWidget() ?? GtkShortcutOrder.Find(dialog, NativeMethods.GetFileChooserWidgetType());
         var response = _model is OpenFolderDialog ? FolderAccept : Accept;
         var accept = NativeMethods.GetResponseWidget(dialog, response);
         if (!IsCurrentPreparation(dialog, version))

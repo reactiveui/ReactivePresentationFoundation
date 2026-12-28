@@ -148,6 +148,35 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -c Release -f net11.0 --
           --treenode-filter "/*/*/(HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests|TextFormatterTests)/*" --report-trx
+      - name: GTK shortcut order, rebuilds and cancellation
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          GDK_BACKEND: x11
+          GSETTINGS_BACKEND: memory
+          NO_AT_BRIDGE: '1'
+          RPF_FILE_DIALOG_NATIVE_TESTS: '1'
+          TMPDIR: /tmp
+        run: |
+          set -euo pipefail
+          for suite in RPF_CUSTOM_PLACES_FOCUSED_TESTS RPF_GTK_PLACE_MUTATION_TESTS; do
+            (
+              export "$suite=1"
+              XDG_DATA_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)
+              XDG_STATE_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)
+              XDG_CONFIG_HOME=$(mktemp -d /tmp/rpf-config-XXXXXXXX)
+              XDG_CACHE_HOME=$(mktemp -d /tmp/rpf-cache-XXXXXXXX)
+              XDG_RUNTIME_DIR=$(mktemp -d /tmp/rpf-runtime-XXXXXXXX)
+              export XDG_DATA_HOME XDG_STATE_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR
+              mkdir -p "$XDG_CONFIG_HOME/gtk-3.0" "$XDG_RUNTIME_DIR/z-first" "$XDG_RUNTIME_DIR/a-second"
+              export RPF_TEST_BOOKMARK_FIRST="$XDG_RUNTIME_DIR/z-first" RPF_TEST_BOOKMARK_SECOND="$XDG_RUNTIME_DIR/a-second"
+              printf 'file://%s\n' "$RPF_TEST_BOOKMARK_FIRST" "$RPF_TEST_BOOKMARK_SECOND" > "$XDG_CONFIG_HOME/gtk-3.0/bookmarks"
+              timeout 180s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24' \
+                dotnet tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.Presentation.Tests.dll \
+                --treenode-filter '/*/*/FileDialogNativeTests/NativeOpenAndSaveOperateCorrectly' \
+                --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$XDG_RUNTIME_DIR"
+            )
+          done
       - name: Frame and decoder contracts
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
