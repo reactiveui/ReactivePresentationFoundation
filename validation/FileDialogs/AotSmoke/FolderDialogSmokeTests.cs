@@ -118,7 +118,7 @@ public sealed class FolderDialogSmokeTests
         timer.Tick += (_, _) =>
         {
             ticks++;
-            var window = FindChooser();
+            var window = FindChooser(out var chooser);
             if (window == 0)
             {
                 return;
@@ -130,11 +130,15 @@ public sealed class FolderDialogSmokeTests
             }
             else if (ticks >= SelectionTick && !prepared)
             {
-                prepared = NativeMethods.SetFileName(window, selected) != 0;
+                prepared = NativeMethods.SetFileName(chooser, selected) != 0;
             }
-            else if (prepared && HasSelection(window, selected))
+            else if (prepared && HasSelection(chooser, selected))
             {
-                NativeMethods.Respond(window, 1);
+                var button = NativeMethods.ResponseButton(window, 1);
+                if (button != 0 && NativeMethods.Sensitive(button) != 0)
+                {
+                    NativeMethods.Click(button);
+                }
             }
         };
         try
@@ -195,16 +199,24 @@ public sealed class FolderDialogSmokeTests
     }
 
     /// <summary>Finds the visible GTK chooser.</summary>
+    /// <param name="chooser">The borrowed file chooser embedded in the top-level dialog.</param>
     /// <returns>The borrowed window or zero.</returns>
-    private static nint FindChooser()
+    private static nint FindChooser(out nint chooser)
     {
+        chooser = 0;
         var list = NativeMethods.Windows();
         try
         {
             for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
             {
                 var window = Marshal.ReadIntPtr(node);
-                if (NativeMethods.Visible(window) != 0 && NativeMethods.IsInstance(window, NativeMethods.ChooserType()) != 0)
+                if (NativeMethods.Visible(window) == 0 || NativeMethods.IsInstance(window, NativeMethods.DialogType()) == 0)
+                {
+                    continue;
+                }
+
+                chooser = FindContentChooser(window);
+                if (chooser != 0)
                 {
                     return window;
                 }
@@ -215,6 +227,31 @@ public sealed class FolderDialogSmokeTests
         finally
         {
             NativeMethods.FreeWindows(list);
+        }
+    }
+
+    /// <summary>Locates the chooser packed into the dialog content box.</summary>
+    /// <param name="window">The top-level GTK dialog.</param>
+    /// <returns>The embedded chooser or zero.</returns>
+    private static nint FindContentChooser(nint window)
+    {
+        var children = NativeMethods.Children(NativeMethods.Content(window));
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var child = Marshal.ReadIntPtr(node);
+                if (NativeMethods.IsInstance(child, NativeMethods.ChooserType()) != 0 && NativeMethods.Sensitive(child) != 0)
+                {
+                    return child;
+                }
+            }
+
+            return 0;
+        }
+        finally
+        {
+            NativeMethods.FreeWindows(children);
         }
     }
 

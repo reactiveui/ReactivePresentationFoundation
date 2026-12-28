@@ -184,6 +184,30 @@ jobs:
           dotnet test --project tests/RPF.Wpf.Skia.Tests -c Release -f net11.0 --
           --treenode-filter "/*/*/(ShaderEffectRenderingTests|BitmapDecoderCustomSchemeTests|BitmapFrameDecodedContractTests|Tiff*Tests|BitmapEncoderDecoderTests|SkiaImageDecoderTests|Jpeg*Tests)/*" --report-trx
 
+      - name: Native AOT folder selection and veto
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+          GDK_BACKEND: x11
+          GSETTINGS_BACKEND: memory
+          NO_AT_BRIDGE: '1'
+          RPF_FILE_DIALOG_NATIVE_TESTS: '1'
+          TMPDIR: /tmp
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/folder-aot"
+          dotnet publish validation/FileDialogs/AotSmoke -c Release -f net11.0 -r linux-x64 --self-contained true -o "$output"
+          XDG_DATA_HOME=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXXXX)
+          XDG_STATE_HOME=$(mktemp -d /tmp/rpf-dialog-test-state-XXXXXXXX)
+          XDG_CONFIG_HOME=$(mktemp -d /tmp/rpf-config-XXXXXXXX)
+          XDG_CACHE_HOME=$(mktemp -d /tmp/rpf-cache-XXXXXXXX)
+          XDG_RUNTIME_DIR=$(mktemp -d /tmp/rpf-runtime-XXXXXXXX)
+          export XDG_DATA_HOME XDG_STATE_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR
+          timeout 55s dbus-run-session -- xvfb-run -a "$output/RPF.FileDialogs.AotSmoke" \
+            --treenode-filter '/*/*/FolderDialogSmokeTests/VetoesThenAcceptsFolderWithNativeAot' \
+            --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$XDG_RUNTIME_DIR"
+
   # The branch ruleset can require only this check. It waits for every other job and fails when any of them
   # failed or was cancelled, so skipped jobs and matrix legs count correctly and a new job needs no ruleset change.
   ci-result:

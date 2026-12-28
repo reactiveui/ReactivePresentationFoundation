@@ -1,6 +1,6 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **13 types with open code work** · **27 open items**
+**WPF 11.0.0** · **13 types with open code work** · **25 open items**
 
 All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 39 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
@@ -44,13 +44,13 @@ Each core type appears in one category. The open item count measures separate co
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
 | **Total** | **13** | **5** | **14** | **7** | **0** | **39** |
 
-The 13 types below account for **27 open code items**. Parentheses give the item count for each type.
+The 13 types below account for **25 open code items**. Parentheses give the item count for each type.
 
 ### Open code work (13 entries)
 
 #### PresentationFramework.dll
 
-- `Microsoft.Win32.OpenFolderDialog` (13) — Complete GTK option updates and cancellation of in-flight shortcut lookups. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, mixed known-folder identity against the Windows Shell, shutdown, modal ownership, Wayland parenting without `xdg-foreign`, Cocoa options and full-dialog Native AOT interaction. Fedora GTK 3.24.52 passed the X11 and Wayland checks for shortcut mutation, cancellation, late arrivals, selection, rebuilds and navigation. X11 also preserved two user bookmarks. The Native AOT sidebar suite passed six tests on each display backend, including one live chooser test. The Windows comparison still needs Shell item identity for mixed literal and known folders. The worker and shortcut suite passed 36 tests on Fedora and 31 on Windows with five Unix-only skips. Five Fedora Native AOT cancellation tests passed.
+- `Microsoft.Win32.OpenFolderDialog` (11) — Complete GTK option updates and cancellation of in-flight shortcut lookups. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, shutdown, modal ownership, Wayland parenting without `xdg-foreign` and Cocoa options. Fedora GTK 3.24.52 passed the X11 and Wayland checks for shortcut mutation, cancellation, late arrivals, selection, rebuilds and navigation. X11 also preserved two user bookmarks. The Native AOT sidebar suite passed six tests on each display backend, including one live chooser test. The Windows WPF 11 sidebar suite passed eight tests without skips. All 14 activated rows matched their registered Shell targets in forward and reversed literal and mixed lists. On Fedora x64, strict .NET 10 and 11 Native AOT builds each passed both full-dialog suite tests without skips on X11 and Wayland. The chooser vetoed the first selection and returned the Unicode folder on retry. This direct framework test does not establish SDK application publish support. The worker and shortcut suite passed 36 tests on Fedora and 31 on Windows with five Unix-only skips. Five Fedora Native AOT cancellation tests passed.
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
 - `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
 - `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.
