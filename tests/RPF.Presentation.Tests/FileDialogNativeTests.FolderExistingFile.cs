@@ -39,19 +39,26 @@ public sealed partial class FileDialogNativeTests
             await File.WriteAllTextAsync(file, "folder chooser fixture");
             var directory = Directory.CreateDirectory(Path.Combine(root.FullName, "existing-folder")).FullName;
 
-            var rejected = ExerciseFolderEnvironment(root.FullName, file, validateNames, multiselect: false);
-            await Assert.That(rejected.Submitted).IsTrue();
-            await Assert.That(rejected.ValidationMessage).IsTrue();
-            await Assert.That(rejected.Result).IsFalse();
-            await Assert.That(rejected.Events).IsEqualTo(0);
+            foreach (var input in new[] { file, Path.Combine(root.FullName, "missing-folder"), Path.Combine(root.FullName, "invalid<name>") })
+            {
+                var rejected = ExerciseFolderEnvironment(root.FullName, input, validateNames, multiselect: false);
+                await Assert.That(rejected.Submitted).IsTrue();
+                await Assert.That(rejected.ValidationMessage).IsTrue();
+                await Assert.That(rejected.Result).IsFalse();
+                await Assert.That(rejected.Events).IsEqualTo(0);
+            }
 
-            var accepted = ExerciseFolderEnvironment(root.FullName, directory, validateNames, multiselect: false);
-            await Assert.That(accepted.Submitted).IsTrue();
-            await Assert.That(accepted.ValidationMessage).IsFalse();
-            await Assert.That(accepted.Result).IsTrue();
-            await Assert.That(accepted.Events).IsEqualTo(1);
-            await Assert.That(accepted.EventNames).IsEquivalentTo(new[] { directory });
-            await Assert.That(accepted.Names).IsEquivalentTo(new[] { directory });
+            foreach (var input in new[] { directory, Path.GetFileName(directory), $"\"{directory}\"", directory + Path.DirectorySeparatorChar })
+            {
+                var accepted = ExerciseFolderEnvironment(root.FullName, input, validateNames, multiselect: false);
+                await Assert.That(accepted.Submitted).IsTrue();
+                await Assert.That(accepted.ValidationMessage).IsFalse();
+                await Assert.That(accepted.Result).IsTrue();
+                await Assert.That(accepted.Events).IsEqualTo(1);
+                await Assert.That(accepted.EventNames).Count().IsEqualTo(1);
+                await Assert.That(accepted.EventNames[0]).IsEqualTo(directory);
+                await Assert.That(accepted.Names).IsEquivalentTo(new[] { directory });
+            }
         }
         finally
         {

@@ -2,7 +2,14 @@
 
 Run one supervised case at a time on an interactive Windows desktop with the .NET 11 Desktop runtime.
 
-Choose `folder`, `relative`, `quoted` or `trailing` to select an existing folder. Use `file`, `missing`, `invalid` or `wildcard` to check rejection. Append `-true` or `-false` to set `ValidateNames`.
+Append `-true` or `-false` to each case to set `ValidateNames`.
+
+| Case | Expected response to Select Folder |
+| --- | --- |
+| `folder`, `relative`, `quoted`, `trailing` | Return the existing child without a trailing separator. |
+| `file`, `missing`, `invalid` | Show a warning. Dismiss it and cancel. |
+| `wildcard`, `pattern` | Return the parent of the absolute pattern, respectively the initial directory or its child. |
+| `question`, `match` | Leave the chooser open for a relative pattern. Cancel after observing the response. |
 
 ```powershell
 $env:RPF_WPF_EDIT_CASE = 'relative-true'

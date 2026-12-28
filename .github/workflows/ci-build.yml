@@ -160,7 +160,9 @@ jobs:
         run: |
           set -euo pipefail
           for suite in RPF_CUSTOM_PLACES_FOCUSED_TESTS RPF_GTK_PLACE_MUTATION_TESTS \
-                       RPF_FOLDER_ENTRY_RETURN_TESTS RPF_FOLDER_FILE_LIST_INPUT_TESTS; do
+                       RPF_FOLDER_ENTRY_RETURN_TESTS RPF_FOLDER_FILE_LIST_INPUT_TESTS \
+                       RPF_FOLDER_EDITED_EXISTING_TESTS RPF_FOLDER_RECENT_CAPACITY_TESTS \
+                       RPF_FOLDER_RECENT_CANCELLED_CAPACITY_TESTS; do
             (
               export "$suite=1"
               method=NativeOpenAndSaveOperateCorrectly
@@ -168,6 +170,9 @@ jobs:
               if [[ "$suite" == RPF_FOLDER_ENTRY_RETURN_TESTS ]]; then
                 method=NativeFolderEntryReturnNavigatesBeforeAcceptance
                 minimum=4
+              elif [[ "$suite" == RPF_FOLDER_EDITED_EXISTING_TESTS ]]; then
+                method=NativeFolderEditedExistingFileIsRejected
+                minimum=2
               fi
               echo "Running $suite"
               XDG_DATA_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)

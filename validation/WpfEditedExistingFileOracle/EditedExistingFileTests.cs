@@ -42,7 +42,7 @@ public sealed class EditedExistingFileTests
 
         var validate = selected[1] == "true";
         var kind = selected[0];
-        var reject = kind is "file" or "missing" or "invalid" or "wildcard";
+        var reject = kind is "file" or "missing" or "invalid" or "match" or "question";
         var completion = new TaskCompletionSource<(bool? Result, int Calls, string Target, string[] EventNames, string[] Names)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var caller = new Thread(() => RunCase(validate, kind, completion)) { IsBackground = true };
         caller.SetApartmentState(ApartmentState.STA);
@@ -82,6 +82,9 @@ public sealed class EditedExistingFileTests
                 "missing" => Path.Combine(root.FullName, "missing-folder"),
                 "invalid" => Path.Combine(root.FullName, "invalid<name>"),
                 "wildcard" => Path.Combine(root.FullName, "missing*"),
+                "pattern" => Path.Combine(existingFolder, "missing*"),
+                "question" => "missing?",
+                "match" => "existing*",
                 "trailing" => existingFolder + Path.DirectorySeparatorChar,
                 "relative" => Path.GetFileName(existingFolder),
                 "quoted" => $"\"{existingFolder}\"",
@@ -104,7 +107,8 @@ public sealed class EditedExistingFileTests
             _ = Directory.CreateDirectory(Scratch);
             File.WriteAllText(Path.Combine(Scratch, "stage.txt"), $"{validate}|{kind == "file"}|{target}");
             var result = dialog.ShowDialog();
-            _ = completion.TrySetResult((result, calls, existingFolder, eventNames, dialog.FolderNames));
+            var expected = kind == "wildcard" ? root.FullName : existingFolder;
+            _ = completion.TrySetResult((result, calls, expected, eventNames, dialog.FolderNames));
         }
         catch (Exception exception)
         {
