@@ -46,3 +46,20 @@ Separate EventPipe CPU sampling and GCVerbose runs used `--trace-selection` with
 | 11.0.0 | 240.1 → 240.1 | 90.6 → 91.4 |
 
 The link check uses `DirectoryInfo.LinkTarget` for each selection. Resolving the full path unconditionally would change the spelling of parent links. A trimmed selection needs an owned string for the lookup and public result. The helper scans repeated separators as a span and reuses the final string. GC samples estimate bytes and vary between runs. The timed cases cover zero or one trailing separator. A separate TUnit test covers repeated separators and roots.
+
+## Absolute GTK folder patterns
+
+`FolderPatternBenchmarks` measures `GtkFolderEntryResolver.ResolveCancellable` for an ordinary absolute directory, an existing Unix directory containing a literal star, and two absent patterns. Use the directory selection command with `--filter '*FolderPattern*'` and use `--trace-pattern` for profiling. These fixtures require a Unix filesystem.
+
+Fedora 45 x64 on WSL, SDK 11.0.100, concurrent workstation GC, Release. The baseline uses the resolver at `d81ae8d3`. Each run used six warmups and 16 measured iterations in process without profilers. Times are nanoseconds per resolution, mean ± BenchmarkDotNet error.
+
+| Entry | .NET 10.0.13 baseline | .NET 10.0.13 changed | .NET 11.0.0 baseline | .NET 11.0.0 changed |
+| --- | ---: | ---: | ---: | ---: |
+| `folder` | 92.68 ± 1.65 | 101.2 ± 1.01 | 81.61 ± 0.49 | 87.01 ± 0.35 |
+| `literal*` | 95.36 ± 1.10 | 530.8 ± 3.22 | 89.33 ± 1.58 | 512.91 ± 2.46 |
+| `missing?` | 96.95 ± 1.03 | 986.2 ± 6.65 | 89.84 ± 0.77 | 950.05 ± 11.09 |
+| `missing*` | 94.92 ± 1.26 | 986.8 ± 7.59 | 90.22 ± 0.92 | 952.83 ± 11.79 |
+
+The ordinary entry adds a leaf-name check. Pattern inputs require a lookup that distinguishes absence from a file, dangling link or inaccessible name. The earlier resolver did no such lookup and returned the missing path. These timings exclude the subsequent directory validation and dialog interaction. Network filesystems can take longer.
+
+Separate EventPipe CPU samples for 100,000 repetitions per entry showed `ResolveCore` self/inclusive counts of 9/143 → 4/474 on .NET 10 and 5/127 → 3/491 on .NET 11. Within the changed code `ResolvePattern` accounted for 1/435 and 4/458. Separate GCVerbose traces attributed approximately 26 MB of list allocations and 13 MB of backing arrays to `ResolveCore` in each run, excluding setup. The changed `ResolvePattern` added about 15.9 MB of sampled strings per runtime. Returning the parent requires an owned path string for the selection list. A span into the input cannot back the public folder name. The lookup uses the existing native entry metadata API to avoid an exception per missing name.

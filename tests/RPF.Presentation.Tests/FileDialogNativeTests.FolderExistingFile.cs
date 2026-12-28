@@ -39,7 +39,10 @@ public sealed partial class FileDialogNativeTests
             await File.WriteAllTextAsync(file, "folder chooser fixture");
             var directory = Directory.CreateDirectory(Path.Combine(root.FullName, "existing-folder")).FullName;
 
-            foreach (var input in new[] { file, Path.Combine(root.FullName, "missing-folder"), Path.Combine(root.FullName, "invalid<name>") })
+            var patternFile = Path.Combine(root.FullName, "file*");
+            await File.WriteAllTextAsync(patternFile, string.Empty);
+            var absent = Path.Combine(root.FullName, "missing-folder");
+            foreach (var input in new[] { file, absent, Path.Combine(root.FullName, "invalid<name>"), patternFile, "missing?", Path.Combine(absent, "child*") })
             {
                 var rejected = ExerciseFolderEnvironment(root.FullName, input, validateNames, multiselect: false);
                 await Assert.That(rejected.Submitted).IsTrue();
@@ -48,17 +51,7 @@ public sealed partial class FileDialogNativeTests
                 await Assert.That(rejected.Events).IsEqualTo(0);
             }
 
-            foreach (var input in new[] { directory, Path.GetFileName(directory), $"\"{directory}\"", directory + Path.DirectorySeparatorChar })
-            {
-                var accepted = ExerciseFolderEnvironment(root.FullName, input, validateNames, multiselect: false);
-                await Assert.That(accepted.Submitted).IsTrue();
-                await Assert.That(accepted.ValidationMessage).IsFalse();
-                await Assert.That(accepted.Result).IsTrue();
-                await Assert.That(accepted.Events).IsEqualTo(1);
-                await Assert.That(accepted.EventNames).Count().IsEqualTo(1);
-                await Assert.That(accepted.EventNames[0]).IsEqualTo(directory);
-                await Assert.That(accepted.Names).IsEquivalentTo(new[] { directory });
-            }
+            await CheckAcceptedFolderEntries(root.FullName, directory, validateNames);
         }
         finally
         {
@@ -113,6 +106,36 @@ public sealed partial class FileDialogNativeTests
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks the selected path at the event and after the chooser closes.</summary>
+    /// <param name="root">The initial directory.</param>
+    /// <param name="directory">The existing child.</param>
+    /// <param name="validateNames">Whether name validation is enabled.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckAcceptedFolderEntries(string root, string directory, bool validateNames)
+    {
+        var literal = Directory.CreateDirectory(Path.Combine(directory, "literal*")).FullName;
+        foreach (var (input, expected) in new[]
+        {
+            (directory, directory),
+            (Path.GetFileName(directory), directory),
+            ($"\"{directory}\"", directory),
+            (directory + Path.DirectorySeparatorChar, directory),
+            (Path.Combine(directory, "missing*"), directory),
+            (Path.Combine(root, "missing?"), root),
+            (literal, literal),
+        })
+        {
+            var accepted = ExerciseFolderEnvironment(root, input, validateNames, multiselect: false);
+            await Assert.That(accepted.Submitted).IsTrue();
+            await Assert.That(accepted.ValidationMessage).IsFalse();
+            await Assert.That(accepted.Result).IsTrue();
+            await Assert.That(accepted.Events).IsEqualTo(1);
+            await Assert.That(accepted.EventNames).Count().IsEqualTo(1);
+            await Assert.That(accepted.EventNames[0]).IsEqualTo(expected);
+            await Assert.That(accepted.Names).IsEquivalentTo(new[] { expected });
         }
     }
 }

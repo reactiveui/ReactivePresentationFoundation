@@ -3,6 +3,29 @@
 // See the LICENSE file in the project root for full license information.
 using BenchmarkDotNet.Running;
 
+if (args is ["--trace-pattern"])
+{
+    const int PatternIterations = 100_000;
+    foreach (var leaf in new[] { "folder", "literal*", "missing?", "missing*" })
+    {
+        var workload = new RPF.UnixPath.Benchmarks.FolderPatternBenchmarks { Leaf = leaf };
+        workload.Setup();
+        try
+        {
+            for (var index = 0; index < PatternIterations; index++)
+            {
+                _ = workload.Resolve();
+            }
+        }
+        finally
+        {
+            workload.Cleanup();
+        }
+    }
+
+    return;
+}
+
 if (args is ["--trace-selection"])
 {
     const int ComponentLength = 200;

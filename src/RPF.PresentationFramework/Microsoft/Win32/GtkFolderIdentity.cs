@@ -11,6 +11,12 @@ namespace Microsoft.Win32;
 /// <param name="Inode">The folder's inode number.</param>
 internal readonly partial record struct GtkFolderIdentity(uint DeviceMajor, uint DeviceMinor, ulong Inode)
 {
+    /// <summary>Linux AT_FDCWD, ignored by statx for absolute paths.</summary>
+    private const int CurrentDirectory = -100;
+
+    /// <summary>Requests the type of the directory entry.</summary>
+    private const uint StatxType = 0x0001;
+
     /// <summary>Describes whether a folder identity was obtained.</summary>
     internal enum Status
     {
@@ -22,6 +28,27 @@ internal readonly partial record struct GtkFolderIdentity(uint DeviceMajor, uint
 
         /// <summary>The platform or filesystem cannot provide an identity.</summary>
         Unsupported,
+    }
+
+    /// <summary>Checks for a missing literal name without following a dangling final link.</summary>
+    /// <param name="path">The validated absolute GTK path.</param>
+    /// <returns>True only when the filesystem explicitly reports a missing entry.</returns>
+    internal static bool IsMissingEntry(string path)
+    {
+        const int noFollow = 0x100;
+        const int noEntry = 2;
+        try
+        {
+            return Statx(CurrentDirectory, path, noFollow, StatxType, out _) != 0 && Marshal.GetLastPInvokeError() == noEntry;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+        catch (DllNotFoundException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Gets the current identity for a folder.</summary>
@@ -43,8 +70,6 @@ internal readonly partial record struct GtkFolderIdentity(uint DeviceMajor, uint
             return Status.Unsupported;
         }
 
-        const int atFileDescriptorCurrentWorkingDirectory = -100;
-        const uint statxType = 0x0001;
         const uint statxInode = 0x0100;
         const int operationNotPermitted = 1;
         const int functionNotImplemented = 38;
@@ -52,13 +77,13 @@ internal readonly partial record struct GtkFolderIdentity(uint DeviceMajor, uint
         try
         {
             // No AT_SYMLINK_NOFOLLOW: the tree tracks the directory reached by a link.
-            if (Statx(atFileDescriptorCurrentWorkingDirectory, path, 0, statxType | statxInode, out var stat) != 0)
+            if (Statx(CurrentDirectory, path, 0, StatxType | statxInode, out var stat) != 0)
             {
                 var error = Marshal.GetLastPInvokeError();
                 return error is operationNotPermitted or functionNotImplemented or operationNotSupported ? Status.Unsupported : Status.Unavailable;
             }
 
-            if ((stat.Mask & (statxType | statxInode)) != (statxType | statxInode))
+            if ((stat.Mask & (StatxType | statxInode)) != (StatxType | statxInode))
             {
                 return Status.Unsupported;
             }
