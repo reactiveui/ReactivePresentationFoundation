@@ -100,9 +100,10 @@ public sealed partial class FolderDialogSelectionTests
             var paths = new[] { supplied, ordinary, Path.GetPathRoot(target)!, missing };
             FolderDialogSelection.ResolveLinks(paths, false);
             await Assert.That(paths[0]).IsEqualTo(supplied);
+            await Assert.That(paths[1]).IsEqualTo(ordinary);
             FolderDialogSelection.ResolveLinks(paths, true);
             await Assert.That(paths[0]).IsEqualTo(target);
-            await Assert.That(paths[1]).IsEqualTo(ordinary);
+            await Assert.That(paths[1]).IsEqualTo(target);
             await Assert.That(paths[2]).IsEqualTo(Path.GetPathRoot(target));
             await Assert.That(paths[3]).IsEqualTo(missing);
         }
