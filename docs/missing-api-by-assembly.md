@@ -1,6 +1,6 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **13 types with open code work** · **29 open items**
+**WPF 11.0.0** · **13 types with open code work** · **27 open items**
 
 All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 39 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
@@ -44,13 +44,13 @@ Each core type appears in one category. The open item count measures separate co
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
 | **Total** | **13** | **5** | **14** | **7** | **0** | **39** |
 
-The 13 types below account for **29 open code items**. Parentheses give the item count for each type.
+The 13 types below account for **27 open code items**. Parentheses give the item count for each type.
 
 ### Open code work (13 entries)
 
 #### PresentationFramework.dll
 
-- `Microsoft.Win32.OpenFolderDialog` (15) — Complete GTK option updates, shortcut cancellation, worker exhaustion handling and safe enumeration during changes. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, custom places, shutdown, modal ownership, Wayland parenting without `xdg-foreign`, Cocoa options and live Native AOT interaction.
+- `Microsoft.Win32.OpenFolderDialog` (13) — Complete GTK option updates and cancellation of in-flight shortcut lookups. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, custom places, shutdown, modal ownership, Wayland parenting without `xdg-foreign`, Cocoa options and live Native AOT interaction. Fedora X11 and Wayland passed the live shortcut mutation and cancellation cases. Both failed the mixed sidebar display order check despite correct installation and navigation. The worker and shortcut suite passed 36 tests on Fedora and 31 on Windows with five Unix-only skips. Five Fedora Native AOT cancellation tests passed.
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
 - `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
 - `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.

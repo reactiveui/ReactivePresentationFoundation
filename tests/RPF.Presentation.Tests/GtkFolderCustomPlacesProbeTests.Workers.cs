@@ -67,6 +67,29 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         }
     }
 
+    /// <summary>Standard shortcut collections keep their presentation-time references.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StandardCollectionsAreStableAcrossOwnerEdits()
+    {
+        var first = new FileDialogCustomPlace(FirstPath);
+        var second = new FileDialogCustomPlace(SecondPath);
+        IList<FileDialogCustomPlace>[] collections =
+        [
+            new List<FileDialogCustomPlace> { first, second },
+            new FileDialogCustomPlace[] { first, second },
+            new ObservableCollection<FileDialogCustomPlace> { first, second },
+        ];
+        foreach (var places in collections)
+        {
+            var captured = GtkFolderCustomPlacesProbe.CaptureForDialog(places)!;
+            places[1] = first;
+            await Assert.That(captured[1]).IsSameReferenceAs(second);
+        }
+
+        await Assert.That(GtkFolderCustomPlacesProbe.CaptureForDialog(null)).IsNull();
+    }
+
     /// <summary>Collection edits after construction cannot change pending descriptor work.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -314,16 +337,14 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
                 });
             await Assert.That(queuedStarted.Wait(TimeSpan.FromMilliseconds(QueueObservationMilliseconds))).IsFalse();
             await Assert.That(queued.TryTake(out _)).IsFalse();
-            await Task.Run(() =>
-            {
-                first.Dispose();
-                second.Dispose();
-                queued.Dispose();
-            }).WaitAsync(Timeout);
+            await Task.Run(first.Dispose).WaitAsync(Timeout);
+            first.Dispose();
+            await Assert.That(queued.TryTake(out _)).IsFalse();
+            using var waiting = new GtkFolderCustomPlacesProbe([new(SecondPath)], blockingResolve, static _ => true);
+            await AssertExhaustedWorkers(waiting, blockingResolve, finished, queued, second);
             release.Set();
             await Assert.That(finished.Wait(Timeout)).IsTrue();
-            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(SentinelPath)], directoryExists: static _ => true);
-            _ = await TakeAsync(sentinel);
+            await AssertWorkerRecovery();
             await Assert.That(queuedResolutions).IsEqualTo(0);
             await Assert.That(queuedReads).IsEqualTo(0);
             await Assert.That(first.TryTake(out _)).IsFalse();
@@ -381,6 +402,48 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             Environment.CurrentDirectory = original;
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Waits for a worker to return before checking that shortcuts resume.</summary>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertWorkerRecovery()
+    {
+        var recovered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ = GtkFolderCustomPlacesExecutor.Enqueue(recovered.SetResult);
+        await recovered.Task.WaitAsync(Timeout);
+        using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(SentinelPath)], directoryExists: static _ => true);
+        await Assert.That(await TakeAsync(sentinel)).IsEquivalentTo([SentinelPath], CollectionOrdering.Matching);
+    }
+
+    /// <summary>Checks pending and fresh shortcut requests while both workers are abandoned.</summary>
+    /// <param name="waiting">The existing pending request.</param>
+    /// <param name="blockingResolve">The callback that must stay queued.</param>
+    /// <param name="finished">The worker completion counter.</param>
+    /// <param name="queued">The pending read to cancel.</param>
+    /// <param name="second">The remaining active read to abandon.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertExhaustedWorkers(
+        GtkFolderCustomPlacesProbe waiting,
+        Func<Guid, string?, string?> blockingResolve,
+        CountdownEvent finished,
+        GtkFolderCustomPlacesProbe queued,
+        GtkFolderCustomPlacesProbe second)
+    {
+        await Task.Run(() =>
+        {
+            queued.Dispose();
+            second.Dispose();
+        }).WaitAsync(Timeout);
+
+        // Both readers are still held by closed dialogs. Existing and new
+        // choosers can finish preparation without starting another worker.
+        await Assert.That(waiting.TryTake(out var pendingPaths)).IsTrue();
+        await Assert.That(pendingPaths).IsEmpty();
+        await Assert.That(waiting.TryTake(out _)).IsFalse();
+        using var fresh = new GtkFolderCustomPlacesProbe([new(FirstPath)], blockingResolve, static _ => true);
+        await Assert.That(fresh.TryTake(out var freshPaths)).IsTrue();
+        await Assert.That(freshPaths).IsEmpty();
+        await Assert.That(finished.IsSet).IsFalse();
     }
 
     /// <summary>Occupies the second worker until the owner releases it.</summary>

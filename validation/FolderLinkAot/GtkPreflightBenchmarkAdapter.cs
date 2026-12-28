@@ -68,7 +68,7 @@ public sealed class GtkPreflightBenchmarkAdapter : IDisposable
     /// <returns>The number of available places.</returns>
     public int Run()
     {
-        using var probe = new GtkFolderCustomPlacesProbe(_places, directoryExists: _exists, useCapturedDirectory: true, capturedDirectory: _root);
+        using var probe = new GtkFolderCustomPlacesProbe(GtkFolderCustomPlacesProbe.CaptureForDialog(_places), directoryExists: _exists, useCapturedDirectory: true, capturedDirectory: _root);
         try
         {
             string[] paths;

@@ -63,6 +63,12 @@ public static class TraceWorkload
     /// <param name="mode">The selected probe or single-place scenario.</param>
     public static void Run(string mode)
     {
+        if (mode == "gtk-preflight")
+        {
+            RunPreflight();
+            return;
+        }
+
         if (IsDriveMode(mode))
         {
             RunDrive(mode);
@@ -84,6 +90,22 @@ public static class TraceWorkload
         }
 
         RunProbe(mode);
+    }
+
+    /// <summary>Profiles asynchronous GTK custom-place preparation.</summary>
+    private static void RunPreflight()
+    {
+        using var preflight = new GtkPreflightBenchmarkAdapter("injected");
+        for (var index = 0; index < WarmupCount; index++)
+        {
+            _ = preflight.Run();
+        }
+
+        var timer = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(timer).TotalSeconds < DurationSeconds)
+        {
+            _ = preflight.Run();
+        }
     }
 
     /// <summary>Measures the warmed shared resolver's long ordinary-name allocations.</summary>

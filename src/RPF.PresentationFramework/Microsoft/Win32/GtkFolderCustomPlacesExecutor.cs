@@ -73,6 +73,7 @@ internal static class GtkFolderCustomPlacesExecutor
                     ticket = first.Value;
                     Pending.RemoveFirst();
                     ticket.Node = null;
+                    ticket.Running = true;
                 }
 
                 Signal();
@@ -86,10 +87,41 @@ internal static class GtkFolderCustomPlacesExecutor
     /// <param name="action">The read operation.</param>
     internal sealed class Ticket(Action action)
     {
+        /// <summary>Workers still inside a read after their dialog was closed.</summary>
+        private static int _abandoned;
+
+        /// <summary>Whether the running read has already been abandoned.</summary>
+        private bool _cancelled;
+
+        /// <summary>Gets or sets a value indicating whether a worker owns this ticket, under the queue lock.</summary>
+        internal bool Running { get; set; }
+
         /// <summary>Gets or sets the linked queue node while the operation is pending.</summary>
         internal LinkedListNode<Ticket>? Node { get; set; }
 
-        /// <summary>Removes a pending operation, or leaves an already running operation alone.</summary>
+        /// <summary>Withdraws optional shortcuts only when every worker is serving a closed dialog.</summary>
+        /// <returns>Whether the unstarted read was removed from the queue.</returns>
+        internal bool TryWithdrawIfExhausted()
+        {
+            if (Volatile.Read(ref _abandoned) != WorkerCount)
+            {
+                return false;
+            }
+
+            lock (Gate)
+            {
+                if (_abandoned != WorkerCount || Node is not { } node)
+                {
+                    return false;
+                }
+
+                Pending.Remove(node);
+                Node = null;
+                return true;
+            }
+        }
+
+        /// <summary>Removes a pending operation or records an abandoned running read.</summary>
         /// <returns>Whether the operation was removed before starting.</returns>
         internal bool Cancel()
         {
@@ -102,11 +134,34 @@ internal static class GtkFolderCustomPlacesExecutor
                     return true;
                 }
 
+                if (Running && !_cancelled)
+                {
+                    _cancelled = true;
+                    Volatile.Write(ref _abandoned, _abandoned + 1);
+                }
+
                 return false;
             }
         }
 
         /// <summary>Runs the operation after the queue has released its gate.</summary>
-        internal void Run() => action();
+        internal void Run()
+        {
+            try
+            {
+                action();
+            }
+            finally
+            {
+                lock (Gate)
+                {
+                    Running = false;
+                    if (_cancelled)
+                    {
+                        Volatile.Write(ref _abandoned, _abandoned - 1);
+                    }
+                }
+            }
+        }
     }
 }

@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
+    <Compile Include="../RPF.Presentation.Tests/GtkFolderCustomPlacesProbeTests*.cs;../RPF.Presentation.Tests/GtkFolderTestPaths.cs" Link="Folders/%(Filename)%(Extension)" />
     <Compile Include="../RPF.Presentation.Tests/FakeMetricsSource.cs" Link="FakeMetricsSource.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
@@ -17,6 +18,7 @@
     <Using Include="System.Windows.Controls" />
     <Using Include="System.Windows.Media" />
     <Using Include="System.Windows.Data" />
+    <Using Include="System.Collections.ObjectModel" />
     <Using Include="System.ComponentModel" />
     <Using Include="System.Reflection" />
     <Using Include="RPF.Presentation" />

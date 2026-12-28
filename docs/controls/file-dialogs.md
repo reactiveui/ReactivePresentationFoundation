@@ -137,6 +137,8 @@ These apply to the `Portable` backend.
 
 ## Know the limits
 
+- GTK snapshots `CustomPlaces` arrays, lists (`List<FileDialogCustomPlace>`) and observable collections when showing the dialog. Edits during lookup apply to the next showing. Custom list implementations still run callbacks lazily on the caller thread. Avoid changing those collections during enumeration.
+- Cancelling a GTK dialog stops pending shortcut lookups. A synchronous filesystem call may continue until the operating system returns. If both shortcut workers are still busy with closed dialogs, GTK can omit pending shortcuts for this showing so the chooser stays usable.
 - `OpenFolderDialog` is partial on Linux. Typed paths, keyboard navigation and recent folders can behave differently from WPF.
 - On Unix, give custom places and starting folders as absolute paths.
 
