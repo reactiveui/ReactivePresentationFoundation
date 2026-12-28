@@ -1,20 +1,14 @@
-# WpfEditedExistingFileOracle
+# WPF 11 folder input checks
 
-Records what real WPF 11 does when a user types an existing file or folder name in `OpenFolderDialog`.
-Each process opens one dialog.
+Run one supervised case at a time on an interactive Windows desktop with the .NET 11 Desktop runtime.
 
-## Run it
-
-Set `RPF_WPF_EDIT_CASE` to `file-false`, `file-true`, `folder-false` or `folder-true`.
+Choose `folder`, `relative`, `quoted` or `trailing` to select an existing folder. Use `file`, `missing`, `invalid` or `wildcard` to check rejection. Append `-true` or `-false` to set `ValidateNames`.
 
 ```powershell
-$env:RPF_WPF_EDIT_CASE = 'file-true'
-dotnet test --project validation/WpfEditedExistingFileOracle/WpfEditedExistingFileOracle.csproj
+$env:RPF_WPF_EDIT_CASE = 'relative-true'
+dotnet run --project validation/WpfEditedExistingFileOracle -c Release -- --treenode-filter '/*/*/EditedExistingFileTests/EditedExistingFileOrFolder' --minimum-expected-tests 1 --zero-tests-policy strict
 ```
 
-The test writes the path to type into a stage file before it shows the dialog.
-Something outside the test must type it and press the button, and must stop the process if it hangs.
+While the dialog is open, read the last field of `C:\Temp\rpf-wpf-edited-existing-20261210\stage.txt`. Type it exactly, including any quotes, and choose **Select Folder**. For a navigation check, press Enter first and observe whether the dialog opens the child before choosing **Select Folder**.
 
-A failure means the dialog result differs from the expected WPF behavior.
-
-You need an interactive Windows desktop with the .NET 11 Desktop runtime.
+For a rejected entry, record the Shell response before dismissing any warning and cancelling the chooser. Cancellation alone cannot establish rejection. The test checks the final result and the number of `FolderOk` calls. For accepted input it also checks the paths seen by the callback and returned to the caller.

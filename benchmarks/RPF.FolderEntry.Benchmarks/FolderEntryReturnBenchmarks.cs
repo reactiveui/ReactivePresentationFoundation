@@ -42,7 +42,7 @@ public class FolderEntryReturnBenchmarks
     [Benchmark]
     public string ReturnOnChild()
     {
-        var observed = FileDialogNativeTests.ObserveEntryReturn(_root.FullName, _child);
+        var observed = FileDialogNativeTests.ObserveEntryReturn(_root.FullName, _child, validateNames: false, absolute: false);
         if (!observed.Sent || observed.Navigated != _expectNavigation || observed.Result != true || observed.Events != 1 ||
             !string.Equals(observed.Actual, _child, StringComparison.Ordinal) || (_expectNavigation && observed.EventsAtNavigation != 0))
         {

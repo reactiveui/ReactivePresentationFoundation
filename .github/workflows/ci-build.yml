@@ -148,7 +148,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -c Release -f net11.0 --
           --treenode-filter "/*/*/(HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests|TextFormatterTests)/*" --report-trx
-      - name: GTK shortcut order, rebuilds and cancellation
+      - name: GTK folder navigation, shortcut order, rebuilds and cancellation
         if: runner.os == 'Linux'
         shell: bash
         env:
@@ -159,9 +159,17 @@ jobs:
           TMPDIR: /tmp
         run: |
           set -euo pipefail
-          for suite in RPF_CUSTOM_PLACES_FOCUSED_TESTS RPF_GTK_PLACE_MUTATION_TESTS; do
+          for suite in RPF_CUSTOM_PLACES_FOCUSED_TESTS RPF_GTK_PLACE_MUTATION_TESTS \
+                       RPF_FOLDER_ENTRY_RETURN_TESTS RPF_FOLDER_FILE_LIST_INPUT_TESTS; do
             (
               export "$suite=1"
+              method=NativeOpenAndSaveOperateCorrectly
+              minimum=1
+              if [[ "$suite" == RPF_FOLDER_ENTRY_RETURN_TESTS ]]; then
+                method=NativeFolderEntryReturnNavigatesBeforeAcceptance
+                minimum=4
+              fi
+              echo "Running $suite"
               XDG_DATA_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)
               XDG_STATE_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)
               XDG_CONFIG_HOME=$(mktemp -d /tmp/rpf-config-XXXXXXXX)
@@ -173,8 +181,10 @@ jobs:
               printf 'file://%s\n' "$RPF_TEST_BOOKMARK_FIRST" "$RPF_TEST_BOOKMARK_SECOND" > "$XDG_CONFIG_HOME/gtk-3.0/bookmarks"
               timeout 180s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24' \
                 dotnet tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.Presentation.Tests.dll \
-                --treenode-filter '/*/*/FileDialogNativeTests/NativeOpenAndSaveOperateCorrectly' \
-                --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$XDG_RUNTIME_DIR"
+                --treenode-filter "/*/*/FileDialogNativeTests/$method" \
+                --minimum-expected-tests "$minimum" --zero-tests-policy strict --report-trx --results-directory "$XDG_RUNTIME_DIR"
+              grep -q 'outcome="Passed"' "$XDG_RUNTIME_DIR"/*.trx
+              if grep -q 'outcome="NotExecuted"' "$XDG_RUNTIME_DIR"/*.trx; then exit 1; fi
             )
           done
       - name: Frame and decoder contracts

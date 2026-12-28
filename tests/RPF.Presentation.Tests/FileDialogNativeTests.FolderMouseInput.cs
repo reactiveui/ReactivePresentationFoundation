@@ -12,8 +12,9 @@ public sealed partial class FileDialogNativeTests
     /// <param name="window">The native dialog.</param>
     /// <param name="tree">The native file list.</param>
     /// <param name="rowIndex">The zero-based row index.</param>
+    /// <param name="doubleClick">Whether to activate the row with a double-click.</param>
     /// <returns>Whether the click was sent; false permits a pending Wayland pointer move to complete.</returns>
-    private static bool SendFolderListRowClick(nint window, nint tree, int rowIndex)
+    private static bool SendFolderListRowClick(nint window, nint tree, int rowIndex, bool doubleClick = false)
     {
         if (tree == 0)
         {
@@ -22,7 +23,7 @@ public sealed partial class FileDialogNativeTests
 
         if (Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null)
         {
-            return SendFolderListWaylandClick(window, tree, rowIndex);
+            return SendFolderListWaylandClick(window, tree, rowIndex, doubleClick);
         }
 
         var point = GetFolderListRowPoint(window, tree, rowIndex);
@@ -40,10 +41,28 @@ public sealed partial class FileDialogNativeTests
 
         _ = NativeMethods.EscapeSetFocus(display, NativeMethods.EscapeXid(gdk), 1, 0);
         var motion = NativeMethods.FileListMotion(display, -1, x + point.X, y + point.Y, 0);
+        return motion != 0 && SendRowButtons(display, doubleClick);
+    }
+
+    /// <summary>Sends contiguous button transitions after positioning the private display pointer.</summary>
+    /// <param name="display">The X11 display owning the chooser or the nested compositor.</param>
+    /// <param name="doubleClick">Whether to send a second click.</param>
+    /// <returns>Whether all requested transitions were sent.</returns>
+    private static bool SendRowButtons(nint display, bool doubleClick)
+    {
+        const nuint DoubleClickDelay = 20;
         var down = NativeMethods.FileListButton(display, 1, 1, 0);
         var up = NativeMethods.FileListButton(display, 1, 0, 0);
-        _ = NativeMethods.EscapeFlush(display);
-        return motion != 0 && down != 0 && up != 0;
+        var sent = down != 0 && up != 0;
+        if (sent && doubleClick)
+        {
+            down = NativeMethods.FileListButton(display, 1, 1, DoubleClickDelay);
+            up = NativeMethods.FileListButton(display, 1, 0, 0);
+            sent = down != 0 && up != 0;
+        }
+
+        _ = NativeMethods.EscapeSync(display, 0);
+        return sent;
     }
 
     /// <summary>Gets the center of a native row's name column relative to the dialog.</summary>
