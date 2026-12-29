@@ -15,6 +15,12 @@ public class FormatterControlBenchmarks
     /// <summary>The paragraph width, avoiding line wrapping.</summary>
     private const double ParagraphWidth = 1000;
 
+    /// <summary>The narrow joining control workload.</summary>
+    private const string EmergencyJoiner = "EmergencyJoiner";
+
+    /// <summary>The width that forces an emergency break after the word joiner.</summary>
+    private const double NarrowWidth = 15;
+
     /// <summary>The repetitions used for independent trace capture.</summary>
     private const int ProfileRepetitions = 500_000;
 
@@ -34,15 +40,15 @@ public class FormatterControlBenchmarks
     private TextParagraphProperties? _paragraph;
 
     /// <summary>Gets or sets the input kind.</summary>
-    [Params("SoftHyphen", "WordJoiner", "Zwj")]
+    [Params("SoftHyphen", "SoftHyphenSpaces", "WordJoiner", EmergencyJoiner, "Zwj")]
     public string Input { get; set; } = "SoftHyphen";
 
     /// <summary>Runs the control workloads for independent CPU and allocation capture.</summary>
     /// <returns>The observable sum of widths and distances.</returns>
     public static double Profile()
     {
-        var soft = new FormatterControlBenchmarks { Input = "SoftHyphen" };
-        var joiner = new FormatterControlBenchmarks { Input = "WordJoiner" };
+        var soft = new FormatterControlBenchmarks { Input = "SoftHyphenSpaces" };
+        var joiner = new FormatterControlBenchmarks { Input = EmergencyJoiner };
         var zwj = new FormatterControlBenchmarks { Input = "Zwj" };
         var rtl = new FormatterHitDistanceBenchmarks { Input = "Rtl" };
         var hit = new FormatterHitDistanceBenchmarks { Input = "Zwj" };
@@ -71,8 +77,10 @@ public class FormatterControlBenchmarks
     {
         var text = Input switch
         {
+            "SoftHyphenSpaces" => "alpha\u00ad beta gamma\u00ad  delta",
             "SoftHyphen" => "alpha\u00adbeta gamma\u00addelta",
             "Zwj" => "A\u200dBC\u200dDE\u200dF",
+            EmergencyJoiner => "aa\u2060iiiiiii",
             "WordJoiner" => "alpha\u2060beta gamma\u2060delta",
             _ => "ABCDEFGH",
         };
@@ -80,7 +88,7 @@ public class FormatterControlBenchmarks
         _formatter = TextFormatter.Create();
         _source = new TextOnlySource(text, run);
         _paragraph = new ParagraphProperties(run, FlowDirection.LeftToRight);
-        _line = _formatter.FormatLine(_source, 0, ParagraphWidth, _paragraph, null);
+        _line = _formatter.FormatLine(_source, 0, Input == EmergencyJoiner ? NarrowWidth : ParagraphWidth, _paragraph, null);
         _ = FormatLine();
     }
 
@@ -97,7 +105,7 @@ public class FormatterControlBenchmarks
     [Benchmark]
     public double FormatLine()
     {
-        using var line = _formatter!.FormatLine(_source!, 0, ParagraphWidth, _paragraph!, null);
+        using var line = _formatter!.FormatLine(_source!, 0, Input == EmergencyJoiner ? NarrowWidth : ParagraphWidth, _paragraph!, null);
         return line.Width;
     }
 

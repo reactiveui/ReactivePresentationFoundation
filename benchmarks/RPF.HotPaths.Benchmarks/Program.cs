@@ -45,6 +45,10 @@ internal static class Program
     {
         switch (workload)
         {
+            case "system-frames":
+                return new SystemParameterDimensionsBenchmarks().ReadFrames;
+            case "system-icons":
+                return new SystemParameterDimensionsBenchmarks().ReadIcons;
             case "freeze-solid" or "freeze-gradient":
             {
                 var freeze = new FreezeBenchmarks();
@@ -80,18 +84,11 @@ internal static class Program
                 return () => keys.PressUnmatchedKey() ? 1 : 0;
             }
 
-            case "typing":
+            case "typing" or "typing-new":
             {
                 var typing = new TextBoxTypingBenchmarks();
                 typing.Setup();
-                return () => typing.TypeAndErase();
-            }
-
-            case "typing-new":
-            {
-                var typing = new TextBoxTypingBenchmarks();
-                typing.Setup();
-                return () => typing.TypeNewAndErase();
+                return workload == "typing" ? () => typing.TypeAndErase() : () => typing.TypeNewAndErase();
             }
 
             default:

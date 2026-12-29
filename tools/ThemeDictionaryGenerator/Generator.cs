@@ -22,6 +22,9 @@ internal sealed class Options
 
     public string SourceLabel { get; set; } = string.Empty;
 
+    /// <summary>Gets the controls whose resource keys use exact, scoped C# identifiers.</summary>
+    public HashSet<string> NamedControls { get; } = new(StringComparer.Ordinal);
+
     public bool TestMode { get; set; }
 
     public bool InitializerOnly { get; set; }
@@ -328,6 +331,12 @@ internal sealed partial class Generator
     {
         if (!MarkupExtensionText.IsMarkup(key))
         {
+            if (_o.NamedControls.Any(control => key.StartsWith(control, StringComparison.Ordinal)
+                || key.StartsWith("Default" + control, StringComparison.Ordinal)))
+            {
+                _ = _i.ResourceKeys.Add(key);
+            }
+
             return _i.Str(key);
         }
 

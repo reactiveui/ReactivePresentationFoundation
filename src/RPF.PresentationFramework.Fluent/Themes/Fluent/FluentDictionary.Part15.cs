@@ -32,12 +32,12 @@ internal sealed partial class FluentDictionary
     {
         var style1 = new Style(typeof(PasswordBox));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
-        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(TextDefaultPasswordBoxContextMen)));
+        style1.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(ResourceKeys.DefaultPasswordBoxContextMenu)));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(TextTextControlForeground)));
         style1.Setters.Add(new Setter(PasswordBox.CaretBrushProperty, new DynamicResourceExtension(TextTextControlForeground)));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(TextTextControlBackground)));
         style1.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("TextControlBorderBrush")));
-        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[TextPasswordBoxBorderThemeThickn]!));
+        style1.Setters.Add(new Setter(Control.BorderThicknessProperty, (Thickness)_resources[ResourceKeys.PasswordBoxBorderThemeThickness]!));
         style1.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden));
         style1.Setters.Add(new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden));
         style1.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
@@ -71,7 +71,7 @@ internal sealed partial class FluentDictionary
     /// <returns>The created object.</returns>
     private Style Create317()
     {
-        return new(typeof(PasswordBox), (Style)_resources[TextDefaultPasswordBoxStyle]!);
+        return new(typeof(PasswordBox), (Style)_resources[ResourceKeys.DefaultPasswordBoxStyle]!);
     }
 
     /// <summary>Creates top level resource 149 of the dictionary (line 3470 of the XAML).</summary>

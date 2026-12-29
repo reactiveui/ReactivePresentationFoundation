@@ -197,7 +197,6 @@ mkdir -m 700 "$root/receipts"
 set +e
 # The outer PID namespace bounds all test and helper descendants.
 # D-Bus and display helpers share only this private namespace.
-command_prefix=()
 coverage_args=()
 if [[ $scenario = encoding-utf8 ]]; then
     coverage_args=(--coverage --coverage-output-format cobertura --coverage-output "$root/results/encoding.cobertura.xml")
@@ -205,15 +204,27 @@ fi
 if [[ $backend = wayland ]]; then
     export RPF_WESTON_NESTED_X11=1 GDK_BACKEND=wayland
     printf 'runner=%s\n' "$runner" >> "$root/environment.txt"
-    command_prefix=(/opt/rpf/dotnet/dotnet "$runner")
+    coproc WESTON { /opt/rpf/dotnet/dotnet "$runner" --serve; }
+    weston_pid=$WESTON_PID
+    weston_in=${WESTON[1]}
+    weston_out=${WESTON[0]}
+    for field in XDG_RUNTIME_DIR WAYLAND_DISPLAY DISPLAY XAUTHORITY RPF_NESTED_WESTON_PID RPF_NESTED_XVFB_PID; do
+        IFS= read -r -d '' -u "$weston_out" "$field" || exit 1
+        [[ -n ${!field} ]] || exit 1
+        export "$field"
+    done
 fi
-"${command_prefix[@]}" timeout --foreground -k 5s 90s dbus-run-session -- \
+timeout --foreground -k 5s 90s dbus-run-session -- \
     /opt/rpf/dotnet/dotnet "$binary" \
     --treenode-filter "/*/*/FileDialogNativeTests/$test_name" \
     --minimum-expected-tests 1 --zero-tests-policy strict --no-ansi --progress off \
     "${coverage_args[@]}" \
     --results-directory "$root/results" > "$root/tests.log" 2>&1
 code=$?
+if [[ $backend = wayland ]]; then
+    exec {weston_in}>&-
+    wait "$weston_pid" || code=1
+fi
 set -e
 if ! sha256sum -c "$root/input-sha256.txt" > "$root/input-check.txt"; then code=98; fi
 input_paths | sort -zu > "$root/input-paths-after.bin"

@@ -1,8 +1,8 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **14 types with open code work** · **35 open items**
+**WPF 11.0.0** · **13 types with open code work** · **24 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 51 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 38 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,24 +37,24 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 4 | 15 | 0 | 0 | 25 |
-| PresentationCore | 8 | 1 | 9 | 0 | 0 | 18 |
+| PresentationFramework | 6 | 3 | 7 | 0 | 0 | 16 |
+| PresentationCore | 7 | 1 | 7 | 0 | 0 | 15 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
-| UIAutomationProvider | 0 | 0 | 1 | 0 | 0 | 1 |
-| **Total** | **14** | **5** | **25** | **7** | **0** | **51** |
+| UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **13** | **4** | **14** | **7** | **0** | **38** |
 
-The 14 types below account for **35 open code items**. Parentheses give the item count for each type.
+The 13 types below account for **24 open code items**. Parentheses give the item count for each type.
 
-### Open code work (14 entries)
+### Open code work (13 entries)
 
 #### PresentationFramework.dll
 
-- `Microsoft.Win32.OpenFolderDialog` (15) — Complete GTK option updates, shortcut cancellation, worker exhaustion handling and safe enumeration during changes. Check typed paths, keyboard navigation, `ValidateNames`, recent history, the navigation tree, custom places, shutdown, modal ownership, Wayland parenting without `xdg-foreign`, Cocoa options and live Native AOT interaction.
+- `Microsoft.Win32.OpenFolderDialog` (10) — Complete GTK option updates and cancellation of in-flight shortcut lookups. Check keyboard navigation, `ValidateNames`, recent history, the navigation tree, shutdown, modal ownership, Wayland parenting without `xdg-foreign` and Cocoa options. Fedora GTK 3.24.52 passed the X11 and Wayland checks for shortcut mutation, cancellation, late arrivals, selection, rebuilds and navigation. X11 also preserved two user bookmarks. The Native AOT sidebar suite passed six tests on each display backend, including one live chooser test. The Windows WPF 11 sidebar suite passed eight tests without skips. All 14 activated rows matched their registered Shell targets in forward and reversed literal and mixed lists. On Fedora x64, strict .NET 10 and 11 Native AOT builds each passed both full-dialog suite tests without skips on X11 and Wayland. The chooser vetoed the first selection and returned the Unicode folder on retry. This direct framework test does not establish SDK application publish support. The worker and shortcut suite passed 36 tests on Fedora and 31 on Windows with five Unix-only skips. Five Fedora Native AOT cancellation tests passed. On Fedora X11 and nested Wayland, Return navigated to relative and absolute Unicode folders before Select raised `FolderOk` with either `ValidateNames` setting. File-list Return and double-click passed with history enabled, disabled and vetoed. With either validation setting, Windows WPF 11 and GTK accepted relative, quoted and trailing-separator folder names and rejected files and missing directories. Default GTK selection strips trailing separators except at the filesystem root. Windows and GTK returned the parent for missing absolute wildcard names with both validation settings. Relative patterns did not select the parent. GTK preserves existing literal Unix names and checks the final entry without following dangling links. The focused .NET 11 path and acceptance suite passed 110 tests on Fedora and 81 on Windows with 29 Unix-only skips. On .NET 10 and 11 the platform selection suite passed 22 tests on Fedora and 18 on Windows with four Unix-only skips per runtime. On X11 and nested Wayland, six native suites passed per backend without skips, covering typed names and links, recent history responses, persistence, identity races and both queue-capacity cases. The capacity tests inject a pending queue on the GTK dispatcher.
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
 - `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
 - `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.
-- `System.Windows.SystemParameters` (2) — Resolve the KDE desktop icon size approximation and fixed portable fallbacks for frame, scrollbar and caption dimensions.
+- `System.Windows.SystemParameters` (1) — Resolve remaining portable frame, scrollbar and caption dimensions on Linux and resize border dimensions on macOS. The frame uses the host's horizontal and vertical borders and caption. KDE Folder View sizes, activity changes, the expanded slider and fallback to global settings passed a file-based Fedora check. See [desktop measurements](platform/system-settings.md#window-dimensions).
 - `System.Windows.Window` (1) — Handle initial bounds across window states, DPI changes and size constraints. Check Wayland compositor sizing, macOS geometry, Windows DWM backdrops and the system menu.
 
 #### PresentationCore.dll
@@ -63,16 +63,14 @@ The 14 types below account for **35 open code items**. Parentheses give the item
 - `System.Windows.Media.Fonts` (1) — Match installed family and face ordering across locales, including synthetic styles and modifiers.
 - `System.Windows.Media.GlyphRun` (2) — Match WPF curve normalization and the outlines for sideways oblique and simulated bold glyphs.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
-- `System.Windows.Media.Imaging.BitmapDecoder` (4) — Match WIC display conversion for CMYK, floating-point grayscale and premultiplied 16-bit RGBA TIFFs. Match WIC rejection of unsupported raw YCbCr layouts.
-- `System.Windows.Media.Imaging.BitmapImage` (1) — Correct JPEG XR CMYK display conversion.
+- `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS.
+- `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS.
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (1) — Match Windows rounding and wide-gamut clipping in the managed color converter.
-- `System.Windows.Media.TextFormatting.TextLine` (2) — Match Arial kerning before a zero-width joiner and glyph run boundaries after a soft hyphen followed by a space. Resolve word-joiner dependency differences at emergency breaks. Reversed caret edges, ordinary metrics, continuation and collapse match the tested WPF cases.
 
-### Needs a Windows or macOS host (5 entries)
+### Needs a Windows or macOS host (4 entries)
 
 #### PresentationFramework.dll
 
-- `System.Windows.Application` — Confirm end-to-end application dispatch with a live Linux session manager. Windows, AppKit and private D-Bus checks are covered.
 - `System.Windows.Controls.InkPresenter` — Verify a live Windows high-contrast theme switch. Controlled palette changes redraw strokes and hide highlighters.
 - `System.Windows.Controls.PrintDialog` — Confirm that the accepted macOS ticket reaches a print job. Native panel acceptance and cancellation are covered.
 - `System.Windows.Controls.RichTextBox` — Check cross-process OLE clipboard and drag data, caret direction at embedded objects, rich text edits and pagination on desktop hosts. Keep distinct caret positions at shared UTF-16 offsets.
@@ -95,23 +93,15 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (25 entries)
+### Awaiting Windows/macOS verification only (14 entries)
 
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkCanvas` — Compare Windows Tablet PC recognition and native clipboard formats. Verify macOS interaction.
 - `System.Windows.Controls.TextBox` — Compare editing commands, overtype, page scrolling and mixed-direction selection rendering.
 - `System.Windows.Documents.Block` — Check box layout, line stacking, breaks, floater clearance and hyphenation.
-- `System.Windows.Documents.DocumentReference` — Verify HTTPS loading and HTML or XBAP conversion behavior.
-- `System.Windows.Documents.Figure` — Resolve clipped figure placement. WPF maps the clipped end to page −1 and RPF to page 0. Compare fragmentation with controlled font metrics.
-- `System.Windows.Documents.FixedDocument` — Compare fixed-document text order, selection, search and navigation with WPF.
-- `System.Windows.Documents.FixedPage` — Check native fixed-page reading order, text ranges, hit testing and selection.
-- `System.Windows.Documents.Floater` — Compare narrow centered strips with native word fitting. The fallback wraps on both sides when both fit, otherwise below the floater.
-- `System.Windows.Documents.PageContent` — Check HTTPS page retrieval and intranet security-zone handling.
-- `System.Windows.Documents.Paragraph` — Check indentation, collapsing margins, keep rules, widows and orphans.
 - `System.Windows.DragDrop` — Check cross-process color records, binary and JSON data, and storage media other than global memory.
 - `System.Windows.Interop.HwndHost` — Check per-pixel layered child updates, native macOS hosting and real Wayland interaction.
-- `System.Windows.Markup.Localizer.BamlLocalizer` — Check converter selection, deferred resources and markup extensions. A missing owner assembly stops WPF during construction while RPF still allows plain-text translation.
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` — Verify native touch and stylus input over a transformed visual surface.
 - `System.Windows.Shell.JumpList` — Verify shell categories, rejected entries and items removed by the user.
 
@@ -120,16 +110,10 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
-- `System.Windows.Media.Effects.ShaderEffect` — Compare shader register limits, sampler binding and rendered output for supported shader profiles.
 - `System.Windows.Media.FontFamily` — Check installed and composite family resolution, including package locations.
 - `System.Windows.Media.FormattedText` — Compare formatter-produced glyph runs, metrics and drawing with native WPF.
 - `System.Windows.Media.GlyphTypeface` — Check variable-font metrics, composite and fractional instances, CFF2 blends, malformed data and unsupported outlines.
-- `System.Windows.Media.Imaging.WmpBitmapEncoder` — Check JPEG XR quality mapping and frame-level metadata, color contexts and thumbnails.
 - `System.Windows.Media.Typeface` — Verify physical and synthetic face selection, composite fonts and package locations.
-
-#### UIAutomationProvider.dll
-
-- `System.Windows.Automation.Provider.AutomationInteropProvider` — Exercise native text, text version 2 and item-container providers on Windows x86, x64 and ARM64, including VARIANT, SAFEARRAY and text range marshaling.
 
 ### Owner decision (0 entries)
 

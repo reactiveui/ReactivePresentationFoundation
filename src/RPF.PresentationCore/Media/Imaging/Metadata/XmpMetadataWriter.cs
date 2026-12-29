@@ -36,7 +36,7 @@ internal static class XmpMetadataWriter
     /// <summary>Writes a packet with the padding that the block asks for, or the default padding.</summary>
     /// <param name="xmp">The <c>xmp</c> block.</param>
     /// <returns>The UTF-8 packet, including the packet wrapper.</returns>
-    internal static byte[] Write(MetadataNode xmp) => Write(xmp, xmp.Values.ContainsKey(MetadataPadding.Key) ? MetadataPadding.Of(xmp) : DefaultPadding);
+    internal static byte[] Write(MetadataNode xmp) => Write(xmp, xmp.Values.ContainsKey(MetadataPadding.PaddingPropertyName) ? MetadataPadding.Of(xmp) : DefaultPadding);
 
     /// <summary>Writes a packet.</summary>
     /// <param name="xmp">The <c>xmp</c> block.</param>

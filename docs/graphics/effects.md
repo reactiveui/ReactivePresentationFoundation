@@ -166,8 +166,8 @@ photo.Effect = new GrayEffect { Amount = 0.8 };
 
 | Part | Rule |
 | --- | --- |
-| Shader models | `ps_2_0`, `ps_2_x` and `ps_3_0`. |
-| Sampler registers | `s0` to `s3` for `ps_2_0`, `s0` to `s7` for `ps_3_0`. |
+| Shader models | `ps_2_0` and `ps_3_0`. RPF also runs `ps_2_x` on the CPU. WPF can reject `ps_2_a` and `ps_2_b` bytecode with `InvalidPixelShaderEncountered`. |
+| Sampler registers | `s0` to `s3` for `ps_2_0` and `ps_2_x`, `s0` to `s7` for `ps_3_0`. |
 | Extra space around the element | Set `PaddingLeft`, `PaddingTop`, `PaddingRight` and `PaddingBottom`. |
 | A broken shader file | The element draws unchanged. `PixelShader.InvalidPixelShaderEncountered` is raised. |
 

@@ -8,6 +8,47 @@ namespace RPF.FileDialogs.AotSmoke;
 /// <summary>Direct GTK and GLib calls used by the smoke test.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Gets the GTK dialog type.</summary>
+    /// <returns>The native result.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_type")]
+    internal static partial nint DialogType();
+
+    /// <summary>Gets the dialog content box.</summary>
+    /// <param name="dialog">The native dialog argument.</param>
+    /// <returns>The native result.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_content_area")]
+    internal static partial nint Content(nint dialog);
+
+    /// <summary>Lists the direct children.</summary>
+    /// <param name="container">The native container argument.</param>
+    /// <returns>The native result.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_children")]
+    internal static partial nint Children(nint container);
+
+    /// <summary>Finds the select button.</summary>
+    /// <param name="dialog">The native dialog argument.</param>
+    /// <param name="response">The native response argument.</param>
+    /// <returns>The native result.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_widget_for_response")]
+    internal static partial nint ResponseButton(nint dialog, int response);
+
+    /// <summary>Checks whether the widget accepts input.</summary>
+    /// <param name="widget">The native widget argument.</param>
+    /// <returns>The native result.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_is_sensitive")]
+    internal static partial int Sensitive(nint widget);
+
+    /// <summary>Clicks the native button.</summary>
+    /// <param name="button">The native button argument.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_button_clicked")]
+    internal static partial void Click(nint button);
+
     /// <summary>Lists GTK top-level windows.</summary>
     /// <returns>The owned list.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

@@ -231,6 +231,13 @@ internal sealed class OpenTypeFontData
     internal static ushort? ReadPackageEmbeddingFlags(ReadOnlySpan<byte> bytes, int directoryOffset) =>
         ReadEmbeddingFlags(bytes, OpenTypeFontMetrics.FindTableRange(bytes, directoryOffset, Os2Tag));
 
+    /// <summary>Reads kerning pairs from the selected face without copying its font data.</summary>
+    /// <returns>The horizontal kerning table, or an empty lookup.</returns>
+    internal OpenTypeKerning ReadKerning() =>
+        OpenTypeFontMetrics.FindTableRange(_bytes, _directoryOffset, OpenTypeKerning.Tag) is { } range
+            ? new(_bytes.AsMemory(range.Offset, range.Length))
+            : default;
+
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
     internal Stream OpenRead() => new MemoryStream(_bytes, writable: false);

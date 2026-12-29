@@ -68,6 +68,9 @@ internal sealed class EncoderFrame
     /// <summary>Gets or sets the thumbnail pixels the encoder stores with the frame, or null.</summary>
     internal EncoderFrame? Thumbnail { get; set; }
 
+    /// <summary>Gets or sets the first embedded color profile for JPEG XR encoding.</summary>
+    internal ColorContext? ColorProfile { get; set; }
+
     /// <summary>Gets or sets the metadata the encoder embeds with the frame, or null.</summary>
     internal BitmapMetadata? Metadata { get; set; }
 

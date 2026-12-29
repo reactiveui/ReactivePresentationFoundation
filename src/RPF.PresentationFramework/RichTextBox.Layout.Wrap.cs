@@ -164,8 +164,26 @@ public partial class RichTextBox
             return next;
         }
 
+        /// <summary>Moves a word below an anchor before resorting to an emergency break.</summary>
+        /// <param name="text">The unsplit token.</param>
+        /// <param name="width">The measured width of the token.</param>
+        private void FitBesideAnchors(string text, double width)
+        {
+            if (_exclusions.Count == 0 || width <= _lineRight - _lineStart ||
+                (_lineLeft <= 0 && _lineRight >= _width) || string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            var indent = _lineStart - _lineLeft;
+            ResolveLineSpan(width + indent);
+            _lineStart = _lineLeft + indent;
+            _x = _lineStart;
+        }
+
         /// <summary>Finds the space of the line at the current position; a line that has no room beside the areas moves below them.</summary>
-        private void ResolveLineSpan()
+        /// <param name="minimum">Space required for the next word, when known.</param>
+        private void ResolveLineSpan(double minimum = double.Epsilon)
         {
             _nextFragment = double.NaN;
             _lineLeft = 0;
@@ -178,7 +196,7 @@ public partial class RichTextBox
             for (var pass = 0; pass <= _exclusions.Count; pass++)
             {
                 _nextFragment = double.NaN;
-                if (TryNarrowLine(out var left, out var right))
+                if (TryNarrowLine(minimum, out var left, out var right))
                 {
                     _lineLeft = left;
                     _lineRight = right;
@@ -188,10 +206,11 @@ public partial class RichTextBox
         }
 
         /// <summary>Narrows the line by the areas it overlaps.</summary>
+        /// <param name="minimum">The width required beside each obstacle.</param>
         /// <param name="left">Receives the left edge of the line.</param>
         /// <param name="right">Receives the right edge of the line.</param>
         /// <returns>False when an area left no room for text, after the position moved below that area.</returns>
-        private bool TryNarrowLine(out double left, out double right)
+        private bool TryNarrowLine(double minimum, out double left, out double right)
         {
             left = 0;
             right = _width;
@@ -203,7 +222,7 @@ public partial class RichTextBox
                     continue;
                 }
 
-                if (!Narrow(exclusion, ref left, ref right))
+                if (!Narrow(exclusion, ref left, ref right, minimum))
                 {
                     _y = exclusion.Bottom;
                     return false;
@@ -217,8 +236,9 @@ public partial class RichTextBox
         /// <param name="exclusion">The area.</param>
         /// <param name="left">The left edge of the space.</param>
         /// <param name="right">The right edge of the space.</param>
+        /// <param name="minimum">The width required for text to fit.</param>
         /// <returns>False when no side is wide enough for text.</returns>
-        private bool Narrow(in FlowExclusion exclusion, ref double left, ref double right)
+        private bool Narrow(in FlowExclusion exclusion, ref double left, ref double right, double minimum = double.Epsilon)
         {
             if (exclusion.Right <= left || exclusion.Left >= right)
             {
@@ -229,7 +249,7 @@ public partial class RichTextBox
             var rightWidth = Math.Max(0, right - Math.Max(exclusion.Right, left));
             if (exclusion.BothSides)
             {
-                if (leftWidth < _baseLineHeight || rightWidth < _baseLineHeight)
+                if (leftWidth < minimum || rightWidth < minimum)
                 {
                     return false;
                 }
@@ -239,7 +259,7 @@ public partial class RichTextBox
                 return true;
             }
 
-            var side = ChooseSide(exclusion.Wrap, leftWidth, rightWidth, _baseLineHeight);
+            var side = ChooseSide(exclusion.Wrap, leftWidth, rightWidth, minimum);
             if (side == WrapDirection.Left)
             {
                 right = left + leftWidth;

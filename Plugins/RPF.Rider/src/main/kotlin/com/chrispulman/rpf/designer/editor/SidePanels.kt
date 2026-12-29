@@ -39,7 +39,7 @@ class ToolboxPanel(private val onInsert: (ToolboxItem) -> Unit) : JPanel(BorderL
     private val search = SearchTextField(false)
 
     init {
-        list.dragEnabled = true
+        list.dragEnabled = !java.awt.GraphicsEnvironment.isHeadless()
         list.transferHandler = object : TransferHandler() {
             override fun getSourceActions(c: JComponent) = COPY
 

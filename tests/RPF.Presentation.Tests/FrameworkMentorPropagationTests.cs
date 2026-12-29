@@ -89,19 +89,19 @@ public sealed class FrameworkMentorPropagationTests
     [Test]
     public async Task DynamicResourceTracksMentorMutationAndReplacement()
     {
-        const string key = "mentor-width";
+        const string resourceName = "mentor-width";
         var visual = new FrameworkElement();
-        visual.SetResourceReference(FrameworkElement.WidthProperty, key);
+        visual.SetResourceReference(FrameworkElement.WidthProperty, resourceName);
         var brush = new VisualBrush(visual);
         var first = new FrameworkElement();
-        first.Resources[key] = InitialWidth;
+        first.Resources[resourceName] = InitialWidth;
         first.Tag = brush;
         var initial = visual.Width;
-        first.Resources[key] = UpdatedWidth;
+        first.Resources[resourceName] = UpdatedWidth;
         var updated = visual.Width;
         first.Tag = null;
         var second = new FrameworkElement();
-        second.Resources[key] = ReplacementWidth;
+        second.Resources[resourceName] = ReplacementWidth;
         second.Tag = brush;
 
         await Assert.That(initial).IsEqualTo(InitialWidth);
@@ -199,14 +199,14 @@ public sealed class FrameworkMentorPropagationTests
     public async Task MentorAncestryChangeRefreshesDynamicResource()
     {
         const int expectedTransitions = 2;
-        const string key = "ancestor-width";
+        const string resourceName = "ancestor-width";
         var visual = new ResourceElement();
-        visual.SetResourceReference(FrameworkElement.WidthProperty, key);
+        visual.SetResourceReference(FrameworkElement.WidthProperty, resourceName);
         var owner = new FrameworkElement { Tag = new VisualBrush(visual) };
         var first = new Border();
-        first.Resources[key] = InitialWidth;
+        first.Resources[resourceName] = InitialWidth;
         var second = new Border();
-        second.Resources[key] = ReparentedWidth;
+        second.Resources[resourceName] = ReparentedWidth;
         first.Child = owner;
         var initial = visual.Width;
         visual.WidthChanges.Clear();

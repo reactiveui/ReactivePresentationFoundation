@@ -59,7 +59,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
         var flags = (ignoreCase ? FindFlags.None : FindFlags.MatchCase) | (backward ? FindFlags.FindInReverse : FindFlags.None);
-        var found = _adaptor.Container.Find(text, flags, CultureInfo.CurrentCulture, _start, _end);
+        var found = _adaptor.Container.FindCore(text, flags, CultureInfo.CurrentCulture, _start, _end, FixedTextContainer.RunSeparator);
         return found is { } range ? new FixedTextRangeAdaptor(_adaptor, range) : null!;
     }
 
@@ -86,8 +86,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, -1);
 
-        var text = _adaptor.Container.GetText(new FixedTextRange(_start, _end));
-        return maxLength >= 0 && text.Length > maxLength ? text[..maxLength] : text;
+        return _adaptor.Container.GetAutomationText(new(_start, _end), maxLength);
     }
 
     /// <inheritdoc/>

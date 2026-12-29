@@ -45,8 +45,8 @@ internal sealed class BamlNamespaceContext
     /// <summary>The CLR namespace mappings of the stream.</summary>
     private readonly List<Mapping> _mappings = [];
 
-    /// <summary>The full names of the assemblies of the stream.</summary>
-    private readonly List<string> _assemblies = [];
+    /// <summary>Resolved assemblies paired with their original stream names for namespace mappings.</summary>
+    private readonly List<(string Name, Assembly Assembly)> _assemblies = [];
 
     /// <summary>The types that were looked up, by XML namespace and name, which are looked up once; a type that was not found is kept as a null type.</summary>
     private readonly Dictionary<(string XmlNamespace, string TypeName), ResolvedType> _resolved = [];
@@ -118,11 +118,13 @@ internal sealed class BamlNamespaceContext
         _resolved.Clear();
     }
 
-    /// <summary>Records an assembly of the stream, whose namespace definitions are read when they are first needed.</summary>
+    /// <summary>Resolves the assembly when its record is read, even if no type uses it. Namespace attributes remain lazy.</summary>
     /// <param name="assemblyFullName">The full name of the assembly.</param>
     internal void AddAssembly(string assemblyFullName)
     {
-        _assemblies.Add(assemblyFullName);
+        var assembly = LoadAssembly(assemblyFullName)
+            ?? throw new FileNotFoundException($"The assembly '{assemblyFullName}' is not registered.", assemblyFullName);
+        _assemblies.Add((assemblyFullName, assembly));
         _reverse = null;
         _forward = null;
         _resolved.Clear();
@@ -284,8 +286,38 @@ internal sealed class BamlNamespaceContext
     /// <returns>The assembly. While reflection discovery is off it is the registered assembly with the same simple name, or null when none is registered.</returns>
     private static Assembly LoadAssembly(string assemblyName)
     {
+        // WPF 11 emits these full identities even for a page that uses only built-in controls.
+        // RPF ships the corresponding framework assemblies with the 10.0.0.0 identity.
+        const string presentationIdentity = ", Version=11.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
+        const string systemIdentity = ", Version=11.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089";
+        switch (assemblyName)
+        {
+            case PresentationFrameworkAssembly + presentationIdentity:
+                return typeof(FrameworkElement).Assembly;
+            case $"PresentationCore{presentationIdentity}":
+                return typeof(UIElement).Assembly;
+            case $"WindowsBase{presentationIdentity}":
+                return typeof(DependencyObject).Assembly;
+            case XamlAssembly + systemIdentity:
+                return typeof(System.Xaml.XamlType).Assembly;
+        }
+
+        if (assemblyName == $"System.Windows.Controls.Ribbon{systemIdentity}")
+        {
+            assemblyName = "System.Windows.Controls.Ribbon, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089";
+        }
+
         if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
         {
+            var known = BamlMapTable.GetKnownAssemblies();
+            for (var index = 0; index < known.Length; index++)
+            {
+                if (string.Equals(assemblyName, known[index].FullName, StringComparison.Ordinal))
+                {
+                    return known[index];
+                }
+            }
+
             return Assembly.Load(assemblyName);
         }
 
@@ -371,31 +403,18 @@ internal sealed class BamlNamespaceContext
 
         _reverse = [];
         _forward = [];
-        foreach (var assemblyName in _assemblies)
+        for (var index = 0; index < _assemblies.Count; index++)
         {
-            AddDefinitions(assemblyName);
+            var entry = _assemblies[index];
+            AddDefinitions(entry.Name, entry.Assembly);
         }
     }
 
     /// <summary>Adds the namespace definitions of an assembly.</summary>
     /// <param name="assemblyName">The full name of the assembly as the stream names it.</param>
-    private void AddDefinitions(string assemblyName)
+    /// <param name="assembly">The assembly resolved when reading the record.</param>
+    private void AddDefinitions(string assemblyName, Assembly assembly)
     {
-        Assembly assembly;
-        try
-        {
-            assembly = LoadAssembly(assemblyName);
-        }
-        catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException)
-        {
-            return;
-        }
-
-        if (assembly is null)
-        {
-            return;
-        }
-
         var simpleName = SimpleName(assemblyName);
         foreach (var definition in GetDefinitions(assembly))
         {

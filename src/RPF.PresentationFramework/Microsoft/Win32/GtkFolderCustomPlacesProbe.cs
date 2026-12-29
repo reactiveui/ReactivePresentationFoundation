@@ -54,6 +54,9 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     /// <summary>The original resolution failure for delivery on the owner thread.</summary>
     private ExceptionDispatchInfo? _error;
 
+    /// <summary>Whether the worker has finished all resolver and filesystem calls.</summary>
+    private bool _completed;
+
     /// <summary>Whether an unconsumed result is available.</summary>
     private bool _ready;
 
@@ -113,8 +116,30 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
             _ready = false;
             _paths = [];
             _error = null;
-            _ = _ticket?.Cancel();
+            if (!_completed)
+            {
+                _ = _ticket?.Cancel();
+            }
         }
+    }
+
+    /// <summary>Captures standard mutable collections before the first dispatcher wait.</summary>
+    /// <param name="places">The caller's shortcut collection.</param>
+    /// <returns>A stable array, or the custom collection whose callback order must be preserved.</returns>
+    internal static IList<FileDialogCustomPlace>? CaptureForDialog(IList<FileDialogCustomPlace>? places)
+    {
+        // Custom enumerators may cancel the dialog or throw on any callback.
+        // Only copy collections whose enumeration cannot invoke caller code.
+        var type = places?.GetType();
+        if (type != typeof(List<FileDialogCustomPlace>) && type != typeof(FileDialogCustomPlace[]) &&
+            type != typeof(ObservableCollection<FileDialogCustomPlace>))
+        {
+            return places;
+        }
+
+        var copy = new FileDialogCustomPlace[places!.Count];
+        places.CopyTo(copy, 0);
+        return copy;
     }
 
     /// <summary>Consumes the prepared shortcuts or original failure without filesystem work.</summary>
@@ -125,9 +150,16 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         lock (_gate)
         {
             paths = [];
-            if (_closed || !_ready)
+            if (_closed)
             {
                 return false;
+            }
+
+            if (!_ready)
+            {
+                // Never wait for a filesystem call owned solely by a closed dialog.
+                // Returning an empty result omits this optional place for this showing.
+                return _ticket?.TryWithdrawIfExhausted() == true;
             }
 
             _ready = false;
@@ -362,6 +394,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
 
         lock (_gate)
         {
+            _completed = true;
             if (!_closed)
             {
                 _paths = [.. paths];

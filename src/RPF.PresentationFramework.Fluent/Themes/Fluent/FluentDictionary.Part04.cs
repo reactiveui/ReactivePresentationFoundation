@@ -21,15 +21,6 @@ internal sealed partial class FluentDictionary
     /// <summary>The text DefaultPageStyle.</summary>
     private const string TextDefaultPageStyle = "DefaultPageStyle";
 
-    /// <summary>The text PasswordBoxBorderThemeThickness.</summary>
-    private const string TextPasswordBoxBorderThemeThickn = "PasswordBoxBorderThemeThickness";
-
-    /// <summary>The text DefaultPasswordBoxContextMenu.</summary>
-    private const string TextDefaultPasswordBoxContextMen = "DefaultPasswordBoxContextMenu";
-
-    /// <summary>The text DefaultPasswordBoxStyle.</summary>
-    private const string TextDefaultPasswordBoxStyle = "DefaultPasswordBoxStyle";
-
     /// <summary>The text TextControlBackground.</summary>
     private const string TextTextControlBackground = "TextControlBackground";
 
@@ -458,4 +449,17 @@ internal sealed partial class FluentDictionary
 
     /// <summary>The number 88 as a double value.</summary>
     private const double Double88 = 88.0;
+
+    /// <summary>The dictionary's named XAML resources.</summary>
+    private static class ResourceKeys
+    {
+        /// <summary>The resource key PasswordBoxBorderThemeThickness.</summary>
+        internal const string PasswordBoxBorderThemeThickness = nameof(PasswordBoxBorderThemeThickness);
+
+        /// <summary>The resource key DefaultPasswordBoxContextMenu.</summary>
+        internal const string DefaultPasswordBoxContextMenu = nameof(DefaultPasswordBoxContextMenu);
+
+        /// <summary>The resource key DefaultPasswordBoxStyle.</summary>
+        internal const string DefaultPasswordBoxStyle = nameof(DefaultPasswordBoxStyle);
+    }
 }

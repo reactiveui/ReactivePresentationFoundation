@@ -24,7 +24,7 @@ Signatures are not timestamped. Rebuild and sign again when the certificate expi
 
 ## Build, sign and check
 
-Run these from the repository root. `VERSION` is the release version. The output folder must be empty before a build.
+Run these from the repository root. `VERSION` is the release version. Choose a subdirectory of `artifacts` without symbolic links or junctions. The output folder must be empty before a build.
 
 ```sh
 dotnet run tools/PluginRelease.cs -- build artifacts/plugins VERSION
@@ -62,3 +62,7 @@ Set `RPF_REQUIRE_VSCODE_MARKETPLACE_SIGNATURE=1` to also run Microsoft's signatu
 - [JetBrains plugin signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html)
 - [ZIP Signer](https://github.com/JetBrains/marketplace-zip-signer)
 - [SafeSign](https://github.com/glennawatson/SafeSign)
+
+Release commands use the fixed `artifacts/plugins` workspace. The self-test uses
+`artifacts/plugin-signing-fixture`. The directory argument must match that location;
+custom paths and absolute paths are rejected.

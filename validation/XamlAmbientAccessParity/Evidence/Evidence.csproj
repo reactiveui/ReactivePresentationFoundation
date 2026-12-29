@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>XamlAmbientAccessParity.EvidenceV188</AssemblyName></PropertyGroup><ItemGroup><Reference Include="System.Reflection.MetadataLoadContext"><HintPath>/workspace/toolchains/dotnet/sdk/10.0.401/System.Reflection.MetadataLoadContext.dll</HintPath></Reference></ItemGroup></Project>

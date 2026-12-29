@@ -532,15 +532,15 @@ public sealed class FamilyTypefaceCollectionTests
     /// <summary>Checks an operation's diagnostic against the directly selected genuine resource.</summary>
     /// <param name="error">The captured operation exception.</param>
     /// <param name="selected">The exact satellite, without parent fallback.</param>
-    /// <param name="key">The canonical resource key.</param>
+    /// <param name="resourceName">The canonical resource key.</param>
     /// <param name="arguments">The genuine formatting arguments.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task AssertMessage(Exception? error, ResourceSet selected, string key, params object[] arguments)
+    private static async Task AssertMessage(Exception? error, ResourceSet selected, string resourceName, params object[] arguments)
     {
         await Assert.That(error is ArgumentException { ParamName: null } or InvalidOperationException).IsTrue();
         await Assert.That(error!.Message).IsEqualTo(string.Format(
             CultureInfo.CurrentCulture,
-            selected.GetString(key)!,
+            selected.GetString(resourceName)!,
             arguments));
     }
 

@@ -49,6 +49,6 @@ internal static partial class PluginRelease
         }
 
         File.Copy(zip[0], Path.Combine(unsigned, $"rpf-rider-{version}.zip"));
-        ValidatePackages(unsigned, version);
+        _ = ValidatePackages(unsigned, version);
     }
 }

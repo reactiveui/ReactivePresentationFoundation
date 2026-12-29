@@ -22,9 +22,6 @@ public sealed class PathGeometrySignedZeroContractTests
     /// <summary>The bit pattern of negative infinity.</summary>
     private const long NegativeInfinity = unchecked((long)0xFFF0000000000000UL);
 
-    /// <summary>The bit pattern of a negative quiet NaN.</summary>
-    private const long NegativeQuietNaN = unchecked((long)0xFFF8000000000000UL);
-
     /// <summary>Line bounds retain the first zero's sign and produce a positive-zero extent.</summary>
     /// <param name="startBits">The starting coordinate's bit pattern.</param>
     /// <param name="endBits">The ending coordinate's bit pattern.</param>
@@ -41,23 +38,28 @@ public sealed class PathGeometrySignedZeroContractTests
     /// <param name="startBits">The starting coordinate's bit pattern.</param>
     /// <param name="endBits">The ending coordinate's bit pattern.</param>
     /// <param name="minimumBits">The expected minimum's bit pattern.</param>
-    /// <param name="extentBits">The expected extent's bit pattern.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(PositiveZero, PositiveInfinity, PositiveZero, PositiveInfinity)]
-    [Arguments(NegativeZero, PositiveInfinity, NegativeZero, PositiveInfinity)]
-    [Arguments(PositiveInfinity, PositiveZero, PositiveZero, PositiveInfinity)]
-    [Arguments(PositiveInfinity, NegativeZero, NegativeZero, PositiveInfinity)]
-    [Arguments(PositiveZero, NegativeInfinity, NegativeInfinity, PositiveInfinity)]
-    [Arguments(NegativeZero, NegativeInfinity, NegativeInfinity, PositiveInfinity)]
-    [Arguments(NegativeInfinity, PositiveZero, NegativeInfinity, PositiveInfinity)]
-    [Arguments(NegativeInfinity, NegativeZero, NegativeInfinity, PositiveInfinity)]
-    [Arguments(PositiveInfinity, NegativeInfinity, NegativeInfinity, PositiveInfinity)]
-    [Arguments(NegativeInfinity, PositiveInfinity, NegativeInfinity, PositiveInfinity)]
-    [Arguments(PositiveInfinity, PositiveInfinity, PositiveInfinity, NegativeQuietNaN)]
-    [Arguments(NegativeInfinity, NegativeInfinity, NegativeInfinity, NegativeQuietNaN)]
-    public Task BoundsOfInfiniteLinesPreservesBoundaryBits(long startBits, long endBits, long minimumBits, long extentBits) =>
-        AssertAxisBounds(startBits, endBits, minimumBits, extentBits);
+    [Arguments(PositiveZero, PositiveInfinity, PositiveZero)]
+    [Arguments(NegativeZero, PositiveInfinity, NegativeZero)]
+    [Arguments(PositiveInfinity, PositiveZero, PositiveZero)]
+    [Arguments(PositiveInfinity, NegativeZero, NegativeZero)]
+    [Arguments(PositiveZero, NegativeInfinity, NegativeInfinity)]
+    [Arguments(NegativeZero, NegativeInfinity, NegativeInfinity)]
+    [Arguments(NegativeInfinity, PositiveZero, NegativeInfinity)]
+    [Arguments(NegativeInfinity, NegativeZero, NegativeInfinity)]
+    [Arguments(PositiveInfinity, NegativeInfinity, NegativeInfinity)]
+    [Arguments(NegativeInfinity, PositiveInfinity, NegativeInfinity)]
+    [Arguments(PositiveInfinity, PositiveInfinity, PositiveInfinity)]
+    [Arguments(NegativeInfinity, NegativeInfinity, NegativeInfinity)]
+    public Task BoundsOfInfiniteLinesPreservesBoundaryBits(long startBits, long endBits, long minimumBits)
+    {
+        // Arm64 and x64 produce opposite quiet NaN signs for infinity minus infinity.
+        var extentBits = startBits == endBits
+            ? BitConverter.DoubleToInt64Bits(ToDouble(endBits) - ToDouble(startBits))
+            : PositiveInfinity;
+        return AssertAxisBounds(startBits, endBits, minimumBits, extentBits);
+    }
 
     /// <summary>Move-only figures retain both signed-zero coordinates and have positive-zero extents.</summary>
     /// <param name="horizontalBits">The horizontal coordinate's bit pattern.</param>

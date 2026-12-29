@@ -229,13 +229,13 @@ internal static class Program
     }
 
     /// <summary>Reads explicit compilation metadata without inferring the runtime bundle's source.</summary>
-    /// <param name="key">The required metadata key.</param>
+    /// <param name="metadataName">The required metadata key.</param>
     /// <returns>The exact build-supplied metadata value.</returns>
-    private static string ReadMetadata(string key)
+    private static string ReadMetadata(string metadataName)
     {
         foreach (var item in typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
         {
-            if (item.Key == key)
+            if (item.Key == metadataName)
             {
                 return item.Value ?? throw new InvalidOperationException("Empty required compilation metadata.");
             }

@@ -8,6 +8,15 @@ namespace System.Windows;
 /// <summary>Reads the settings of the running Linux desktop: GSettings, the configuration files of KDE and the settings file of GTK.</summary>
 internal sealed class LinuxDesktopSettings : ILinuxSettings, ILinuxChangeStamp
 {
+    /// <summary>The Plasma layout containing desktop and panel configurations.</summary>
+    internal const string PlasmaLayout = "plasma-org.kde.plasma.desktop-appletsrc";
+
+    /// <summary>The Plasma shell migration record.</summary>
+    internal const string PlasmaShell = "plasmashellrc";
+
+    /// <summary>The legacy activity manager settings.</summary>
+    internal const string ActivityConfig = "kactivitymanagerdrc";
+
     /// <summary>The variable that names the desktop the session runs.</summary>
     private const string DesktopVariable = "XDG_CURRENT_DESKTOP";
 
@@ -39,16 +48,56 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings, ILinuxChangeStamp
     private readonly Dictionary<string, CachedFile> _files = [with(StringComparer.Ordinal)];
 
     /// <summary>The directory of the configuration files.</summary>
-    private readonly string _configDirectory = FindConfigDirectory();
+    private readonly string _configDirectory;
+
+    /// <summary>The path to the active Plasma user's persisted activity.</summary>
+    private readonly string _activityState;
 
     /// <summary>Whether the schemas hold the settings of the desktop with their defaults.</summary>
     private readonly bool _readSchemaDefaults = DesktopNamesContain(SchemaDefaultDesktops);
 
-    /// <inheritdoc/>
-    public bool IsKde { get; } = DesktopNamesContain(["KDE"]) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(KdeSessionVariable));
+    /// <summary>Initializes a new instance of the <see cref="LinuxDesktopSettings"/> class for this session.</summary>
+    internal LinuxDesktopSettings()
+        : this(FindConfigDirectory(), ActivityState, DesktopNamesContain(["KDE"]) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(KdeSessionVariable)))
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="LinuxDesktopSettings"/> class for a specific desktop.</summary>
+    /// <param name="configurationDirectory">The desktop's XDG configuration directory.</param>
+    /// <param name="activityState">The absolute path to the activity manager state file.</param>
+    /// <param name="isKde">Whether to prefer KDE settings.</param>
+    internal LinuxDesktopSettings(string configurationDirectory, string activityState, bool isKde)
+    {
+        _configDirectory = configurationDirectory;
+        _activityState = activityState;
+        IsKde = isKde;
+    }
 
     /// <inheritdoc/>
-    public long ChangeStamp => LinuxChangeStamp.Read(_configDirectory);
+    public bool IsKde { get; }
+
+    /// <inheritdoc/>
+    public int? PlasmaIconSize
+    {
+        get
+        {
+            const string activityKey = "currentActivity";
+            const string main = "main";
+            var activity = ReadFile(_activityState).Get(main, activityKey) ?? ReadFile(ActivityConfig).Get(main, activityKey);
+            var migrations = ReadFile(PlasmaShell).Get("Updates", "performed");
+            return ReadFile(PlasmaLayout).PlasmaIconSize(activity, migrations?.Contains("maintain_max_icon_size.js", StringComparison.Ordinal) == true);
+        }
+    }
+
+    /// <inheritdoc/>
+    public long ChangeStamp => LinuxChangeStamp.Read(_configDirectory, _activityState);
+
+    /// <summary>Gets the current activity manager state file outside the configuration directory.</summary>
+    internal static string ActivityState { get; } = Path.Combine(
+        Environment.GetEnvironmentVariable("XDG_STATE_HOME") is { Length: > 0 } state && Path.IsPathRooted(state)
+            ? state
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "state"),
+        "kactivitymanagerdstaterc");
 
     /// <inheritdoc/>
     public string? ReadGSetting(string schema, string key)

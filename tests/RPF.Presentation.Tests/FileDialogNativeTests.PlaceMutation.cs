@@ -46,16 +46,16 @@ public sealed partial class FileDialogNativeTests
                 foreach (var mutation in Enum.GetValues<PlaceMutation>())
                 {
                     var resumed = ExercisePlaceMutation(paths, kind, mutation, cancel: false, failResolver: false);
-                    await AssertPlaceMutation(resumed, mutation, cancel: false, failResolver: false);
+                    await AssertPlaceMutation(resumed, cancel: false, failResolver: false);
                     if (mutation != PlaceMutation.Replace)
                     {
                         var cancelled = ExercisePlaceMutation(paths, kind, mutation, cancel: true, failResolver: false);
-                        await AssertPlaceMutation(cancelled, mutation, cancel: true, failResolver: false);
+                        await AssertPlaceMutation(cancelled, cancel: true, failResolver: false);
                     }
                 }
 
                 var failed = ExercisePlaceMutation(paths, kind, PlaceMutation.Add, cancel: false, failResolver: true);
-                await AssertPlaceMutation(failed, PlaceMutation.Add, cancel: false, failResolver: true);
+                await AssertPlaceMutation(failed, cancel: false, failResolver: true);
             }
         }
         finally
@@ -64,13 +64,12 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
-    /// <summary>Checks that a held resolver exposes the original list enumerator's semantics.</summary>
+    /// <summary>Checks stable descriptors and cancellation or resolver failure precedence.</summary>
     /// <param name="result">The captured native and managed observations.</param>
-    /// <param name="mutation">The mutation applied to the model.</param>
     /// <param name="cancel">Whether cancellation precedes resolver completion.</param>
     /// <param name="failResolver">Whether the held resolver fails after release.</param>
     /// <returns>The assertion task.</returns>
-    private static async Task AssertPlaceMutation(PlaceMutationResult result, PlaceMutation mutation, bool cancel, bool failResolver)
+    private static async Task AssertPlaceMutation(PlaceMutationResult result, bool cancel, bool failResolver)
     {
         await Assert.That(result.ConstructorCalls).IsEqualTo(0);
         await Assert.That(result.State.Mutated).IsTrue();
@@ -83,26 +82,18 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(result.Accepted).IsFalse();
         await Assert.That(result.ReturnedWhileBlocked).IsEqualTo(cancel);
         await Assert.That(result.State.CallsWhileHeld).IsEqualTo(1);
-        await Assert.That(result.State.Paths.Count).IsEqualTo(mutation == PlaceMutation.Replace ? OriginalMutationPlaceCount : 1);
-        if (cancel || mutation == PlaceMutation.Replace)
-        {
-            await Assert.That(result.Observed).IsNull();
-        }
-        else if (failResolver)
+        await Assert.That(result.State.Paths.Count).IsEqualTo(cancel || failResolver ? 1 : OriginalMutationPlaceCount);
+        if (failResolver)
         {
             await Assert.That(result.Observed).IsSameReferenceAs(result.State.Expected);
-        }
-        else
-        {
-            await Assert.That(result.Observed).IsTypeOf<InvalidOperationException>();
-        }
-
-        if (mutation != PlaceMutation.Replace)
-        {
             return;
         }
 
-        await Assert.That(result.State.OriginalShortcutsRetained).IsTrue();
+        await Assert.That(result.Observed).IsNull();
+        if (!cancel)
+        {
+            await Assert.That(result.State.OriginalShortcutsRetained).IsTrue();
+        }
     }
 
     /// <summary>Runs one native chooser while changing its original custom-place list.</summary>
@@ -169,7 +160,7 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Observes one mutation using GTK solely on its owning dispatcher thread.</summary>
     /// <param name="model">The chooser model.</param>
-    /// <param name="places">The list whose enumerator is captured.</param>
+    /// <param name="places">The list captured before resolving the first shortcut.</param>
     /// <param name="paths">The initial and shortcut folders.</param>
     /// <param name="mutation">The mutation to perform.</param>
     /// <param name="cancel">Whether to cancel while blocked.</param>
@@ -282,7 +273,7 @@ public sealed partial class FileDialogNativeTests
             }
         }
 
-        /// <summary>Checks the installed shortcuts after a property replacement and closes the chooser.</summary>
+        /// <summary>Checks the installed shortcuts after a collection edit and closes the chooser.</summary>
         /// <param name="window">The chooser window.</param>
         /// <param name="message">Whether this is a message window.</param>
         /// <param name="tick">The current native automation tick.</param>
@@ -290,7 +281,7 @@ public sealed partial class FileDialogNativeTests
         {
             _ = tick;
             OwnerCallbacks &= Environment.CurrentManagedThreadId == _owner;
-            if (message || !Mutated || !Gate.Released || mutation != PlaceMutation.Replace)
+            if (message || !Mutated || !Gate.Released || cancel || failResolver)
             {
                 return;
             }

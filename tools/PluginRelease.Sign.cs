@@ -14,7 +14,7 @@ internal static partial class PluginRelease
     private static async Task Sign(string directory, string version)
     {
         var unsigned = Path.Combine(directory, "unsigned");
-        ValidatePackages(unsigned, version);
+        var packages = ValidatePackages(unsigned, version);
         _ = Required("CERTUM_USER_ID");
         _ = Required("CERTUM_OTP_URI");
         _ = Required(CertificateFingerprint);
@@ -29,14 +29,14 @@ internal static partial class PluginRelease
         {
             var staging = Path.Combine(session.FullName, "verified");
             _ = Directory.CreateDirectory(staging);
-            var vsix = $"rpf-xaml-designer-{version}.vsix";
-            var zip = $"rpf-rider-{version}.zip";
-            File.Copy(Path.Combine(unsigned, vsix), Path.Combine(staging, vsix));
+            var vsix = Path.GetFileName(packages.Vsix);
+            var zip = Path.GetFileName(packages.Zip);
+            File.Copy(packages.Vsix, Path.Combine(staging, vsix));
             var manifest = Path.Combine(staging, $"{vsix}.manifest");
             await Vsce([GenerateManifest, PackagePathOption, Path.Combine(staging, vsix), OutputOption, manifest]);
             var certificate = Path.Combine(staging, AuthorCertificate);
             await SignatureAdapter(["sign-cms", manifest, Path.Combine(staging, $"{vsix}.p7s"), certificate]);
-            await SignatureAdapter(["sign-zip", Path.Combine(unsigned, zip), Path.Combine(staging, zip), certificate]);
+            await SignatureAdapter(["sign-zip", packages.Zip, Path.Combine(staging, zip), certificate]);
             await Verify(staging, version);
             _ = Directory.CreateDirectory(signed);
             foreach (var file in Directory.GetFiles(staging))

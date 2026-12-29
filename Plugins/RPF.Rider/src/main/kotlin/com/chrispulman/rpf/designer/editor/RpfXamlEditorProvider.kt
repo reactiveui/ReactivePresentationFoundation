@@ -1,7 +1,7 @@
 package com.chrispulman.rpf.designer.editor
 
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
-import com.intellij.ide.impl.TrustedProjects
+import com.intellij.ide.trustedProjects.TrustedProjects
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorPolicy
 import com.intellij.openapi.fileEditor.FileEditorProvider
@@ -10,13 +10,16 @@ import com.intellij.openapi.fileEditor.TextEditorWithPreview
 import com.intellij.openapi.fileEditor.impl.text.TextEditorProvider
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.roots.ProjectFileIndex
+import com.intellij.openapi.util.JDOMUtil
+import com.intellij.openapi.vfs.VFileProperty
 import com.intellij.openapi.vfs.VirtualFile
 
 /** Replaces the default XAML editor with a code + design split for RPF projects. */
 class RpfXamlEditorProvider : FileEditorProvider, DumbAware {
     override fun accept(project: Project, file: VirtualFile): Boolean =
-        TrustedProjects.isTrusted(project) && file.isValid && file.extension.equals("xaml", ignoreCase = true) &&
-            (RpfDesignerSettings.getInstance().enableForAllXaml || RpfProjectDetector.isRpfFile(file))
+        TrustedProjects.isProjectTrusted(project) && file.isValid && file.extension.equals("xaml", ignoreCase = true) &&
+            (RpfDesignerSettings.getInstance().enableForAllXaml || RpfProjectDetector.isRpfFile(project, file))
 
     override fun createEditor(project: Project, file: VirtualFile): FileEditor {
         val text = TextEditorProvider.getInstance().createEditor(project, file) as TextEditor
@@ -37,7 +40,7 @@ class RpfXamlEditor(text: TextEditor, val design: DesignerPreviewEditor) :
 object RpfProjectDetector {
     private val cache = HashMap<String, Pair<Long, Boolean>>()
 
-    fun isRpfFile(file: VirtualFile): Boolean {
+    fun isRpfFile(ide: Project, file: VirtualFile): Boolean {
         var dir: VirtualFile? = file.parent
         var depth = 0
         while (dir != null && depth < 10) {
@@ -46,7 +49,37 @@ object RpfProjectDetector {
             dir = dir.parent
             depth++
         }
-        return false
+        return linkedDirectory(ide, file) != null
+    }
+
+    // A sibling SDK project can link pages outside its own directory. Only
+    // consider explicit Page includes in the same trusted content root.
+    fun linkedDirectory(ide: Project, file: VirtualFile): VirtualFile? {
+        val folder = file.parent ?: return null
+        val parent = folder.parent ?: return null
+        val index = ProjectFileIndex.getInstance(ide)
+        val root = index.getContentRootForFile(file) ?: return null
+        if (index.getContentRootForFile(parent) != root) return null
+        val prefix = "../" + folder.name + "/"
+        for (dir in parent.children) {
+            if (!dir.isDirectory || dir == folder || dir.`is`(VFileProperty.SYMLINK) || index.getContentRootForFile(dir) != root) continue
+            val owner = dir.children.singleOrNull { it.extension.equals("csproj", true) || it.extension.equals("fsproj", true) } ?: continue
+            if (owner.`is`(VFileProperty.SYMLINK) || !projectUsesRpf(owner)) continue
+            val document = try {
+                JDOMUtil.load(owner.contentsToByteArray())
+            } catch (_: java.io.IOException) {
+                continue
+            } catch (_: org.jdom.JDOMException) {
+                continue
+            }
+            for (group in document.getChildren("ItemGroup", document.namespace)) {
+                for (page in group.getChildren("Page", document.namespace)) {
+                    val path = page.getAttributeValue("Include")?.replace('\\', '/') ?: continue
+                    if (path == prefix + file.name || path == prefix + "*.xaml") return dir
+                }
+            }
+        }
+        return null
     }
 
     private fun projectUsesRpf(project: VirtualFile): Boolean {

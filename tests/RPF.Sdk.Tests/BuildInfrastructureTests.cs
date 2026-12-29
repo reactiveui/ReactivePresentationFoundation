@@ -8,6 +8,15 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks repository-wide build infrastructure contracts.</summary>
 public sealed class BuildInfrastructureTests
 {
+    /// <summary>The event generator source.</summary>
+    private const string GeneratorFile = "GenerateWpfEventApi.cs";
+
+    /// <summary>The file-based application option.</summary>
+    private const string FileOption = "--file";
+
+    /// <summary>The output isolation option.</summary>
+    private const string ArtifactsOption = "--artifacts-path";
+
     /// <summary>The shared build target filename.</summary>
     private const string BuildTargetsFile = "Directory.Build.targets";
 
@@ -182,7 +191,7 @@ public sealed class BuildInfrastructureTests
             {
                 process.StartInfo.ArgumentList[0] = "build";
                 process.StartInfo.ArgumentList.Add("--no-restore");
-                process.StartInfo.ArgumentList.Add("--artifacts-path");
+                process.StartInfo.ArgumentList.Add(ArtifactsOption);
                 process.StartInfo.ArgumentList.Add(artifacts.Replace("%", "%25", StringComparison.Ordinal).Replace(";", "%3B", StringComparison.Ordinal));
                 process.StartInfo.ArgumentList.Add($"-p:UseSharedCompilation={sharedCompilation}");
                 process.StartInfo.ArgumentList.Add(ParentAotOption);
@@ -261,13 +270,53 @@ public sealed class BuildInfrastructureTests
         }
     }
 
+    /// <summary>Overriding the generated path cannot overwrite an unrelated source file.</summary>
+    /// <param name="cancellationToken">Cancellation of the nested build.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EventApiGeneratorRejectsUnrelatedOutput(CancellationToken cancellationToken)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf generator boundary ").FullName;
+        try
+        {
+            var generator = Path.Combine(root, GeneratorFile);
+            File.Copy(Path.Combine(FindRoot(), "tools", GeneratorFile), generator);
+            var output = Path.Combine(root, "Unrelated.cs");
+            const string Original = "// user source";
+            await File.WriteAllTextAsync(output, Original, cancellationToken);
+            using var process = new Process
+            {
+                StartInfo = new(FindDotNetHost())
+                {
+                    WorkingDirectory = root,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    ArgumentList =
+                    {
+                        "run", FileOption, generator, ArtifactsOption, Path.Combine(root, "build"), "-p:PublishAot=false",
+                        "--", Path.Combine(FindRoot(), "schema", "wpf-events.json"), "RPF.System.Xaml", output,
+                    },
+                },
+            };
+            var diagnostics = await RunGeneratorProcess(process, cancellationToken, expectSuccess: false);
+
+            await Assert.That(diagnostics).Contains("Expected an unlinked WpfEventApi.g.cs output file.");
+            await Assert.That(await File.ReadAllTextAsync(output, cancellationToken)).IsEqualTo(Original);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     /// <summary>Ensures template source mapping follows an arbitrarily relocated generated output.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task EventApiGeneratorResolvesRelocatedTemplatePath()
     {
         var root = FindRoot();
-        var generator = await File.ReadAllTextAsync(Path.Combine(root, "tools", "GenerateWpfEventApi.cs"));
+        var generator = await File.ReadAllTextAsync(Path.Combine(root, "tools", GeneratorFile));
         var template = await File.ReadAllTextAsync(Path.Combine(root, "schema", "browser-core-api.cs.template"));
 
         await Assert.That(generator).Contains("Path.GetRelativePath(Path.GetDirectoryName(destination)!, templatePath)");
@@ -286,7 +335,7 @@ public sealed class BuildInfrastructureTests
         var assets = new List<string>();
         foreach (var path in Directory.GetFiles(cache, "project.assets.json", SearchOption.AllDirectories))
         {
-            if (Path.GetFileName(Path.GetDirectoryName(path)) == "GenerateWpfEventApi.cs")
+            if (Path.GetFileName(Path.GetDirectoryName(path)) == GeneratorFile)
             {
                 assets.Add(path);
             }
@@ -310,7 +359,7 @@ public sealed class BuildInfrastructureTests
     /// <returns>A task representing the asynchronous assertions.</returns>
     private static async Task ValidateGeneratorPaths(string[] firstArguments, string[] secondArguments, string firstArtifacts, string secondArtifacts, CancellationToken cancellationToken)
     {
-        foreach (var option in new[] { "--file", "--artifacts-path" })
+        foreach (var option in new[] { FileOption, ArtifactsOption })
         {
             var firstPath = firstArguments[Array.IndexOf(firstArguments, option) + 1];
             var secondPath = secondArguments[Array.IndexOf(secondArguments, option) + 1];
@@ -318,7 +367,7 @@ public sealed class BuildInfrastructureTests
             await Assert.That(Path.GetFullPath(firstPath)).StartsWith(cacheRoot);
             await Assert.That(Path.GetFullPath(secondPath)).StartsWith(cacheRoot);
             await Assert.That(firstPath).IsNotEqualTo(secondPath);
-            if (option == "--file")
+            if (option == FileOption)
             {
                 await Assert.That(await File.ReadAllTextAsync(firstPath, cancellationToken)).IsEqualTo(await File.ReadAllTextAsync(secondPath, cancellationToken));
             }
@@ -331,8 +380,9 @@ public sealed class BuildInfrastructureTests
     /// <summary>Runs a target fixture and preserves its diagnostics on failure.</summary>
     /// <param name="process">The configured parent SDK process.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <param name="expectSuccess">Whether the target should accept the supplied input.</param>
     /// <returns>The invocation's diagnostics.</returns>
-    private static async Task<string> RunGeneratorProcess(Process process, CancellationToken cancellationToken)
+    private static async Task<string> RunGeneratorProcess(Process process, CancellationToken cancellationToken, bool expectSuccess = true)
     {
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
@@ -347,7 +397,7 @@ public sealed class BuildInfrastructureTests
             var succeeded = process.ExitCode == 0;
 #endif
             var diagnostics = await stdout + await stderr;
-            await Assert.That(succeeded).IsTrue().Because(diagnostics);
+            await Assert.That(succeeded).IsEqualTo(expectSuccess).Because(diagnostics);
             return diagnostics;
         }
         finally

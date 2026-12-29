@@ -84,9 +84,9 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItemsTests
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedParent.Constructions).IsEqualTo(0);
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedItem.Constructions).IsEqualTo(0);
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(0);
-        var key = nonshared ? "unshared" : SharedKey;
-        var first = (DeferrableContentBridgeIntegrationPopulatedParent)dictionary[key]!;
-        var second = (DeferrableContentBridgeIntegrationPopulatedParent)dictionary[key]!;
+        var resourceName = nonshared ? "unshared" : SharedKey;
+        var first = (DeferrableContentBridgeIntegrationPopulatedParent)dictionary[resourceName]!;
+        var second = (DeferrableContentBridgeIntegrationPopulatedParent)dictionary[resourceName]!;
         var expected = nonshared ? LookupCount : 1;
         await Assert.That(factory.Writers).IsEqualTo(expected);
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedParent.Constructions).IsEqualTo(expected);

@@ -159,6 +159,36 @@ internal static partial class NativeMethods
     [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend_stret")]
     internal static partial void SendObjectiveCRectStretMessage(out CoreGraphicsRect result, nint receiver, nint selector);
 
+    /// <summary>Reads the width of a scroller for a control size and style.</summary>
+    /// <param name="receiver">The NSScroller class.</param>
+    /// <param name="selector">The scroller width selector.</param>
+    /// <param name="size">The NSControlSize.</param>
+    /// <param name="style">The NSScrollerStyle.</param>
+    /// <returns>The width in points.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
+    internal static partial double GetScrollerWidth(nint receiver, nint selector, nuint size, nint style);
+
+    /// <summary>Calculates a window frame for an ARM64 Mac.</summary>
+    /// <param name="receiver">The NSWindow class.</param>
+    /// <param name="selector">The frame calculation selector.</param>
+    /// <param name="content">The content rectangle.</param>
+    /// <param name="style">The style mask.</param>
+    /// <returns>The frame rectangle in points.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
+    internal static partial CoreGraphicsRect GetMacWindowFrame(nint receiver, nint selector, CoreGraphicsRect content, nuint style);
+
+    /// <summary>Calculates a window frame using the Intel structure return convention.</summary>
+    /// <param name="result">Receives the frame rectangle in points.</param>
+    /// <param name="receiver">The NSWindow class.</param>
+    /// <param name="selector">The frame calculation selector.</param>
+    /// <param name="content">The content rectangle.</param>
+    /// <param name="style">The style mask.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend_stret")]
+    internal static partial void GetMacWindowFrameStret(out CoreGraphicsRect result, nint receiver, nint selector, CoreGraphicsRect content, nuint style);
+
     /// <summary>The bounds of a display: the CGRect of macOS.</summary>
     /// <param name="X">The left edge.</param>
     /// <param name="Y">The top edge.</param>

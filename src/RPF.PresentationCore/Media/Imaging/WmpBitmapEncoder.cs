@@ -203,6 +203,7 @@ public sealed class WmpBitmapEncoder : BitmapEncoder
         var frame = EncoderFrame.RequireSingle(frames);
         var options = new JpegXrEncoderOptions
         {
+            Frame = frame,
             UseWpfQuality = true,
             ImageQualityLevel = ImageQualityLevel,
             Lossless = Lossless,

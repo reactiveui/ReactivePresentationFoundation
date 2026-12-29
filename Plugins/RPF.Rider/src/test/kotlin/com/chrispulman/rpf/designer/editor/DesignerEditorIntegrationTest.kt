@@ -1,68 +1,52 @@
 package com.chrispulman.rpf.designer.editor
 
-import com.intellij.openapi.command.WriteCommandAction
-import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.fileEditor.ex.FileEditorProviderManager
+import com.chrispulman.rpf.designer.Observations
 import com.intellij.openapi.command.undo.UndoManager
+import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.openapi.fileEditor.ex.FileEditorProviderManager
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.testFramework.PlatformTestUtil
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
-import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 
 /**
  * Opens the real RPF sample XAML files in the real editor stack (provider, split editor, design host process)
  * and drives the design surface the way a user would.
  */
-class DesignerEditorIntegrationTest : BasePlatformTestCase() {
-    private lateinit var samples: Path
-
-    override fun setUp() {
-        super.setUp()
-        val source = Path.of(System.getProperty("rpf.samples"))
-        samples = Files.createTempDirectory("rpf-samples")
-        source.toFile().walkTopDown()
-            .onEnter { it.name !in setOf("bin", "obj", ".idea", ".vs") }
-            .filter { it.isFile }
-            .forEach { f ->
-                val target = samples.resolve(source.relativize(f.toPath()).toString())
-                Files.createDirectories(target.parent)
-                Files.copy(f.toPath(), target, StandardCopyOption.REPLACE_EXISTING)
-            }
-    }
-
-    override fun tearDown() {
-        try {
-            samples.toFile().deleteRecursively()
-        } finally {
-            super.tearDown()
+class DesignerEditorIntegrationTest(
+    private val results: Observations,
+    private val project: Project,
+    private val samples: Path,
+    private val testRootDisposable: com.intellij.openapi.Disposable,
+) {
+    private suspend fun waitFor(message: String, ready: () -> Boolean, seconds: Int) {
+        val deadline = System.nanoTime() + seconds * 1_000_000_000L
+        while (!ready()) {
+            if (System.nanoTime() >= deadline) error(message)
+            kotlinx.coroutines.delay(10)
         }
     }
-
-    private val opened = ArrayList<RpfXamlEditor>()
 
     private fun open(relative: String): Pair<VirtualFile, RpfXamlEditor> {
         val vf = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(samples.resolve(relative))!!
         // the platform must select our provider for RPF XAML ...
         val providers = FileEditorProviderManager.getInstance().getProviderList(project, vf)
-        assertTrue("RPF provider not offered for $relative: ${providers.map { it.editorTypeId }}", providers.any { it is RpfXamlEditorProvider })
-        // ... which then builds the split code/design editor (the test editor manager only creates text editors)
+        results.truth("RPF provider not offered for $relative: ${providers.map { it.editorTypeId }}", providers.any { it is RpfXamlEditorProvider })
+        // ... which then builds the split code/design editor
         val editor = RpfXamlEditorProvider().createEditor(project, vf) as RpfXamlEditor
-        opened.add(editor)
         com.intellij.openapi.util.Disposer.register(testRootDisposable, editor)
         return vf to editor
     }
 
-    private fun waitForRender(editor: RpfXamlEditor, after: Int = 0) {
-        PlatformTestUtil.waitWithEventsDispatching("The design surface never rendered: ${editor.design.status.text}", { editor.design.renderedCount > after || editor.design.status.text.let { it.startsWith("Line ") || it.contains("not found") } }, 180)
-        assertTrue("Render failed: ${editor.design.status.text}", editor.design.renderedCount > after)
+    private suspend fun waitForRender(editor: RpfXamlEditor, after: Int = 0) {
+        waitFor("The design surface never rendered: ${editor.design.status.text}", { editor.design.renderedCount > after || editor.design.status.text.let { it.startsWith("Line ") || it.contains("not found") } }, 180)
+        results.truth("Render failed: ${editor.design.status.text}", editor.design.renderedCount > after)
     }
 
-    fun testSampleViewsOpenAndRender() {
+    suspend fun testSampleViewsOpenAndRender() {
         val views = mapOf(
             "OperationsDashboard/OperationsDashboard.App/TaskBoard/MainWindow.xaml" to "Window",
             "OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml" to "UserControl",
@@ -78,16 +62,16 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
             val (_, editor) = open(relative)
             waitForRender(editor)
             val surface = editor.design.surface
-            assertNotNull("$relative has no image", surface.image)
-            assertTrue("$relative produced no elements", surface.elements.isNotEmpty())
-            assertEquals(rootType, surface.elements.first().type)
-            assertTrue("$relative: ${editor.design.status.text}", editor.design.status.text.contains(rootType))
+            results.notNull("$relative has no image", surface.image)
+            results.truth("$relative produced no elements", surface.elements.isNotEmpty())
+            results.compare(rootType, surface.elements.first().type)
+            results.truth("$relative: ${editor.design.status.text}", editor.design.status.text.contains(rootType))
             // every reported element must map back to XAML text
-            assertEquals(surface.elements.size, editor.design.nodeByIndex.size)
+            results.compare(surface.elements.size, editor.design.nodeByIndex.size)
         }
     }
 
-    fun testClickSelectsElementAndMovesCaret() {
+    suspend fun testClickSelectsElementAndMovesCaret() {
         val (_, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
@@ -96,12 +80,12 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
         val s = design.surface
         s.dispatchEvent(MouseEvent(s, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), InputEvent.BUTTON1_DOWN_MASK, point.x, point.y, 1, false, MouseEvent.BUTTON1))
         s.dispatchEvent(MouseEvent(s, MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0, point.x, point.y, 1, false, MouseEvent.BUTTON1))
-        assertEquals(target.index, s.selectedIndex)
+        results.compare(target.index, s.selectedIndex)
         val node = design.nodeByIndex.getValue(target.index)
-        assertEquals(node.start, editor.editor.caretModel.offset)
+        results.compare(node.start, editor.editor.caretModel.offset)
     }
 
-    fun testEditsApplyToDocumentRerenderAndUndo() {
+    suspend fun testEditsApplyToDocumentRerenderAndUndo() {
         val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
@@ -113,15 +97,15 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
         design.select(textBox.index, fromSurface = true)
         var rendered = design.renderedCount
         design.setProperty("Height", "50")
-        assertTrue(document.text.contains("Height=\"50\""))
+        results.truth(document.text.contains("Height=\"50\""))
         waitForRender(editor, rendered)
-        assertEquals(50.0, design.surface.elements.first { it.name == "TaskTitle" }.height, 0.5)
+        results.compare(50.0, design.surface.elements.first { it.name == "TaskTitle" }.height, 0.5)
 
         // drag-resize
         rendered = design.renderedCount
         val grown = design.surface.elements.first { it.name == "TaskTitle" }
         design.resizeElement(grown.index, Handle.E, 30.0, 0.0)
-        assertTrue(document.text.contains("Width=\"440\""))
+        results.truth(document.text.contains("Width=\"440\""))
         waitForRender(editor, rendered)
 
         // toolbox drop into the StackPanel
@@ -129,16 +113,16 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
         val before = design.surface.elements.size
         val panel = design.surface.elements.first { it.type == "StackPanel" }
         design.dropItem("Button", 5.0, 5.0, panel.index)
-        assertTrue(document.text.contains("<Button"))
+        results.truth(document.text.contains("<Button"))
         waitForRender(editor, rendered)
-        assertEquals(before + 1, design.surface.elements.size)
+        results.compare(before + 1, design.surface.elements.size)
 
         // delete the new button again
         rendered = design.renderedCount
         val button = design.surface.elements.first { it.type == "Button" }
         design.deleteElement(button.index)
         waitForRender(editor, rendered)
-        assertEquals(before, design.surface.elements.size)
+        results.compare(before, design.surface.elements.size)
 
         // everything above is plain document edits, so undo restores the original text
         WriteCommandAction.runWriteCommandAction(project) {
@@ -147,17 +131,17 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
             var guard = 0
             while (undo.isUndoAvailable(fileEditor) && document.text != original && guard++ < 20) undo.undo(fileEditor)
         }
-        assertEquals(original, document.text)
+        results.compare(original, document.text)
     }
 
-    fun testSyntaxErrorKeepsLastGoodImageAndReportsLine() {
+    suspend fun testSyntaxErrorKeepsLastGoodImageAndReportsLine() {
         val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val document = FileDocumentManager.getInstance().getDocument(vf)!!
         val good = editor.design.surface.image
         WriteCommandAction.runWriteCommandAction(project) { document.insertString(document.textLength, "<Broken") }
-        PlatformTestUtil.waitWithEventsDispatching("error status", { editor.design.status.text.startsWith("Line ") }, 120)
-        assertSame(good, editor.design.surface.image)
+        waitFor("error status", { editor.design.status.text.startsWith("Line ") }, 120)
+        results.same(good, editor.design.surface.image)
     }
 
     private fun click(design: DesignerPreviewEditor, type: String): com.chrispulman.rpf.designer.host.DesignElement {
@@ -166,11 +150,11 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
         val point = s.centerOf(target)
         s.dispatchEvent(MouseEvent(s, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), InputEvent.BUTTON1_DOWN_MASK, point.x, point.y, 1, false, MouseEvent.BUTTON1))
         s.dispatchEvent(MouseEvent(s, MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0, point.x, point.y, 1, false, MouseEvent.BUTTON1))
-        assertEquals(target.index, s.selectedIndex)
+        results.compare(target.index, s.selectedIndex)
         return target
     }
 
-    fun testClickingAComponentShowsItsFullPropertyEditor() {
+    suspend fun testClickingAComponentShowsItsFullPropertyEditor() {
         val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
@@ -179,41 +163,41 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
         val rows = design.properties.rowNames
         // typed property coverage from the runtime, not just attributes already in the XAML
         for (expected in listOf("Width", "Height", "Margin", "Padding", "Background", "Foreground", "FontSize", "FontWeight", "HorizontalAlignment", "Visibility", "IsEnabled", "Text", "Panel.ZIndex")) {
-            assertTrue("missing $expected in $rows", expected in rows)
+            results.truth("missing $expected in $rows", expected in rows)
         }
         shoot(editor, "properties-textbox")
         // existing XAML values are shown, defaults are not written
-        assertEquals("410", design.properties.valueForTest("Width"))
-        assertEquals("TaskTitle", design.properties.valueForTest("Name"))
-        assertFalse(document.text.contains("Opacity="))
+        results.compare("410", design.properties.valueForTest("Width"))
+        results.compare("TaskTitle", design.properties.valueForTest("Name"))
+        results.truth(false, document.text.contains("Opacity="))
 
         // text/number editor
         var rendered = design.renderedCount
         design.properties.commitForTest("Height", "60")
-        assertTrue(document.text.contains("Height=\"60\""))
+        results.truth(document.text.contains("Height=\"60\""))
         waitForRender(editor, rendered)
-        assertEquals(60.0, design.surface.elements.first { it.name == "TaskTitle" }.height, 0.5)
+        results.compare(60.0, design.surface.elements.first { it.name == "TaskTitle" }.height, 0.5)
 
         // enum editor and brush editor, selection survives the re-render
         rendered = design.renderedCount
         design.properties.commitForTest("HorizontalAlignment", "Left")
-        assertTrue(document.text.contains("HorizontalAlignment=\"Left\""))
+        results.truth(document.text.contains("HorizontalAlignment=\"Left\""))
         waitForRender(editor, rendered)
         rendered = design.renderedCount
         design.properties.commitForTest("Background", "#FFCC00")
-        assertTrue(document.text.contains("Background=\"#FFCC00\""))
+        results.truth(document.text.contains("Background=\"#FFCC00\""))
         waitForRender(editor, rendered)
-        assertEquals("TextBox", design.surface.elements.first { it.index == design.surface.selectedIndex }.type)
-        assertEquals("#FFCC00", design.properties.valueForTest("Background"))
+        results.compare("TextBox", design.surface.elements.first { it.index == design.surface.selectedIndex }.type)
+        results.compare("#FFCC00", design.properties.valueForTest("Background"))
 
         // clearing removes the attribute
         rendered = design.renderedCount
         design.properties.commitForTest("Height", "")
-        assertFalse(document.text.contains("Height=\"60\""))
+        results.truth(false, document.text.contains("Height=\"60\""))
         waitForRender(editor, rendered)
     }
 
-    fun testTypingInTheXamlUpdatesTheLiveView() {
+    suspend fun testTypingInTheXamlUpdatesTheLiveView() {
         val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
@@ -227,28 +211,28 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
             WriteCommandAction.runWriteCommandAction(project) { document.insertString(offset, ch.toString()) }
             offset++
         }
-        PlatformTestUtil.waitWithEventsDispatching("final render", { design.surface.elements.size == before + 1 }, 120)
-        assertEquals(before + 1, design.surface.elements.size)
-        assertTrue(design.surface.elements.any { it.type == "Button" })
+        waitFor("final render", { design.surface.elements.size == before + 1 }, 120)
+        results.compare(before + 1, design.surface.elements.size)
+        results.truth(design.surface.elements.any { it.type == "Button" })
         // and deleting it again brings the view back
         WriteCommandAction.runWriteCommandAction(project) { document.deleteString(at, at + typed.length) }
-        PlatformTestUtil.waitWithEventsDispatching("render after delete", { design.surface.elements.size == before }, 120)
+        waitFor("render after delete", { design.surface.elements.size == before }, 120)
     }
 
-    fun testUnsupportedControlsAreNotOffered() {
+    suspend fun testUnsupportedControlsAreNotOffered() {
         val (_, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val toolbox = editor.design.toolbox
         val capabilities = checkNotNull(project.getService(com.chrispulman.rpf.designer.host.DesignerHost::class.java).capabilities)
         // host reports only what the compiler accepts and the OS supports; no Win32 interop on non-Windows
-        assertTrue(capabilities.supported.containsAll(listOf("Grid", "Button", "TextBox")))
-        assertTrue(capabilities.supported.none { it.startsWith("Hwnd") } || capabilities.platform == "windows")
-        assertTrue(toolbox.offered.all { name -> Catalog.toolbox.first { it.name == name }.snippet.let { s -> Regex("<([A-Za-z0-9_]+)").findAll(s).all { it.groupValues[1] in capabilities.supported } } })
+        results.truth(capabilities.supported.containsAll(listOf("Grid", "Button", "TextBox")))
+        results.truth(capabilities.supported.none { it.startsWith("Hwnd") } || capabilities.platform == "windows")
+        results.truth(toolbox.offered.all { name -> Catalog.toolbox.first { it.name == name }.snippet.let { s -> Regex("<([A-Za-z0-9_]+)").findAll(s).all { it.groupValues[1] in capabilities.supported } } })
         // unsupported entries are filtered out, supported ones stay
         toolbox.applySupport(setOf("Grid", "Button"))
-        assertEquals(listOf("Grid", "Button"), toolbox.offered)
+        results.compare(listOf("Grid", "Button"), toolbox.offered)
         toolbox.applySupport(null)
-        assertEquals(Catalog.toolbox.size, toolbox.offered.size)
+        results.compare(Catalog.toolbox.size, toolbox.offered.size)
     }
 
     /** Paints the design editor offscreen so a human can look at the real UI (build/ui-shots). */

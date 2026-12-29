@@ -3,6 +3,7 @@
 #:property PublishAot=false
 #:property RPFEnableRuntimeRegistrationGenerator=false
 #:property MinVerSkip=true
+#:include CleanUp.Git.cs
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
@@ -43,6 +44,7 @@ try
         {
             output.WriteLine("dotnet run tools/CleanUp.cs -- [--root <repository>] [--apply] [--verbose]");
             output.WriteLine("Default: dry-run. Close builds and applications before applying cleanup.");
+            output.WriteLine("Git must be installed in Program Files/Git/cmd on Windows or /usr/bin, /usr/local/bin or /opt/homebrew/bin on Unix.");
             return 0;
         }
         else
@@ -202,7 +204,7 @@ catch (Exception exception)
 namespace RPF.Tools
 {
     /// <summary>Validates repository boundaries and recognizes generated cleanup candidates.</summary>
-    internal static class CleanUp
+    internal static partial class CleanUp
     {
         /// <summary>The conventional Cargo output directory name.</summary>
         private const string CargoTargetDirectory = "target";
@@ -262,8 +264,32 @@ namespace RPF.Tools
             // Case-insensitive protection is intentional even on Linux: preserve case collisions.
             var files = new HashSet<string>((await Git(root, "ls-files", "--cached", "-z")).Split('\0', StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
             var head = await Git(root, "rev-parse", "--verify", "--quiet", "HEAD");
-            files.UnionWith((await Git(root, "ls-tree", "-r", "--name-only", "-z", head.Trim())).Split('\0', StringSplitOptions.RemoveEmptyEntries));
+            files.UnionWith((await Git(root, "ls-tree", "-r", "--name-only", "-z", ValidateObjectId(head))).Split('\0', StringSplitOptions.RemoveEmptyEntries));
             return files;
+        }
+
+        /// <summary>Validates a full Git object name.</summary>
+        /// <param name="value">The Git output.</param>
+        /// <returns>The object name.</returns>
+        internal static string ValidateObjectId(string value)
+        {
+            const int sha1Length = 40;
+            const int sha256Length = 64;
+            var id = value.Trim();
+            if (id.Length is not (sha1Length or sha256Length))
+            {
+                throw new InvalidOperationException("Invalid Git object name.");
+            }
+
+            for (var i = 0; i < id.Length; i++)
+            {
+                if (!char.IsAsciiHexDigit(id[i]))
+                {
+                    throw new InvalidOperationException("Invalid Git object name.");
+                }
+            }
+
+            return id;
         }
 
         /// <summary>Validates or recognizes a cleanup candidate.</summary>
@@ -272,7 +298,11 @@ namespace RPF.Tools
         /// <returns>The validated or recognized result.</returns>
         internal static async Task<string> Git(string root, params string[] arguments)
         {
-            var start = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+            root = Path.GetFullPath(root);
+            EnsureOrdinaryPath(root);
+            var start = new ProcessStartInfo(GitExecutable()) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+            start.ArgumentList.Add("-C");
+            start.ArgumentList.Add(root);
             start.ArgumentList.Add("--no-optional-locks");
             foreach (var argument in arguments)
             {

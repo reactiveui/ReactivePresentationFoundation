@@ -121,6 +121,23 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         return builder.ToString();
     }
 
+    /// <summary>Reads a UI Automation range, counting both UTF-16 units of a paragraph or page break.</summary>
+    /// <param name="range">The selected document positions.</param>
+    /// <param name="maxLength">The maximum number of UTF-16 units, or minus one for all text.</param>
+    /// <returns>The requested prefix with WPF text pattern line endings.</returns>
+    internal string GetAutomationText(FixedTextRange range, int maxLength)
+    {
+        if (maxLength == 0 || range.IsEmpty)
+        {
+            return string.Empty;
+        }
+
+        var span = GetSpan(range);
+        var length = ReadAutomationText(span, maxLength < 0 ? int.MaxValue : maxLength, default);
+        return string.Create(length, (Container: this, Range: span), static (buffer, state) =>
+            state.Container.ReadAutomationText(state.Range, buffer.Length, buffer));
+    }
+
     /// <summary>Gets the places of the first and the last character of the text of the whole document.</summary>
     /// <returns>The span, or null when the document has no text.</returns>
     internal FixedTextSpan? GetAllSpan()
@@ -232,6 +249,22 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         {
             paginator.LayOutPage(page);
         }
+    }
+
+    /// <summary>Copies the part of a text segment that fits, or counts it when measuring.</summary>
+    /// <param name="text">The segment to read.</param>
+    /// <param name="limit">Maximum length of the entire result.</param>
+    /// <param name="destination">The target string or an empty span when counting.</param>
+    /// <param name="written">Number of characters already consumed.</param>
+    private static void ReadSegment(ReadOnlySpan<char> text, int limit, Span<char> destination, ref int written)
+    {
+        var count = Math.Min(text.Length, limit - written);
+        if (!destination.IsEmpty)
+        {
+            text[..count].CopyTo(destination[written..]);
+        }
+
+        written += count;
     }
 
     /// <summary>Appends the part of a run that a range covers.</summary>
@@ -424,6 +457,49 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         var text = new PageText(root, document, flow, structure);
         _pages[page] = text;
         return text;
+    }
+
+    /// <summary>Counts or writes the requested prefix without materializing the rest of the document.</summary>
+    /// <param name="range">The places in reading order.</param>
+    /// <param name="limit">The maximum length.</param>
+    /// <param name="destination">The target string, or an empty span when counting.</param>
+    /// <returns>The number of characters consumed.</returns>
+    private int ReadAutomationText(FixedTextSpan range, int limit, Span<char> destination)
+    {
+        var written = 0;
+        for (var page = range.Start.Page; page <= range.End.Page && written < limit; page++)
+        {
+            ReadAutomationPage(range, page, limit, destination, ref written);
+        }
+
+        return written;
+    }
+
+    /// <summary>Reads the selected runs on one page, preserving a break even when the range contains only that break.</summary>
+    /// <param name="range">The places in reading order.</param>
+    /// <param name="page">The current page.</param>
+    /// <param name="limit">The maximum length.</param>
+    /// <param name="destination">The target string or an empty span when counting.</param>
+    /// <param name="written">Number of characters already consumed.</param>
+    private void ReadAutomationPage(FixedTextSpan range, int page, int limit, Span<char> destination, ref int written)
+    {
+        var runs = GetRuns(page);
+        var first = page == range.Start.Page ? range.Start.Run : 0;
+        var endIndex = page == range.End.Page ? range.End.Run : runs.Count;
+        var last = Math.Min(endIndex, runs.Count - 1);
+        for (var index = first; index <= last && written < limit; index++)
+        {
+            var run = runs[index];
+            var atStart = page == range.Start.Page && index == first;
+            if (!atStart && run.Break != FixedTextBreak.None)
+            {
+                ReadSegment("\r\n", limit, destination, ref written);
+            }
+
+            var from = atStart ? range.Start.Offset : 0;
+            var to = index == endIndex ? range.End.Offset : run.Text.Length;
+            ReadSegment(run.Text.AsSpan(from, to - from), limit, destination, ref written);
+        }
     }
 
     /// <summary>The text of a page that was read.</summary>

@@ -8,7 +8,7 @@ using System.Buffers.Binary;
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Encodes pixels into a JPEG XR file, as the jxrlib reference encoder does.</summary>
-internal static class JpegXrEncoder
+internal static partial class JpegXrEncoder
 {
     /// <summary>The number 2.</summary>
     private const int Number2 = 2;
@@ -355,6 +355,11 @@ internal static class JpegXrEncoder
     /// <returns>The file.</returns>
     private static byte[] WriteContainer(JpegXrEncoderPlan plan, JpegXrEncoderOptions options, ReadOnlySpan<byte> image, ReadOnlySpan<byte> alpha)
     {
+        if (options.Frame is { } frame && (frame.Metadata?.FormatName == "wmphoto" || frame.ColorProfile is not null || frame.Thumbnail is not null))
+        {
+            return WriteFrameContainer(plan, frame, image, alpha);
+        }
+
         var planar = !alpha.IsEmpty;
         var count = planar ? AlphaEntries : Entries;
         var imageOffset = IfdOffset + sizeof(ushort) + (EntrySize * count) + sizeof(uint);

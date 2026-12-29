@@ -35,7 +35,7 @@ namespace RPF.Tools
         private const string Exec = "--exec";
 
         /// <summary>The WSL user selector.</summary>
-        private const string User = "--user";
+        private const string UserOption = "--user";
 
         /// <summary>The create action.</summary>
         private const string Create = "Create";
@@ -201,9 +201,9 @@ namespace RPF.Tools
 
         /// <summary>Reads a required string property.</summary>
         /// <param name = "node">The node input.</param>
-        /// <param name = "key">The key input.</param>
+        /// <param name = "propertyName">The required JSON property.</param>
         /// <returns>The operation result.</returns>
-        private static string Text(JsonNode node, string key) => node[key]?.GetValue<string>() ?? throw new InvalidDataException($"Missing {key}.");
+        private static string Text(JsonNode node, string propertyName) => node[propertyName]?.GetValue<string>() ?? throw new InvalidDataException($"Missing {propertyName}.");
 
         /// <summary>Rejects linked paths, including dangling links and linked ancestors.</summary>
         /// <param name = "path">The path input.</param>
@@ -265,8 +265,8 @@ namespace RPF.Tools
         {
             for (var index = 0; index < arguments.Length; index++)
             {
-                var key = arguments[index].ToLowerInvariant();
-                if (key is "--help" or "-h")
+                var optionName = arguments[index].ToLowerInvariant();
+                if (optionName is "--help" or "-h")
                 {
                     await output.WriteLineAsync("Create, import or verify an isolated Fedora 45 KDE WSL2 environment.");
                     await output.WriteLineAsync("Options: --action Create|Import|Verify --distro-name NAME --install-location PATH --image-path PATH");
@@ -274,32 +274,32 @@ namespace RPF.Tools
                     return false;
                 }
 
-                if (key == "--what-if")
+                if (optionName == "--what-if")
                 {
                     _preview = true;
                     continue;
                 }
 
                 index++;
-                AddOption(key, arguments, index);
+                AddOption(optionName, arguments, index);
             }
 
             return true;
         }
 
         /// <summary>Rejects unknown, incomplete or repeated options.</summary>
-        /// <param name = "key">The key input.</param>
+        /// <param name = "optionName">The command-line option name.</param>
         /// <param name = "arguments">The arguments input.</param>
         /// <param name = "index">The index input.</param>
-        private void AddOption(string key, string[] arguments, int index)
+        private void AddOption(string optionName, string[] arguments, int index)
         {
-            if (!(key is not ("--action" or "--distro-name" or "--install-location" or "--image-path" or "--bundle-path" or "--manifest-path" or "--manifest-sha256") ||
-                index >= arguments.Length || !_options.TryAdd(key, arguments[index])))
+            if (!(optionName is not ("--action" or "--distro-name" or "--install-location" or "--image-path" or "--bundle-path" or "--manifest-path" or "--manifest-sha256") ||
+                index >= arguments.Length || !_options.TryAdd(optionName, arguments[index])))
             {
                 return;
             }
 
-            throw new ArgumentException($"Unknown, duplicate or incomplete option: {key}");
+            throw new ArgumentException($"Unknown, duplicate or incomplete option: {optionName}");
         }
 
         /// <summary>Loads the pinned profile after checking host compatibility.</summary>
@@ -541,7 +541,7 @@ namespace RPF.Tools
 
             // Restart only the distribution newly imported by this invocation.
             _ = await WslOutput("--terminate", _distro);
-            _ = await WslOutput(Distribution, _distro, User, "rpf", Exec, "mkdir", "-p", "/home/rpf/rpf-setup");
+            _ = await WslOutput(Distribution, _distro, UserOption, "rpf", Exec, "mkdir", "-p", "/home/rpf/rpf-setup");
             var inventory = await Verify();
             if (_action == Import && !SameDigest(Text(inventory, InventoryDigest), Text(_manifest!, InventoryDigest)))
             {
@@ -603,15 +603,15 @@ namespace RPF.Tools
         /// <returns>The operation result.</returns>
         private async Task Configure()
         {
-            var sources = (await Wsl(Distribution, _distro, User, "root", Exec, "wslpath", "-a", "-u", _setupRoot)).Trim();
+            var sources = (await Wsl(Distribution, _distro, UserOption, "root", Exec, "wslpath", "-a", "-u", _setupRoot)).Trim();
             const string copy = "set -euo pipefail; install -d -m 755 /opt/rpf/setup/wsl2; " +
                 "for file in SetupWsl2.sh ConfigureWsl2.sh VerifyWsl2.sh RunLinuxSession.sh; do " +
                 "install -m 755 \"$1/$file\" \"/opt/rpf/setup/$file\"; done; " +
                 "install -m 755 \"$1/wsl2/SealWsl2.sh\" /opt/rpf/setup/wsl2/SealWsl2.sh; " +
                 "install -m 644 \"$1/wsl2/profile.json\" /opt/rpf/setup/wsl2/profile.json; " +
                 "install -m 644 \"$1/../LICENSE\" /opt/rpf/setup/LICENSE";
-            _ = await WslOutput(Distribution, _distro, User, "root", Exec, "bash", "-c", copy, "rpf-setup", sources);
-            _ = await WslOutput(Distribution, _distro, User, "root", Exec, "bash", "/opt/rpf/setup/ConfigureWsl2.sh", "--profile", LinuxProfile);
+            _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "-c", copy, "rpf-setup", sources);
+            _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "/opt/rpf/setup/ConfigureWsl2.sh", "--profile", LinuxProfile);
         }
 
         /// <summary>Checks the default user and complete installed native environment.</summary>
@@ -627,7 +627,7 @@ namespace RPF.Tools
             _ = await WslOutput(
                 Distribution,
                 _distro,
-                User,
+                UserOption,
                 "rpf",
                 Exec,
                 "bash",
@@ -638,7 +638,7 @@ namespace RPF.Tools
                 LinuxInventory,
                 "--session-runner",
                 "/opt/rpf/setup/RunLinuxSession.sh");
-            var inventory = JsonNode.Parse(await Wsl(Distribution, _distro, User, "rpf", Exec, "cat", "--", LinuxInventory))!.AsObject();
+            var inventory = JsonNode.Parse(await Wsl(Distribution, _distro, UserOption, "rpf", Exec, "cat", "--", LinuxInventory))!.AsObject();
             if (inventory["passed"]?.GetValue<bool>() != true || !SameDigest(Text(inventory, ProfileDigest), _profileHash))
             {
                 throw new InvalidDataException("The imported distribution does not pass the bundled profile verification.");
@@ -654,7 +654,7 @@ namespace RPF.Tools
         {
             NewOutput(_bundle!);
             NewOutput(_manifestPath!);
-            _ = await WslOutput(Distribution, _distro, User, "root", Exec, "bash", "/opt/rpf/setup/wsl2/SealWsl2.sh");
+            _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "/opt/rpf/setup/wsl2/SealWsl2.sh");
             _ = await WslOutput("--terminate", _distro);
             _ = Directory.CreateDirectory(Path.GetDirectoryName(_bundle!)!);
             _ = Directory.CreateDirectory(Path.GetDirectoryName(_manifestPath!)!);
@@ -733,13 +733,13 @@ namespace RPF.Tools
         }
 
         /// <summary>Reads an optional command value.</summary>
-        /// <param name = "key">The key input.</param>
+        /// <param name = "optionName">The command-line option name.</param>
         /// <returns>The operation result.</returns>
-        private string? Get(string key) => _options.GetValueOrDefault(key);
+        private string? Get(string optionName) => _options.GetValueOrDefault(optionName);
 
         /// <summary>Resolves an optional path.</summary>
-        /// <param name = "key">The key input.</param>
+        /// <param name = "optionName">The command-line option name.</param>
         /// <returns>The operation result.</returns>
-        private string? FullOption(string key) => Get(key)is { } value ? Path.GetFullPath(value) : null;
+        private string? FullOption(string optionName) => Get(optionName) is { } value ? Path.GetFullPath(value) : null;
     }
 }

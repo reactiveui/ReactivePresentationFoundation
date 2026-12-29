@@ -167,16 +167,16 @@ internal static partial class UnixFileSystemPath
             : Path.GetFullPath(actual + raw[lastParentEnd..]);
     }
 
-    /// <summary>Resolves a directory link without changing non-link path spelling.</summary>
+    /// <summary>Resolves a directory link and removes trailing separators from ordinary folders.</summary>
     /// <param name="path">An existing directory path.</param>
-    /// <returns>The final link target, or the original path when it is not a link.</returns>
+    /// <returns>The final link target or the selected directory without redundant trailing separators.</returns>
     internal static string ResolveDirectoryLink(string path)
         => ResolveDirectoryLinkCancellable(path, static () => false);
 
     /// <summary>Resolves a selected directory link while checking for abandoned work.</summary>
     /// <param name="path">An existing directory path.</param>
     /// <param name="isCancelled">Reports whether the owning operation has ended.</param>
-    /// <returns>The final link target, or the original path when it is not a link.</returns>
+    /// <returns>The final link target or the selected directory without redundant trailing separators.</returns>
     internal static string ResolveDirectoryLinkCancellable(string path, Func<bool> isCancelled)
     {
         var lookup = TrimDirectorySeparators(path);
@@ -185,7 +185,7 @@ internal static partial class UnixFileSystemPath
         ThrowIfCancelled(isCancelled);
         if (linkTarget is null)
         {
-            return path;
+            return lookup;
         }
 
         if (OperatingSystem.IsWindows())
@@ -285,8 +285,13 @@ internal static partial class UnixFileSystemPath
     /// <returns>The trimmed path.</returns>
     private static string TrimDirectorySeparators(string path)
     {
-        var lookup = path;
-        while (Path.EndsInDirectorySeparator(lookup))
+        if (!Path.EndsInDirectorySeparator(path))
+        {
+            return path;
+        }
+
+        var lookup = path.AsSpan();
+        do
         {
             var trimmed = Path.TrimEndingDirectorySeparator(lookup);
             if (trimmed.Length == lookup.Length)
@@ -296,8 +301,9 @@ internal static partial class UnixFileSystemPath
 
             lookup = trimmed;
         }
+        while (Path.EndsInDirectorySeparator(lookup));
 
-        return lookup;
+        return path[..lookup.Length];
     }
 
     /// <summary>Retains the previous link spelling only when it identifies the same physical target.</summary>

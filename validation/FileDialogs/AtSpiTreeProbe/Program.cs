@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.IO;
 using System.Runtime.InteropServices;
 
 namespace RPF.Validation.AtSpiTreeProbe;
@@ -31,7 +30,7 @@ internal static partial class Program
     private const int ExpectedObjectMissing = 3;
 
     /// <summary>The test-only signal that permits a vetoed activation to be retried.</summary>
-    private static string? _retryMarker;
+    private static bool _retryRequested;
 
     /// <summary>Runs the independent client.</summary>
     /// <param name="args">Tree names or an entry lookup or edit request.</param>
@@ -92,9 +91,9 @@ internal static partial class Program
             return ObserveEntry(args[1], args[2], activate: true);
         }
 
-        if (args.Length == 4 && args[0] == "--edit-activate-retry")
+        if (args.Length == 3 && args[0] == "--edit-activate-retry")
         {
-            _retryMarker = args[3];
+            _retryRequested = true;
             return ObserveEntry(args[1], args[2], activate: true);
         }
 
@@ -206,7 +205,7 @@ internal static partial class Program
     {
         if (activate)
         {
-            return _retryMarker is null ? ProbeAction.EditAndActivate : ProbeAction.EditAndRetry;
+            return !_retryRequested ? ProbeAction.EditAndActivate : ProbeAction.EditAndRetry;
         }
 
         return replacement is null ? ProbeAction.FindText : ProbeAction.EditText;
@@ -388,18 +387,11 @@ internal static partial class Program
     /// <returns>Whether the retry action was accepted.</returns>
     private static bool RetryActivation(nint node)
     {
-        const int retryAttempts = 200;
-        const int retryDelayMilliseconds = 50;
-        for (var attempt = 0; attempt < retryAttempts; attempt++)
+        const int timeoutMilliseconds = 10_000;
+        var input = new PollDescriptor { Descriptor = 0, Events = 1 };
+        if (NativeMethods.Poll(ref input, 1, timeoutMilliseconds) == 1 && Console.Read() == '1')
         {
-            if (File.Exists(_retryMarker))
-            {
-                return InvokeAction(node, "activate")
-                    ? true
-                    : throw new InvalidOperationException("AT-SPI retry activation failed.");
-            }
-
-            Thread.Sleep(retryDelayMilliseconds);
+            return InvokeAction(node, "activate") ? true : throw new InvalidOperationException("AT-SPI retry activation failed.");
         }
 
         throw new TimeoutException("The chooser did not signal a completed veto.");
@@ -557,9 +549,32 @@ internal static partial class Program
         throw new InvalidOperationException($"An AT-SPI query failed: {message}");
     }
 
+    /// <summary>Describes the standard input descriptor for Linux poll.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PollDescriptor
+    {
+        /// <summary>Gets or sets the descriptor to monitor.</summary>
+        internal int Descriptor { get; set; }
+
+        /// <summary>Gets or sets the requested events.</summary>
+        internal short Events { get; set; }
+
+        /// <summary>Gets or sets the events returned by poll.</summary>
+        internal short ReturnedEvents { get; set; }
+    }
+
     /// <summary>Declares the AT-SPI and GLib client ABI.</summary>
     private static unsafe partial class NativeMethods
     {
+        /// <summary>Waits for a retry byte without blocking the client indefinitely.</summary>
+        /// <param name="descriptor">The input descriptor.</param>
+        /// <param name="count">The descriptor count.</param>
+        /// <param name="timeout">The maximum wait in milliseconds.</param>
+        /// <returns>The number of ready descriptors or a negative error code.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "poll")]
+        internal static partial int Poll(ref PollDescriptor descriptor, nuint count, int timeout);
+
         /// <summary>Starts the AT-SPI client.</summary>
         /// <returns>Zero on success.</returns>
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

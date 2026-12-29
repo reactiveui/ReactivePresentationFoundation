@@ -16,8 +16,9 @@ public sealed partial class FileDialogNativeTests
     /// <param name="window">The GTK Wayland chooser window.</param>
     /// <param name="tree">The GTK file-list tree.</param>
     /// <param name="rowIndex">The row to click.</param>
+    /// <param name="doubleClick">Whether to activate the row.</param>
     /// <returns>True after the click is submitted; false while waiting for pointer calibration.</returns>
-    private static bool SendFolderListWaylandClick(nint window, nint tree, int rowIndex)
+    private static bool SendFolderListWaylandClick(nint window, nint tree, int rowIndex, bool doubleClick)
     {
         CheckNestedInputEnvironment(window);
         var target = GetFolderListRowPoint(window, tree, rowIndex);
@@ -38,7 +39,7 @@ public sealed partial class FileDialogNativeTests
                 return false;
             }
 
-            return AdvanceNestedPointer(display, window, host, state);
+            return AdvanceNestedPointer(display, window, host, state, doubleClick);
         }
         finally
         {
@@ -67,8 +68,9 @@ public sealed partial class FileDialogNativeTests
     /// <param name="window">The GTK chooser.</param>
     /// <param name="host">The Weston host window.</param>
     /// <param name="state">The pointer calibration state.</param>
+    /// <param name="doubleClick">Whether to activate the row.</param>
     /// <returns>Whether the target click was sent.</returns>
-    private static bool AdvanceNestedPointer(nint display, nint window, nuint host, NestedPointerState state)
+    private static bool AdvanceNestedPointer(nint display, nint window, nuint host, NestedPointerState state, bool doubleClick)
     {
         var x = 0;
         var y = 0;
@@ -76,10 +78,7 @@ public sealed partial class FileDialogNativeTests
         if (observed && Math.Abs(x - state.TargetX) <= 1 && Math.Abs(y - state.TargetY) <= 1)
         {
             _nestedPointer = null;
-            var down = NativeMethods.FileListButton(display, 1, 1, 0);
-            var up = NativeMethods.FileListButton(display, 1, 0, 0);
-            _ = NativeMethods.EscapeSync(display, 0);
-            return down != 0 && up != 0;
+            return SendRowButtons(display, doubleClick);
         }
 
         var bounds = GetNestedHostBounds(display, host);

@@ -59,9 +59,9 @@ public sealed class DeferrableContentBridgeIntegrationCollectionTests
         await Assert.That(DeferredFixture.CollectionParent.Constructions).IsEqualTo(0);
         await Assert.That(DeferredFixture.CollectionParent.GetterCalls).IsEqualTo(0);
         await Assert.That(DeferredFixture.CollectionNode.Constructions).IsEqualTo(0);
-        var key = nonshared ? "unshared" : "shared";
-        var first = (DeferredFixture.CollectionParent)dictionary[key]!;
-        var second = (DeferredFixture.CollectionParent)dictionary[key]!;
+        var resourceName = nonshared ? "unshared" : "shared";
+        var first = (DeferredFixture.CollectionParent)dictionary[resourceName]!;
+        var second = (DeferredFixture.CollectionParent)dictionary[resourceName]!;
         var expectedParents = nonshared ? ChildCount : 1;
         await Assert.That(DeferredFixture.CollectionParent.GetterCalls).IsEqualTo(expectedParents);
         await Assert.That(ReferenceEquals(first.OriginalChildren, first.Children)).IsTrue();

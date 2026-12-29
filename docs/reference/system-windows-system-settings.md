@@ -297,8 +297,8 @@ There are six desktop fonts. Each has five values and a key for each value. The 
 | `WindowGlassColor` | property | `Color` | The glass color. Limit: always the same blue, #6495ED. |
 | `WindowGlassBrush` | property | `Brush` | A frozen brush of that color. |
 | `WindowCornerRadius` | property | `CornerRadius` | Corner radius of a window. The default is 8. |
-| `WindowNonClientFrameThickness` | property | `Thickness` | Size of the system frame. Limit: always 8, 31, 8, 8. |
-| `WindowResizeBorderThickness` | property | `Thickness` | Width of the resize edge. Limit: always 4. |
+| `WindowNonClientFrameThickness` | property | `Thickness` | Resize borders with the caption height added to the top edge. The default is 4, 27, 4, 4. |
+| `WindowResizeBorderThickness` | property | `Thickness` | Uses the vertical border width on the sides and horizontal border height above and below. The default is 4 on each edge. |
 | `UxThemeName` | property | `string` | Name of the Windows visual style. |
 | `UxThemeColor` | property | `string` | Color scheme of the Windows visual style. |
 

@@ -20,6 +20,46 @@ public sealed class GtkFolderEntryResolverTests
     /// <summary>The internal folder-name syntax helper.</summary>
     private const string FolderNameSyntaxType = "Microsoft.Win32.FolderDialogNameSyntax";
 
+    /// <summary>Only an absent absolute wildcard leaf selects its parent.</summary>
+    /// <param name="leaf">A legal Unix name containing a Shell wildcard.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("literal*")]
+    [Arguments("literal?")]
+    public async Task AbsolutePatternPrefersLiteralUnixEntries(string leaf)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("The GTK chooser uses Linux filesystem semantics.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-pattern-");
+        try
+        {
+            var resolve = Resolver();
+            var parent = root.CreateSubdirectory(Child).FullName;
+            var path = Path.Combine(parent, leaf);
+            await Assert.That(resolve(path, root.FullName, false)).IsEquivalentTo([parent]);
+            await Assert.That(resolve(leaf, parent, false)).IsEquivalentTo([path]);
+            await Assert.That(resolve($"\"{path}\" \"{root.FullName}\"", null, true)).IsEquivalentTo([parent, root.FullName], CollectionOrdering.Matching);
+            await Assert.That(resolve(Path.Combine(path, Child), null, false)).IsEquivalentTo([Path.Combine(path, Child)]);
+
+            _ = Directory.CreateDirectory(path);
+            await Assert.That(resolve(path, null, false)).IsEquivalentTo([path]);
+            Directory.Delete(path);
+            await File.WriteAllTextAsync(path, string.Empty);
+            await Assert.That(resolve(path, null, false)).IsEquivalentTo([path]);
+            File.Delete(path);
+            _ = Directory.CreateSymbolicLink(path, Path.Combine(root.FullName, "absent"));
+            await Assert.That(resolve(path, null, false)).IsEquivalentTo([path]);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Typed variables resolve before the chooser folder is applied.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

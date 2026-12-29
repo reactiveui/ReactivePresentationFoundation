@@ -14,6 +14,9 @@ namespace RPF.OpenFolderManagedContract;
 [NotInParallel]
 public sealed partial class OpenFolderSidebarOrderingOracleTests
 {
+    /// <summary>A shared leaf name used to exercise ambiguous matches.</summary>
+    private const string LocalLabel = "Local";
+
     /// <summary>Completion deadline.</summary>
     private const int CompletionSeconds = 40;
 
@@ -77,12 +80,37 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         await Assert.That(MarkIdentityLimit(sample, false).Error).IsEqualTo(string.Empty);
     }
 
+    /// <summary>Identically named folders in different parents must fail Shell comparison.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EqualLeafNamesDoNotProveIdentity()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-shell-identity-");
+        var first = root.CreateSubdirectory(Path.Combine("one", LocalLabel));
+        var second = root.CreateSubdirectory(Path.Combine("two", LocalLabel));
+        try
+        {
+            var expected = new FileDialogCustomPlace(first.FullName);
+            await Assert.That(SameItem(expected, first.FullName)).IsTrue();
+            await Assert.That(SameItem(expected, second.FullName)).IsFalse();
+            await Assert.That(SameItem(expected, second.Name)).IsFalse();
+        }
+        finally
+        {
+            first.Delete();
+            second.Delete();
+            first.Parent!.Delete();
+            second.Parent!.Delete();
+            root.Delete();
+        }
+    }
+
     /// <summary>Rejects names that cannot identify distinct requested places.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task MixedCandidateNamesMustBeDistinct()
     {
-        await Assert.That(static () => ValidateCandidateLabels(["first", "Local", "Local"]))
+        await Assert.That(static () => ValidateCandidateLabels(["first", LocalLabel, LocalLabel]))
             .Throws<InvalidOperationException>();
         await Assert.That(static () => ValidateCandidateLabels(["second", string.Empty]))
             .Throws<InvalidOperationException>();
@@ -111,7 +139,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         await Assert.That(ValidateMatches(valid, labels, chooser)).IsEquivalentTo(labels, TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
-    /// <summary>Observes ordering without presupposing the shell's placement policy.</summary>
+    /// <summary>Checks the visible order and independently verifies each target against its registration.</summary>
     /// <param name="reverse">Whether to reverse the custom-place insertion order.</param>
     /// <param name="mixed">Whether to interleave known-folder and literal places.</param>
     /// <returns>The assertion task.</returns>
@@ -144,6 +172,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         thread.Start();
         var observation = await completion.Task.WaitAsync(TimeSpan.FromSeconds(CompletionSeconds));
         await Assert.That(observation.Error).IsEqualTo(string.Empty);
+        await Assert.That(observation.Verified).IsTrue();
         await Assert.That(observation.Order.Length).IsEqualTo(mixed ? PlaceCount + 1 : PlaceCount);
         await Assert.That(observation.Result).IsFalse();
         await Assert.That(thread.Join(TimeSpan.FromSeconds(JoinSeconds))).IsTrue();
@@ -165,6 +194,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         var owner = new Window { Title = $"WPF sidebar owner {Environment.ProcessId} {runId}", Width = OwnerWidth, Height = OwnerHeight };
         var completed = new ManualResetEventSlim();
         var observation = new Observation([], "INCONCLUSIVE: chooser not sampled", null);
+        var navigation = new NavigationProbe(places);
         var began = Environment.TickCount64;
         void Record(string line) => File.AppendAllText(log, $"elapsed={Environment.TickCount64 - began} {line}{Environment.NewLine}");
         Record($"title={title} pid={Environment.ProcessId} initial={initial.FullName} insertion={string.Join('|', labels)}");
@@ -184,7 +214,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         ProbeMilliseconds);
         var observer = new Thread(() =>
         {
-            observation = SafeSample(title, labels, began, Record);
+            observation = SafeSample(title, labels, began, Record, navigation);
             completed.Set();
             CancelExact(title);
         }) { IsBackground = true };
@@ -198,6 +228,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
                 dialog.CustomPlaces.Add(place);
             }
 
+            dialog.FolderOk += navigation.Veto;
             var result = dialog.ShowDialog(owner);
             if (!completed.Wait(TimeSpan.FromSeconds(ObserverJoinSeconds)))
             {
@@ -222,7 +253,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
     /// <param name="mixed">Whether known folders were requested.</param>
     /// <returns>The observation with an explicit identity limitation when applicable.</returns>
     private static Observation MarkIdentityLimit(Observation observation, bool mixed) =>
-        mixed && observation.Error.Length == 0
+        mixed && !observation.Verified && observation.Error.Length == 0
             ? observation with { Error = "INCONCLUSIVE: candidate known-folder names do not prove Shell item identity." }
             : observation;
 
@@ -329,12 +360,13 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
     /// <param name="labels">Literal names.</param>
     /// <param name="began">Start timestamp.</param>
     /// <param name="record">Evidence sink.</param>
+    /// <param name="navigation">Checks observed Shell targets.</param>
     /// <returns>Observed evidence.</returns>
-    private static Observation SafeSample(string title, string[] labels, long began, Action<string> record)
+    private static Observation SafeSample(string title, string[] labels, long began, Action<string> record, NavigationProbe navigation)
     {
         try
         {
-            return Sample(title, labels, began, record);
+            return Sample(title, labels, began, record, navigation);
         }
         catch (Exception exception)
         {
@@ -347,8 +379,9 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
     /// <param name="labels">Literal unique labels in insertion order.</param>
     /// <param name="began">Start timestamp.</param>
     /// <param name="record">Evidence sink.</param>
+    /// <param name="navigation">Checks observed Shell targets.</param>
     /// <returns>Observed order or explicit inconclusive error.</returns>
-    private static Observation Sample(string title, string[] labels, long began, Action<string> record)
+    private static Observation Sample(string title, string[] labels, long began, Action<string> record, NavigationProbe navigation)
     {
         nint handle;
         do
@@ -369,7 +402,7 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         var bounds = chooser.Current.BoundingRectangle;
         var trees = chooser.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Tree));
         record($"chooser=0x{handle:X} bounds={bounds} tree-count={trees.Count}");
-        var candidates = new List<string[]>();
+        var candidates = new List<(AutomationElement Tree, string[] Order)>();
         foreach (AutomationElement tree in trees)
         {
             BringLastPlaceIntoView(tree, labels[^1]);
@@ -394,11 +427,18 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
             var order = ValidateMatches(matches, labels, bounds);
             if (order.Length > 0)
             {
-                candidates.Add(order);
+                candidates.Add((tree, order));
             }
         }
 
-        return candidates.Count == 1 ? new(candidates[0], string.Empty, null) : new([], $"INCONCLUSIVE: expected one unambiguous left navigation tree, found {candidates.Count}", null);
+        if (candidates.Count != 1)
+        {
+            return new([], $"INCONCLUSIVE: expected one unambiguous left navigation tree, found {candidates.Count}", null);
+        }
+
+        var candidate = candidates[0];
+        navigation.Verify(chooser, candidate.Tree, candidate.Order, record);
+        return new(candidate.Order, string.Empty, null, true);
     }
 
     /// <summary>Scrolls the last requested row into view when the native tree supports it.</summary>
@@ -518,9 +558,70 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         _ = NativeMethods.PostMessage(handle, 0x0010, 0, 0);
     }
 
+    /// <summary>Compares Shell items independently of localized row labels.</summary>
+    /// <param name="place">The requested literal or known folder.</param>
+    /// <param name="path">The folder observed by WPF.</param>
+    /// <returns>Whether the Shell items match.</returns>
+    private static unsafe bool SameItem(FileDialogCustomPlace place, string path)
+    {
+        if (!Path.IsPathFullyQualified(path))
+        {
+            return false;
+        }
+
+        nint expected = 0;
+        nint actual = 0;
+        try
+        {
+            var shellItem = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE");
+            var known = place.KnownFolder;
+            var status = known == Guid.Empty
+                ? NativeMethods.ParseItem(place.Path, 0, in shellItem, out expected)
+                : NativeMethods.KnownItem(in known, 0, 0, in shellItem, out expected);
+            Marshal.ThrowExceptionForHR(status);
+            Marshal.ThrowExceptionForHR(NativeMethods.ParseItem(path, 0, in shellItem, out actual));
+            if (expected == 0 || actual == 0)
+            {
+                return false;
+            }
+
+            // A known folder and its filesystem alias can have different PIDLs.
+            // Ask IShellItem.Compare to check the canonical filesystem target.
+            const int CompareSlot = 7;
+            const uint Canonical = 0x10000000;
+            const uint TestFileSystemPathIfNotEqual = 0x20000000;
+            var compare = (delegate* unmanaged[Stdcall]<nint, nint, uint, int*, int>)(*(nint**)expected)[CompareSlot];
+            int order;
+            Marshal.ThrowExceptionForHR(compare(expected, actual, Canonical | TestFileSystemPathIfNotEqual, &order));
+            return order == 0;
+        }
+        finally
+        {
+            if (actual != 0)
+            {
+                _ = Marshal.Release(actual);
+            }
+
+            if (expected != 0)
+            {
+                _ = Marshal.Release(expected);
+            }
+        }
+    }
+
     /// <summary>Exact-window identity and cancellation.</summary>
     private static partial class NativeMethods
     {
+        /// <summary>Parses a filesystem path into an owned Shell item.</summary>
+        [LibraryImport("shell32.dll", EntryPoint = "SHCreateItemFromParsingName", StringMarshalling = StringMarshalling.Utf16)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial int ParseItem(string path, nint context, in Guid iid, out nint item);
+
+        /// <summary>Resolves a registered known-folder identifier.</summary>
+        [LibraryImport("shell32.dll", EntryPoint = "SHGetKnownFolderItem")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial int KnownItem(in Guid folder, uint flags, nint token, in Guid iid, out nint item);
+
         /// <summary>Finds the uniquely titled chooser.</summary>
         [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -544,9 +645,71 @@ public sealed partial class OpenFolderSidebarOrderingOracleTests
         internal static partial bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
     }
 
+    /// <summary>Proves the target behind each row using the vetoed WPF selection.</summary>
+    /// <param name="places">Requests in registration order.</param>
+    private sealed class NavigationProbe(FileDialogCustomPlace[] places)
+    {
+        /// <summary>Selections delivered synchronously to the WPF owner.</summary>
+        private readonly System.Collections.Concurrent.ConcurrentQueue<string> _selections = new();
+
+        /// <summary>Records the real path and keeps the chooser open.</summary>
+        /// <param name="sender">The WPF chooser.</param>
+        /// <param name="args">The cancellable callback.</param>
+        internal void Veto(object? sender, System.ComponentModel.CancelEventArgs args)
+        {
+            args.Cancel = true;
+            _selections.Enqueue(((OpenFolderDialog)sender!).FolderName);
+        }
+
+        /// <summary>Checks each distinct row in its measured top-to-bottom order.</summary>
+        /// <param name="chooser">The identified chooser.</param>
+        /// <param name="tree">The navigation tree.</param>
+        /// <param name="order">The initially visible row names.</param>
+        /// <param name="record">Evidence sink.</param>
+        internal void Verify(AutomationElement chooser, AutomationElement tree, string[] order, Action<string> record)
+        {
+            var button = chooser.FindFirst(TreeScope.Descendants, new AndCondition(
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                new PropertyCondition(AutomationElement.AutomationIdProperty, "1")));
+            if (button is null || button.Current.ProcessId != Environment.ProcessId)
+            {
+                throw new InvalidOperationException("No chooser-owned primary button.");
+            }
+
+            for (var i = 0; i < order.Length; i++)
+            {
+                var rows = tree.FindAll(TreeScope.Descendants, new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TreeItem),
+                    new PropertyCondition(AutomationElement.NameProperty, order[i])));
+                if (rows.Count != 1 || rows[0].Current.ProcessId != Environment.ProcessId)
+                {
+                    throw new InvalidOperationException("Missing or ambiguous shortcut row.");
+                }
+
+                var row = rows[0];
+                ((SelectionItemPattern)row.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+                const int NavigationMilliseconds = 600;
+                Thread.Sleep(NavigationMilliseconds);
+                ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                if (!SpinWait.SpinUntil(() => !_selections.IsEmpty, SettleMilliseconds) || !_selections.TryDequeue(out var path))
+                {
+                    throw new InvalidOperationException("WPF did not report a folder for the selected row.");
+                }
+
+                var same = SameItem(places[i], path);
+                record($"registration={i} verified={same} folder={Path.GetFileName(path)}");
+                if (!same)
+                {
+                    throw new InvalidOperationException("Selected Shell item differs from registration.");
+                }
+            }
+        }
+    }
+
     /// <summary>Observation data.</summary>
     /// <param name="Order">Physical top-to-bottom custom-place order.</param>
     /// <param name="Error">Empty on a conclusive observation.</param>
     /// <param name="Result">Modal result.</param>
-    private sealed record Observation(string[] Order, string Error, bool? Result);
+    /// <param name="Verified">Whether every navigation target matched its Shell ID.</param>
+    private sealed record Observation(string[] Order, string Error, bool? Result, bool Verified = false);
 }

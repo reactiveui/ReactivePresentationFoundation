@@ -58,34 +58,34 @@ internal static class LauncherEntryMessages
 
     /// <summary>Writes a boolean entry of the property dictionary.</summary>
     /// <param name="writer">The writer.</param>
-    /// <param name="key">The name of the property.</param>
+    /// <param name="propertyName">The name of the property.</param>
     /// <param name="value">The value.</param>
-    private static void WriteEntry(ref MessageWriter writer, string key, bool value)
+    private static void WriteEntry(ref MessageWriter writer, string propertyName, bool value)
     {
         writer.WriteDictionaryEntryStart();
-        writer.WriteString(key);
+        writer.WriteString(propertyName);
         writer.WriteVariantBool(value);
     }
 
     /// <summary>Writes a floating point entry of the property dictionary.</summary>
     /// <param name="writer">The writer.</param>
-    /// <param name="key">The name of the property.</param>
+    /// <param name="propertyName">The name of the property.</param>
     /// <param name="value">The value.</param>
-    private static void WriteEntry(ref MessageWriter writer, string key, double value)
+    private static void WriteEntry(ref MessageWriter writer, string propertyName, double value)
     {
         writer.WriteDictionaryEntryStart();
-        writer.WriteString(key);
+        writer.WriteString(propertyName);
         writer.WriteVariantDouble(value);
     }
 
     /// <summary>Writes a 64-bit integer entry of the property dictionary.</summary>
     /// <param name="writer">The writer.</param>
-    /// <param name="key">The name of the property.</param>
+    /// <param name="propertyName">The name of the property.</param>
     /// <param name="value">The value.</param>
-    private static void WriteEntry(ref MessageWriter writer, string key, long value)
+    private static void WriteEntry(ref MessageWriter writer, string propertyName, long value)
     {
         writer.WriteDictionaryEntryStart();
-        writer.WriteString(key);
+        writer.WriteString(propertyName);
         writer.WriteVariantInt64(value);
     }
 }

@@ -575,14 +575,44 @@ public partial class RichTextBox
         /// <param name="box">The paragraph box.</param>
         private void AddParagraph(FlowBlockBox box)
         {
+            var separateAnchor = AddLeadingAnchor(box);
             var first = bases.Units + units.Count;
             var count = Math.Max(1, box.LineCount);
             for (var line = 0; line < count; line++)
             {
-                units.Add(CreateLineUnit(box, line, count, first));
+                units.Add(CreateLineUnit(box, line, count, first, separateAnchor));
             }
 
             AddObstacles(box);
+        }
+
+        /// <summary>Records an anchor separately when its first word starts below it.</summary>
+        /// <param name="box">The paragraph containing the anchor.</param>
+        /// <returns>Whether the first line starts a separate pagination unit.</returns>
+        private bool AddLeadingAnchor(FlowBlockBox box)
+        {
+            if (box.Children.Count == 0 || !lines.TryGetValue(box.FirstLine, out var line))
+            {
+                return false;
+            }
+
+            foreach (var child in box.Children)
+            {
+                if (child.Kind is FlowBlockKind.Figure or FlowBlockKind.Floater &&
+                    child.TextEnd <= line.Start && child.MarginBounds.Bottom <= line.Top && line.Top > box.Bounds.Top)
+                {
+                    units.Add(new(box.Bounds.Top, line.Top, box.TextStart, line.Start)
+                    {
+                        BlockFirst = bases.Units + units.Count,
+                        KeepWithNext = true,
+                        BreakBefore = TakeBreak(),
+                    });
+                    _describedUnitCount++;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Creates the unit of one line of a paragraph.</summary>
@@ -590,11 +620,12 @@ public partial class RichTextBox
         /// <param name="line">The index of the line in the paragraph.</param>
         /// <param name="count">The number of lines of the paragraph.</param>
         /// <param name="first">The index of the unit of the first line.</param>
+        /// <param name="separateAnchor">Whether the leading anchor has its own unit.</param>
         /// <returns>The unit.</returns>
-        private FlowPaginationUnit CreateLineUnit(FlowBlockBox box, int line, int count, int first)
+        private FlowPaginationUnit CreateLineUnit(FlowBlockBox box, int line, int count, int first, bool separateAnchor)
         {
             var extent = lines.TryGetValue(box.FirstLine + line, out var found) ? found : new(box.Bounds.Y, box.Bounds.Bottom, box.TextStart, box.TextEnd);
-            var top = line == 0 ? box.Bounds.Y : extent.Top;
+            var top = line == 0 && !separateAnchor ? box.Bounds.Y : extent.Top;
             var bottom = line == count - 1 ? box.Bounds.Bottom : extent.Bottom;
             var unit = new FlowPaginationUnit(top, bottom, extent.Start, extent.End)
             {
@@ -617,14 +648,52 @@ public partial class RichTextBox
 
         /// <summary>Records a figure with the place the layout gave it.</summary>
         /// <param name="box">The box of the floater or figure.</param>
-        private void AddFigure(FlowBlockBox box)
+        /// <param name="paragraph">The paragraph containing the anchor.</param>
+        private void AddFigure(FlowBlockBox box, FlowBlockBox paragraph)
         {
             if (box.Kind != FlowBlockKind.Figure || box.Source is not Figure figure)
             {
                 return;
             }
 
-            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.AnchorArea, figure.CanDelayPlacement, figure.VerticalAnchor, figure.HorizontalAnchor, figure.VerticalOffset, box.AnchorColumn));
+            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.AnchorArea, figure.CanDelayPlacement, figure.VerticalAnchor, figure.HorizontalAnchor, figure.VerticalOffset, box.AnchorColumn)
+            {
+                ClipStart = FirstClippedLine(box, box.ContentBounds.Bottom, box.TextStart) - box.AnchorOffset,
+                ClipEnd = box.TextEnd - box.AnchorOffset,
+                LastLineTop = lines.TryGetValue(paragraph.FirstLine + paragraph.LineCount - 1, out var last) ? last.Top : box.AnchorTop,
+            });
+        }
+
+        /// <summary>Finds the first line that does not fit in the finite figure subpage.</summary>
+        /// <param name="box">The figure or one of its blocks.</param>
+        /// <param name="bottom">The bottom of the figure content area.</param>
+        /// <param name="contentStart">The first line is always placed, even when taller than the figure.</param>
+        /// <returns>The first clipped offset, or the end of the box when all lines fit.</returns>
+        private int FirstClippedLine(FlowBlockBox box, double bottom, int contentStart)
+        {
+            if (box.Kind == FlowBlockKind.Paragraph)
+            {
+                for (var index = 0; index < box.LineCount; index++)
+                {
+                    if (lines.TryGetValue(box.FirstLine + index, out var line) && line.Bottom > bottom && line.Start > contentStart)
+                    {
+                        return line.Start;
+                    }
+                }
+            }
+            else
+            {
+                foreach (var child in box.Children)
+                {
+                    var start = FirstClippedLine(child, bottom, contentStart);
+                    if (start < child.TextEnd)
+                    {
+                        return start;
+                    }
+                }
+            }
+
+            return box.TextEnd;
         }
 
         /// <summary>Collects the lines of the content of a floater.</summary>
@@ -670,7 +739,7 @@ public partial class RichTextBox
                     var bounds = child.MarginBounds;
                     piece = piece < 0 && child.FloaterOrdinal >= 0 ? obstacles.Count : piece;
                     obstacles.Add(CreateObstacle(child, bounds));
-                    AddFigure(child);
+                    AddFigure(child, box);
                 }
             }
 

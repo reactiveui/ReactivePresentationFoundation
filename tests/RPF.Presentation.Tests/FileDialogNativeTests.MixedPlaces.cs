@@ -53,6 +53,8 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(dialog.FolderName).IsEqualTo(local);
             await Assert.That(observation.Displayed).IsEquivalentTo(expected, TUnit.Assertions.Enums.CollectionOrdering.Matching)
                 .Because($"Displayed: {string.Join(" | ", observation.Displayed)}; after rebuild: {string.Join(" | ", observation.Rebuilt)}; navigated: {string.Join(" | ", observation.Navigated)}");
+            await Assert.That(observation.LateArrival).IsEquivalentTo(expected, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+            await Assert.That(observation.SelectionPreserved).IsTrue();
             await Assert.That(observation.Rebuilt).IsEquivalentTo(expected, TUnit.Assertions.Enums.CollectionOrdering.Matching)
                 .Because($"After sidebar rebuild: {string.Join(" | ", observation.Rebuilt)}");
         }
@@ -177,6 +179,27 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Declares native sidebar inspection and row activation operations.</summary>
     private static partial class NativeMethods
     {
+        /// <summary>Detaches a retained sidebar row.</summary>
+        /// <param name="list">The native list argument.</param>
+        /// <param name="row">The native row argument.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_remove")]
+        internal static partial void DetachPlace(nint list, nint row);
+
+        /// <summary>Simulates a late sidebar row.</summary>
+        /// <param name="list">The native list argument.</param>
+        /// <param name="row">The native row argument.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_add")]
+        internal static partial void AppendPlace(nint list, nint row);
+
+        /// <summary>Gets the current selection.</summary>
+        /// <param name="list">The native list argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_list_box_get_selected_row")]
+        internal static partial nint SelectedPlace(nint list);
+
         /// <summary>Gets the places sidebar type.</summary>
         /// <returns>The GTK type identifier.</returns>
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
@@ -259,6 +282,12 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets the displayed row paths.</summary>
         internal List<string> Displayed { get; } = [];
+
+        /// <summary>Gets the row order after the first registration completes last.</summary>
+        internal List<string> LateArrival { get; } = [];
+
+        /// <summary>Gets whether a later shortcut kept its selection.</summary>
+        internal bool SelectionPreserved { get; private set; }
 
         /// <summary>Gets the displayed row paths after rebuilding the sidebar.</summary>
         internal List<string> Rebuilt { get; } = [];
@@ -366,6 +395,31 @@ public sealed partial class FileDialogNativeTests
             }
         }
 
+        /// <summary>Forces a late first result even when asynchronous metadata queries happened to finish in order.</summary>
+        /// <param name="list">The live GTK list.</param>
+        /// <param name="rows">The complete set of shortcuts.</param>
+        private void CheckLateArrival(nint list, List<(string Path, nint Row)> rows)
+        {
+            var first = rows.Find(row => row.Path == expected[0]).Row;
+            var last = rows.Find(row => row.Path == expected[^1]).Row;
+            NativeMethods.MixedSelectRow(list, last);
+            _ = NativeMethods.CloseTestRef(first);
+            try
+            {
+                NativeMethods.DetachPlace(list, first);
+                NativeMethods.AppendPlace(list, first);
+                SelectionPreserved = NativeMethods.SelectedPlace(list) == last;
+                foreach (var row in ReadMixedPlaceRows(list, expected))
+                {
+                    LateArrival.Add(row.Path);
+                }
+            }
+            finally
+            {
+                NativeMethods.UnrefRecent(first);
+            }
+        }
+
         /// <summary>Captures the initial rows, requests a rebuild, and captures the replacement rows.</summary>
         /// <param name="window">The chooser window.</param>
         /// <param name="sidebar">The chooser-owned sidebar.</param>
@@ -393,6 +447,7 @@ public sealed partial class FileDialogNativeTests
                     Displayed.Add(row.Path);
                 }
 
+                CheckLateArrival(list, rows);
                 var desktop = NativeMethods.MixedGetShowDesktop(sidebar);
                 _rebuildRequested = true;
                 NativeMethods.MixedSetShowDesktop(sidebar, desktop == 0 ? 1 : 0);

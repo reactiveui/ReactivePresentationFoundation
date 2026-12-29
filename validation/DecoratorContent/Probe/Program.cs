@@ -10,10 +10,10 @@ namespace RPF.Validation.DecoratorContent;
 internal static partial class Program
 {
     /// <summary>The ordinary command argument count.</summary>
-    private const int ArgumentCount = 2;
+    private const int ArgumentCount = 1;
 
     /// <summary>The native command argument count, including the instrumented application path.</summary>
-    private const int NativeArgumentCount = 3;
+    private const int NativeArgumentCount = 2;
 
     /// <summary>The exact native supervisor command.</summary>
     private const string NativeMode = "native";
@@ -56,16 +56,17 @@ internal static partial class Program
     }
 
     /// <summary>Runs exactly one observation mode.</summary>
-    /// <param name="args">Mode, fresh output directory, and instrumented app path for native mode.</param>
+    /// <param name="args">Mode and instrumented app path for native mode.</param>
     /// <returns>Zero only after the actual observation succeeds.</returns>
     [STAThread]
     private static async Task<int> Main(string[] args)
     {
         try
         {
-            Require(args.Length >= ArgumentCount, "Supply a mode and fresh output directory.");
-            var directory = Path.GetFullPath(args[1]);
-            _ = Directory.CreateDirectory(directory);
+            Require(args.Length >= ArgumentCount, "Supply a mode.");
+            var directory = Directory.CreateTempSubdirectory("rpf-decorator-").FullName;
+            await using var standardOutput = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+            await standardOutput.WriteLineAsync(directory);
             Require(args.Length == (args[0] == NativeMode ? NativeArgumentCount : ArgumentCount), "Unexpected command argument count.");
             return args[0] switch
             {

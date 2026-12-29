@@ -142,7 +142,15 @@ IDisposable contrast = SystemParameters.ObserveStaticPropertyChanged()
 
 RPF reads GNOME, KDE and GTK settings on Linux. It reads screen sizes and scale from the [compositor](linux.md).
 
+On KDE Plasma, `IconWidth` and `IconHeight` use the Folder View size for the primary screen and active desktop activity. RPF reads `plasma-org.kde.plasma.desktop-appletsrc` and the activity manager state. The [Folder View slider](https://github.com/KDE/plasma-desktop/blob/Plasma/6.8/containments/desktop/package/contents/config/main.xml) stores an index. RPF checks the [Plasma migration record](https://github.com/KDE/plasma-desktop/blob/master/desktoppackage/contents/updates/maintain_max_icon_size.js) to distinguish the two size scales. When RPF cannot identify one desktop or the index is invalid, it checks `DesktopIcons/Size` in `kdeglobals`.
+
 A setting that RPF cannot read has the value of a standard Windows desktop.
+
+## Window dimensions
+
+`WindowResizeBorderThickness` uses the vertical resize border width for the sides and the horizontal resize border height for the top and bottom. `WindowNonClientFrameThickness` adds `WindowCaptionHeight` to the top. Each component uses its own fallback when the desktop supplies only some dimensions.
+
+On macOS, RPF asks AppKit for the frame of a titled window and the regular scroller thickness in the user's preferred style. These measurements use logical points.
 
 ## Supply your own values
 
@@ -158,7 +166,7 @@ Call `PresentationRuntime.NotifySystemSettingsChanged()` after your source chang
 
 ## Limits
 
-- Outside Windows, many values are fixed. These include window frame, scroll bar, title bar and menu bar sizes.
+- Linux hosts without window manager metrics use the portable resize border, caption and scrollbar sizes. macOS also uses portable resize borders and sizes for controls without direct AppKit equivalents.
 - On Linux, settings are read for Wayland desktops. See [Linux](linux.md).
 - The desktop's own "prefer dark" switch is not read on Linux. Only the GTK theme colors are.
 - macOS system colors and accent color are not read.

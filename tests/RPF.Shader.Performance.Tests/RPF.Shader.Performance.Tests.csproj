@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Compile Include="../RPF.Media.Tests/ShaderAssembler.cs" Link="ShaderAssembler.cs" />
+    <PackageReference Include="TUnit" />
+    <Using Include="RPF.Media.Tests" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Diagnostics" />
+  </ItemGroup>
+</Project>

@@ -169,13 +169,15 @@ public partial class MainWindow : Window
     private async Task PublishReceiptAsync(string receipt)
     {
         FullScenarioStatus.Text = receipt;
-        var path = GetReceiptPath();
+        var path = OperationsDashboard.ReceiptPath.Resolve(GetReceiptPath());
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        await System.IO.File.WriteAllTextAsync(path, receipt);
+        await using var stream = new System.IO.FileStream(path, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None);
+        await using var writer = new System.IO.StreamWriter(stream);
+        await writer.WriteAsync(receipt);
     }
 
     /// <summary>Runs both workspaces while retaining before-and-after isolation snapshots.</summary>

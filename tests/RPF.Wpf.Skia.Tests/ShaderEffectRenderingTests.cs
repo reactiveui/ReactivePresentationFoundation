@@ -167,6 +167,50 @@ public sealed class ShaderEffectRenderingTests
         await AssertColor(pixel, (byte)(byte.MaxValue * QuarterWeight), 0, (byte)(byte.MaxValue * (1 - QuarterWeight)));
     }
 
+    /// <summary>Checks the full surface for the SDK-compiled two-sampler blend across the supported profiles.</summary>
+    /// <param name="profile">The shader profile encoded in the version word.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(Version)]
+    [Arguments(0xFFFF0201U)]
+    [Arguments(0xFFFF0300U)]
+    public async Task CompiledBlendReadsBothSamplers(uint profile)
+    {
+        // fxc compiles lerp(tex2D(s1, uv), tex2D(s0, uv), c0) to lrp for model two
+        // and to add and mad with a declared TEXCOORD input for model three.
+        uint[] tokens = profile == 0xFFFF0300U
+            ? [
+                profile, 0x0200001F, 0x80000005, 0x90030000, .. DeclareSamplers,
+                0x03000042, 0x800F0000, 0x90E40000, 0xA0E40800,
+                0x03000042, 0x800F0001, 0x90E40000, 0xA0E40801,
+                0x03000002, 0x800F0000, 0x80E40000, 0x81E40001,
+                0x04000004, 0x800F0800, 0xA0E40000, 0x80E40000, 0x80E40001, End,
+            ]
+            : [
+                profile, .. DeclareCoordinate, .. DeclareSamplers,
+                0x03000042, 0x800F0000, 0xB0E40000, 0xA0E40801,
+                0x03000042, 0x800F0001, 0xB0E40000, 0xA0E40800,
+                0x04000012, 0x800F0002, 0xA0E40000, 0x80E40001, 0x80E40000,
+                0x02000001, 0x800F0800, 0x80E40002, End,
+            ];
+        const double Dpi = 96;
+        const byte BlendedRed = 64;
+        const byte BlendedBlue = 191;
+        byte[] blue = [byte.MaxValue, 0, 0, byte.MaxValue];
+        var source = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Bgra32, null, blue, blue.Length);
+        var visual = RenderTestSurface.Rectangle(Brushes.Red, new(Origin, Origin, Extent, Extent));
+        visual.Effect = new TestEffect(tokens) { Weight = QuarterWeight, BlendInput = new ImageBrush(source) };
+        using var bitmap = RenderTestSurface.Render(visual);
+        var expected = new SKColor(BlendedRed, 0, BlendedBlue, byte.MaxValue);
+        for (var y = Origin; y < Origin + Extent; y++)
+        {
+            for (var x = Origin; x < Origin + Extent; x++)
+            {
+                await Assert.That(bitmap.GetPixel(x, y)).IsEqualTo(expected);
+            }
+        }
+    }
+
     /// <summary>Padding makes the shader run over a larger area, so that it can draw around the element.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

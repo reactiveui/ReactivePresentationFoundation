@@ -63,6 +63,36 @@ internal sealed class ShapedRunData
     /// <returns>The advance in ideal units.</returns>
     internal int GetClusterWidth(int cluster) => _clusterWidths[cluster];
 
+    /// <summary>Applies the nominal face's horizontal pairs before the fallback shaper publishes the run.</summary>
+    /// <param name="cache">The face metrics.</param>
+    /// <param name="size">The rendering em size.</param>
+    /// <param name="units">The formatting units.</param>
+    internal void ApplyKerning(FaceAdvanceCache cache, double size, in LineUnits units)
+    {
+        var pairs = cache.Kerning;
+        if (!pairs.HasPairs || Glyphs is not { } glyphs || GlyphAdvances is not { } advances || GlyphClusters is not { } clusters)
+        {
+            return;
+        }
+
+        var em = Face!.FontData.Metrics.UnitsPerEm;
+        for (var i = 1; i < glyphs.Length; i++)
+        {
+            if (advances[i - 1] == 0 || advances[i] == 0)
+            {
+                continue;
+            }
+
+            var adjustment = pairs.GetAdjustment(glyphs[i - 1], glyphs[i]);
+            if (adjustment != 0)
+            {
+                var width = units.ToIdealAdvance(Math.Max(0, cache.GetAdvance(glyphs[i - 1]) + ((double)adjustment / em)) * size);
+                _clusterWidths[clusters[i - 1]] += width - (int)Math.Round(advances[i - 1] * LineUnits.IdealPerDip);
+                advances[i - 1] = width / LineUnits.IdealPerDip;
+            }
+        }
+    }
+
     /// <summary>Gets the index of the cluster that contains a character.</summary>
     /// <param name="character">The character offset relative to the run.</param>
     /// <returns>The cluster index.</returns>

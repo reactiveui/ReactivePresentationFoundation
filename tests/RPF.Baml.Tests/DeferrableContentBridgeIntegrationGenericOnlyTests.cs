@@ -50,9 +50,9 @@ public sealed class DeferrableContentBridgeIntegrationGenericOnlyTests
         await Assert.That(GenericOnlyParent.Constructions).IsEqualTo(0);
         await Assert.That(GenericOnlyParent.GetterCalls).IsEqualTo(0);
         await Assert.That(GenericOnlyNode.Constructions).IsEqualTo(0);
-        var key = unshared ? "unshared" : "shared";
-        var first = (GenericOnlyParent)dictionary[key]!;
-        var second = (GenericOnlyParent)dictionary[key]!;
+        var resourceName = unshared ? "unshared" : "shared";
+        var first = (GenericOnlyParent)dictionary[resourceName]!;
+        var second = (GenericOnlyParent)dictionary[resourceName]!;
         var expected = unshared ? LookupCount : 1;
         await Assert.That(factory.Writers).IsEqualTo(expected);
         await Assert.That(GenericOnlyParent.Constructions).IsEqualTo(expected);

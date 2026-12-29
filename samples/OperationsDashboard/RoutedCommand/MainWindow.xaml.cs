@@ -23,13 +23,15 @@ public partial class MainWindow : System.Windows.Window
     /// <param name="receipt">The deterministic receipt.</param>
     private static void WriteReceipt(string receipt)
     {
-        var path = GetReceiptPath();
+        var path = OperationsDashboard.ReceiptPath.Resolve(GetReceiptPath());
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        System.IO.File.WriteAllText(path, receipt);
+        using var stream = new System.IO.FileStream(path, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None);
+        using var writer = new System.IO.StreamWriter(stream);
+        writer.Write(receipt);
     }
 
     /// <summary>Resolves the optional receipt path from the environment or command line.</summary>

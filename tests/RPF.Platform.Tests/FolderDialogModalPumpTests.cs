@@ -202,18 +202,40 @@ public sealed class FolderDialogModalPumpTests
     [Test]
     public async Task NativeModalBridgePumpsInsideActiveDispatcher()
     {
-        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
-        var events = new List<string>();
-        _ = dispatcher.BeginInvoke(() =>
+        // This slice has exactly one slot. A runner thread can have unrelated work
+        // pending on its dispatcher, including timers promoted by the nested pump.
+        var completion = new TaskCompletionSource<List<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
         {
-            _ = dispatcher.BeginInvoke(() => events.Add("nested"));
-            _ = dispatcher.BeginInvoke(() => events.Add("remaining"));
-            PresentationRuntime.PumpNativeModalDispatcher(1);
-            events.Add("resumed");
-        });
+            try
+            {
+                var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+                var calls = new List<string>();
+                try
+                {
+                    _ = dispatcher.BeginInvoke(() =>
+                    {
+                        _ = dispatcher.BeginInvoke(() => calls.Add("nested"));
+                        _ = dispatcher.BeginInvoke(() => calls.Add("remaining"));
+                        PresentationRuntime.PumpNativeModalDispatcher(1);
+                        calls.Add("resumed");
+                    });
+                    dispatcher.Pump();
+                }
+                finally
+                {
+                    dispatcher.InvokeShutdown();
+                }
 
-        dispatcher.Pump();
-
+                completion.SetResult(calls);
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.Start();
+        var events = await completion.Task.WaitAsync(ThreadTimeout);
         await Assert.That(events).IsEquivalentTo(["nested", "resumed", "remaining"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 

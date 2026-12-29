@@ -24,8 +24,19 @@ internal sealed partial class FixedTextContainer
     /// <param name="culture">The culture that decides the case and the word boundaries.</param>
     /// <param name="start">The start of the part to search, a position of this container.</param>
     /// <param name="end">The end of the part to search.</param>
+    /// <returns>The matching range, if present.</returns>
+    internal FixedTextRange? Find(string pattern, FindFlags flags, CultureInfo culture, ITextPointer start, ITextPointer end) =>
+        FindCore(pattern, flags, culture, start, end, '\n');
+
+    /// <summary>Finds text with the boundary rules of the requesting surface.</summary>
+    /// <param name="pattern">The text to find.</param>
+    /// <param name="flags">The search options.</param>
+    /// <param name="culture">The culture for matching.</param>
+    /// <param name="start">The first position.</param>
+    /// <param name="end">The last position.</param>
+    /// <param name="blockSeparator">A newline for viewer searches or an object boundary for UI Automation searches.</param>
     /// <returns>The range of the match, or null when the part holds no match.</returns>
-    internal FixedTextRange? Find(string pattern, FindFlags flags, CultureInfo culture, ITextPointer start, ITextPointer end)
+    internal FixedTextRange? FindCore(string pattern, FindFlags flags, CultureInfo culture, ITextPointer start, ITextPointer end, char blockSeparator)
     {
         ArgumentNullException.ThrowIfNull(pattern);
         ArgumentNullException.ThrowIfNull(culture);
@@ -39,7 +50,7 @@ internal sealed partial class FixedTextContainer
         var text = new StringBuilder();
         List<int> offsets = [];
         var before = AppendContext(start, LogicalDirection.Backward, text, offsets, -1);
-        var limit = CollectText(start, end, text, offsets, before);
+        var limit = CollectText(start, end, text, offsets, before, blockSeparator);
         var searched = text.Length;
         _ = AppendContext(end, LogicalDirection.Forward, text, offsets, limit);
         if (TextFindEngine.FindInText(text.ToString(), before, searched, pattern, flags, culture) is not { } match)
@@ -71,8 +82,9 @@ internal sealed partial class FixedTextContainer
     /// <param name="text">Receives the characters; a line break stands between two blocks, and the separator of a run for an embedded object.</param>
     /// <param name="offsets">Receives the offset of each character; a line break has the offset of the character that follows it.</param>
     /// <param name="first">The index in the text of the first character of the part, after the character before it.</param>
+    /// <param name="blockSeparator">The separator representing a structural break.</param>
     /// <returns>The number of symbols between the two positions.</returns>
-    private static int CollectText(ITextPointer start, ITextPointer end, StringBuilder text, List<int> offsets, int first)
+    private static int CollectText(ITextPointer start, ITextPointer end, StringBuilder text, List<int> offsets, int first, char blockSeparator)
     {
         var navigator = start.CreatePointer();
         var limit = start.GetOffsetToPosition(end);
@@ -87,13 +99,13 @@ internal sealed partial class FixedTextContainer
                 if (context == TextPointerContext.Text)
                 {
                     var length = Math.Min(navigator.GetTextRunLength(LogicalDirection.Forward), limit - offset);
-                    AppendBreak(text, offsets, offset, first, ref pendingBreak);
+                    AppendBreak(text, offsets, offset, first, blockSeparator, ref pendingBreak);
                     AppendTextRun(navigator, length, buffer, text, offsets, offset);
                     offset += length;
                 }
                 else if (context == TextPointerContext.EmbeddedElement)
                 {
-                    AppendBreak(text, offsets, offset, first, ref pendingBreak);
+                    AppendBreak(text, offsets, offset, first, blockSeparator, ref pendingBreak);
                     _ = text.Append(RunSeparator);
                     offsets.Add(offset);
                     _ = navigator.MoveToNextContextPosition(LogicalDirection.Forward);
@@ -147,12 +159,13 @@ internal sealed partial class FixedTextContainer
     /// <param name="offsets">The offsets of the characters.</param>
     /// <param name="offset">The offset of the character that follows the break.</param>
     /// <param name="first">The index of the first character of the searched part; a break before it is left out.</param>
+    /// <param name="blockSeparator">The separator representing a structural break.</param>
     /// <param name="pendingBreak">Whether a block edge was passed; cleared.</param>
-    private static void AppendBreak(StringBuilder text, List<int> offsets, int offset, int first, ref bool pendingBreak)
+    private static void AppendBreak(StringBuilder text, List<int> offsets, int offset, int first, char blockSeparator, ref bool pendingBreak)
     {
         if (pendingBreak && text.Length > first)
         {
-            _ = text.Append('\n');
+            _ = text.Append(blockSeparator);
             offsets.Add(offset);
         }
 

@@ -841,9 +841,9 @@ internal sealed partial class FluentDictionary
         _resources.Add("PasswordBoxButtonPadding", ThemeBuildSupport.ThicknessOf(Text0000));
         _resources.Add("PasswordBoxButtonHeight", Double24);
         _resources.Add("PasswordBoxButtonIconSize", Double14);
-        _resources.Add(TextPasswordBoxBorderThemeThickn, ThemeBuildSupport.ThicknessOf(Text1));
-        _resources.Add(TextDefaultPasswordBoxContextMen, Create312());
-        _resources.Add(TextDefaultPasswordBoxStyle, Create313());
+        _resources.Add(ResourceKeys.PasswordBoxBorderThemeThickness, ThemeBuildSupport.ThicknessOf(Text1));
+        _resources.Add(ResourceKeys.DefaultPasswordBoxContextMenu, Create312());
+        _resources.Add(ResourceKeys.DefaultPasswordBoxStyle, Create313());
         _resources.Add(typeof(PasswordBox), Create317());
         _resources.Add(typeof(ProgressBar), Create318());
         _resources.Add(TextRadioButtonCheckGlyphSize, Double12);

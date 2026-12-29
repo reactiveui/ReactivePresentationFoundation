@@ -41,6 +41,20 @@ internal static class FlowLayoutTestSupport
     /// <summary>The tolerance for coordinates that were computed from shares.</summary>
     internal const double Tolerance = 0.01;
 
+    /// <summary>Creates two words per strip so placement tests exercise natural wrapping.</summary>
+    /// <param name="length">The number of characters, including spaces.</param>
+    /// <param name="strip">The number of characters beside the anchor.</param>
+    /// <returns>Text with a break opportunity halfway across and at the end of each strip.</returns>
+    internal static string BreakableText(int length, int strip) => string.Create(length, strip, static (text, width) =>
+    {
+        const int halves = 2;
+        for (var index = 0; index < text.Length; index++)
+        {
+            var column = (index % width) + 1;
+            text[index] = column == width || column == width / halves ? ' ' : 'x';
+        }
+    });
+
     /// <summary>Creates a document with the fixed font size.</summary>
     /// <param name="blocks">The blocks.</param>
     /// <returns>The document.</returns>

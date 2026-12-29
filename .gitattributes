@@ -137,9 +137,6 @@ validation/CollectionActorHostV796/** -text -whitespace
 # Preserve VectorCollection validation and complete frozen evidence.
 validation/VectorCollectionParityV779/** -text -whitespace
 
-# Preserve the local C# genuine Windows capture runner and readiness records.
-validation/LocalWindowsCaptureV810/** -text -whitespace
-
 # Preserve Point3D converter validation and compact evidence.
 validation/Point3DConverterParityV803/** -text -whitespace
 

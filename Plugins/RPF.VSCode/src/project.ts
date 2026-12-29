@@ -29,7 +29,7 @@ export function detectProject(xamlPath: string, override: 'auto' | 'wpf' | 'rpf'
 
 /** Classifies project text: ReactiveUI.RPF.Sdk or any RPF.* reference is RPF; UseWPF or the WindowsDesktop SDK is WPF. */
 export function classifyProjectText(text: string): ProjectKind {
-  if (/Sdk\s*=\s*"RPF\.Sdk|<Sdk\s+Name\s*=\s*"RPF\.Sdk|Include\s*=\s*"RPF\.[A-Za-z.]+"/i.test(text)) {
+  if (/Sdk\s*=\s*"(?:ReactiveUI\.)?RPF\.Sdk|<Sdk\s+Name\s*=\s*"(?:ReactiveUI\.)?RPF\.Sdk|Include\s*=\s*"(?:ReactiveUI\.)?RPF\.[A-Za-z.]+"/i.test(text)) {
     return 'rpf';
   }
   if (/<UseWPF>\s*true\s*<\/UseWPF>|Microsoft\.NET\.Sdk\.WindowsDesktop/i.test(text)) {

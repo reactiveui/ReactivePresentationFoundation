@@ -24,14 +24,18 @@ public sealed partial class FileDialogNativeTests
         var original = field.GetValue(null);
         try
         {
-            var scenario = new RecentCapacityScenario(root.FullName, recent, cancelBoundary);
+            var scenario = RunOnGtkWorker(() => new RecentCapacityScenario(root.FullName, recent, cancelBoundary));
             field.SetValue(null, scenario.Coordinator);
             var pendingBeforeAcceptance = !scenario.SeedCompleted && !scenario.OlderCompleted && !scenario.BoundaryCompleted;
             var outer = AcceptRecentCapacityOverflow(root.FullName, scenario.Outer);
             var file = Path.Combine(dataDirectory, "recently-used.xbel");
             var bookmarks = ObservePersistedBookmarks(file);
             var beforeCompletion = XDocument.Load(file).ToString(SaveOptions.DisableFormatting);
-            scenario.CompleteIdentity();
+            _ = RunOnGtkWorker(() =>
+            {
+                scenario.CompleteIdentity();
+                return true;
+            });
             _ = ObservePersistedBookmarks(file);
             var afterCompletion = XDocument.Load(file).ToString(SaveOptions.DisableFormatting);
 

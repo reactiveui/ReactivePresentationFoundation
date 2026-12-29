@@ -56,9 +56,6 @@ public sealed partial class BamlLocalizerPropertyRecordTests
     /// <summary>The full name of the assembly of a library that does not exist.</summary>
     private const string MissingAssembly = "Contoso.Missing, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null";
 
-    /// <summary>The message of WPF's exception for an assembly that cannot be loaded.</summary>
-    private const string MissingAssemblyMessage = $"'{MissingAssembly}' assembly cannot be loaded from current working directory or from the GAC.";
-
     /// <summary>The identifier of the system resource key ActiveBorderBrushKey.</summary>
     private const long ActiveBorderBrushKeyId = -1;
 
@@ -267,20 +264,52 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         await Assert.That(record.Numbers[2]).IsEqualTo(MemberAttribute);
     }
 
-    /// <summary>An owner type whose assembly cannot be loaded makes WPF's writer throw when it has to compile an extension for it.</summary>
-    /// <param name="text">The changed value.</param>
+    /// <summary>WPF 11 writes framework assembly records for a compiled button even without custom elements.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("{Binding Path=Name}")]
-    [Arguments("{x:Null}")]
-    [Arguments("{StaticResource Foo}")]
-    public async Task OwnerInAnAssemblyThatCannotBeLoadedIsRefused(string text)
+    public async Task FrameworkAssemblyRecordsFromWpf11ResolveDuringConstruction()
     {
-        var bytes = MissingOwnerDocument(MissingAssembly, "Contoso.Missing.Widget");
+        const int windowsBaseId = 2;
+        const int xamlId = 3;
+        const string presentationIdentity = ", Version=11.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
+        var document = new BamlTestDocument().Start();
+        _ = document.Add(BamlRecordType.AssemblyInfo, [0], $"PresentationCore{presentationIdentity}");
+        _ = document.Add(BamlRecordType.AssemblyInfo, [1], $"PresentationFramework{presentationIdentity}");
+        _ = document.Add(BamlRecordType.AssemblyInfo, [windowsBaseId], $"WindowsBase{presentationIdentity}");
+        _ = document.Add(BamlRecordType.AssemblyInfo, [xamlId], "System.Xaml, Version=11.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089");
+        var bytes = document.Element(ButtonClass, ButtonUid).Property("ContentControl_Content", OriginalContent).EndElement().End().ToBytes();
+        await using MemoryStream stream = new(bytes);
 
-        var exception = await Assert.That(() => UpdateMissingOwner(bytes, "Contoso.Missing.Widget", text)).Throws<ArgumentException>();
+        var resources = new BamlLocalizer(stream).ExtractResources();
 
-        await Assert.That(exception!.Message).IsEqualTo(MissingAssemblyMessage);
+        await Assert.That(resources[new(ButtonUid, ContentOwner, ContentProperty)].Content).IsEqualTo(OriginalContent);
+    }
+
+    /// <summary>WPF resolves assembly records during construction even when no type uses the assembly.</summary>
+    /// <param name="used">Whether an element uses the missing assembly.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task MissingAssemblyFailsDuringConstruction(bool used)
+    {
+        byte[] bytes;
+        if (used)
+        {
+            bytes = MissingOwnerDocument(MissingAssembly, "Contoso.Missing.Widget");
+        }
+        else
+        {
+            var document = new BamlTestDocument().Start();
+            _ = document.Add(BamlRecordType.AssemblyInfo, [0], MissingAssembly);
+            bytes = document.Element("System.Windows.Controls.Button", ButtonUid).EndElement().End().ToBytes();
+        }
+
+        await using MemoryStream stream = new(bytes);
+
+        var exception = await Assert.That(() => new BamlLocalizer(stream)).Throws<FileNotFoundException>();
+
+        await Assert.That(exception!.FileName).IsEqualTo(MissingAssembly);
     }
 
     /// <summary>An owner type that its assembly does not define leaves the declaring type of the writer empty, which fails for a compiled extension.</summary>

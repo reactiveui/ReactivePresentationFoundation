@@ -10,6 +10,12 @@ namespace RPF.Tools;
 /// <summary>Builds, signs, and verifies the IDE release packages.</summary>
 internal static partial class PluginRelease
 {
+    /// <summary>The disposable self-test extension package.</summary>
+    private const string FixtureVsix = "fixture.vsix";
+
+    /// <summary>The disposable signed Rider package.</summary>
+    private const string FixtureZip = "fixture-signed.zip";
+
     /// <summary>Exercises both signature formats and tamper rejection.</summary>
     /// <param name="directory">The directory value.</param>
     /// <param name="version">The version value.</param>
@@ -22,9 +28,9 @@ internal static partial class PluginRelease
         }
 
         _ = Directory.CreateDirectory(directory);
-        var vsix = Path.Combine(directory, $"rpf-xaml-designer-{version}.vsix");
+        var vsix = Path.Combine(directory, FixtureVsix);
         var unsignedZip = Path.Combine(directory, "fixture-unsigned.zip");
-        var signedZip = Path.Combine(directory, $"rpf-rider-{version}.zip");
+        var signedZip = Path.Combine(directory, FixtureZip);
         CreateFixtures(directory, version, vsix, unsignedZip);
 
         await Vsce([GenerateManifest, PackagePathOption, vsix, OutputOption, $"{vsix}.manifest"]);
@@ -35,7 +41,7 @@ internal static partial class PluginRelease
         Environment.SetEnvironmentVariable(CertificateFingerprint, certificate.GetCertHashString(HashAlgorithmName.SHA256));
         try
         {
-            await Verify(directory, version);
+            await Verify(directory, version, fixture: true);
             await RejectTampering(directory, version, vsix, signedZip);
             await Console.Out.WriteLineAsync("Signing runtime self-check passed: both formats verify and reject tampering.");
         }

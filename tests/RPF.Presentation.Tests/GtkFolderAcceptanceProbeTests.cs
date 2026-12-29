@@ -19,6 +19,26 @@ public sealed class GtkFolderAcceptanceProbeTests
     /// <summary>The maximum time to wait for background work.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Default folder selection removes trailing separators and keeps the filesystem root intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcceptedDirectoryOmitsTrailingSeparatorsExceptAtRoot()
+    {
+        var directory = Directory.CreateTempSubdirectory("rpf-accept-separators-");
+        try
+        {
+            var root = Path.GetPathRoot(directory.FullName)!;
+            var entered = directory.FullName + Path.DirectorySeparatorChar + Path.DirectorySeparatorChar;
+            using var probe = new GtkFolderAcceptanceProbe([entered, root], dereferenceLinks: true);
+            var selected = await TakeAsync(probe);
+            await Assert.That(selected).IsEquivalentTo(new[] { directory.FullName, root });
+        }
+        finally
+        {
+            directory.Delete();
+        }
+    }
+
     /// <summary>Cancellation during any lookup discards both found and missing results.</summary>
     /// <param name="text">The entered name or names.</param>
     /// <param name="cancelAt">The lookup that observes cancellation.</param>

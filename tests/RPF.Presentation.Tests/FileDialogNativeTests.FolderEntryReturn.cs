@@ -12,10 +12,16 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Runs the public GTK dialog through a real Return and subsequent Select.</summary>
     /// <param name="root">The existing initial folder.</param>
     /// <param name="child">The existing direct child folder.</param>
+    /// <param name="validateNames">The validation setting for the chooser.</param>
+    /// <param name="absolute">Whether the user enters a full path.</param>
     /// <returns>The input, navigation and final-selection observations.</returns>
-    public static (bool Sent, bool Navigated, int EventsAtNavigation, bool? Result, int Events, string Actual) ObserveEntryReturn(string root, string child)
+    public static (bool Sent, bool Navigated, int EventsAtNavigation, bool? Result, int Events, string Actual) ObserveEntryReturn(
+        string root,
+        string child,
+        bool validateNames,
+        bool absolute)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = root, ValidateNames = false, AddToRecent = false };
+        var dialog = new OpenFolderDialog { InitialDirectory = root, ValidateNames = validateNames, AddToRecent = false };
         var events = 0;
         dialog.FolderOk += (_, _) => events++;
         var prepared = false;
@@ -45,7 +51,7 @@ public sealed partial class FileDialogNativeTests
 
             if (!prepared)
             {
-                _ = Call("SetEntryText", entry, Path.GetFileName(child));
+                _ = Call("SetEntryText", entry, absolute ? child : Path.GetFileName(child));
                 NativeMethods.EscapeGrabFocus(entry);
                 prepared = true;
                 return;
@@ -57,9 +63,15 @@ public sealed partial class FileDialogNativeTests
     }
 
     /// <summary>Return on an edited child navigates before the user accepts it.</summary>
+    /// <param name="validateNames">The validation setting for the chooser.</param>
+    /// <param name="absolute">Whether to type the full path or just its final component.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task NativeFolderEntryReturnNavigatesBeforeAcceptance()
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task NativeFolderEntryReturnNavigatesBeforeAcceptance(bool validateNames, bool absolute)
     {
         if (!EntryReturnEnabled())
         {
@@ -76,8 +88,8 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-folder-return-");
         try
         {
-            var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child")).FullName;
-            var observed = ObserveEntryReturn(root.FullName, child);
+            var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child 日本語 100%")).FullName;
+            var observed = ObserveEntryReturn(root.FullName, child, validateNames, absolute);
             await AssertEntryReturn(observed.Sent, observed.Navigated, observed.EventsAtNavigation, observed.Result, observed.Events, observed.Actual, child);
         }
         finally

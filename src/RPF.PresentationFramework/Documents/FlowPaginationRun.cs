@@ -195,8 +195,8 @@ internal sealed class FlowPaginationRun
     /// <summary>Gets the vertical places found for figures and the cuts found for floaters, or null when neither needs one.</summary>
     internal FlowFigureHints? Hints { get; private set; }
 
-    /// <summary>Gets a value indicating whether the document holds figures, which may reach past their column.</summary>
-    internal bool HasFigures { get; private set; }
+    /// <summary>Gets the figures of the final layout, including their clipped text ranges.</summary>
+    internal List<FlowFigureInfo>? Figures { get; private set; }
 
     /// <summary>Gets the editor that laid the document out, whose layout the columns of the pages show.</summary>
     internal RichTextBox? LayoutHost { get; private set; }
@@ -650,7 +650,7 @@ internal sealed class FlowPaginationRun
         }
 
         DocumentHeight = Math.Max(1, Math.Max(model.Height, measuredHeight));
-        HasFigures = model.Figures.Count > 0;
+        Figures = model.Figures.Count > 0 ? model.Figures : null;
         return model;
     }
 

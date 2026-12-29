@@ -4,6 +4,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../PluginReleaseWorkspace.cs" Link="PluginReleaseWorkspace.cs" />
+    <Compile Include="../PluginRelease.ValidateArguments.cs" Link="PluginRelease.ValidateArguments.cs" />
     <ProjectReference Include="../RPF.Signing/RPF.Signing.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

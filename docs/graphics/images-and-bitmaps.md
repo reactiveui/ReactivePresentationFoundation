@@ -246,7 +246,8 @@ These apply to the `Portable` backend.
 - Scaling while decoding picks the nearest pixel, so results differ from Windows.
 - A damaged picture raises `DecodeFailed` and shows one transparent pixel. With `CacheOption.None` it throws.
 - There is no ICO encoder.
-- `WmpBitmapEncoder` saves the first frame and ignores additional frames. It writes no metadata, thumbnails or color profiles.
+- `WmpBitmapEncoder` saves the first frame and ignores additional frames. Pass a thumbnail, populated `BitmapMetadata("wmphoto")` and color contexts to `BitmapFrame.Create` to embed them. The encoder stores the first color profile. The thumbnail is separate from the full-size frames.
+- CMYK display uses Windows Imaging Component on Windows. The portable conversion on Linux and macOS can produce different colors. Use `BitmapCreateOptions.PreservePixelFormat` to read the original ink samples.
 - Converted pixels can differ from Windows in the last bit, mainly with color profiles and unusual pixel formats.
 
 ## Go deeper
@@ -288,7 +289,7 @@ RPF remembers up to 300 loaded pictures by address, with weak references. A seco
 | `WriteableBitmap.AddDirtyRect` without `Lock` | `InvalidOperationException`. |
 | `RenderTargetBitmap.Render` before any host started | `InvalidOperationException`. |
 
-TIFF reading accepts no compression, PackBits, LZW, Deflate, CCITT and JPEG. A file can hold up to 4,096 frames.
+TIFF reading accepts no compression, PackBits, LZW, Deflate, CCITT and JPEG. For YCbCr images, `BitmapDecoder` requires JPEG compression. Direct calls to `SkiaImageDecoder` also support raw YCbCr. A file can hold up to 4,096 frames.
 
 Use `frame.Format` to calculate the stride for `CopyPixels`. Ordinary RGB JPEG and RGB TIFF frames use `Bgr32` by default and `Bgr24` with `BitmapCreateOptions.PreservePixelFormat`. Eight-bit grayscale TIFF frames use `Gray8`. For indexed TIFFs, read colors from `frame.Palette`. The decoder can reorder palette entries and expands two-bit indices to four bits.
 

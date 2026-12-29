@@ -47,9 +47,6 @@ public sealed class FlowFloaterTests
     /// <summary>The width of a text of four characters.</summary>
     private const double FourCharacters = PairWidth + PairWidth;
 
-    /// <summary>The number of different digits.</summary>
-    private const int DigitCount = 10;
-
     /// <summary>The number of pages of the pagination test.</summary>
     private const int TwoPages = 2;
 
@@ -99,7 +96,7 @@ public sealed class FlowFloaterTests
     [Test]
     public async Task TextFlowsBesideALeftFloater()
     {
-        var editor = Create(Document(Anchored(MakeFloater(FloaterWidth, "ab"), Digits(LongText))));
+        var editor = Create(Document(Anchored(MakeFloater(FloaterWidth, "ab"), BreakableText(LongText, BesideCount))));
 
         var beside = editor.GetCharacterRect(AfterPair);
         var lastBeside = editor.GetCharacterRect(AfterPair + BesideCount - 1);
@@ -119,7 +116,7 @@ public sealed class FlowFloaterTests
     {
         var floater = MakeFloater(FloaterWidth, "ab");
         floater.HorizontalAlignment = HorizontalAlignment.Right;
-        var editor = Create(Document(Anchored(floater, Digits(LongText))));
+        var editor = Create(Document(Anchored(floater, BreakableText(LongText, BesideCount))));
 
         var content = editor.GetCharacterRect(0);
         var beside = editor.GetCharacterRect(AfterPair);
@@ -138,7 +135,7 @@ public sealed class FlowFloaterTests
     {
         var floater = MakeFloater(FloaterWidth, "ab");
         floater.HorizontalAlignment = HorizontalAlignment.Center;
-        var editor = Create(Document(Anchored(floater, Digits(LongText))));
+        var editor = Create(Document(Anchored(floater, BreakableText(LongText, BesideCount))));
 
         var content = editor.GetCharacterRect(0);
         var beside = editor.GetCharacterRect(AfterPair);
@@ -189,7 +186,7 @@ public sealed class FlowFloaterTests
     {
         var floater = MakeFloater(double.NaN, "ab");
         floater.HorizontalAlignment = HorizontalAlignment.Stretch;
-        var editor = Create(Document(Anchored(floater, Digits(LongText))));
+        var editor = Create(Document(Anchored(floater, BreakableText(LongText, BesideCount))));
 
         var below = editor.GetCharacterRect(AfterPair);
 
@@ -202,7 +199,7 @@ public sealed class FlowFloaterTests
     [Test]
     public async Task FloaterWithoutAWidthShrinksToItsContent()
     {
-        var editor = Create(Document(Anchored(MakeFloater(double.NaN, "abcd"), Digits(LongText))));
+        var editor = Create(Document(Anchored(MakeFloater(double.NaN, "abcd"), BreakableText(LongText, BesideCount))));
 
         var beside = editor.GetCharacterRect("abcd".Length + "\r\n".Length);
 
@@ -296,19 +293,5 @@ public sealed class FlowFloaterTests
         paragraph.Inlines.Add(floater);
         paragraph.Inlines.Add(new Run(text));
         return paragraph;
-    }
-
-    /// <summary>Creates a text of digits without spaces.</summary>
-    /// <param name="count">The number of characters.</param>
-    /// <returns>The text.</returns>
-    private static string Digits(int count)
-    {
-        var builder = new System.Text.StringBuilder();
-        for (var index = 0; index < count; index++)
-        {
-            _ = builder.Append((char)('0' + (index % DigitCount)));
-        }
-
-        return builder.ToString();
     }
 }

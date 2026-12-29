@@ -15,6 +15,9 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo($"PresentationFramework.Royale, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
 [assembly: InternalsVisibleTo($"PresentationFramework.Fluent, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
 
+// Exercise the shipped desktop readers and mapping tables on every test host.
+[assembly: InternalsVisibleTo($"RPF.DesktopSettings.Tests, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+
 // The print tests check the print dialog backends, which are internal.
 [assembly: InternalsVisibleTo(
     "RPF.Printing.Tests, PublicKey=" +

@@ -201,6 +201,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The working directory captured before startup dispatcher reentry.</summary>
     private string? _folderCustomPlaceDirectory;
 
+    /// <summary>Whether the list has been observed for asynchronous shortcut additions.</summary>
+    private bool _observingShortcuts;
+
     /// <summary>Whether native shortcut installation is active on the owner thread.</summary>
     private bool _folderCustomPlacesApplying;
 
@@ -1352,6 +1355,12 @@ internal sealed partial class GtkFileDialog : IDisposable
             if (FolderPlacesClosed())
             {
                 return false;
+            }
+
+            if (!_observingShortcuts)
+            {
+                GtkShortcutOrder.Attach(_chooser);
+                _observingShortcuts = true;
             }
 
             GtkShortcutInstaller.Install(_chooser, path, NativeMethods.AddShortcut, NativeMethods.FreeError);

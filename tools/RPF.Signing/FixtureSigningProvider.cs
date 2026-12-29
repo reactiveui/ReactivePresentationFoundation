@@ -12,7 +12,7 @@ namespace RPF.Signing;
 internal sealed class FixtureSigningProvider : ISigningProvider, IDisposable
 {
     /// <summary>The local fixture RSA key.</summary>
-    private readonly RSA _key = RSA.Create(2048);
+    private readonly RSA _key = RSA.Create(3072);
 
     /// <summary>The short-lived fixture certificate.</summary>
     private readonly X509Certificate2 _certificate;

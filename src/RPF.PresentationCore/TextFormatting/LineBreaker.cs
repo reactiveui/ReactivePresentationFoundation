@@ -35,6 +35,9 @@ internal sealed partial class LineBreaker
     /// <summary>The advance consumed so far.</summary>
     private int _x;
 
+    /// <summary>The advance of trailing whitespace excluded from word-joiner lookahead expansion.</summary>
+    private int _hangingWidth;
+
     /// <summary>Whether a cluster precedes the current one.</summary>
     private bool _hasPrevious;
 
@@ -211,16 +214,33 @@ internal sealed partial class LineBreaker
         }
 
         var whitespace = current.Hanging;
-        if (!whitespace && ExceedsLine(width) && ResolveOverflow(segment, cluster) is { } ended)
+        if (ExceedsLine(width) && ShouldBreakBefore(segment, whitespace, width) && ResolveOverflow(segment, cluster) is { } ended)
         {
             return ended;
         }
 
+        _hangingWidth = whitespace ? _hangingWidth + width : 0;
         _x += width;
         _hasContent |= !whitespace;
         _previous = current;
         _hasPrevious = true;
         return null;
+    }
+
+    /// <summary>Checks whether an oversized first glyph forces a break before hanging text.</summary>
+    /// <param name="segment">The candidate segment.</param>
+    /// <param name="hanging">Whether the candidate normally hangs past the margin.</param>
+    /// <param name="width">The visible advance.</param>
+    /// <returns>Whether to resolve the overflow at this position.</returns>
+    private bool ShouldBreakBefore(int segment, bool hanging, int width)
+    {
+        if (_context.Wrapping != TextWrapping.Wrap || _x - _hangingWidth <= _available)
+        {
+            return !hanging;
+        }
+
+        var candidate = _segments[segment];
+        return width != 0 || candidate.Text is not ("\u2060" or "\uFEFF" or "\u200B") || JoinerAdvance(candidate) != 0;
     }
 
     /// <summary>Gets whether a cluster of a width does not fit on the line.</summary>

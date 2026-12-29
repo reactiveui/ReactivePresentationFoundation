@@ -27,9 +27,9 @@ internal static class FolderDialogText
 
     /// <summary>Gets one shared text resource.</summary>
     /// <param name="presentationAssembly">The assembly containing the common-dialog resources.</param>
-    /// <param name="key">The resource identifier.</param>
+    /// <param name="resourceName">The resource identifier.</param>
     /// <returns>The localized text.</returns>
-    private static string Get(Assembly presentationAssembly, string key) =>
+    private static string Get(Assembly presentationAssembly, string resourceName) =>
         new ResourceManager("Microsoft.Win32.CommonDialogResources", presentationAssembly)
-            .GetString(key, CultureInfo.CurrentUICulture)!;
+            .GetString(resourceName, CultureInfo.CurrentUICulture)!;
 }

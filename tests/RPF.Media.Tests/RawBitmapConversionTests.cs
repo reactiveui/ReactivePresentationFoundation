@@ -33,6 +33,22 @@ public sealed class RawBitmapConversionTests
     /// <summary>Expected straight-alpha indexed pixels.</summary>
     private static readonly byte[] ExpectedIndexed = [56, 34, 12, 0, 33, 22, 11, 128];
 
+    /// <summary>Checks native WPF CMYK conversion colors and input ownership.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WindowsCmykConversionMatchesWpf()
+    {
+        Skip.Unless(OperatingSystem.IsWindows(), "Requires the Windows WIC color converter.");
+
+        byte[] source = [0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 128, 128, 128, 128, 17, 63, 129, 191];
+        byte[] original = (byte[])source.Clone();
+        byte[] expected = Convert.FromHexString("FDFEFFFFD59E00FF8225E7FF10EFFFFF171718FF454D57FF374B58FF");
+        const int Width = 7;
+        byte[] result = RawBitmapConversion.ToBgra(source, PixelFormats.Cmyk32, Width);
+        await Assert.That(result.SequenceEqual(expected)).IsTrue();
+        await Assert.That(source.SequenceEqual(original)).IsTrue();
+    }
+
     /// <summary>Checks WPF-derived conversion references and source ownership.</summary>
     /// <param name="name">The source format.</param>
     /// <returns>The asynchronous assertions.</returns>

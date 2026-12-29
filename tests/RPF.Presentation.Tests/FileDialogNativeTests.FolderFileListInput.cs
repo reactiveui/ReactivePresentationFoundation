@@ -116,12 +116,12 @@ public sealed partial class FileDialogNativeTests
             else if (stage == 1 && SelectedNames(window).SequenceEqual([child], StringComparer.Ordinal))
             {
                 var tree = FindPhysicalFileList(window);
-                if (tree == 0)
+                if (tree == 0 || (mouse && !SendFolderListRowClick(window, tree, 0, doubleClick: true)))
                 {
                     return;
                 }
 
-                sent &= mouse ? SendFileListDoubleClick(window, tree) : SendReturn(window);
+                sent &= mouse || SendReturn(window);
                 stage = FileListNavigatingStage;
             }
             else if (stage == FileListNavigatingStage && CurrentFolder(window) == child)
@@ -174,64 +174,6 @@ public sealed partial class FileDialogNativeTests
         var tree = NativeMethods.GetChooserTemplateChild(chooser, type, "browse_files_tree_view");
         var model = tree == 0 ? 0 : NativeMethods.RefreshTreeModel(tree);
         return model != 0 && NativeMethods.CountTreeChildren(model, 0) == 1 ? tree : 0;
-    }
-
-    /// <summary>Double-clicks the first visible row through contiguous XTest input.</summary>
-    /// <param name="window">The top-level chooser.</param>
-    /// <param name="tree">The native file list.</param>
-    /// <returns>Whether motion and both button transitions reached XTest.</returns>
-    private static unsafe bool SendFileListDoubleClick(nint window, nint tree)
-    {
-        const int coordinateCount = 4;
-        const int widthIndex = 2;
-        const int heightIndex = 3;
-        const int midpointDivisor = 2;
-        const int nameOffset = 80;
-        const nuint doubleClickDelay = 20;
-        var path = NativeMethods.TreePath("0");
-        try
-        {
-            int* area = stackalloc int[coordinateCount];
-            new Span<int>(area, coordinateCount).Clear();
-            var chooserType = (nuint)Call("GetFileChooserWidgetType")!;
-            var column = NativeMethods.GetChooserTemplateChild(FileChooser(window), chooserType, "list_name_column");
-            NativeMethods.FileListArea(tree, path, column, (nint)area);
-            if (area[widthIndex] <= 0 || area[heightIndex] <= 0)
-            {
-                throw new InvalidOperationException($"The native file-list row has invalid dimensions {area[widthIndex]} x {area[heightIndex]}.");
-            }
-
-            NativeMethods.FileListToWidget(tree, area[0] + Math.Min(area[widthIndex] / midpointDivisor, nameOffset), area[1] + (area[heightIndex] / midpointDivisor), out var x, out var y);
-            if (NativeMethods.FileListTranslate(tree, window, x, y, out var topX, out var topY) == 0)
-            {
-                throw new InvalidOperationException("The native file-list coordinates could not be translated to its dialog.");
-            }
-
-            var gdk = NativeMethods.EscapeGdkWindow(window);
-            if (gdk == 0)
-            {
-                throw new InvalidOperationException("The native file-list dialog has no mapped GDK window.");
-            }
-
-            _ = NativeMethods.FileListOrigin(gdk, out var rootX, out var rootY);
-            var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdk));
-            if (display == 0)
-            {
-                throw new InvalidOperationException("The native file-list dialog has no X11 display.");
-            }
-
-            var motion = NativeMethods.FileListMotion(display, -1, rootX + topX, rootY + topY, 0);
-            var down = NativeMethods.FileListButton(display, 1, 1, 0);
-            var up = NativeMethods.FileListButton(display, 1, 0, 0);
-            var secondDown = NativeMethods.FileListButton(display, 1, 1, doubleClickDelay);
-            var secondUp = NativeMethods.FileListButton(display, 1, 0, 0);
-            _ = NativeMethods.EscapeFlush(display);
-            return motion != 0 && down != 0 && up != 0 && secondDown != 0 && secondUp != 0;
-        }
-        finally
-        {
-            NativeMethods.FreeTreePath(path);
-        }
     }
 
     /// <summary>Contains native file-list input operations.</summary>

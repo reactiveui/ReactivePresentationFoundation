@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
+
 namespace Microsoft.Win32;
 
 /// <summary>Resolves GTK folder-name entries against the chooser's current folder.</summary>
@@ -39,7 +41,7 @@ internal static class GtkFolderEntryResolver
             text = FolderDialogNameSyntax.ExpandEnvironmentVariablesCancellable(text, isCancelled);
             var path = resolve(text, currentFolder, isCancelled);
             ThrowIfCancelled(isCancelled);
-            return path is null ? [] : [path];
+            return path is null ? [] : [ResolvePattern(text, path, isCancelled)];
         }
 
         var count = multiselect ? names.Length : 1;
@@ -56,10 +58,27 @@ internal static class GtkFolderEntryResolver
                 return [];
             }
 
-            paths.Add(path);
+            paths.Add(ResolvePattern(name, path, isCancelled));
         }
 
         return paths;
+    }
+
+    /// <summary>Matches Shell selection of the parent of an absolute pattern while preserving literal Linux names.</summary>
+    /// <param name="name">The expanded entry before relative paths are made absolute.</param>
+    /// <param name="path">The resolved path for filesystem lookup.</param>
+    /// <param name="isCancelled">The pending acceptance cancellation check.</param>
+    /// <returns>The path to validate as a directory before raising FolderOk.</returns>
+    private static string ResolvePattern(string name, string path, Func<bool> isCancelled)
+    {
+        if (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(name) || Path.GetFileName(name.AsSpan()).IndexOfAny('*', '?') < 0)
+        {
+            return path;
+        }
+
+        var missing = GtkFolderIdentity.IsMissingEntry(path);
+        ThrowIfCancelled(isCancelled);
+        return missing ? Path.GetDirectoryName(path) ?? path : path;
     }
 
     /// <summary>Stops an abandoned selection at a path lookup boundary.</summary>

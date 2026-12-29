@@ -110,24 +110,14 @@ public class FixedUiaUnitBenchmarks
     [Params(4, 24)]
     public int Pages { get; set; }
 
+    /// <summary>Gets the automation range for the populated document.</summary>
+    internal ITextRangeProvider DocumentRange => _text!.DocumentRange;
+
     /// <summary>Creates the document, shows it in a viewer and makes the ranges on the first, the middle and the last page.</summary>
     [GlobalSetup]
     public void Setup()
     {
-        TextServices.Measurer = new CharacterMeasurer();
-        var font = FindFont();
-        var document = new FixedDocument();
-        _runs = new Glyphs[Pages];
-        for (var page = 0; page < Pages; page++)
-        {
-            _ = document.Pages.Add(new PageContent { Child = CreatePage(font, page, page == Pages - 1, out _runs[page]) });
-        }
-
-        _viewer = new() { Document = document };
-        _host = new() { Width = ViewerWidth, Height = ViewerHeight };
-        _ = _host.Children.Add(new AdornerDecorator { Child = _viewer });
-        Layout();
-        _text = (ITextProvider)UIElementAutomationPeer.CreatePeerForElement(_viewer)!.GetPattern(PatternInterface.Text)!;
+        SetupDocument();
         _onFirstPage = RangeOnPage(0);
         _onMiddlePage = RangeOnPage(Pages / MiddleDivisor);
         _onLastPage = RangeOnPage(Pages - 1);
@@ -188,6 +178,42 @@ public class FixedUiaUnitBenchmarks
     /// <returns>1 when the search found the text.</returns>
     [Benchmark]
     public int FindTheNeedle() => _text!.DocumentRange.FindText(Needle, false, false) is null ? 0 : 1;
+
+    /// <summary>Prepares the viewer without scrolling to individual pages.</summary>
+    /// <param name="explicitOrigins">Whether to use overlapping layout boxes with explicit glyph baselines.</param>
+    internal void SetupDocument(bool explicitOrigins = false)
+    {
+        TextServices.Measurer = new CharacterMeasurer();
+        var font = FindFont();
+        var document = new FixedDocument();
+        _runs = new Glyphs[Pages];
+        for (var page = 0; page < Pages; page++)
+        {
+            var content = CreatePage(font, page, page == Pages - 1, out _runs[page]);
+            if (explicitOrigins)
+            {
+                foreach (Glyphs glyphs in content.Children)
+                {
+                    glyphs.OriginX = FixedPage.GetLeft(glyphs);
+                    glyphs.OriginY = FixedPage.GetTop(glyphs) + Em;
+                    FixedPage.SetLeft(glyphs, 0);
+                    FixedPage.SetTop(glyphs, 0);
+                }
+            }
+
+            _ = document.Pages.Add(new PageContent { Child = content });
+        }
+
+        _viewer = new() { Document = document };
+        _host = new() { Width = ViewerWidth, Height = ViewerHeight };
+        _ = _host.Children.Add(new AdornerDecorator { Child = _viewer });
+        Layout();
+        _text = (ITextProvider)UIElementAutomationPeer.CreatePeerForElement(_viewer)!.GetPattern(PatternInterface.Text)!;
+    }
+
+    /// <summary>Locates text below an overlapping layout rectangle.</summary>
+    /// <returns>The hit range.</returns>
+    internal ITextRangeProvider HitFirstLine() => _text!.RangeFromPoint(_runs[0].PointToScreen(new(Left + 1, FirstTop + MiddleOfLine)));
 
     /// <summary>Moves a range by one unit a number of times, each from the range that the move before it gave.</summary>
     /// <param name="start">The range to start from, which stays as it is.</param>

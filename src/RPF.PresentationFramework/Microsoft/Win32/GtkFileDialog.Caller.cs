@@ -95,7 +95,7 @@ internal sealed partial class GtkFileDialog
     /// <returns>Whether all places were prepared before closure.</returns>
     private bool PrepareFolderPlaces()
     {
-        var places = ReadOnCaller(() => _model.CustomPlaces);
+        var places = ReadOnCaller(() => GtkFolderCustomPlacesProbe.CaptureForDialog(_model.CustomPlaces));
         if (ReadOnCaller(() => places is null || places.Count == 0))
         {
             _folderCustomPlacesApplied = true;

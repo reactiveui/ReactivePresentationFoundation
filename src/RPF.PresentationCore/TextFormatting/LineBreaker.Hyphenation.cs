@@ -7,6 +7,22 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>The line breaker, hyphenation part: look-ahead, hyphenation opportunities and the hyphen a hyphenated line ends with.</summary>
 internal sealed partial class LineBreaker
 {
+    /// <summary>Finds the end inspected before trailing joiners of an overflowing cluster are read.</summary>
+    /// <param name="segment">The overflowing text.</param>
+    /// <param name="cluster">The first cluster beyond the inspection window.</param>
+    /// <returns>The exclusive source offset within the segment.</returns>
+    private static int InspectedEnd(LineSegment segment, int cluster)
+    {
+        var end = segment.GetClusterStart(cluster + 1);
+        var first = segment.GetClusterStart(cluster);
+        while (end > first + 1 && segment.Text[end - 1] == '\u200D')
+        {
+            end--;
+        }
+
+        return end;
+    }
+
     /// <summary>Gets the number of characters of the cluster that starts at a break, which the decision to break before it looked at.</summary>
     /// <param name="index">The index of the segment.</param>
     /// <param name="cluster">The index of the cluster.</param>
@@ -83,8 +99,17 @@ internal sealed partial class LineBreaker
         const int MarginDivisor = 32;
         var first = _segments[position.Segment];
         var start = first.Index + first.GetClusterStart(position.Cluster);
-        var limit = (long)_available + (_available / MarginDivisor);
+        long margin = Math.Max(1, _available / MarginDivisor);
         long advance = _x;
+        for (var prior = 0; prior < index; prior++)
+        {
+            advance += JoinerAdvance(_segments[prior]);
+        }
+
+        // A forced first glyph and nominal joiner widths can exceed the line.
+        // Hanging spaces position the next glyph without expanding the window.
+        ExpandMargin(advance - _hangingWidth, ref margin);
+
         for (; index < _segments.Count; index++, cluster = 0)
         {
             var segment = _segments[index];
@@ -93,17 +118,50 @@ internal sealed partial class LineBreaker
                 return segment.Index + segment.Length - start;
             }
 
+            var joiner = JoinerAdvance(segment);
+            if (joiner != 0)
+            {
+                advance += joiner;
+                ExpandMargin(advance, ref margin);
+                continue;
+            }
+
             for (; cluster < segment.ClusterCount; cluster++)
             {
                 advance += segment.GetClusterWidth(cluster);
-                if (advance > limit && !BreakInfo.ForCluster(_segments, index, cluster).Hanging)
+                if (advance > _available + margin && !BreakInfo.ForCluster(_segments, index, cluster).Hanging)
                 {
-                    return segment.Index + segment.GetClusterStart(cluster + 1) - start;
+                    return segment.Index + InspectedEnd(segment, cluster) - start;
                 }
             }
         }
 
         return _segments[^1].Index + _segments[^1].Length - start;
+    }
+
+    /// <summary>Gets the nominal width used only when looking past an word joiner or zero-width space.</summary>
+    /// <param name="segment">The prepared segment.</param>
+    /// <returns>The font's joiner advance, including the missing-glyph advance when unmapped.</returns>
+    private int JoinerAdvance(LineSegment segment)
+    {
+        if (segment.Text is not ("\u2060" or "\uFEFF" or "\u200B") || segment.Shaped?.Face is not { } face)
+        {
+            return 0;
+        }
+
+        _ = face.CharacterToGlyphMap.TryGetValue(segment.Text[0], out var glyph);
+        return _context.Units.ToIdealAdvance(face.ReadAdvanceWidth(glyph) * segment.Properties!.FontRenderingEmSize);
+    }
+
+    /// <summary>Expands the inspection window until it covers the nominal joiner widths.</summary>
+    /// <param name="advance">The nominal distance in ideal units, independent of the visible width.</param>
+    /// <param name="margin">The current lookahead margin.</param>
+    private void ExpandMargin(long advance, ref long margin)
+    {
+        while (_available + margin < advance)
+        {
+            margin <<= 1;
+        }
     }
 
     /// <summary>Remembers a hyphenation opportunity before a cluster as the last break when the hyphen still fits on the line.</summary>

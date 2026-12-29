@@ -48,9 +48,9 @@ internal static class SkeletonGenerator
         var wpfDir = Path.GetFullPath(args[2]);
         var outputDir = Path.GetFullPath(args[5]);
         var filter = args.Length > 6 ? args[6] : string.Empty;
-        var wpf = Directory.GetFiles(wpfDir, "*.dll");
-        var fx = Directory.GetFiles(Path.GetFullPath(args[3]), "*.dll").Where(p => !wpf.Any(w => Path.GetFileName(w) == Path.GetFileName(p))).ToArray();
-        var rpf = Directory.GetFiles(rpfDir, "*.dll");
+        var wpf = MemberDiff.ReadAssemblies(wpfDir);
+        var fx = MemberDiff.ReadAssemblies(Path.GetFullPath(args[3])).Where(p => !wpf.Any(w => Path.GetFileName(w) == Path.GetFileName(p))).ToArray();
+        var rpf = MemberDiff.ReadAssemblies(rpfDir);
         var rpfNames = new HashSet<string>(rpf.Select(Path.GetFileName)!, StringComparer.OrdinalIgnoreCase);
         using var refContext = new MetadataLoadContext(new PathAssemblyResolver(wpf.Concat(fx)));
         using var rpfContext = new MetadataLoadContext(new PathAssemblyResolver(rpf.Concat(wpf.Where(p => !rpfNames.Contains(Path.GetFileName(p)))).Concat(fx.Where(p => !rpfNames.Contains(Path.GetFileName(p))))));
@@ -87,7 +87,14 @@ internal static class SkeletonGenerator
             }
         }
 
-        var assembly = refContext.LoadFromAssemblyPath(Path.Combine(wpfDir, args[4]));
+        var reference = MemberDiff.FindAssembly(wpf, args[4]);
+        if (reference is null)
+        {
+            Console.Error.WriteLine("Expected an assembly file name from the WPF reference directory.");
+            return 2;
+        }
+
+        var assembly = refContext.LoadFromAssemblyPath(reference);
         var written = 0;
         foreach (var type in assembly.GetTypes().Where(t => t.IsPublic && !have.Contains(t.FullName!) && t.FullName!.Contains(filter, StringComparison.Ordinal)).OrderBy(t => t.FullName, StringComparer.Ordinal))
         {

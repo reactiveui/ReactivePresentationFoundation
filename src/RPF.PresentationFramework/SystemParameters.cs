@@ -18,15 +18,6 @@ public static class SystemParameters
     private const double WindowCornerRadiusSize = 8;
 
     /// <summary>A portable default component value.</summary>
-    private const double FrameSide = 8;
-
-    /// <summary>A portable default component value.</summary>
-    private const double FrameTop = 31;
-
-    /// <summary>A portable default component value.</summary>
-    private const double ResizeBorderSize = 4;
-
-    /// <summary>A portable default component value.</summary>
     private const double WorkAreaWidth = 1920;
 
     /// <summary>A portable default component value.</summary>
@@ -772,10 +763,18 @@ public static class SystemParameters
     public static Color WindowGlassColor => DefaultGlassColor;
 
     /// <summary>Gets the value of WindowNonClientFrameThickness.</summary>
-    public static Thickness WindowNonClientFrameThickness { get; } = new(FrameSide, FrameTop, FrameSide, FrameSide);
+    public static Thickness WindowNonClientFrameThickness => SystemMetrics.GetWindowFrame(
+        includeCaption: true,
+        ResizeFrameVerticalBorderWidthDefault,
+        ResizeFrameHorizontalBorderHeightDefault,
+        WindowCaptionHeightDefault);
 
     /// <summary>Gets the value of WindowResizeBorderThickness.</summary>
-    public static Thickness WindowResizeBorderThickness { get; } = new(ResizeBorderSize);
+    public static Thickness WindowResizeBorderThickness => SystemMetrics.GetWindowFrame(
+        includeCaption: false,
+        ResizeFrameVerticalBorderWidthDefault,
+        ResizeFrameHorizontalBorderHeightDefault,
+        WindowCaptionHeightDefault);
 
     /// <summary>Gets the value of WorkArea.</summary>
     public static Rect WorkArea => SystemMetrics.GetWorkArea(new(0, 0, WorkAreaWidth, WorkAreaHeight));

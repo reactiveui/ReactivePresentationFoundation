@@ -16,7 +16,7 @@ internal static partial class PluginRelease
     {
         try
         {
-            await Verify(directory, version);
+            await Verify(directory, version, fixture: true);
         }
         catch (Exception error) when (error is InvalidDataException or InvalidOperationException)
         {

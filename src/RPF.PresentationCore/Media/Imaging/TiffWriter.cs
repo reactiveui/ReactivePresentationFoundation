@@ -99,6 +99,29 @@ internal static partial class TiffWriter
         return output.ToArray();
     }
 
+    /// <summary>Adds the XMP and IPTC packets and the Photoshop image resources as raw directory entries.</summary>
+    /// <param name="entries">The entries.</param>
+    /// <param name="output">The destination.</param>
+    /// <param name="parts">The metadata blocks, or null.</param>
+    internal static void AddPackets(List<TiffEntry> entries, Stream output, FrameMetadataParts? parts)
+    {
+        if (parts?.Xmp is { Values.Count: > 0 } xmp)
+        {
+            var packet = XmpMetadataWriter.Write(xmp);
+            entries.Add(TiffIfdWriter.StoreValue(output, XmpTag, ByteType, (uint)packet.Length, packet));
+        }
+
+        if (parts?.Iptc is { } iptc && IptcMetadataWriter.Write(iptc) is { Length: > 0 } records)
+        {
+            entries.Add(TiffIfdWriter.StoreValue(output, IptcTag, UndefinedType, (uint)records.Length, records));
+        }
+
+        if (parts?.Resources is { } resources && PhotoshopResourceWriter.Build(resources) is { Length: > 0 } blocks)
+        {
+            entries.Add(TiffIfdWriter.StoreValue(output, ResourcesTag, ByteType, (uint)blocks.Length, blocks));
+        }
+    }
+
     /// <summary>Gets the byte count of a frame's samples, padded to a word boundary.</summary>
     /// <param name="frame">The frame.</param>
     /// <returns>The padded sample bytes.</returns>
@@ -186,29 +209,6 @@ internal static partial class TiffWriter
         }
 
         return entries;
-    }
-
-    /// <summary>Adds the XMP and IPTC packets and the Photoshop image resources as raw directory entries.</summary>
-    /// <param name="entries">The entries.</param>
-    /// <param name="output">The destination.</param>
-    /// <param name="parts">The metadata blocks, or null.</param>
-    private static void AddPackets(List<TiffEntry> entries, Stream output, FrameMetadataParts? parts)
-    {
-        if (parts?.Xmp is { Values.Count: > 0 } xmp)
-        {
-            var packet = XmpMetadataWriter.Write(xmp);
-            entries.Add(TiffIfdWriter.StoreValue(output, XmpTag, ByteType, (uint)packet.Length, packet));
-        }
-
-        if (parts?.Iptc is { } iptc && IptcMetadataWriter.Write(iptc) is { Length: > 0 } records)
-        {
-            entries.Add(TiffIfdWriter.StoreValue(output, IptcTag, UndefinedType, (uint)records.Length, records));
-        }
-
-        if (parts?.Resources is { } resources && PhotoshopResourceWriter.Build(resources) is { Length: > 0 } blocks)
-        {
-            entries.Add(TiffIfdWriter.StoreValue(output, ResourcesTag, ByteType, (uint)blocks.Length, blocks));
-        }
     }
 
     /// <summary>Writes the pixels, the values that the structural tags point at and returns the structural entries of an image.</summary>
