@@ -151,10 +151,10 @@ public sealed class FontsEnumerationTests
         await Assert.That(family.FamilyNames[extraLanguage]).IsEqualTo(DifferentFamilyName);
         var equivalent = new FontFamily(family.BaseUri, family.Source);
         await Assert.That(equivalent.FamilyNames[language]).IsEqualTo(FamilyName);
-        await Assert.That(equivalent.GetTypefaces().Count).IsEqualTo(1);
+        await Assert.That(equivalent.GetTypefaces().Count).IsEqualTo(SimulatedFaceCount);
         var definitions = equivalent.FamilyTypefaces;
         await Assert.That(definitions.IsReadOnly).IsTrue();
-        await Assert.That(definitions.Count).IsEqualTo(1);
+        await Assert.That(definitions.Count).IsEqualTo(SimulatedFaceCount);
         await Assert.That(() => definitions.Clear()).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => definitions.Remove(new())).ThrowsExactly<NotSupportedException>();
         var definition = definitions[0];
@@ -195,7 +195,7 @@ public sealed class FontsEnumerationTests
         await Assert.That(static () => Fonts.GetTypefaces(null, "relative.ttf")).ThrowsExactly<ArgumentNullException>();
     }
 
-    /// <summary>A standalone font exposes one read-only typeface with its physical traits.</summary>
+    /// <summary>A standalone regular font exposes the physical face first in its read-only collection.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task EnumeratesStandaloneTypeface()
@@ -203,7 +203,7 @@ public sealed class FontsEnumerationTests
         var fixture = CreateFixture();
         var physicalFace = new GlyphTypeface(fixture.Uri);
         var typefaces = Fonts.GetTypefaces(fixture.Uri.AbsoluteUri);
-        await Assert.That(typefaces.Count).IsEqualTo(1);
+        await Assert.That(typefaces.Count).IsEqualTo(SimulatedFaceCount);
         await Assert.That(typefaces.IsReadOnly).IsTrue();
         using var enumerator = typefaces.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
@@ -223,14 +223,40 @@ public sealed class FontsEnumerationTests
         await Assert.That(typeface.StrikethroughThickness).IsEqualTo(physicalFace.StrikethroughThickness);
         await Assert.That(typeface.FaceNames[XmlLanguage.GetLanguage("en-US")]).IsEqualTo(RegularFaceName);
         await Assert.That(typefaces.Contains(typeface)).IsTrue();
+        await Assert.That(typefaces.Contains(new(typeface.FontFamily, typeface.Style, typeface.Weight, typeface.Stretch, null!))).IsFalse();
         await Assert.That(typefaces.Contains(null!)).IsFalse();
-        Typeface[] destination = [null!];
+        var destination = new Typeface[SimulatedFaceCount];
         typefaces.CopyTo(destination, 0);
         await Assert.That(destination[0].Equals(typeface)).IsTrue();
         await Assert.That(() => typefaces.CopyTo([], 0)).ThrowsExactly<ArgumentOutOfRangeException>();
         await Assert.That(() => typefaces.CopyTo(null!, 0)).ThrowsExactly<ArgumentNullException>();
         await Assert.That(() => typefaces.CopyTo(destination, -1)).ThrowsExactly<ArgumentOutOfRangeException>();
         await Assert.That(() => typefaces.Add(typeface)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Repeated count queries on a warmed picker collection do not materialize typefaces.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CountingStandaloneFacesDoesNotAllocateTypefaces()
+    {
+        const int repetitions = 512;
+        var fixture = CreateFixture();
+        var faces = Fonts.GetTypefaces(fixture.Uri);
+        var total = 0;
+        for (var i = 0; i < repetitions; i++)
+        {
+            total += faces.Count;
+        }
+
+        var start = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < repetitions; i++)
+        {
+            total += faces.Count;
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        await Assert.That(total).IsEqualTo((repetitions + repetitions) * SimulatedFaceCount);
+        await Assert.That(allocated).IsEqualTo(0L);
     }
 
     /// <summary>Typeface enumeration keeps the caller's base URI and location reference.</summary>
@@ -260,7 +286,7 @@ public sealed class FontsEnumerationTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.BaseUri).IsSameReferenceAs(fixture.Uri);
         await Assert.That(enumerator.Current.Source).IsEqualTo("./#Example,,%23%25");
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>Standalone TrueType and CFF outlines are accepted under either supported extension.</summary>
@@ -289,9 +315,9 @@ public sealed class FontsEnumerationTests
             var fileUri = new Uri(path, UriKind.Absolute);
             var directoryUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
             await Assert.That(Fonts.GetFontFamilies(fileUri.AbsoluteUri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
             await Assert.That(Fonts.GetFontFamilies(directoryUri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(SimulatedFaceCount);
         }
         finally
         {
@@ -402,9 +428,9 @@ public sealed class FontsEnumerationTests
             var fileUri = new Uri(path, UriKind.Absolute);
             var directoryUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
             await Assert.That(Fonts.GetFontFamilies(fileUri.AbsoluteUri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
             await Assert.That(Fonts.GetFontFamilies(directoryUri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(SimulatedFaceCount);
         }
         finally
         {
@@ -433,7 +459,7 @@ public sealed class FontsEnumerationTests
         var names = enumerator.Current.FamilyNames;
         await Assert.That(names[XmlLanguage.GetLanguage("fr-FR")]).IsEqualTo(FrenchFamilyName);
         await Assert.That(names[XmlLanguage.GetLanguage("en-US")]).IsEqualTo(FamilyName);
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>The first locale in DirectWrite order need not be English.</summary>
@@ -474,7 +500,7 @@ public sealed class FontsEnumerationTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Example,,%23%25");
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>Complete localized weight-width-slope names can agree with the other family names.</summary>
@@ -539,7 +565,7 @@ public sealed class FontsEnumerationTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Famille");
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>Identical localized names produce the same family regardless of locale order.</summary>
@@ -626,7 +652,7 @@ public sealed class FontsEnumerationTests
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>Matching accented Macintosh Roman records can accompany Unicode family names.</summary>
@@ -651,7 +677,7 @@ public sealed class FontsEnumerationTests
 
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>Checks that a font location holds one family whose source ends with an escaped name.</summary>

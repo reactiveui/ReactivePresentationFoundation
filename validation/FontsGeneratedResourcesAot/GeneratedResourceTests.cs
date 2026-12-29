@@ -23,6 +23,9 @@ namespace RPF.FontsGeneratedResourcesAot;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "SST1486", Justification = "Test inputs are kept explicit at each assertion.")]
 public sealed class GeneratedResourceTests
 {
+    /// <summary>Regular, oblique, bold and bold oblique from one upright regular face.</summary>
+    private const int SimulatedFaceCount = 4;
+
     /// <summary>The application package identity.</summary>
     private const string ApplicationPackageUri = "application://";
 
@@ -51,8 +54,16 @@ public sealed class GeneratedResourceTests
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/#RPF Controlled Outline");
-        await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
-        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "multi/")).ThrowsExactly<NotSupportedException>();
+        await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(SimulatedFaceCount);
+
+        // The two resources have different extensions but identical font bytes.
+        var duplicateFamily = Fonts.GetFontFamilies(baseUri, "multi/");
+        await Assert.That(duplicateFamily.Count).IsEqualTo(1);
+        using var duplicate = duplicateFamily.GetEnumerator();
+        await Assert.That(duplicate.MoveNext()).IsTrue();
+        await Assert.That(duplicate.Current.Source).IsEqualTo("multi/#RPF Controlled Outline");
+        const int resourceCount = 2;
+        await Assert.That(duplicate.Current.GetTypefaces().Count).IsEqualTo(resourceCount * SimulatedFaceCount);
 
         var fontUri = PackUriHelper.Create(packageUri, new("/fonts/example.ttf", UriKind.Relative));
         var face = new GlyphTypeface(fontUri);
@@ -124,8 +135,8 @@ public sealed class GeneratedResourceTests
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo("escaped%20folder/#RPF Controlled Outline");
-        await Assert.That(Fonts.GetTypefaces(baseUri, "escaped%20folder/").Count).IsEqualTo(1);
-        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "escaped%3Bfolder/")).ThrowsExactly<NotSupportedException>();
+        await Assert.That(Fonts.GetTypefaces(baseUri, "escaped%20folder/").Count).IsEqualTo(SimulatedFaceCount);
+        await Assert.That(Fonts.GetFontFamilies(baseUri, "escaped%3Bfolder/").Count).IsEqualTo(0);
     }
 
     /// <summary>Escaped content paths open the corresponding literal file path.</summary>
@@ -187,7 +198,7 @@ public sealed class GeneratedResourceTests
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo("caf%C3%A9/#RPF Controlled Outline");
-        await Assert.That(Fonts.GetTypefaces(baseUri, "caf%C3%A9/").Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(baseUri, "caf%C3%A9/").Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>Supported encoded name characters resolve generated resource files and directories.</summary>
@@ -209,7 +220,7 @@ public sealed class GeneratedResourceTests
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{directory}#RPF Controlled Outline");
-        await Assert.That(Fonts.GetTypefaces(baseUri, directory).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(baseUri, directory).Count).IsEqualTo(SimulatedFaceCount);
     }
 
     /// <summary>A registered package remains authoritative over a generated resource at the same URI.</summary>

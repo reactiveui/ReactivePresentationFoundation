@@ -214,6 +214,10 @@ public class Typeface
         }
     }
 
+    /// <summary>Checks the fallback used by faces returned from font collections.</summary>
+    /// <returns>Whether the fallback equals the default composite family.</returns>
+    internal bool HasDefaultFallback() => GlobalUiFamily.Equals(_fallbackFontFamily);
+
     /// <summary>Gets the family maps that choose the face of a character this typeface lacks: those of an anonymous composite family or of a composite font file.</summary>
     /// <param name="maps">The family maps in lookup order.</param>
     /// <param name="cacheKey">The object that identifies an unchanging list of maps, or null when the maps can change.</param>

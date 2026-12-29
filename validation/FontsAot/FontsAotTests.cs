@@ -17,6 +17,9 @@ namespace RPF.FontsAot;
 /// <summary>Checks bounded font enumeration and usage in a Native AOT executable.</summary>
 public sealed class FontsAotTests
 {
+    /// <summary>Regular, oblique, bold and bold oblique from one upright regular face.</summary>
+    private const int SimulatedFaceCount = 4;
+
     /// <summary>The controlled regular face name.</summary>
     private const string RegularFaceName = "Regular";
 
@@ -52,7 +55,7 @@ public sealed class FontsAotTests
             var families = Fonts.GetFontFamilies(uri.AbsoluteUri);
             var typefaces = Fonts.GetTypefaces(uri.AbsoluteUri);
             await Assert.That(families.Count).IsEqualTo(1);
-            await Assert.That(typefaces.Count).IsEqualTo(1);
+            await Assert.That(typefaces.Count).IsEqualTo(SimulatedFaceCount);
             using var familyEnumerator = families.GetEnumerator();
             await Assert.That(familyEnumerator.MoveNext()).IsTrue();
             var language = XmlLanguage.GetLanguage("en-US");
@@ -64,10 +67,10 @@ public sealed class FontsAotTests
             await Assert.That(typefaceEnumerator.Current.FaceNames[language]).IsEqualTo(RegularFaceName);
             var definitions = familyEnumerator.Current.FamilyTypefaces;
             await Assert.That(definitions.IsReadOnly).IsTrue();
-            await Assert.That(definitions.Count).IsEqualTo(1);
+            await Assert.That(definitions.Count).IsEqualTo(SimulatedFaceCount);
             await Assert.That(() => definitions[0].Style = FontStyles.Italic).ThrowsExactly<NotSupportedException>();
             await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(SimulatedFaceCount);
             var face = new GlyphTypeface(uri);
             var mapped = new FontFamily();
             mapped.FamilyMaps.Add(new() { Target = familyEnumerator.Current.Source });
@@ -103,7 +106,7 @@ public sealed class FontsAotTests
             await Assert.That(anonymous.GetTypefaces().Count).IsEqualTo(1);
             var compositeTypeface = new Typeface(anonymous, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
             await Assert.That(compositeTypeface.CapsHeight).IsEqualTo(compositeHeight);
-            await Assert.That(familyEnumerator.Current.GetTypefaces().Count).IsEqualTo(1);
+            await Assert.That(familyEnumerator.Current.GetTypefaces().Count).IsEqualTo(SimulatedFaceCount);
             const double baseline = 0.75;
             const double lineSpacing = 1.5;
             anonymous.Baseline = baseline;
@@ -119,12 +122,12 @@ public sealed class FontsAotTests
             var cffPath = Path.Combine(directory, "fixture.otf");
             await File.WriteAllBytesAsync(cffPath, ControlledTrueTypeFont.CreateCff([endChar]));
             await Assert.That(Fonts.GetFontFamilies(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
 
             var ttePath = Path.Combine(directory, "fixture.tte");
             await File.WriteAllBytesAsync(ttePath, bytes);
             await Assert.That(Fonts.GetFontFamilies(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
 
             await CheckMacNameAsync(directory);
             await CheckCollectionAsync(directory);
@@ -215,6 +218,7 @@ public sealed class FontsAotTests
         const double tolerance = 0.01;
         const int heavyInstance = 3;
         const int instanceCount = 4;
+        const int stylesPerInstance = 2;
         const int hiraganaA = 0x3042;
         const ushort mappedGlyph = 1;
         const int shiftJisHiraganaA = 0x82A0;
@@ -229,7 +233,7 @@ public sealed class FontsAotTests
             var path = Path.Combine(directory, "variable.ttf");
             await File.WriteAllBytesAsync(path, VariableFontFixture.Create("Aot Variable"));
             var location = new Uri(path).AbsoluteUri;
-            await Assert.That(Fonts.GetTypefaces(location).Count).IsEqualTo(instanceCount);
+            await Assert.That(Fonts.GetTypefaces(location).Count).IsEqualTo(instanceCount * stylesPerInstance);
             var heavy = new GlyphTypeface(new Uri($"{location}#{VariableFontFixture.InstanceFaceIndex(heavyInstance)}"));
             var bounds = heavy.GetGlyphOutline(VariableFontFixture.SquareGlyph, size, 0).Bounds;
             await Assert.That(bounds.Width).IsEqualTo(VariableFontFixture.SquareWidth + VariableFontFixture.SquareWidening).Within(tolerance);
@@ -317,11 +321,11 @@ public sealed class FontsAotTests
             using var familyEnumerator = families.GetEnumerator();
             await Assert.That(familyEnumerator.MoveNext()).IsTrue();
             await Assert.That(familyEnumerator.Current.FamilyNames[XmlLanguage.GetLanguage("en-US")]).IsEqualTo("Package Family");
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(SimulatedFaceCount);
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/").Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(SimulatedFaceCount);
 
             const byte endChar = 14;
             var cffUri = new Uri("/fonts/fixture.otf", UriKind.Relative);
@@ -331,7 +335,7 @@ public sealed class FontsAotTests
             }
 
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/fixture.otf").Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.otf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.otf").Count).IsEqualTo(SimulatedFaceCount);
         }
         finally
         {
@@ -396,6 +400,6 @@ public sealed class FontsAotTests
         var path = Path.Combine(directory, "collection.ttc");
         await File.WriteAllBytesAsync(path, bytes);
         await Assert.That(Fonts.GetFontFamilies(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
-        await Assert.That(Fonts.GetTypefaces(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(new Uri(path).AbsoluteUri).Count).IsEqualTo(SimulatedFaceCount);
     }
 }

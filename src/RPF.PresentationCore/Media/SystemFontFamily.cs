@@ -72,14 +72,16 @@ internal sealed class SystemFontFamily
         }
     }
 
-    /// <summary>Orders the faces and drops faces whose weight, stretch and style repeat an earlier face.</summary>
-    internal void Seal()
+    /// <summary>Orders faces and collapses repeated traits within a source.</summary>
+    /// <param name="preserveDistinctSources">Whether equal traits in different files remain separate in an explicit location.</param>
+    internal void Seal(bool preserveDistinctSources)
     {
         _faces.Sort(CompareFaces);
         var result = new List<SystemFontFace>(_faces.Count);
         foreach (var face in _faces)
         {
-            if (result.Count != 0 && HasSameTraits(result[^1], face))
+            if (result.Count != 0 && HasSameTraits(result[^1], face)
+                && (!preserveDistinctSources || string.Equals(result[^1].Path, face.Path, StringComparison.Ordinal)))
             {
                 continue;
             }
@@ -127,8 +129,16 @@ internal sealed class SystemFontFamily
                 continue;
             }
 
+            // WPF offers an oblique simulation for every upright face, even beside a
+            // physical italic. Prefer an actual oblique face on an otherwise equal match.
             var vector = face.MatchingStyle;
-            if (best is null || vector.IsBetterMatch(target, bestVector))
+            if (style == FontStyles.Oblique && face.Style == FontStyles.Normal)
+            {
+                vector = vector with { Y = target.Y };
+            }
+
+            if (best is null || vector.IsBetterMatch(target, bestVector)
+                || (vector == bestVector && face.Style == style && best.Style != style))
             {
                 best = face;
                 bestVector = vector;
@@ -152,7 +162,7 @@ internal sealed class SystemFontFamily
         [NotNullWhen(true)] out SystemFontFace? face,
         [NotNullWhen(true)] out GlyphTypeface? glyphTypeface)
     {
-        var failed = new SystemFontFace[_sealedFaces.Length];
+        SystemFontFace[]? failed = null;
         for (var failedCount = 0; FindNearestFace(style, weight, stretch, failed.AsSpan(0, failedCount)) is { } candidate; failedCount++)
         {
             var simulations = SystemFontMatcher.GetSimulations(style, weight, candidate);
@@ -162,6 +172,7 @@ internal sealed class SystemFontFamily
                 return true;
             }
 
+            failed ??= new SystemFontFace[_sealedFaces.Length];
             failed[failedCount] = candidate;
         }
 

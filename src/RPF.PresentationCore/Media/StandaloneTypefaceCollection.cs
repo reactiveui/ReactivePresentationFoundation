@@ -13,6 +13,9 @@ namespace System.Windows.Media;
 [SuppressMessage("Performance", "PSH1005", Justification = "WPF's boxed typeface collection retains ValueType equality behavior.")]
 internal readonly struct StandaloneTypefaceCollection(FontFamily? family, GlyphTypeface? face) : ICollection<Typeface>
 {
+    /// <summary>The physical trait and its simulated variant.</summary>
+    private const int WithSimulation = 2;
+
     /// <summary>The family associated with the face.</summary>
     private readonly FontFamily? _family = family;
 
@@ -29,8 +32,9 @@ internal readonly struct StandaloneTypefaceCollection(FontFamily? family, GlyphT
                 return 0;
             }
 
-            _ = CreateTypeface();
-            return 1;
+            var styles = _face.Style == FontStyles.Normal ? WithSimulation : 1;
+            var weights = SystemFontCatalog.SupportsBoldSimulation(_face.Weight) ? WithSimulation : 1;
+            return styles * weights;
         }
     }
 
@@ -44,7 +48,11 @@ internal readonly struct StandaloneTypefaceCollection(FontFamily? family, GlyphT
     public void Clear() => throw new NotSupportedException();
 
     /// <inheritdoc/>
-    public bool Contains(Typeface item) => _face is not null && CreateTypeface().Equals(item);
+    public bool Contains(Typeface item) => _face is not null && item is not null
+        && item.Stretch == _face.Stretch
+        && (item.Style == _face.Style || (_face.Style == FontStyles.Normal && item.Style == FontStyles.Oblique))
+        && IncludesWeight(item.Weight)
+        && _family!.Equals(item.FontFamily) && item.HasDefaultFallback();
 
     /// <inheritdoc/>
     public void CopyTo(Typeface[] array, int arrayIndex)
@@ -52,13 +60,12 @@ internal readonly struct StandaloneTypefaceCollection(FontFamily? family, GlyphT
         ArgumentNullException.ThrowIfNull(array);
         ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(arrayIndex, array.Length);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(arrayIndex, array.Length - Count);
-        if (_face is null)
+        var count = Count;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(arrayIndex, array.Length - count);
+        for (var i = 0; i < count; i++)
         {
-            return;
+            array[arrayIndex + i] = CreateTypeface(i);
         }
-
-        array[arrayIndex] = CreateTypeface();
     }
 
     /// <inheritdoc/>
@@ -67,16 +74,39 @@ internal readonly struct StandaloneTypefaceCollection(FontFamily? family, GlyphT
     /// <inheritdoc/>
     public IEnumerator<Typeface> GetEnumerator()
     {
-        if (_face is not null)
+        var count = Count;
+        for (var i = 0; i < count; i++)
         {
-            yield return CreateTypeface();
+            yield return CreateTypeface(i);
         }
     }
 
     /// <inheritdoc/>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Creates a typeface with the physical face's traits.</summary>
-    /// <returns>The typeface.</returns>
-    private Typeface CreateTypeface() => new(_family!, _face!.Style, _face.Weight, _face.Stretch);
+    /// <summary>Checks the available physical and synthetic weights.</summary>
+    /// <param name="weight">The requested weight.</param>
+    /// <returns>Whether the weight belongs to this collection.</returns>
+    private bool IncludesWeight(FontWeight weight) =>
+        weight == _face!.Weight || (weight == FontWeights.Bold && SystemFontCatalog.SupportsBoldSimulation(_face.Weight));
+
+    /// <summary>Enumerates style within weight, starting with the physical face.</summary>
+    /// <param name="index">The zero-based index in the available styles and weights.</param>
+    /// <returns>The physical or simulated typeface.</returns>
+    private Typeface CreateTypeface(int index)
+    {
+        var style = _face!.Style;
+        var weight = _face.Weight;
+        if (style == FontStyles.Normal)
+        {
+            if ((index & 1) != 0)
+            {
+                style = FontStyles.Oblique;
+            }
+
+            index >>= 1;
+        }
+
+        return new(_family!, style, index == 0 ? weight : FontWeights.Bold, _face.Stretch);
+    }
 }

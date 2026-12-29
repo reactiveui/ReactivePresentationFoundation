@@ -77,19 +77,24 @@ public sealed class SystemFontMatchingTests
         await Assert.That(typeface.IsObliqueSimulated).IsTrue();
     }
 
-    /// <summary>An oblique request is met by an italic face when the family has one, without simulation.</summary>
+    /// <summary>An oblique request matches the simulated upright face even when a physical italic exists.</summary>
+    /// <param name="bold">Whether to request the bold weight.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ObliqueRequestUsesAnItalicFace()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ObliqueRequestUsesTheUprightFace(bool bold)
     {
         using var scope = SystemFontScope.CreateSample();
 
-        var typeface = new Typeface(new(SystemFontScope.Sample), FontStyles.Oblique, FontWeights.Normal, FontStretches.Normal);
+        var weight = bold ? FontWeights.Bold : FontWeights.Normal;
+        var typeface = new Typeface(new(SystemFontScope.Sample), FontStyles.Oblique, weight, FontStretches.Normal);
 
         await Assert.That(typeface.TryGetGlyphTypeface(out var face)).IsTrue();
-        await Assert.That(face.Style).IsEqualTo(FontStyles.Italic);
-        await Assert.That(face.StyleSimulations).IsEqualTo(StyleSimulations.None);
-        await Assert.That(typeface.IsObliqueSimulated).IsFalse();
+        await Assert.That(face.Style).IsEqualTo(FontStyles.Oblique);
+        await Assert.That(face.StyleSimulations).IsEqualTo(StyleSimulations.ItalicSimulation);
+        await Assert.That(typeface.IsObliqueSimulated).IsTrue();
+        await Assert.That(face.FontUri.LocalPath.EndsWith(bold ? "RpfSample-Bold.ttf" : "RpfSample-Regular.ttf", StringComparison.Ordinal)).IsTrue();
     }
 
     /// <summary>The nearest weight wins: light and medium requests take the regular face and semibold takes bold.</summary>

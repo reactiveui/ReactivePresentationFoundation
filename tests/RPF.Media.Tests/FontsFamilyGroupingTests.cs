@@ -49,6 +49,37 @@ public sealed class FontsFamilyGroupingTests
         }
     }
 
+    /// <summary>WPF groups duplicate files under one family and lists the styles of each file.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExplicitFolderKeepsRepeatedStylesFromDistinctFiles()
+    {
+        using var scope = SystemFontScope.CreateEmpty();
+        var bytes = ControlledTrueTypeFont.CreateSystemFace(FamilyName, "Regular", RegularWeight, false);
+        await File.WriteAllBytesAsync(Path.Combine(scope.Folder, "first.ttf"), bytes);
+        await File.WriteAllBytesAsync(Path.Combine(scope.Folder, "second.otf"), bytes);
+        var location = new Uri(scope.Folder + Path.DirectorySeparatorChar);
+        var families = Fonts.GetFontFamilies(location);
+        await Assert.That(families.Count).IsEqualTo(1);
+        var expected = new[]
+        {
+            StyleSimulations.None, StyleSimulations.None,
+            StyleSimulations.ItalicSimulation, StyleSimulations.ItalicSimulation,
+            StyleSimulations.BoldSimulation, StyleSimulations.BoldSimulation,
+            StyleSimulations.BoldItalicSimulation, StyleSimulations.BoldItalicSimulation,
+        };
+        var index = 0;
+        foreach (var typeface in Fonts.GetTypefaces(location))
+        {
+            await Assert.That(typeface.TryGetGlyphTypeface(out var face)).IsTrue();
+            await Assert.That(face.StyleSimulations).IsEqualTo(expected[index]);
+            index++;
+            await Assert.That(Path.GetFileName(face.FontUri.LocalPath)).IsEqualTo("first.ttf");
+        }
+
+        await Assert.That(index).IsEqualTo(expected.Length);
+    }
+
     /// <summary>Distinctive subfamilies remain visible in first-file order through the public folder API.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
