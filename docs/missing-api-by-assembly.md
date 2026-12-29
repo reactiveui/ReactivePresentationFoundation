@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **12 types with open code work** · **23 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 35 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 34 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -38,11 +38,11 @@ Each core type appears in one category. The open item count measures separate co
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
 | PresentationFramework | 6 | 3 | 7 | 0 | 0 | 16 |
-| PresentationCore | 6 | 1 | 5 | 0 | 0 | 12 |
+| PresentationCore | 6 | 1 | 4 | 0 | 0 | 11 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **12** | **4** | **12** | **7** | **0** | **35** |
+| **Total** | **12** | **4** | **11** | **7** | **0** | **34** |
 
 The 12 types below account for **23 open code items**. Parentheses give the item count for each type.
 
@@ -60,7 +60,7 @@ The 12 types below account for **23 open code items**. Parentheses give the item
 #### PresentationCore.dll
 
 - `System.Windows.Input.InputMethod` (1) — Read back IME state and configuration on live hosts. Wayland and IBus approximate the open state and lack reliable conversion and sentence modes.
-- `System.Windows.Media.GlyphRun` (2) — Match WPF curve normalization and the outlines for sideways oblique and simulated bold glyphs.
+- `System.Windows.Media.GlyphRun` (2) — Simple convex TrueType contours match the Windows WPF upright and sideways samples with regular and simulated italic faces. Finish curve normalization for complex contours and verify sideways oblique CFF and simulated bold outlines.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
 - `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS.
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS.
@@ -92,7 +92,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (12 entries)
+### Awaiting Windows/macOS verification only (11 entries)
 
 #### PresentationFramework.dll
 
@@ -109,7 +109,6 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
-- `System.Windows.Media.FormattedText` — Compare formatter-produced glyph runs, metrics and drawing with native WPF.
 - `System.Windows.Media.GlyphTypeface` — Check variable-font metrics, composite and fractional instances, CFF2 blends, malformed data and unsupported outlines.
 
 ### Owner decision (0 entries)

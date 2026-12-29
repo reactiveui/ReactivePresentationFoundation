@@ -413,16 +413,22 @@ internal sealed class OpenTypeFontData
     /// <returns>The effective line metrics in design units.</returns>
     private OpenTypeFontLineMetrics CreateLineMetrics() => OpenTypeFontLineMetrics.Parse(_bytes, _directoryOffset);
 
-    /// <summary>Reads the line gap that goes with the line metrics: the typographic gap when the face selects typographic metrics, otherwise the horizontal header gap.</summary>
+    /// <summary>Reads the typographic gap or the extra horizontal-header height beyond the selected Windows metrics.</summary>
     /// <returns>The nonnegative line gap in design units.</returns>
     private int ReadLineGap()
     {
         try
         {
             var metadata = OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
-            return metadata.Os2 is { Typographic: { } typographic } os2 && (os2.SelectionFlags & UseTypographicMetricsFlag) != 0
-                ? Math.Max((int)typographic.LineGap, 0)
-                : Math.Max((int)metadata.Horizontal.LineGap, 0);
+            if (metadata.Os2 is { Typographic: { } typographic } os2 && (os2.SelectionFlags & UseTypographicMetricsFlag) != 0)
+            {
+                return Math.Max((int)typographic.LineGap, 0);
+            }
+
+            // The Windows ascent and descent can already include part or all of the hhea gap.
+            var horizontal = metadata.Horizontal;
+            var line = LineMetrics;
+            return Math.Max(horizontal.Ascent - horizontal.Descent + horizontal.LineGap - line.Ascent - line.Descent, 0);
         }
         catch (InvalidDataException)
         {

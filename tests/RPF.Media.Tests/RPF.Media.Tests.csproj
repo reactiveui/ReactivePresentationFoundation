@@ -4,6 +4,7 @@
   <ItemGroup>
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunCaretContractTests.cs" Link="GlyphRunCaretContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunSidewaysGeometryContractTests.cs" Link="GlyphRunSidewaysGeometryContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunSidewaysNativeGeometryContractTests.cs" Link="GlyphRunSidewaysNativeGeometryContractTests.cs" />
     <Compile Include="../RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapSourceRawContractTests.cs" Link="BitmapSourceRawContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapSourceRawFormatsTests.cs" Link="BitmapSourceRawFormatsTests.cs" />

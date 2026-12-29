@@ -103,9 +103,19 @@ internal sealed partial class PortableTextLine
         try
         {
             bounds.Union(RenderMarker(drawingContext, origin));
-            foreach (var index in _layout.FlowOrder)
+            var order = _layout.FlowOrder;
+            for (var i = 0; i < order.Length; i++)
             {
-                bounds.Union(RenderSegment(drawingContext, _layout.Segments[index], index, origin));
+                var index = order[i];
+                var segment = _layout.Segments[index];
+                if (segment.UnsplitShape is { } shape && i + 1 < order.Length && IsSimpleTextLine()
+                    && TryJoinSimpleText(segment, order[i + 1], shape) is { } joined)
+                {
+                    segment = joined;
+                    i++;
+                }
+
+                bounds.Union(RenderSegment(drawingContext, segment, index, origin));
             }
 
             bounds.Union(RenderSymbol(drawingContext, origin));
@@ -122,6 +132,32 @@ internal sealed partial class PortableTextLine
         }
 
         return bounds;
+    }
+
+    /// <summary>Uses the original nominal run when a line break has not separated or shortened its parts.</summary>
+    /// <param name="prefix">The leading spaces.</param>
+    /// <param name="nextIndex">The index of the following text.</param>
+    /// <param name="shape">The original run.</param>
+    /// <returns>The combined segment or null for an altered run.</returns>
+    private LineSegment? TryJoinSimpleText(LineSegment prefix, int nextIndex, ShapedRunData shape)
+    {
+        var suffix = _layout.Segments[nextIndex];
+        if (prefix.Level != 0 || suffix.Level != 0 || !ReferenceEquals(prefix.Run, suffix.Run)
+            || prefix.Index + prefix.Length != suffix.Index || prefix.Length + suffix.Length != shape.Length
+            || prefix.Width + suffix.Width != shape.GetTotalWidth())
+        {
+            return null;
+        }
+
+        var text = string.Concat(prefix.Text, suffix.Text);
+        return new(LineSegmentKind.Text, prefix.Run, prefix.Index, shape.Length, prefix.Properties)
+        {
+            Text = text,
+            Shaped = shape,
+            Offset = prefix.Offset,
+            Width = prefix.Width + suffix.Width,
+            BaselineShift = prefix.BaselineShift,
+        };
     }
 
     /// <summary>Draws one segment.</summary>
@@ -178,13 +214,23 @@ internal sealed partial class PortableTextLine
     /// <returns>The ink bounds of the leader.</returns>
     private Rect RenderTabLeader(DrawingContext? drawingContext, LineSegment segment, Point origin)
     {
-        if (LineTabLeaders.Create(segment, _layout, true) is not { } leader || segment.Properties is not { } properties)
+        if (segment.Properties is not { } properties)
         {
             return Rect.Empty;
         }
 
         var baselineOrigin = GetBaselineOrigin(segment, origin);
-        var glyphRun = LineGlyphRuns.Create(leader, PixelsPerDip, baselineOrigin);
+        GlyphRun? glyphRun;
+        if (segment.TabLeader == 0 && _layout.Paragraph.Tabs is not { Count: > 0 })
+        {
+            glyphRun = CreateTabSpace(segment, properties, baselineOrigin);
+        }
+        else
+        {
+            var leader = LineTabLeaders.Create(segment, _layout, true);
+            glyphRun = leader is null ? null : LineGlyphRuns.Create(leader, PixelsPerDip, baselineOrigin);
+        }
+
         if (glyphRun is null)
         {
             return Rect.Empty;
@@ -197,6 +243,23 @@ internal sealed partial class PortableTextLine
 
         var ink = glyphRun.ComputeInkBoundingBox();
         return ink.IsEmpty ? Rect.Empty : new(baselineOrigin.X + ink.X, baselineOrigin.Y + ink.Y, ink.Width, ink.Height);
+    }
+
+    /// <summary>Represents an ordinary tab in the drawing as one space advanced to the tab stop.</summary>
+    /// <param name="segment">The positioned tab.</param>
+    /// <param name="properties">The formatting of the tab.</param>
+    /// <param name="origin">The tab baseline.</param>
+    /// <returns>The space run, or null if the face has no space glyph.</returns>
+    private GlyphRun? CreateTabSpace(LineSegment segment, TextRunProperties properties, Point origin)
+    {
+        if (segment.Width <= 0 || !properties.Typeface.TryGetGlyphTypeface(out var face) || !face.CharacterToGlyphMap.TryGetValue(' ', out var space))
+        {
+            return null;
+        }
+
+        double[] advances = [_layout.Units.ToReal(segment.Width)];
+        GlyphRunAdvanceWidths.RoundAdvances(properties.FontRenderingEmSize, advances);
+        return new(face, segment.Level, false, properties.FontRenderingEmSize, (float)PixelsPerDip, [space], origin, advances, null!, [' '], null!, null!, null!, null!);
     }
 
     /// <summary>Draws a text segment: background, glyphs and decorations.</summary>
@@ -219,7 +282,7 @@ internal sealed partial class PortableTextLine
             drawingContext.DrawRectangle(background, null, box);
         }
 
-        var glyphRun = LineGlyphRuns.Create(segment, PixelsPerDip, baselineOrigin);
+        var glyphRun = LineGlyphRuns.Create(segment, PixelsPerDip, baselineOrigin, drawingContext is not null && !IsSimpleTextLine());
         var ink = box;
         if (glyphRun is not null)
         {

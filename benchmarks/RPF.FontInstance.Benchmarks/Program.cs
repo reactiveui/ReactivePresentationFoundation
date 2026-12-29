@@ -12,6 +12,30 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
+        if (args is ["--contour-profile", var runs])
+        {
+            const int glyphs = 32;
+            var contours = new RunContourBenchmarks { Count = glyphs, Sideways = true };
+            var tabs = new FormattedTabBenchmarks();
+            contours.Setup();
+            try
+            {
+                var limit = int.Parse(runs, System.Globalization.CultureInfo.InvariantCulture);
+                for (var i = 0; i < limit; i++)
+                {
+                    _ = contours.Build();
+                    _ = contours.BuildAndMeasure();
+                    _ = tabs.Draw();
+                }
+            }
+            finally
+            {
+                contours.Cleanup();
+            }
+
+            return;
+        }
+
         if (args is ["--installed-profile", var repeats])
         {
             var installed = new InstalledFontBenchmarks();

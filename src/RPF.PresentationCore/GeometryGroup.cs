@@ -87,6 +87,14 @@ public sealed class GeometryGroup : Geometry
     /// <returns>The independent copy.</returns>
     public new GeometryGroup CloneCurrentValue() => (GeometryGroup)base.CloneCurrentValue();
 
+    /// <summary>Measures path children without losing curve extrema to the absolute flattening tolerance.</summary>
+    /// <returns>The union of the transformed paths or the general bounds for a mixed group.</returns>
+    internal override Rect CalculateBounds()
+    {
+        var bounds = Rect.Empty;
+        return TryIncludePaths(Matrix.Identity, ref bounds) ? bounds : base.CalculateBounds();
+    }
+
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new GeometryGroup();
 
@@ -97,5 +105,34 @@ public sealed class GeometryGroup : Geometry
         var children = new GeometryCollection();
         children.Freeze();
         return children;
+    }
+
+    /// <summary>Accumulates nested glyph paths in the coordinate system of the outer group.</summary>
+    /// <param name="parent">The accumulated ancestor transforms.</param>
+    /// <param name="bounds">The bounds of all paths so far.</param>
+    /// <returns>Whether every descendant was a path or a group of paths.</returns>
+    private bool TryIncludePaths(Matrix parent, ref Rect bounds)
+    {
+        var children = Children;
+        if (children is null)
+        {
+            return true;
+        }
+
+        var matrix = (Transform?.Value ?? Matrix.Identity) * parent;
+        for (var i = 0; i < children.Count; i++)
+        {
+            var child = children[i];
+            if (child is PathGeometry path)
+            {
+                bounds.Union(PathGeometryBounds.Calculate(path.Figures, (path.Transform?.Value ?? Matrix.Identity) * matrix));
+            }
+            else if (child is not GeometryGroup group || !group.TryIncludePaths(matrix, ref bounds))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

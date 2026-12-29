@@ -106,12 +106,13 @@ internal static class LinePreparer
         var offset = 0;
         foreach (var run in shaped)
         {
-            // WPF exposes leading spaces separately, but shapes them with the
-            // following text so that pair adjustments survive the boundary.
+            // Keep leading spaces separately addressable in indexed runs. A simple
+            // drawing can use the unsplit shape if both parts stay on the line.
             var spaces = LeadingSpaces(run, text, offset);
             if (spaces > 0 && spaces < run.ClusterCount)
             {
                 Append(run.Slice(0, spaces));
+                segments[^1].UnsplitShape = run;
                 Append(run.Slice(spaces, run.ClusterCount - spaces));
             }
             else

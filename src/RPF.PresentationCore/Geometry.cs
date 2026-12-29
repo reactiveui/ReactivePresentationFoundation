@@ -34,7 +34,7 @@ public abstract class Geometry : Animatable, IFormattable
     public static double StandardFlatteningTolerance => DefaultFlatteningTolerance;
 
     /// <summary>Gets the axis-aligned bounds of the geometry.</summary>
-    public virtual Rect Bounds => GeometryAlgorithms.Bounds(GetFlattenedPathGeometry());
+    public virtual Rect Bounds => CalculateBounds();
 
     /// <summary>Gets or sets the transform applied to the geometry.</summary>
     public Transform? Transform { get => (Transform?)GetValue(TransformProperty); set => SetValue(TransformProperty, value); }
@@ -240,6 +240,10 @@ public abstract class Geometry : Animatable, IFormattable
     /// <param name="provider">The numeric culture.</param>
     /// <returns>The path markup.</returns>
     public string ToString(IFormatProvider? provider) => GeometryAlgorithms.Format(GetSerializationPath(), null, provider);
+
+    /// <summary>Calculates bounds for geometries using the default public accessor.</summary>
+    /// <returns>The bounds of the geometry.</returns>
+    internal virtual Rect CalculateBounds() => GeometryAlgorithms.Bounds(GetFlattenedPathGeometry());
 
     /// <summary>Tests a point against the fill exactly as its flattened contour would, when the geometry can do so without flattening.</summary>
     /// <param name="hitPoint">The point.</param>

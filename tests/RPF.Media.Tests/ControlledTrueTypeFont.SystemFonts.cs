@@ -49,6 +49,20 @@ internal static partial class ControlledTrueTypeFont
         return Wrap(tables);
     }
 
+    /// <summary>Creates a face whose Windows ascent already includes some of the horizontal gap.</summary>
+    /// <param name="family">The family name.</param>
+    /// <param name="included">The part already counted in the Windows ascent.</param>
+    /// <returns>The complete font.</returns>
+    internal static byte[] CreateWindowsGapFace(string family, int included)
+    {
+        const int gap = 100;
+        var tables = CopyFixtureTables(CreateSystemFace(family, "Regular", 0x190, italic: false));
+        U16(tables[0x68686561], 0x08, gap);
+        U16(tables[0x4F532F32], 0x4A, Ascent + included);
+        U32(tables[0x68656164], 0x08, 0);
+        return Wrap(tables);
+    }
+
     /// <summary>Creates a face that selects typographic line metrics with a line gap.</summary>
     /// <param name="family">The legacy family name.</param>
     /// <param name="ascent">The typographic ascent.</param>

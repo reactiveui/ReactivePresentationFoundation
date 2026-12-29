@@ -55,6 +55,9 @@ internal sealed class LineSegment
     /// <summary>Gets or sets the shaped clusters of a text segment, or null when it is not shaped.</summary>
     internal ShapedRunData? Shaped { get; set; }
 
+    /// <summary>Gets or sets the original shape before leading spaces were separated for indexing.</summary>
+    internal ShapedRunData? UnsplitShape { get; set; }
+
     /// <summary>Gets or sets the embedding level of the segment.</summary>
     internal byte Level { get; set; }
 
