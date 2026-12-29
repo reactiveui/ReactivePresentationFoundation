@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **13 types with open code work** · **24 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 39 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 38 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,12 +37,12 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 4 | 7 | 0 | 0 | 17 |
+| PresentationFramework | 6 | 3 | 7 | 0 | 0 | 16 |
 | PresentationCore | 7 | 1 | 7 | 0 | 0 | 15 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **13** | **5** | **14** | **7** | **0** | **39** |
+| **Total** | **13** | **4** | **14** | **7** | **0** | **38** |
 
 The 13 types below account for **24 open code items**. Parentheses give the item count for each type.
 
@@ -67,11 +67,10 @@ The 13 types below account for **24 open code items**. Parentheses give the item
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS.
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (1) — Match Windows rounding and wide-gamut clipping in the managed color converter.
 
-### Needs a Windows or macOS host (5 entries)
+### Needs a Windows or macOS host (4 entries)
 
 #### PresentationFramework.dll
 
-- `System.Windows.Application` — Confirm end-to-end application dispatch with a live Linux session manager. Windows, AppKit and private D-Bus checks are covered.
 - `System.Windows.Controls.InkPresenter` — Verify a live Windows high-contrast theme switch. Controlled palette changes redraw strokes and hide highlighters.
 - `System.Windows.Controls.PrintDialog` — Confirm that the accepted macOS ticket reaches a print job. Native panel acceptance and cancellation are covered.
 - `System.Windows.Controls.RichTextBox` — Check cross-process OLE clipboard and drag data, caret direction at embedded objects, rich text edits and pagination on desktop hosts. Keep distinct caret positions at shared UTF-16 offsets.
