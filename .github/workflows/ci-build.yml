@@ -132,6 +132,12 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Media.Tests -c Release -f net11.0 --
           --treenode-filter "/*/*/(RawBitmapConversionTests|Tiff*Tests|ImagingNativeContractTests|ImagingPackedNativeTests|Gray16NativeTransferTests|InteropD3DAndCursorTests|BitmapDecoderCodecInfoTests|BitmapDecoderGlobalPropertyTests|BitmapDecoderCreateOptionsTests|BitmapImageImagingCacheTests|ImageLoadFailureTests|JpegXrContainerTests|InteropImagingTests|InteropBitmapLiveSectionTests|InPlaceBitmapMetadataWriterTests|BitmapMetadataInPlace*|BitmapMetadata*Tests|BitmapFrame*Tests|CachedBitmap*|FormatConvertedBitmap*|ColorConvertedBitmap*|IccBitmapTransformReferenceTests|NonSeekableStreamDecodeTests|BitmapDownload*|BitmapImage*|*JpegXr*Tests)/*" --report-trx
+      - name: Font families, package locations and simulated styles
+        if: runner.os == 'macOS'
+        run: >-
+          dotnet test --project tests/RPF.Media.Tests -c Release -f net11.0 --no-build --
+          --treenode-filter "/*/*/(FontsEnumerationTests|FontsLocationKindTests|FontsFamilyGroupingTests|FontsPackageEnumerationTests|SystemFontMatchingTests|SystemFontLookupTests|SystemFontVariableInstanceTests|TypefaceSingleFaceTests|CompositeFontLocationTests)/*"
+          --minimum-expected-tests 115 --report-trx
       - name: Measure full-surface shaders without coverage instrumentation
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
