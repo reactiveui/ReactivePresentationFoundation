@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **13 types with open code work** · **24 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 38 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 36 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -38,11 +38,11 @@ Each core type appears in one category. The open item count measures separate co
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
 | PresentationFramework | 6 | 3 | 7 | 0 | 0 | 16 |
-| PresentationCore | 7 | 1 | 7 | 0 | 0 | 15 |
+| PresentationCore | 7 | 1 | 5 | 0 | 0 | 13 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **13** | **4** | **14** | **7** | **0** | **38** |
+| **Total** | **13** | **4** | **12** | **7** | **0** | **36** |
 
 The 13 types below account for **24 open code items**. Parentheses give the item count for each type.
 
@@ -60,7 +60,7 @@ The 13 types below account for **24 open code items**. Parentheses give the item
 #### PresentationCore.dll
 
 - `System.Windows.Input.InputMethod` (1) — Read back IME state and configuration on live hosts. Wayland and IBus approximate the open state and lack reliable conversion and sentence modes.
-- `System.Windows.Media.Fonts` (1) — Match installed family and face ordering across locales, including synthetic styles and modifiers.
+- `System.Windows.Media.Fonts` (1) — Check installed family and face ordering across locales and style modifiers. Windows WPF 11 and RPF agree on installed Arial and Arial Bold, Global User Interface, packaged physical and composite families, and simulation order for individual files and duplicate sources. The .NET 10 and 11 media suites each passed 5,057 tests with 18 skips and no failures on Windows and Fedora.
 - `System.Windows.Media.GlyphRun` (2) — Match WPF curve normalization and the outlines for sideways oblique and simulated bold glyphs.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
 - `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS.
@@ -93,7 +93,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (14 entries)
+### Awaiting Windows/macOS verification only (12 entries)
 
 #### PresentationFramework.dll
 
@@ -110,10 +110,8 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
-- `System.Windows.Media.FontFamily` — Check installed and composite family resolution, including package locations.
 - `System.Windows.Media.FormattedText` — Compare formatter-produced glyph runs, metrics and drawing with native WPF.
 - `System.Windows.Media.GlyphTypeface` — Check variable-font metrics, composite and fractional instances, CFF2 blends, malformed data and unsupported outlines.
-- `System.Windows.Media.Typeface` — Verify physical and synthetic face selection, composite fonts and package locations.
 
 ### Owner decision (0 entries)
 

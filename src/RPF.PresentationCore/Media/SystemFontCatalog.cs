@@ -149,6 +149,12 @@ internal sealed partial class SystemFontCatalog
         return reference.Replace(",", ",,", StringComparison.Ordinal);
     }
 
+    /// <summary>Checks whether the physical weight is eligible for a synthetic bold face.</summary>
+    /// <param name="weight">The weight of the physical face.</param>
+    /// <returns>Whether a bold variant can be added when absent.</returns>
+    internal static bool SupportsBoldSimulation(FontWeight weight) =>
+        weight.ToOpenTypeWeight() is >= MinimumBoldSimulationWeight and <= MaximumBoldSimulationWeight;
+
     /// <summary>Creates the typefaces of a family.</summary>
     /// <param name="family">The family.</param>
     /// <param name="fontFamily">The font family object the typefaces refer to.</param>
@@ -329,7 +335,7 @@ internal sealed partial class SystemFontCatalog
     private static bool CanSimulateBold(SystemFontFamily family, int index)
     {
         var face = family.Faces[index];
-        if (face.Weight.ToOpenTypeWeight() is < MinimumBoldSimulationWeight or > MaximumBoldSimulationWeight)
+        if (!SupportsBoldSimulation(face.Weight))
         {
             return false;
         }
@@ -481,7 +487,7 @@ internal sealed partial class SystemFontCatalog
 
         foreach (var family in result)
         {
-            family.Seal();
+            family.Seal(preserveDistinctSources: preserveSourceOrder);
         }
 
         return result;

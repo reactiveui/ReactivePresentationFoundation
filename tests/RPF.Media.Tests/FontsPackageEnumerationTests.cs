@@ -18,6 +18,9 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class FontsPackageEnumerationTests
 {
+    /// <summary>Regular, oblique, bold and bold oblique from one upright regular face.</summary>
+    private const int SimulatedFaceCount = 4;
+
     /// <summary>The OpenType legacy face-name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
@@ -46,7 +49,7 @@ public sealed class FontsPackageEnumerationTests
             await Assert.That(enumerator.MoveNext()).IsTrue();
             await Assert.That(enumerator.Current.BaseUri).IsSameReferenceAs(baseUri);
             await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/fixture.ttf#Package Family");
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(SimulatedFaceCount);
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
             var directoryFamilies = Fonts.GetFontFamilies(baseUri, "fonts/");
@@ -54,8 +57,17 @@ public sealed class FontsPackageEnumerationTests
             using var directoryEnumerator = directoryFamilies.GetEnumerator();
             await Assert.That(directoryEnumerator.MoveNext()).IsTrue();
             await Assert.That(directoryEnumerator.Current.Source).IsEqualTo("fonts/#Package Family");
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(SimulatedFaceCount);
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/empty/").Count).IsEqualTo(0);
+
+            foreach (var family in new[] { enumerator.Current, directoryEnumerator.Current })
+            {
+                await Assert.That(family.FamilyTypefaces.Count).IsEqualTo(SimulatedFaceCount);
+                var typeface = new Typeface(family, FontStyles.Italic, FontWeights.Bold, FontStretches.Normal);
+                await Assert.That(typeface.TryGetGlyphTypeface(out var resolved)).IsTrue();
+                await Assert.That(resolved.FontUri).IsEqualTo(PackUriHelper.Create(packageUri, partUri));
+                await Assert.That(resolved.StyleSimulations).IsEqualTo(StyleSimulations.BoldItalicSimulation);
+            }
 
             const byte endChar = 14;
             var cffUri = new Uri("/fonts/fixture.otf", UriKind.Relative);
@@ -65,7 +77,7 @@ public sealed class FontsPackageEnumerationTests
             }
 
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/fixture.otf").Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.otf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.otf").Count).IsEqualTo(SimulatedFaceCount);
         }
         finally
         {

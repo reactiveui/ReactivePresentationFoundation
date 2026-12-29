@@ -58,6 +58,9 @@ public sealed class FontsLocationKindTests
     /// <summary>The line spacing of the fixture composite font in em units.</summary>
     private const double CompositeLineSpacing = 1.4;
 
+    /// <summary>The x-height supplied by the packaged composite face.</summary>
+    private const double CompositeXHeight = 0.45;
+
     /// <summary>A fragment on a directory location is not part of it, and stays in the family references (FontSourceCollection, Util.GetUriExtension).</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -88,7 +91,7 @@ public sealed class FontsLocationKindTests
         var withFragment = Fonts.GetTypefaces(location);
 
         await Assert.That(withQuery.Count).IsEqualTo(1);
-        await Assert.That(withFragment.Count).IsEqualTo(1);
+        await Assert.That(withFragment.Count).IsEqualTo(SimulatedFaceCount);
         using var enumerator = withQuery.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#{First}");
@@ -194,6 +197,11 @@ public sealed class FontsLocationKindTests
         await Assert.That(second.GetTypefaces().Count).IsEqualTo(SimulatedFaceCount);
         await Assert.That(composite.Baseline).IsEqualTo(CompositeBaseline);
         await Assert.That(composite.LineSpacing).IsEqualTo(CompositeLineSpacing);
+        await Assert.That(composite.FamilyMaps.Count).IsEqualTo(1);
+        await Assert.That(composite.FamilyMaps[0].Target).IsEqualTo(First);
+        var typeface = new Typeface(composite, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        await Assert.That(typeface.TryGetGlyphTypeface(out _)).IsFalse();
+        await Assert.That(typeface.XHeight).IsEqualTo(CompositeXHeight);
     }
 
     /// <summary>A web location is a source of its own and is downloaded (FontSourceCollection with a non-enumerable scheme, WpfWebRequestHelper).</summary>
@@ -209,7 +217,7 @@ public sealed class FontsLocationKindTests
         var typefaces = Fonts.GetTypefaces(baseUri, $"{RemoteFont}?version=2");
 
         await Assert.That(families.Count).IsEqualTo(1);
-        await Assert.That(typefaces.Count).IsEqualTo(1);
+        await Assert.That(typefaces.Count).IsEqualTo(SimulatedFaceCount);
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{RemoteFont}#{First}");
@@ -227,7 +235,7 @@ public sealed class FontsLocationKindTests
         var typefaces = Fonts.GetTypefaces(baseUri, RemoteFont);
 
         await Assert.That(families.Count).IsEqualTo(1);
-        await Assert.That(typefaces.Count).IsEqualTo(1);
+        await Assert.That(typefaces.Count).IsEqualTo(SimulatedFaceCount);
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{RemoteFont}#{First}");
@@ -291,7 +299,7 @@ public sealed class FontsLocationKindTests
                 <FontFamilyMap Target="Rpf Location First" />
               </FontFamily.FamilyMaps>
               <FontFamily.FamilyTypefaces>
-                <FamilyTypeface Weight="Normal" />
+                <FamilyTypeface Weight="Normal" XHeight="0.45" />
               </FontFamily.FamilyTypefaces>
             </FontFamily>
             """u8.ToArray();
