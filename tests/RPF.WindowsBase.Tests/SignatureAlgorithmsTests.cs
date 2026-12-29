@@ -18,8 +18,17 @@ public sealed class SignatureAlgorithmsTests
     /// <summary>The RSA fixture key size in bits.</summary>
     private const int RsaKeySize = 3072;
 
-    /// <summary>The DSA fixture key size in bits.</summary>
-    private const int DsaKeySize = 1024;
+    /// <summary>RFC 6979 Appendix A.2.1 public key encoded as SubjectPublicKeyInfo.</summary>
+    private const string Rfc6979DsaPublicKey = """
+        MIIBtjCCASsGByqGSM44BAEwggEeAoGBAIb1ygPc/rIlBj/4MKDHabndnWFTrZHXzif3h8QyeLRH5lM7
+        hrGL7W6KSLeEoUwlLFvg2/YLhtY4W9LxL7dj7Yhzq/0/W6LgqMClkILqwFaTXlKdr3xhBGeJnHet7fyE
+        bIgYcLexmytY+b4FIaFwAuO91rhmhe6Qs9mhsCt4Kxd5AhUAmW+Wf2yOOI2eKNAeIF+6lXpWmLECgYAH
+        sPklRhULYlFLt3HioMDOOH8DvabFa1BSCf8l/TwTPYm7zZfpBOCRFNmn3v3q38kHjqVE0uQBruzEC7n7
+        v3j9h5laEKHCfLd4m1lLp++1xDJqn+WaBw4TbbdxdUZK3KQXvl3OL0DRCkajo5Q/Jqt/2cA5j/jHbuCl
+        aCaoqI8dvQOBhAACgYBd9eAd7THQKX4nThaRwZL+WGj++eGahHdkVLEAzxb2U5IZWji5BSPiVC7mGHHA
+        RAy4fDIvxLTS7F4efsdm4b6NTOk1Q33BHDyP1CYziTPr/nOcs0ZfTTZoxeRzUIJTseaC9ly9xPrpPC6i
+        EjkOVJBahuIiMXC0Tqp9pd2f/Pt/Ow==
+        """;
 
     /// <summary>The XMLDSIG DSA-SHA1 signature size in bytes.</summary>
     private const int DsaSignatureLength = 40;
@@ -156,7 +165,17 @@ public sealed class SignatureAlgorithmsTests
             return;
         }
 
-        using var key = DSA.Create(DsaKeySize);
+        // https://www.rfc-editor.org/rfc/rfc6979#appendix-A.2.1
+        // Check the published SHA-1 vector before importing its publicly documented
+        // test scalar for bidirectional SignedXml tests. Never use this key outside tests.
+        var fixture = PublicKey.CreateFromSubjectPublicKeyInfo(Convert.FromBase64String(Rfc6979DsaPublicKey), out _);
+        using var key = fixture.GetDSAPublicKey() ?? throw new CryptographicException("Expected the RFC 6979 DSA key.");
+        var knownSignature = Convert.FromHexString("2E1A0C2562B2912CAAF89186FB0F42001585DA5529EFB6B0AFF2D7A68EB70CA313022253B9A88DF5");
+        await Assert.That(SignatureAlgorithms.Verify(SignatureAlgorithms.DsaSha1, key, "sample"u8, knownSignature)).IsTrue();
+
+        var parameters = key.ExportParameters(false);
+        parameters.X = Convert.FromHexString("411602CB19A6CCC34494D79D98EF1E7ED5AF25F7");
+        key.ImportParameters(parameters);
         using var wrongKey = other.GetDSAPublicKey() ?? throw new CryptographicException("Expected a DSA public key.");
         await CheckInteroperability(key, wrongKey, SignatureAlgorithms.Sha1);
         var signature = SignatureAlgorithms.Sign(SignatureAlgorithms.DsaSha1, key, "data"u8);
