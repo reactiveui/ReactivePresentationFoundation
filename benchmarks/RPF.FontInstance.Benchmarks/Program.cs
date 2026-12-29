@@ -12,6 +12,20 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
+        if (args is ["--installed-profile", var repeats])
+        {
+            var installed = new InstalledFontBenchmarks();
+            installed.Setup();
+            var limit = int.Parse(repeats, System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = 0; i < limit; i++)
+            {
+                GC.KeepAlive(installed.BuildInstalledCatalog());
+                _ = installed.ReadInstalledFaces();
+            }
+
+            return;
+        }
+
         if (args is ["--catalog-profile", var iterations, var customFamilies])
         {
             var workload = new SystemCompositeCatalogBenchmarks { CustomFamilies = int.Parse(customFamilies, System.Globalization.CultureInfo.InvariantCulture) };

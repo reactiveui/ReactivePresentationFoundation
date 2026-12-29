@@ -54,11 +54,12 @@ internal sealed partial class SystemFontCatalog
     /// <param name="includesComposites">Whether the four system composite fonts belong to the collection.</param>
     /// <param name="images">The bytes of the sources that are not files, keyed by the absolute location in <paramref name="files"/>, or null when every source is a file.</param>
     /// <param name="preserveSourceOrder">Whether explicit collections retain the first occurrence of each family.</param>
-    private SystemFontCatalog(List<string> files, bool includesComposites, Dictionary<string, byte[]>? images = null, bool preserveSourceOrder = false)
+    /// <param name="installed">The native installed collection, when available.</param>
+    private SystemFontCatalog(List<string> files, bool includesComposites, Dictionary<string, byte[]>? images = null, bool preserveSourceOrder = false, SystemFontFamily[]? installed = null)
     {
         _includesComposites = includesComposites;
         _fileComposites = ReadCompositeFiles(files, images, includesComposites);
-        _families = Build(files, images, preserveSourceOrder);
+        _families = installed ?? Build(files, images, preserveSourceOrder);
         foreach (var family in _families)
         {
             _ = _byName.TryAdd(family.Name, family);
@@ -149,6 +150,22 @@ internal sealed partial class SystemFontCatalog
         return reference.Replace(",", ",,", StringComparison.Ordinal);
     }
 
+    /// <summary>Selects the primary name of a face's family: the English name, otherwise the first name.</summary>
+    /// <param name="names">The localized family names in locale order.</param>
+    /// <returns>The primary name.</returns>
+    internal static string GetPrimaryName((string LocaleName, string Text)[] names)
+    {
+        foreach (var (locale, text) in names)
+        {
+            if (string.Equals(locale, "en-us", StringComparison.Ordinal))
+            {
+                return text;
+            }
+        }
+
+        return names[0].Text;
+    }
+
     /// <summary>Checks whether the physical weight is eligible for a synthetic bold face.</summary>
     /// <param name="weight">The weight of the physical face.</param>
     /// <returns>Whether a bold variant can be added when absent.</returns>
@@ -161,6 +178,11 @@ internal sealed partial class SystemFontCatalog
     /// <returns>The typefaces ordered by stretch, weight and style.</returns>
     internal static Typeface[] CreateTypefaces(SystemFontFamily family, FontFamily fontFamily)
     {
+        if (family.InstalledStyles is { } styles)
+        {
+            return CreateInstalledTypefaces(styles, fontFamily);
+        }
+
         var faces = family.Faces;
         var result = new Typeface[CountTypefaces(family)];
         var index = 0;
@@ -328,6 +350,22 @@ internal sealed partial class SystemFontCatalog
         return count;
     }
 
+    /// <summary>Preserves the native order of physical and synthetic faces.</summary>
+    /// <param name="styles">The styles in DirectWrite order.</param>
+    /// <param name="fontFamily">The original family reference.</param>
+    /// <returns>The public typefaces.</returns>
+    private static Typeface[] CreateInstalledTypefaces(OpenTypeFontFaceTraits[] styles, FontFamily fontFamily)
+    {
+        var native = new Typeface[styles.Length];
+        for (var i = 0; i < styles.Length; i++)
+        {
+            var traits = styles[i];
+            native[i] = new(fontFamily, new(traits.Style), FontWeight.FromOpenTypeWeight(traits.Weight), FontStretch.FromOpenTypeStretch(traits.Stretch));
+        }
+
+        return native;
+    }
+
     /// <summary>Checks whether the physical face can receive native bold simulation.</summary>
     /// <param name="family">The physical family.</param>
     /// <param name="index">The physical face index.</param>
@@ -387,7 +425,26 @@ internal sealed partial class SystemFontCatalog
 
     /// <summary>Creates the collection of the platform font directories.</summary>
     /// <returns>The collection.</returns>
-    private static SystemFontCatalog CreateSystem() => FromDirectories(GetRoots(), recurse: true, includesComposites: true);
+    private static SystemFontCatalog CreateSystem()
+    {
+        if (OperatingSystem.IsWindows() && DirectWriteFonts.TryRead() is { } installed)
+        {
+            var composites = new List<string>();
+            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
+            foreach (var root in GetRoots())
+            {
+                if (Directory.Exists(root))
+                {
+                    composites.AddRange(Directory.EnumerateFiles(root, "*.compositefont", options));
+                }
+            }
+
+            composites.Sort(StringComparer.Ordinal);
+            return new(composites, includesComposites: true, installed: installed);
+        }
+
+        return FromDirectories(GetRoots(), recurse: true, includesComposites: true);
+    }
 
     /// <summary>Lists the directories that may contain installed fonts.</summary>
     /// <returns>The candidate directories.</returns>
@@ -501,22 +558,6 @@ internal sealed partial class SystemFontCatalog
     {
         var order = StringComparer.OrdinalIgnoreCase.Compare(left.Name, right.Name);
         return order != 0 ? order : string.CompareOrdinal(left.Name, right.Name);
-    }
-
-    /// <summary>Selects the primary name of a face's family: the English name, otherwise the first name.</summary>
-    /// <param name="names">The localized family names in locale order.</param>
-    /// <returns>The primary name.</returns>
-    private static string GetPrimaryName((string LocaleName, string Text)[] names)
-    {
-        foreach (var (locale, text) in names)
-        {
-            if (string.Equals(locale, "en-us", StringComparison.Ordinal))
-            {
-                return text;
-            }
-        }
-
-        return names[0].Text;
     }
 
     /// <summary>Creates the font family objects of the platform collection.</summary>

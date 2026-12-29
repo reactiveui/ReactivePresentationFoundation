@@ -79,11 +79,13 @@ A `Typeface` is one family with one style, weight and stretch. `Fonts.SystemFont
 
 `Fonts.GetTypefaces` and `FontFamily.GetTypefaces` include simulated styles. A single regular file offers regular, oblique, bold and bold oblique in that order. A bold italic file offers only its physical face. When two files in an explicit folder or application package contain the same regular face, the picker lists one family and four styles for each file. Use `Typeface.TryGetGlyphTypeface` to check the selected file and `GlyphTypeface.StyleSimulations` to see which traits are simulated. An oblique request can use a slanted version of an upright face even when the family includes a physical italic face.
 
-In a `Portable` app, the installed family list reads `.ttf`, `.otf`, `.ttc`, `.otc` and `.compositefont` files. It skips other types, such as `.woff`. It searches these folders and their subfolders.
+On Windows, `Fonts.SystemFontFamilies` and `Fonts.SystemTypefaces` follow DirectWrite order. This preserves named variable font instances and the order of simulated styles. RPF uses the local file and face selected for each simulation.
+
+On Linux and macOS, and on Windows when DirectWrite is unavailable, the installed family list reads `.ttf`, `.otf`, `.ttc`, `.otc` and `.compositefont` files. It skips other types, such as `.woff`. It searches these folders and their subfolders.
 
 | System | Folders |
 | --- | --- |
-| Windows | The Windows fonts folder and your user fonts folder. |
+| Windows | The Windows fonts folder and your user fonts folder. These folders also supply composite fonts when DirectWrite is available. |
 | Linux | `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.fonts`, `~/.local/share/fonts` and the `XDG` data folders. |
 | macOS | `/System/Library/Fonts`, `/Library/Fonts` and `~/Library/Fonts`. |
 
