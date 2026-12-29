@@ -47,6 +47,9 @@ internal sealed class SystemFontFace
         FaceNames = faceNames;
     }
 
+    /// <summary>Gets a value indicating whether the system supplied the face classification.</summary>
+    internal bool IsInstalledFace { get; init; }
+
     /// <summary>Gets the font file.</summary>
     internal string Path { get; }
 
@@ -139,7 +142,7 @@ internal sealed class SystemFontFace
 
         try
         {
-            glyphTypeface = new(Location, simulations);
+            glyphTypeface = new(Location, simulations) { InstalledTraits = IsInstalledFace ? Traits : null };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException)
         {

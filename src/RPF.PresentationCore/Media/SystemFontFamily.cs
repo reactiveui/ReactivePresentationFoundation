@@ -18,6 +18,9 @@ internal sealed class SystemFontFamily
     /// <summary>The metrics of the family, read from the regular face on first use.</summary>
     private FamilyMetrics? _metrics;
 
+    /// <summary>The exact backing face for each native simulated style.</summary>
+    private List<(OpenTypeFontFaceTraits Traits, SystemFontFace Face, StyleSimulations Simulations)>? _simulatedFaces;
+
     /// <summary>The faces of the family after sealing.</summary>
     private SystemFontFace[] _sealedFaces = [];
 
@@ -30,6 +33,9 @@ internal sealed class SystemFontFamily
 
     /// <summary>Gets the faces of the family, ordered by stretch, weight and style.</summary>
     internal SystemFontFace[] Faces => _sealedFaces;
+
+    /// <summary>Gets native enumeration order including simulations, when supplied by the system.</summary>
+    internal OpenTypeFontFaceTraits[]? InstalledStyles { get; private set; }
 
     /// <summary>Gets the family names with their locale names.</summary>
     internal IEnumerable<KeyValuePair<string, string>> Names => _names;
@@ -70,6 +76,34 @@ internal sealed class SystemFontFamily
         {
             _ = _names.TryAdd(locale, text);
         }
+    }
+
+    /// <summary>Records the native simulation and its underlying file for exact style requests.</summary>
+    /// <param name="traits">The enumerated style.</param>
+    /// <param name="path">The local file.</param>
+    /// <param name="index">The face and instance index.</param>
+    /// <param name="simulations">The native simulations.</param>
+    internal void AddSimulation(OpenTypeFontFaceTraits traits, string path, uint index, StyleSimulations simulations)
+    {
+        for (var i = 0; i < _faces.Count; i++)
+        {
+            var face = _faces[i];
+            if (face.FaceIndex == index && string.Equals(face.Path, path, StringComparison.OrdinalIgnoreCase))
+            {
+                (_simulatedFaces ??= []).Add((traits, face, simulations));
+                return;
+            }
+        }
+    }
+
+    /// <summary>Preserves native face precedence and the separate enumeration order of simulated styles.</summary>
+    /// <param name="styles">The native style list.</param>
+    /// <returns>Whether this family has physical faces.</returns>
+    internal bool SealInstalled(OpenTypeFontFaceTraits[] styles)
+    {
+        InstalledStyles = styles;
+        _sealedFaces = [.. _faces];
+        return _sealedFaces.Length != 0;
     }
 
     /// <summary>Orders faces and collapses repeated traits within a source.</summary>
@@ -162,6 +196,20 @@ internal sealed class SystemFontFamily
         [NotNullWhen(true)] out SystemFontFace? face,
         [NotNullWhen(true)] out GlyphTypeface? glyphTypeface)
     {
+        if (_simulatedFaces is { } entries)
+        {
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                if (entry.Traits.Weight == weight.ToOpenTypeWeight() && entry.Traits.Stretch == stretch.ToOpenTypeStretch()
+                    && new FontStyle(entry.Traits.Style) == style && entry.Face.TryOpen(entry.Simulations, out glyphTypeface))
+                {
+                    face = entry.Face;
+                    return true;
+                }
+            }
+        }
+
         SystemFontFace[]? failed = null;
         for (var failedCount = 0; FindNearestFace(style, weight, stretch, failed.AsSpan(0, failedCount)) is { } candidate; failedCount++)
         {

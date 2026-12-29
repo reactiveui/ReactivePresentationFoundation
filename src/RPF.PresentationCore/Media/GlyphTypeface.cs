@@ -178,13 +178,13 @@ public class GlyphTypeface : ISupportInitialize
     public bool Symbol => Font.Symbol;
 
     /// <summary>Gets the face's font style.</summary>
-    public FontStyle Style => HasItalicSimulation ? FontStyles.Oblique : new(Font.FaceTraits.Style);
+    public FontStyle Style => HasItalicSimulation ? FontStyles.Oblique : new((InstalledTraits ?? Font.FaceTraits).Style);
 
     /// <summary>Gets the face's font weight.</summary>
-    public FontWeight Weight => HasBoldSimulation ? FontWeights.Bold : FontWeight.FromOpenTypeWeight(Font.FaceTraits.Weight);
+    public FontWeight Weight => HasBoldSimulation ? FontWeights.Bold : FontWeight.FromOpenTypeWeight((InstalledTraits ?? Font.FaceTraits).Weight);
 
     /// <summary>Gets the face's font stretch.</summary>
-    public FontStretch Stretch => FontStretch.FromOpenTypeStretch(Font.FaceTraits.Stretch);
+    public FontStretch Stretch => FontStretch.FromOpenTypeStretch((InstalledTraits ?? Font.FaceTraits).Stretch);
 
     /// <summary>Gets the version parsed from supported font naming records.</summary>
     public double Version => Font.Version;
@@ -302,6 +302,9 @@ public class GlyphTypeface : ISupportInitialize
 
     /// <summary>Gets the parsed data of the face, which the typefaces of one face share.</summary>
     internal OpenTypeFontData FontData => Font;
+
+    /// <summary>Gets the system classification when the installed font overrides the file metadata.</summary>
+    internal OpenTypeFontFaceTraits? InstalledTraits { get; init; }
 
     /// <summary>Gets the initialized font snapshot.</summary>
     private OpenTypeFontData Font
