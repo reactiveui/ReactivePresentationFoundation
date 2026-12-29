@@ -17,7 +17,7 @@ public sealed class PackageSignatureReflectionSwitchTests
     private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
 
     /// <summary>The size in bits of the test signing key.</summary>
-    private const int RsaKeySize = 2048;
+    private const int RsaKeySize = 3072;
 
     /// <summary>The part the tests sign.</summary>
     private const string PayloadPath = "/payload";
@@ -102,8 +102,8 @@ public sealed class PackageSignatureReflectionSwitchTests
         ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
-            using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            var request = new CertificateRequest("CN=Ecdsa switch fixture", ecdsa, HashAlgorithmName.SHA256);
+            using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+            var request = new CertificateRequest("CN=Ecdsa switch fixture", ecdsa, HashAlgorithmName.SHA384);
             var now = TimeProvider.System.GetUtcNow();
             using var certificate = request.CreateSelfSigned(now.AddDays(-1), now.AddDays(1));
             await using var stream = new MemoryStream();

@@ -21,7 +21,7 @@ foreach ($project in $projects) {
 $folder = [IO.Directory]::CreateTempSubdirectory('bitmap-tls-')
 $public = Join-Path $folder.FullName 'server.pem'
 $private = Join-Path $folder.FullName 'server.pfx'
-$key = [Security.Cryptography.RSA]::Create(2048)
+$key = [Security.Cryptography.RSA]::Create(3072)
 $previous = $env:SSL_CERT_FILE
 try {
     $request = [Security.Cryptography.X509Certificates.CertificateRequest]::new(

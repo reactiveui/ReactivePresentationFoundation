@@ -39,7 +39,7 @@ internal static class BitmapTestTls
     /// <returns>A server certificate whose issuer is absent from the trust store.</returns>
     internal static X509Certificate2 Untrusted()
     {
-        const int KeySize = 2048;
+        const int KeySize = 3072;
         using var key = RSA.Create(KeySize);
         var request = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         var names = new SubjectAlternativeNameBuilder();
