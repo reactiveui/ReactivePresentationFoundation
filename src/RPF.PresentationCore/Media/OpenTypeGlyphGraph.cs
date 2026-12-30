@@ -57,10 +57,9 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="tables">The validated glyph tables of the face.</param>
     /// <param name="glyphId">The requested root identifier.</param>
     /// <param name="limits">The caller's complete resource limits.</param>
-    /// <param name="rounded">Whether to keep the integer design points of the instantiated font.</param>
     /// <returns>The immutable raw graph.</returns>
     /// <exception cref="InvalidDataException">A reachable glyph, graph edge or resource limit is invalid.</exception>
-    internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, GlyphTables tables, int glyphId, ReadLimits limits, bool rounded = false)
+    internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, GlyphTables tables, int glyphId, ReadLimits limits)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ValidateLimits(limits);
@@ -69,7 +68,7 @@ internal sealed partial class OpenTypeGlyphGraph
         var glyf = data.Slice(tables.GlyphData.Offset, tables.GlyphData.Length);
         var budget = new Budget(limits);
         var nodes = Traverse(glyf, tables.Offsets, (ushort)glyphId, budget, limits.MaximumDepth, out var rootComponentDepth);
-        if (!rounded && tables.Instance is { } instance)
+        if (tables.Instance is { } instance)
         {
             ApplyExact(nodes, data.Slice(instance.Offset, instance.Length));
         }

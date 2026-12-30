@@ -137,7 +137,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Media.Tests -c Release -f net11.0 --no-build --
           --treenode-filter "/*/*/(FormattedTextPlainLinesTests|FormattedTextFormatterMetricsTests|GlyphContourTests|GlyphOutlineCacheTests|GlyphRun*Tests|GlyphTypefaceVariableFontTests|GlyphTypeface*Instance*Tests|GlyphTypefaceCff2*Tests|GlyphTypefaceCollectionValidationTests|GlyphTypefaceOutlineUnsupportedTests|InstalledFontOrderTests|SystemFontCollectionTests|FontsEnumerationTests|FontsLocationKindTests|FontsFamilyGroupingTests|FontsPackageEnumerationTests|SystemFontMatchingTests|SystemFontLookupTests|SystemFontVariableInstanceTests|TypefaceSingleFaceTests|CompositeFontLocationTests)/*"
-          --minimum-expected-tests 457 --report-trx
+          --minimum-expected-tests 461 --report-trx
       - name: Measure full-surface shaders without coverage instrumentation
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen

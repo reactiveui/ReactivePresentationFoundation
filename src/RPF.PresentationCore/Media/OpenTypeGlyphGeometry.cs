@@ -70,7 +70,7 @@ internal static partial class OpenTypeGlyphGeometry
         _ = CheckSize(renderingEmSize);
         var metrics = OpenTypeFontMetrics.Parse(data, directoryOffset);
         OpenTypeGlyphGraph.ValidateLimits(limits);
-        return Read(data, OpenTypeGlyphGraph.ReadTables(data, directoryOffset), metrics, glyphId, renderingEmSize, new(limits, expansionLimits), (italicSimulation, false, false));
+        return Read(data, OpenTypeGlyphGraph.ReadTables(data, directoryOffset), metrics, glyphId, renderingEmSize, new(limits, expansionLimits), (italicSimulation, false));
     }
 
     /// <summary>Creates geometry from the glyph tables and horizontal metrics of a face that were read before.</summary>
@@ -80,7 +80,7 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="renderingEmSize">The rendering size, positive in single precision.</param>
     /// <param name="limits">The raw decoding and the expansion budgets.</param>
-    /// <param name="simulation">The shear, orientation and design-unit rounding of the requested outline.</param>
+    /// <param name="simulation">Whether to shear the assembled real points for an upright or sideways run.</param>
     /// <returns>The complete frozen geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
     /// <exception cref="InvalidDataException">Font data or a work/storage budget is invalid.</exception>
@@ -91,14 +91,14 @@ internal static partial class OpenTypeGlyphGeometry
         int glyphId,
         double renderingEmSize,
         in OutlineLimits limits,
-        (bool Italic, bool Sideways, bool Rounded) simulation = default)
+        (bool Italic, bool Sideways) simulation = default)
     {
         ArgumentNullException.ThrowIfNull(metrics);
         var scale = GetScale(CheckSize(renderingEmSize), metrics.UnitsPerEm);
-        var graph = OpenTypeGlyphGraph.Read(data, tables, glyphId, limits.Read, simulation.Rounded);
+        var graph = OpenTypeGlyphGraph.Read(data, tables, glyphId, limits.Read);
         var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
-        var origin = GetOrigin(data, simulation.Rounded ? null : tables.Instance, metricGlyph, metrics);
+        var origin = GetOrigin(data, tables.Instance, metricGlyph, metrics);
         Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint>? transform = null;
         if (simulation.Italic)
         {

@@ -23,6 +23,9 @@ public class VariableInstanceBenchmarks
     /// <summary>The URI of the TrueType instance.</summary>
     private Uri _trueTypeUri = Unwritten;
 
+    /// <summary>The family location without an explicit instance selector.</summary>
+    private Uri _familyUri = Unwritten;
+
     /// <summary>The URI of the static TrueType font.</summary>
     private Uri _staticUri = Unwritten;
 
@@ -68,6 +71,7 @@ public class VariableInstanceBenchmarks
     public void Setup()
     {
         _trueTypeUri = Write(InstanceFonts.CreateTrueType(Pairs));
+        _familyUri = new(_trueTypeUri.LocalPath);
         _cff2Uri = Write(InstanceFonts.CreateCff2(Pairs, Convert.FromHexString("8B8B158C8C058D8C0CFF8C8B05")));
         var font = InstanceFonts.CreateStaticTrueType(Pairs);
         _staticUri = Write(font, instance: false);
@@ -137,6 +141,23 @@ public class VariableInstanceBenchmarks
         const double steps = 64;
         _size = (_size + 1) % sizes;
         return _cff2!.GetGlyphOutline(0, minimum + (_size / steps), 0).Bounds.Width;
+    }
+
+    /// <summary>Resolves the family instance and reads an attached composite and its horizontal metrics.</summary>
+    /// <returns>A checksum of the bounds and metrics.</returns>
+    [Benchmark]
+    public double ReadFamilyComposite()
+    {
+        const int weight = 650;
+        const int size = 1000;
+        var selected = SyntheticVariations.SelectFace(_familyUri, weight);
+        if (!selected.TryGetGlyphTypeface(out var face))
+        {
+            throw new InvalidOperationException("Missing benchmark typeface.");
+        }
+
+        var glyph = (ushort)(Pairs + 1);
+        return face.GetGlyphOutline(glyph, size, 0).Bounds.Width + face.RightSideBearings[glyph] + face.AdvanceWidths[glyph];
     }
 
     /// <summary>Opens the TrueType instance, which builds its static font, its exact values and its varied control values.</summary>

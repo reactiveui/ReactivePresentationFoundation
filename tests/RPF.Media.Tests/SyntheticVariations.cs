@@ -4,6 +4,8 @@
 
 using System.Buffers.Binary;
 using System.Text;
+using System.Windows;
+using System.Windows.Media;
 
 namespace RPF.Media.Tests;
 
@@ -527,6 +529,23 @@ internal static class SyntheticVariations
         return head.Length == HeadSize ? head : throw new InvalidOperationException("Unexpected head size.");
     }
 
+    /// <summary>Finds the upright face at the requested design weight using public family enumeration.</summary>
+    /// <param name="source">The file containing the family.</param>
+    /// <param name="weight">The requested OpenType weight.</param>
+    /// <returns>The family face.</returns>
+    internal static Typeface SelectFace(Uri source, int weight)
+    {
+        foreach (var face in Fonts.GetTypefaces(source))
+        {
+            if (face.Weight.ToOpenTypeWeight() == weight && face.Style == FontStyles.Normal)
+            {
+                return face;
+            }
+        }
+
+        throw new InvalidOperationException("The family has no upright face at the requested weight.");
+    }
+
     /// <summary>Creates a maxp table of version one.</summary>
     /// <param name="glyphCount">The number of glyphs.</param>
     /// <returns>The table.</returns>
@@ -535,6 +554,18 @@ internal static class SyntheticVariations
         var maxp = new byte[MaxpSize];
         BinaryPrimitives.WriteUInt32BigEndian(maxp, MaxpVersionOne);
         BinaryPrimitives.WriteUInt16BigEndian(maxp.AsSpan(GlyphCountField), (ushort)glyphCount);
+
+        // DirectWrite needs nonzero limits. The largest fixture joins two eight-point contours.
+        const int profileOffset = 6;
+        const int maximumPoints = 8;
+        const int componentCount = 2;
+        const int compositePoints = maximumPoints * componentCount;
+        ReadOnlySpan<ushort> profile = [maximumPoints, 1, compositePoints, componentCount, 1, 0, 0, 0, 0, 0, 0, componentCount, 1];
+        for (var index = 0; index < profile.Length; index++)
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(maxp.AsSpan(profileOffset + (index * sizeof(ushort))), profile[index]);
+        }
+
         return maxp;
     }
 

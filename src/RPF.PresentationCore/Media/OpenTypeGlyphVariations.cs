@@ -98,10 +98,14 @@ internal sealed partial class OpenTypeGlyphVariations
     /// <summary>Gets the number of axes.</summary>
     internal int AxisCount { get; }
 
+    /// <summary>Gets a value indicating whether to round each varied point before combining glyphs and computing metrics.</summary>
+    private bool RoundPoints { get; init; }
+
     /// <summary>Reads the 'gvar' table.</summary>
     /// <param name="table">The table.</param>
+    /// <param name="roundPoints">Whether to apply design-unit rounding.</param>
     /// <returns>The glyph variations, or null when the table is malformed.</returns>
-    internal static OpenTypeGlyphVariations? TryRead(ReadOnlySpan<byte> table)
+    internal static OpenTypeGlyphVariations? TryRead(ReadOnlySpan<byte> table, bool roundPoints)
     {
         if (table.Length < HeaderSize)
         {
@@ -135,7 +139,7 @@ internal sealed partial class OpenTypeGlyphVariations
             shared[index] = BinaryPrimitives.ReadInt16BigEndian(table[((int)sharedOffset + (WordSize * index))..]) / FixedDivisor;
         }
 
-        return new(table.ToArray(), axisCount, offsets, shared, (int)dataStart);
+        return new(table.ToArray(), axisCount, offsets, shared, (int)dataStart) { RoundPoints = roundPoints };
     }
 
     /// <summary>Adds the deltas of a glyph at an instance to its point coordinates.</summary>
@@ -177,6 +181,11 @@ internal sealed partial class OpenTypeGlyphVariations
         {
             x[index] += sums.SumX[index];
             y[index] += sums.SumY[index];
+            if (RoundPoints)
+            {
+                x[index] = Math.Round(x[index], MidpointRounding.AwayFromZero);
+                y[index] = Math.Round(y[index], MidpointRounding.AwayFromZero);
+            }
         }
     }
 

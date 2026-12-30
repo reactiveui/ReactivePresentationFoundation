@@ -337,29 +337,27 @@ internal sealed class OpenTypeFontData
     /// <param name="renderingEmSize">The positive rendering size in device-independent units, which may be infinite for CFF1.</param>
     /// <param name="italicSimulation">Whether to shear the outline before rendering.</param>
     /// <param name="sideways">Whether TrueType simulation is applied for a sideways run.</param>
-    /// <param name="installed">Whether DirectWrite selected the face from the installed catalog.</param>
     /// <returns>The frozen glyph geometry, which callers share and must not change.</returns>
-    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false, bool sideways = false, bool installed = false)
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false, bool sideways = false)
     {
-        var rounded = installed && _variation is not null && _cffFont.Value is null;
         sideways = sideways && italicSimulation && _cffFont.Value is null;
         var cache = sideways ? _sidewaysGlyphGeometries : _glyphGeometries;
-        if (cache.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached, rounded))
+        if (cache.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached))
         {
             return cached;
         }
 
         var geometry = _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
-            ?? ReadTrueTypeGeometry(glyphId, renderingEmSize, (italicSimulation, sideways, rounded));
-        return cache.Add(glyphId, renderingEmSize, italicSimulation, geometry, rounded);
+            ?? ReadTrueTypeGeometry(glyphId, renderingEmSize, (italicSimulation, sideways));
+        return cache.Add(glyphId, renderingEmSize, italicSimulation, geometry);
     }
 
     /// <summary>Draws a TrueType glyph, preserving the empty path of a face with no outlines.</summary>
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="size">The rendering size.</param>
-    /// <param name="simulation">The shear, orientation and design-unit rounding of the requested outline.</param>
+    /// <param name="simulation">The shear and orientation of the requested outline.</param>
     /// <returns>The frozen geometry.</returns>
-    private StreamGeometry ReadTrueTypeGeometry(int glyphId, float size, (bool Italic, bool Sideways, bool Rounded) simulation) =>
+    private StreamGeometry ReadTrueTypeGeometry(int glyphId, float size, (bool Italic, bool Sideways) simulation) =>
         _glyphTables.Value is { } tables
             ? OpenTypeGlyphGeometry.Read(_bytes, tables, Metrics, glyphId, size, in GlyphGeometryLimits, simulation)
             : EmptyGlyph.Value;

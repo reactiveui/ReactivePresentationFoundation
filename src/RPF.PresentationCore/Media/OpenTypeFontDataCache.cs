@@ -84,12 +84,13 @@ internal sealed class OpenTypeFontDataCache
     /// <summary>Finds the data of a face that was read from a file in its current state.</summary>
     /// <param name="path">The local path of the font file.</param>
     /// <param name="faceIndex">The face index, with the named instance in the high 16 bits.</param>
+    /// <param name="rounded">Whether the snapshot uses family-selected design coordinates.</param>
     /// <param name="stamp">The current state of the file.</param>
     /// <param name="data">The shared data when the entry matches the stamp.</param>
     /// <returns><see langword="true"/> when a valid entry was found; an entry of another file state is dropped.</returns>
-    internal bool TryGet(string path, uint faceIndex, FontFileStamp stamp, [NotNullWhen(true)] out OpenTypeFontData? data)
+    internal bool TryGet(string path, uint faceIndex, FontFileStamp stamp, [NotNullWhen(true)] out OpenTypeFontData? data, bool rounded = false)
     {
-        var key = new Key(path, faceIndex);
+        var key = new Key(path, faceIndex, rounded);
         lock (_gate)
         {
             if (_entries.TryGetValue(key, out var entry))
@@ -113,10 +114,11 @@ internal sealed class OpenTypeFontDataCache
     /// <summary>Publishes the data of a face that was read from a file.</summary>
     /// <param name="path">The local path of the font file.</param>
     /// <param name="faceIndex">The face index, with the named instance in the high 16 bits.</param>
+    /// <param name="rounded">Whether the snapshot uses family-selected design coordinates.</param>
     /// <param name="stamp">The state of the file when its bytes were read.</param>
     /// <param name="data">The parsed data.</param>
     /// <returns>The data to use: an entry that another thread published for the same stamp, or <paramref name="data"/>.</returns>
-    internal OpenTypeFontData Add(string path, uint faceIndex, FontFileStamp stamp, OpenTypeFontData data)
+    internal OpenTypeFontData Add(string path, uint faceIndex, FontFileStamp stamp, OpenTypeFontData data, bool rounded = false)
     {
         ArgumentNullException.ThrowIfNull(data);
         var cost = data.ByteCount;
@@ -125,7 +127,7 @@ internal sealed class OpenTypeFontDataCache
             return data;
         }
 
-        var key = new Key(path, faceIndex);
+        var key = new Key(path, faceIndex, rounded);
         lock (_gate)
         {
             if (_entries.TryGetValue(key, out var existing))
@@ -194,7 +196,8 @@ internal sealed class OpenTypeFontDataCache
     /// <summary>The identity of a face in the cache.</summary>
     /// <param name="Path">The local path of the font file.</param>
     /// <param name="FaceIndex">The face index, with the named instance in the high 16 bits.</param>
-    private readonly record struct Key(string Path, uint FaceIndex);
+    /// <param name="Rounded">Whether the snapshot uses family-selected design coordinates.</param>
+    private readonly record struct Key(string Path, uint FaceIndex, bool Rounded);
 
     /// <summary>A retained face.</summary>
     /// <param name="stamp">The state of the file that the data was read from.</param>
