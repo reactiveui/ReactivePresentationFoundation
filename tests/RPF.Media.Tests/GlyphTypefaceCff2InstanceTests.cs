@@ -145,6 +145,27 @@ public sealed class GlyphTypefaceCff2InstanceTests
         await Assert.That(face.RightSideBearings[0]).IsEqualTo((double)(Advance - width) / UnitsPerEm);
     }
 
+    /// <summary>Family selection applies the same CFF2 blend and HVAR advance as DirectWrite.</summary>
+    /// <param name="weight">The requested design weight.</param>
+    /// <param name="start">The blended left edge.</param>
+    /// <param name="advance">The advance from HVAR.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(RegularWeight, Start, Advance)]
+    [Arguments(SemiWeight, Start + SemiStartDelta, Advance + SemiAdvanceDelta)]
+    [Arguments(HeavyWeight, Start + StartDelta, Advance + AdvanceDelta)]
+    public async Task FamilySelectsBlendedOutline(int weight, int start, int advance)
+    {
+        var fixture = new GlyphTypefaceContractTests.FontFixture(CreateVariableFont());
+        var selected = SyntheticVariations.SelectFace(fixture.Uri, weight);
+        await Assert.That(selected.TryGetGlyphTypeface(out var face)).IsTrue();
+        var bounds = face.GetGlyphOutline(1, UnitsPerEm, 0).Bounds;
+        await Assert.That(bounds.X).IsEqualTo(start).Within(Tolerance);
+        await Assert.That(bounds.Width).IsEqualTo(Side).Within(Tolerance);
+        await Assert.That(face.AdvanceWidths[1] * UnitsPerEm).IsEqualTo(advance).Within(Tolerance);
+        await Assert.That(face.RightSideBearings[1] * UnitsPerEm).IsEqualTo(advance - start - Side).Within(Tolerance);
+    }
+
     /// <summary>Opens a named instance of the font.</summary>
     /// <param name="instance">The index of the named instance.</param>
     /// <returns>The glyph typeface.</returns>
@@ -169,6 +190,26 @@ public sealed class GlyphTypefaceCff2InstanceTests
             (HeavyName, [HeavyWeight]),
             (SemiName, [SemiWeight]),
         };
+        const int normalWidth = 5;
+        const int lowercaseHeight = 500;
+        const int capHeight = 700;
+        const int underlinePosition = -100;
+        const int underlineThickness = 50;
+        const int subfamily = 2;
+        const int fullName = 4;
+        const int postScriptName = 6;
+        tables.Add((SyntheticVariations.NameTag, SyntheticVariations.Name(
+            (1, "Rpf Cff Probe"),
+            (subfamily, "Regular"),
+            (fullName, "Rpf Cff Probe Regular"),
+            (postScriptName, "RpfCffProbe"),
+            (RegularName, "Regular"),
+            (HeavyName, "Heavy"),
+            (SemiName, "Semi"),
+            (AxisName, "Weight"))));
+        tables.Add((SyntheticVariations.Os2Tag, SyntheticVariations.Os2(RegularWeight, normalWidth, lowercaseHeight, capHeight)));
+        tables.Add((SyntheticVariations.PostTag, SyntheticVariations.Post(underlinePosition, underlineThickness)));
+        tables.Add((SyntheticSfnt.CmapTag, SyntheticSfnt.Cmap((SyntheticSfnt.WindowsPlatform, 1, SyntheticSfnt.CmapFormat6('A', 1)))));
         tables.Add((SyntheticVariations.FvarTag, SyntheticVariations.Fvar(axes, instances)));
         tables.Add((SyntheticVariations.HvarTag, SyntheticVariations.Hvar([(0.0, 1.0, 1.0)], [[0], [AdvanceDelta]])));
         return SyntheticSfnt.Build(SyntheticSfnt.PostScriptVersion, tables);

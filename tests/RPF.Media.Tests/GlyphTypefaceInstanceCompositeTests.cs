@@ -155,6 +155,22 @@ public sealed class GlyphTypefaceInstanceCompositeTests
         await Assert.That(face.GetGlyphOutline(Attached, UnitsPerEm, 0).Bounds.Width).IsEqualTo(AttachedWidth).Within(Precision);
     }
 
+    /// <summary>Native family selection rounds the triangle before shearing or attaching it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FamilyRoundsComponentBeforeAttachment()
+    {
+        const double width = 102;
+        const double attachedWidth = 204;
+        var fixture = new GlyphTypefaceContractTests.FontFixture(CreateFont());
+        var selected = SyntheticVariations.SelectFace(fixture.Uri, SemiWeight);
+        await Assert.That(selected.TryGetGlyphTypeface(out var face)).IsTrue();
+        await Assert.That(face.GetGlyphOutline(Triangle, UnitsPerEm, 0).Bounds.Width).IsEqualTo(width);
+        await Assert.That(face.GetGlyphOutline(Sheared, UnitsPerEm, 0).Bounds.Width).IsEqualTo(width);
+        await Assert.That(face.GetGlyphOutline(Attached, UnitsPerEm, 0).Bounds.Width).IsEqualTo(attachedWidth);
+        await Assert.That(face.RightSideBearings[Attached] * UnitsPerEm).IsEqualTo(CompositeAdvance - attachedWidth).Within(Precision);
+    }
+
     /// <summary>Opens the Semi instance of the font.</summary>
     /// <returns>The glyph typeface.</returns>
     private static GlyphTypeface Open()

@@ -44,12 +44,11 @@ internal sealed class OpenTypeGlyphGeometryCache
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="renderingEmSize">The single-precision rendering size.</param>
     /// <param name="italicSimulation">Whether the outline is sheared.</param>
-    /// <param name="rounded">Whether an installed instance uses integer design coordinates.</param>
     /// <param name="geometry">The frozen geometry, when it is retained.</param>
     /// <returns><see langword="true"/> when the geometry was found.</returns>
-    internal bool TryGet(int glyphId, float renderingEmSize, bool italicSimulation, [NotNullWhen(true)] out StreamGeometry? geometry, bool rounded = false)
+    internal bool TryGet(int glyphId, float renderingEmSize, bool italicSimulation, [NotNullWhen(true)] out StreamGeometry? geometry)
     {
-        var key = new Key(glyphId, BitConverter.SingleToInt32Bits(renderingEmSize), italicSimulation, rounded);
+        var key = new Key(glyphId, BitConverter.SingleToInt32Bits(renderingEmSize), italicSimulation);
         lock (_gate)
         {
             if (_current is { } current && current.TryGetValue(key, out geometry))
@@ -72,13 +71,12 @@ internal sealed class OpenTypeGlyphGeometryCache
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="renderingEmSize">The single-precision rendering size.</param>
     /// <param name="italicSimulation">Whether the outline is sheared.</param>
-    /// <param name="rounded">Whether an installed instance uses integer design coordinates.</param>
     /// <param name="geometry">The frozen geometry.</param>
     /// <returns>The geometry to use: one that another thread retained for the same glyph first, or <paramref name="geometry"/>.</returns>
-    internal StreamGeometry Add(int glyphId, float renderingEmSize, bool italicSimulation, StreamGeometry geometry, bool rounded = false)
+    internal StreamGeometry Add(int glyphId, float renderingEmSize, bool italicSimulation, StreamGeometry geometry)
     {
         ArgumentNullException.ThrowIfNull(geometry);
-        var key = new Key(glyphId, BitConverter.SingleToInt32Bits(renderingEmSize), italicSimulation, rounded);
+        var key = new Key(glyphId, BitConverter.SingleToInt32Bits(renderingEmSize), italicSimulation);
         lock (_gate)
         {
             if (_current is { } current && current.TryGetValue(key, out var existing))
@@ -128,6 +126,5 @@ internal sealed class OpenTypeGlyphGeometryCache
     /// <param name="GlyphId">The glyph index.</param>
     /// <param name="SizeBits">The bits of the single-precision rendering size.</param>
     /// <param name="ItalicSimulation">Whether the outline is sheared.</param>
-    /// <param name="Rounded">Whether the instanced outline uses integer design coordinates.</param>
-    private readonly record struct Key(int GlyphId, int SizeBits, bool ItalicSimulation, bool Rounded);
+    private readonly record struct Key(int GlyphId, int SizeBits, bool ItalicSimulation);
 }

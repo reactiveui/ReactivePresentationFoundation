@@ -12,6 +12,12 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
+        if (args is ["--family-profile", var requests])
+        {
+            ProfileFamily(requests);
+            return;
+        }
+
         if (args is ["--face-profile", var operations])
         {
             ProfileFaces(operations);
@@ -64,6 +70,27 @@ internal static class Program
         }
 
         _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    }
+
+    /// <summary>Profiles family resolution and composite outlines without the timing harness.</summary>
+    /// <param name="requests">The requested iteration count.</param>
+    private static void ProfileFamily(string requests)
+    {
+        const int pairs = 16;
+        var faces = new VariableInstanceBenchmarks { Pairs = pairs };
+        faces.Setup();
+        try
+        {
+            var limit = int.Parse(requests, System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = 0; i < limit; i++)
+            {
+                _ = faces.ReadFamilyComposite();
+            }
+        }
+        finally
+        {
+            faces.Cleanup();
+        }
     }
 
     /// <summary>Runs the workload outside the timed benchmark for EventPipe collection.</summary>

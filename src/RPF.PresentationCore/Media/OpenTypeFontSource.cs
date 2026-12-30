@@ -68,6 +68,9 @@ internal sealed class OpenTypeFontSource
     /// <summary>Gets the resolved resource location.</summary>
     internal Uri SourceUri { get; }
 
+    /// <summary>Gets a value indicating whether family selection rounds variable glyph points before assembly.</summary>
+    internal bool RoundInstance { get; init; }
+
     /// <summary>Gets a value indicating whether the source is a web address that is downloaded.</summary>
     private bool IsWebSource => string.Equals(SourceUri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
         || string.Equals(SourceUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
@@ -289,7 +292,7 @@ internal sealed class OpenTypeFontSource
         var stamp = new FontFileStamp(lastWrite, length);
         var cache = OpenTypeFontDataCache.Shared;
         var settled = TimeProvider.System.GetUtcNow().UtcTicks - lastWrite >= SettleTicks;
-        if (settled && cache.TryGet(path, faceIndex, stamp, out var cached))
+        if (settled && cache.TryGet(path, faceIndex, stamp, out var cached, RoundInstance))
         {
             return cached;
         }
@@ -315,7 +318,7 @@ internal sealed class OpenTypeFontSource
         }
 
         var data = CreateSnapshot(bytes, faceIndex);
-        return settled ? cache.Add(path, faceIndex, stamp, data) : data;
+        return settled ? cache.Add(path, faceIndex, stamp, data, RoundInstance) : data;
     }
 
     /// <summary>Downloads the bytes of a web source within the byte budget.</summary>
@@ -535,7 +538,7 @@ internal sealed class OpenTypeFontSource
         var instance = (int)(faceIndex >> InstanceShift) - 1;
         if (instance >= 0)
         {
-            var image = OpenTypeVariationInstancer.CreateInstanceImage(bytes, directoryOffset, instance, out var coordinates);
+            var image = OpenTypeVariationInstancer.CreateInstanceImage(bytes, directoryOffset, instance, RoundInstance, out var coordinates);
             if (image is not null)
             {
                 return new(SourceUri, image, OpenTypeFontMetrics.Parse(image), 0, coordinates);

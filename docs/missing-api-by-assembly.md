@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **12 types with open code work** · **23 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 34 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 33 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -38,11 +38,11 @@ Each core type appears in one category. The open item count measures separate co
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
 | PresentationFramework | 6 | 3 | 7 | 0 | 0 | 16 |
-| PresentationCore | 6 | 1 | 4 | 0 | 0 | 11 |
+| PresentationCore | 6 | 1 | 3 | 0 | 0 | 10 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **12** | **4** | **11** | **7** | **0** | **34** |
+| **Total** | **12** | **4** | **10** | **7** | **0** | **33** |
 
 The 12 types below account for **23 open code items**. Parentheses give the item count for each type.
 
@@ -92,7 +92,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (11 entries)
+### Awaiting Windows/macOS verification only (10 entries)
 
 #### PresentationFramework.dll
 
@@ -109,7 +109,6 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
-- `System.Windows.Media.GlyphTypeface` — Windows WPF 11 and RPF agree on 40 installed Segoe UI Variable and Sitka selections and 120 glyph metric and outline-bound comparisons. All 24 native cases passed for missing TrueType outline tables, unsupported sizes, invalid face indices and reserved or malformed CFF2 instructions. On .NET 10 and 11 the media suite passed 5,100 tests with 18 skips per runtime on both Windows and Fedora. Verify nondefault CFF2 blends and fractional composite outlines through native family selection. Explicit named-instance URI fragments are an RPF extension.
 
 ### Owner decision (0 entries)
 

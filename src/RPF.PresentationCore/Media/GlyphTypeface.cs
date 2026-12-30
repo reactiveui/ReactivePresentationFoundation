@@ -133,6 +133,15 @@ public class GlyphTypeface : ISupportInitialize
     /// <param name="styleSimulations">The requested simulation flags.</param>
     public GlyphTypeface(Uri typefaceSource, StyleSimulations styleSimulations) => Initialize(typefaceSource, styleSimulations);
 
+    /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class for a family-selected face.</summary>
+    /// <param name="simulations">The requested style simulations.</param>
+    /// <param name="face">The selected family face.</param>
+    internal GlyphTypeface(StyleSimulations simulations, SystemFontFace face)
+    {
+        InstalledTraits = face.IsInstalledFace ? face.Traits : null;
+        Initialize(face.Location, simulations, fromFamily: true);
+    }
+
     /// <summary>Gets or sets the original font URI.</summary>
     public Uri FontUri
     {
@@ -304,7 +313,7 @@ public class GlyphTypeface : ISupportInitialize
     internal OpenTypeFontData FontData => Font;
 
     /// <summary>Gets the system classification when the installed font overrides the file metadata.</summary>
-    internal OpenTypeFontFaceTraits? InstalledTraits { get; init; }
+    internal OpenTypeFontFaceTraits? InstalledTraits { get; }
 
     /// <summary>Gets the initialized font snapshot.</summary>
     private OpenTypeFontData Font
@@ -466,7 +475,7 @@ public class GlyphTypeface : ISupportInitialize
         }
 
         var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
-        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation, sideways && !HasBoldSimulation, InstalledTraits is not null));
+        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation, sideways && !HasBoldSimulation));
         return HasBoldSimulation ? OpenTypeBoldSimulation.Apply(outline, renderingEmSize) : outline;
     }
 
@@ -711,7 +720,8 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Initializes the selected font face.</summary>
     /// <param name="typefaceSource">The absolute original URI.</param>
     /// <param name="styleSimulations">The requested simulation flags.</param>
-    private void Initialize(Uri typefaceSource, StyleSimulations styleSimulations)
+    /// <param name="fromFamily">Whether the font was selected through a family.</param>
+    private void Initialize(Uri typefaceSource, StyleSimulations styleSimulations, bool fromFamily = false)
     {
         ArgumentNullException.ThrowIfNull(typefaceSource);
         if (!typefaceSource.IsAbsoluteUri)
@@ -725,7 +735,7 @@ public class GlyphTypeface : ISupportInitialize
             throw new InvalidEnumArgumentException(nameof(styleSimulations), (int)styleSimulations, typeof(StyleSimulations));
         }
 
-        var fontSource = new OpenTypeFontSource(source, Array.MaxLength);
+        var fontSource = new OpenTypeFontSource(source, Array.MaxLength) { RoundInstance = fromFamily && faceIndex > ushort.MaxValue };
         OpenTypeFontData font;
         try
         {
