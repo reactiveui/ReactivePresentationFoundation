@@ -535,7 +535,7 @@ internal static class SyntheticVariations
     /// <returns>The family face.</returns>
     internal static Typeface SelectFace(Uri source, int weight)
     {
-        foreach (var face in Fonts.GetTypefaces(source))
+        foreach (var face in Fonts.GetTypefaces(source.AbsoluteUri))
         {
             if (face.Weight.ToOpenTypeWeight() == weight && face.Style == FontStyles.Normal)
             {
