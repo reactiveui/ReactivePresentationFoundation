@@ -11,8 +11,9 @@ internal static class LineGlyphRuns
     /// <param name="segment">The segment.</param>
     /// <param name="pixelsPerDip">The display scale.</param>
     /// <param name="baselineOrigin">The baseline origin: the left end of a left-to-right run and the right end of a right-to-left run.</param>
+    /// <param name="includeOffsets">Whether a fully formatted drawing needs explicit glyph offsets.</param>
     /// <returns>The glyph run, or null when the segment has no glyphs.</returns>
-    internal static GlyphRun? Create(LineSegment segment, double pixelsPerDip, Point baselineOrigin)
+    internal static GlyphRun? Create(LineSegment segment, double pixelsPerDip, Point baselineOrigin, bool includeOffsets = false)
     {
         if (segment.Shaped is not { Face: { } face, Glyphs: { Length: > 0 } glyphs, GlyphAdvances: { } advances } shaped || segment.Properties is null)
         {
@@ -29,7 +30,7 @@ internal static class LineGlyphRuns
             glyphs,
             baselineOrigin,
             advances,
-            null!,
+            includeOffsets ? new Point[glyphs.Length] : null!,
             segment.Text.ToCharArray(),
             null!,
             map!,

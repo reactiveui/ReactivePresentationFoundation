@@ -175,6 +175,26 @@ public sealed class SystemFontLookupTests
         await Assert.That(sample.Baseline).IsEqualTo(new GlyphTypeface(new Uri(Path.Combine(scope.Folder, "sample", "RpfSample-Regular.ttf"))).Baseline);
     }
 
+    /// <summary>Only the part of a horizontal gap beyond the Windows height increases spacing.</summary>
+    /// <param name="included">The gap already counted by the Windows ascent.</param>
+    /// <param name="baseline">The expected baseline.</param>
+    /// <param name="spacing">The expected line spacing.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, 0.85, 1.1)]
+    [Arguments(50, 0.875, 1.1)]
+    [Arguments(100, 0.9, 1.1)]
+    [Arguments(150, 0.95, 1.15)]
+    public async Task WindowsHeightIncludesHorizontalGap(int included, double baseline, double spacing)
+    {
+        using var scope = SystemFontScope.CreateEmpty();
+        scope.Write("windows-gap.ttf", ControlledTrueTypeFont.CreateWindowsGapFace(GapFamily, included));
+        scope.Activate();
+        var family = new FontFamily(GapFamily);
+        await Assert.That(family.Baseline).IsEqualTo(baseline);
+        await Assert.That(family.LineSpacing).IsEqualTo(spacing);
+    }
+
     /// <summary>The system composite families are found by name and describe themselves.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

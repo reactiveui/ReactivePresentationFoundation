@@ -192,6 +192,8 @@ protected override void OnRender(DrawingContext drawingContext)
 
 `Width` and `Height` give the size of the laid out text. `BuildGeometry` returns the outlines of the letters, so you can fill them with any brush.
 
+When you draw `FormattedText`, a default tab appears in the drawing as a space glyph whose advance reaches the next tab stop. Custom tab stops can supply their own leaders. Leading spaces can share a glyph run with the rest of a simple line while remaining separately indexed for editing.
+
 ## Observe text properties reactively
 
 This example writes each new font size to the console.
@@ -236,7 +238,7 @@ For `TextFormatter`, derive from `TextSource` to supply runs of text. Call `Text
 These apply to the `Portable` backend.
 
 - `FontFamily` takes one name. A comma-separated list of fallbacks is not tried in order.
-- Line breaks, letter positions and glyph outlines can differ slightly from Windows.
+- Line breaks, letter positions and glyph outlines can differ slightly from Windows. `GlyphRun.BuildGeometry` preserves cubic curves for simple convex outlines. Complex contours can be flattened, and simulated bold outlines can differ from WPF.
 - The portable XAML compiler does not accept `TextTrimming`, `FontStretch`, `LineHeight`, `Typography` or `TextOptions` in XAML. Set them in C#.
 
 ## Go deeper

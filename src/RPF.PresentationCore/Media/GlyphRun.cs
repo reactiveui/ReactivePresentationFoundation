@@ -647,7 +647,7 @@ public class GlyphRun : ISupportInitialize
     /// <returns>A nonzero-fill geometry group, or <see cref="Geometry.Empty"/> when the run has no outlines.</returns>
     /// <remarks>
     /// Upright glyph outlines are those of <see cref="GlyphTypeface.GetGlyphOutline"/>. Sideways TrueType italic simulation uses the rotated design-point shear.
-    /// Vector normalization approximates curves and uses finite coordinate precision. Outlines that normalize to empty, such as
+    /// Simple convex contours retain cubic segments. General winding resolution approximates curves at finite precision. Outlines that normalize to empty, such as
     /// degenerate or cancelling contours, add nothing to the geometry.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The glyph run is not fully initialized.</exception>
@@ -689,7 +689,7 @@ public class GlyphRun : ISupportInitialize
                 geometry.Transform = new TranslateTransform(originX + _baselineOrigin.X, originY + _baselineOrigin.Y);
             }
 
-            var outlinedGeometry = geometry.GetOutlinedPathGeometry(relativeFlatteningTolerance, ToleranceType.Relative);
+            var outlinedGeometry = GlyphContour.Normalize(geometry) ?? geometry.GetOutlinedPathGeometry(relativeFlatteningTolerance, ToleranceType.Relative);
             if (outlinedGeometry.IsEmpty())
             {
                 // A degenerate or cancelling contour leaves no area; the glyph adds nothing to the run geometry.
@@ -778,14 +778,14 @@ public class GlyphRun : ISupportInitialize
 
     /// <summary>Builds the figures of the geometry that the drawings of a run share.</summary>
     /// <param name="state">The glyph run.</param>
-    /// <returns>The outlines of <see cref="BuildGeometry"/>, with the line figures of each contour packed into one polyline.</returns>
+    /// <returns>The outlines of <see cref="BuildGeometry"/>, with adjacent lines and curves packed by segment type.</returns>
     private static PathGeometry BuildSharedOutlines(object state)
     {
         var geometry = ((GlyphRun)state).BuildGeometry();
         return PackOutlines(geometry) is { } packed ? packed.GetPathGeometry() : geometry as PathGeometry ?? PathGeometry.CreateFromGeometry(geometry);
     }
 
-    /// <summary>Writes the line outlines of <see cref="BuildGeometry"/> into one frozen stream with the same figures and fill rule.</summary>
+    /// <summary>Writes the vector outlines of <see cref="BuildGeometry"/> into one frozen stream with the same figures and fill rule.</summary>
     /// <param name="geometry">The outlines of the run.</param>
     /// <returns>The frozen stream, or null when the outlines are not plain untransformed line figures.</returns>
     /// <remarks>
@@ -813,8 +813,24 @@ public class GlyphRun : ISupportInitialize
                     var segments = figure.Segments;
                     for (var k = 0; k < segments.Count; k++)
                     {
-                        var line = (LineSegment)segments[k];
-                        context.LineTo(line.Point, line.IsStroked, line.IsSmoothJoin);
+                        var segment = segments[k];
+                        if (segment is LineSegment line)
+                        {
+                            context.LineTo(line.Point, line.IsStroked, line.IsSmoothJoin);
+                        }
+                        else if (segment is PolyLineSegment lines)
+                        {
+                            context.PolyLineTo(lines.Points, lines.IsStroked, lines.IsSmoothJoin);
+                        }
+                        else if (segment is BezierSegment curve)
+                        {
+                            context.BezierTo(curve.Point1, curve.Point2, curve.Point3, curve.IsStroked, curve.IsSmoothJoin);
+                        }
+                        else
+                        {
+                            var curves = (PolyBezierSegment)segment;
+                            context.PolyBezierTo(curves.Points, curves.IsStroked, curves.IsSmoothJoin);
+                        }
                     }
                 }
             }
@@ -829,7 +845,7 @@ public class GlyphRun : ISupportInitialize
     /// <returns>Whether the geometry places its figures unchanged.</returns>
     private static bool IsIdentity(Geometry geometry) => geometry.Transform is not { } transform || transform.Value.IsIdentity;
 
-    /// <summary>Checks that every child of a group is an untransformed path of line segments.</summary>
+    /// <summary>Checks that every child of a group is an untransformed path of lines and cubic segments.</summary>
     /// <param name="group">The outlines of the run.</param>
     /// <returns>Whether <see cref="PackOutlines"/> keeps every figure.</returns>
     private static bool CanPack(GeometryGroup group)
@@ -848,7 +864,7 @@ public class GlyphRun : ISupportInitialize
                 var segments = figures[j].Segments;
                 for (var k = 0; k < segments.Count; k++)
                 {
-                    if (segments[k] is not LineSegment)
+                    if (segments[k] is not (LineSegment or PolyLineSegment or BezierSegment or PolyBezierSegment))
                     {
                         return false;
                     }

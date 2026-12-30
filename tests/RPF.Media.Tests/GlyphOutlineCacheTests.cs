@@ -98,7 +98,7 @@ public sealed class GlyphOutlineCacheTests
         await Assert.That(again.GetArea()).IsEqualTo(first.GetArea());
     }
 
-    /// <summary>A run drawn again records its earlier outlines, frozen, with one segment for each contour, without outlining again; its first drawing keeps nothing.</summary>
+    /// <summary>A run drawn again records its earlier outlines, frozen, with adjacent segments packed by kind, without outlining again; its first drawing keeps nothing.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DrawingARunAgainSharesItsOutlines()
@@ -122,7 +122,7 @@ public sealed class GlyphOutlineCacheTests
         await Assert.That(Distance(second.Bounds, first.Bounds)).IsLessThan(Precision);
         await Assert.That(Distance(second.Bounds, built.Bounds)).IsLessThan(Precision);
         await Assert.That(Math.Abs(second.GetArea() - built.GetArea())).IsLessThan(Precision);
-        await Assert.That(OneSegmentPerFigure(second)).IsTrue();
+        await Assert.That(HasPackedCurvesAndLines(second)).IsTrue();
         await Assert.That(allocated).IsLessThan(RepeatedDrawBound);
         await Assert.That(run.BuildGeometry()).IsNotSameReferenceAs(second);
         await Assert.That(run.BuildGeometry().IsFrozen).IsFalse();
@@ -166,10 +166,10 @@ public sealed class GlyphOutlineCacheTests
     private static double Distance(Rect left, Rect right) =>
         Math.Max(Math.Max(Math.Abs(left.X - right.X), Math.Abs(left.Y - right.Y)), Math.Max(Math.Abs(left.Width - right.Width), Math.Abs(left.Height - right.Height)));
 
-    /// <summary>Checks that a shared drawing geometry is one path whose contours each hold a single segment, so that freezing it visits few objects.</summary>
+    /// <summary>Checks that the two curves retain their upper split and the triangle uses a single polyline.</summary>
     /// <param name="geometry">The shared geometry.</param>
-    /// <returns>Whether every figure holds one segment.</returns>
-    private static bool OneSegmentPerFigure(Geometry geometry)
+    /// <returns>Whether the three figures have the expected segment types.</returns>
+    private static bool HasPackedCurvesAndLines(Geometry geometry)
     {
         if (geometry is not StreamGeometry stream)
         {
@@ -177,15 +177,12 @@ public sealed class GlyphOutlineCacheTests
         }
 
         var figures = stream.GetPathGeometry().Figures;
-        for (var i = 0; i < figures.Count; i++)
-        {
-            if (figures[i].Segments.Count != 1)
-            {
-                return false;
-            }
-        }
-
-        return figures.Count > 0;
+        return figures is
+        [
+            { Segments: [BezierSegment, LineSegment, BezierSegment] },
+            { Segments: [PolyLineSegment] },
+            { Segments: [BezierSegment, LineSegment, BezierSegment] },
+        ];
     }
 
     /// <summary>Records the drawing of a run.</summary>

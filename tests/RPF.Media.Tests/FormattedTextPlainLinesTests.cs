@@ -368,6 +368,60 @@ public sealed class FormattedTextPlainLinesTests
         await Assert.That(built).IsEqualTo(outline);
     }
 
+    /// <summary>The formatter draws an ordinary tab as one space advanced to the next stop.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DrawsTabAsOneAdvancedSpace()
+    {
+        const int expectedRuns = 3;
+        const int tabStop = 80;
+        const int firstAdvance = 12;
+        const int last = 2;
+        using var scope = CreateScope();
+        using var recorder = new DrawingRecorder();
+        recorder.DrawText(Create("A\tA"), new(OriginX, OriginY));
+        var runs = GetGlyphRuns(recorder);
+        await Assert.That(runs.Count).IsEqualTo(expectedRuns);
+        var space = runs[1];
+        await Assert.That(space.Characters.Count).IsEqualTo(1);
+        await Assert.That(space.Characters[0]).IsEqualTo(' ');
+        await Assert.That(space.GlyphIndices[0]).IsEqualTo(space.GlyphTypeface.CharacterToGlyphMap[' ']);
+        await Assert.That(space.BaselineOrigin.X).IsEqualTo(OriginX + firstAdvance).Within(Tolerance);
+        await Assert.That(space.AdvanceWidths[0]).IsEqualTo((double)(tabStop - firstAdvance)).Within(Tolerance);
+        await Assert.That(runs[last].BaselineOrigin.X).IsEqualTo(OriginX + tabStop).Within(Tolerance);
+    }
+
+    /// <summary>Nominal drawings retain a style's initial spaces, while full shaping exposes the boundary and zero offsets.</summary>
+    /// <param name="lineHeight">A nondefault line height requests full formatting.</param>
+    /// <param name="expected">The expected number of drawing runs.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, 2)]
+    [Arguments(24, 3)]
+    public async Task PreservesLeadingSpaceInSimpleDrawing(double lineHeight, int expected)
+    {
+        using var scope = CreateScope();
+        using var recorder = new DrawingRecorder();
+        var text = Create("A B");
+        text.SetForegroundBrush(Brushes.Red, 0, 1);
+        text.LineHeight = lineHeight;
+        recorder.DrawText(text, default);
+        var runs = GetGlyphRuns(recorder);
+        await Assert.That(runs.Count).IsEqualTo(expected);
+        await Assert.That(runs[1].Characters[0]).IsEqualTo(' ');
+        if (lineHeight == 0)
+        {
+            await Assert.That(runs[1].Characters[1]).IsEqualTo('B');
+            await Assert.That(runs[1].GlyphOffsets).IsNull();
+        }
+        else
+        {
+            await Assert.That(runs[1].Characters.Count).IsEqualTo(1);
+            await Assert.That(runs[1].GlyphOffsets.Count).IsEqualTo(1);
+            await Assert.That(runs[1].GlyphOffsets[0]).IsEqualTo(default(Point));
+        }
+    }
+
     /// <summary>Finds the first glyph run drawing in a drawing tree.</summary>
     /// <param name="group">The root group.</param>
     /// <returns>The drawing, or null.</returns>

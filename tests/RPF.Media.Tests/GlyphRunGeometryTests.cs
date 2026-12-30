@@ -219,22 +219,28 @@ public sealed class GlyphRunGeometryTests
         await Assert.That(offsets.Reads).IsEqualTo(initialReads);
     }
 
-    /// <summary>Tiny positive outlines that vector normalization cannot retain add nothing to the geometry of the run.</summary>
+    /// <summary>Tiny convex outlines retain the nonzero dimensions observed on WPF 11.</summary>
     /// <param name="glyph">The straight or curved fixture glyph.</param>
     /// <param name="sideways">Whether the glyph is rotated.</param>
+    /// <param name="width">The native width.</param>
+    /// <param name="height">The native height.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments((ushort)1, false)]
-    [Arguments((ushort)2, false)]
-    [Arguments((ushort)1, true)]
-    [Arguments((ushort)2, true)]
-    public async Task TinyOutlinesNormalizedToNothingAreLeftOutOfTheGeometry(ushort glyph, bool sideways)
+    [Arguments((ushort)1, false, 3.999999997894577E-09, 6.000000052353016E-09)]
+    [Arguments((ushort)2, false, 4.009999943210829E-09, 2.504999780850479E-09)]
+    [Arguments((ushort)1, true, 6.000000052353016E-09, 3.999999997894577E-09)]
+    [Arguments((ushort)2, true, 2.5050002072646294E-09, 4.009999887699678E-09)]
+    public async Task TinyConvexOutlinesSurviveNormalization(ushort glyph, bool sideways, double width, double height)
     {
         const double renderingSize = 1e-8;
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
         var run = new GlyphRun(face, 0, sideways, renderingSize, 1, [glyph], default, [1], null!, null!, null!, null!, null!, null!);
         await Assert.That(face.GetGlyphOutline(glyph, renderingSize, 0).IsEmpty()).IsFalse();
-        await Assert.That(run.BuildGeometry().IsEmpty()).IsTrue();
+        const double tolerance = 1e-15;
+        var geometry = run.BuildGeometry();
+        await Assert.That(geometry.IsEmpty()).IsFalse();
+        await Assert.That(Math.Abs(geometry.Bounds.Width - width)).IsLessThan(tolerance);
+        await Assert.That(Math.Abs(geometry.Bounds.Height - height)).IsLessThan(tolerance);
     }
 
     /// <summary>Observes calls to an externally retained offset indexer.</summary>
