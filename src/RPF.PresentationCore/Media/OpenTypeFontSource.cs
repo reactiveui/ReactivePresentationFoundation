@@ -533,12 +533,18 @@ internal sealed class OpenTypeFontSource
     {
         var directoryOffset = GetDirectoryOffset(bytes, faceIndex);
         var instance = (int)(faceIndex >> InstanceShift) - 1;
-        if (instance < 0)
+        if (instance >= 0)
         {
-            return new(SourceUri, bytes, OpenTypeFontMetrics.Parse(bytes, directoryOffset), directoryOffset);
+            var image = OpenTypeVariationInstancer.CreateInstanceImage(bytes, directoryOffset, instance, out var coordinates);
+            if (image is not null)
+            {
+                return new(SourceUri, image, OpenTypeFontMetrics.Parse(image), 0, coordinates);
+            }
+
+            // Only a real named instance uses the high bits. Otherwise WPF checks the full unsigned index.
+            directoryOffset = OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
         }
 
-        var image = OpenTypeVariationInstancer.CreateImage(bytes, directoryOffset, instance, out var coordinates);
-        return new(SourceUri, image, OpenTypeFontMetrics.Parse(image), 0, coordinates);
+        return new(SourceUri, bytes, OpenTypeFontMetrics.Parse(bytes, directoryOffset), directoryOffset);
     }
 }

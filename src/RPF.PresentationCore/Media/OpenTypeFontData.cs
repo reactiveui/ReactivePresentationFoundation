@@ -84,7 +84,7 @@ internal sealed class OpenTypeFontData
     private readonly Lazy<OpenTypeCffFont?> _cffFont;
 
     /// <summary>The lazily validated TrueType glyph tables that every outline of the face reads.</summary>
-    private readonly Lazy<OpenTypeGlyphGraph.GlyphTables> _glyphTables;
+    private readonly Lazy<OpenTypeGlyphGraph.GlyphTables?> _glyphTables;
 
     /// <summary>The frozen outlines of the glyphs that were drawn recently.</summary>
     private readonly OpenTypeGlyphGeometryCache _glyphGeometries = new();
@@ -169,7 +169,7 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the validated TrueType glyph tables of the face, read on first use and shared by every outline.</summary>
     /// <exception cref="InvalidDataException">The face has no valid TrueType glyph tables.</exception>
-    internal OpenTypeGlyphGraph.GlyphTables GlyphTables => _glyphTables.Value;
+    internal OpenTypeGlyphGraph.GlyphTables GlyphTables => _glyphTables.Value ?? throw new InvalidDataException("Missing TrueType outline tables.");
 
     /// <summary>Gets the decoration metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontDecorationMetrics DecorationMetrics => _decorationMetrics.Value;
@@ -337,19 +337,47 @@ internal sealed class OpenTypeFontData
     /// <param name="renderingEmSize">The positive rendering size in device-independent units, which may be infinite for CFF1.</param>
     /// <param name="italicSimulation">Whether to shear the outline before rendering.</param>
     /// <param name="sideways">Whether TrueType simulation is applied for a sideways run.</param>
+    /// <param name="installed">Whether DirectWrite selected the face from the installed catalog.</param>
     /// <returns>The frozen glyph geometry, which callers share and must not change.</returns>
-    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false, bool sideways = false)
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false, bool sideways = false, bool installed = false)
     {
+        var rounded = installed && _variation is not null && _cffFont.Value is null;
         sideways = sideways && italicSimulation && _cffFont.Value is null;
         var cache = sideways ? _sidewaysGlyphGeometries : _glyphGeometries;
-        if (cache.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached))
+        if (cache.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached, rounded))
         {
             return cached;
         }
 
         var geometry = _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
-            ?? OpenTypeGlyphGeometry.Read(_bytes, GlyphTables, Metrics, glyphId, renderingEmSize, in GlyphGeometryLimits, (italicSimulation, sideways));
-        return cache.Add(glyphId, renderingEmSize, italicSimulation, geometry);
+            ?? ReadTrueTypeGeometry(glyphId, renderingEmSize, (italicSimulation, sideways, rounded));
+        return cache.Add(glyphId, renderingEmSize, italicSimulation, geometry, rounded);
+    }
+
+    /// <summary>Draws a TrueType glyph, preserving the empty path of a face with no outlines.</summary>
+    /// <param name="glyphId">The glyph index.</param>
+    /// <param name="size">The rendering size.</param>
+    /// <param name="simulation">The shear, orientation and design-unit rounding of the requested outline.</param>
+    /// <returns>The frozen geometry.</returns>
+    private StreamGeometry ReadTrueTypeGeometry(int glyphId, float size, (bool Italic, bool Sideways, bool Rounded) simulation) =>
+        _glyphTables.Value is { } tables
+            ? OpenTypeGlyphGeometry.Read(_bytes, tables, Metrics, glyphId, size, in GlyphGeometryLimits, simulation)
+            : EmptyGlyph.Value;
+
+    /// <summary>Shares the frozen empty outline for faces without TrueType outlines.</summary>
+    private static class EmptyGlyph
+    {
+        /// <summary>The immutable empty outline.</summary>
+        internal static readonly StreamGeometry Value = Create();
+
+        /// <summary>Creates an empty outline with the same winding rule as a decoded glyph.</summary>
+        /// <returns>The frozen geometry.</returns>
+        private static StreamGeometry Create()
+        {
+            var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+            geometry.Freeze();
+            return geometry;
+        }
     }
 
     /// <summary>Creates a subset of the selected face with TrueType or CFF outlines.</summary>
@@ -383,7 +411,7 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Validates the TrueType glyph tables only when an outline is requested.</summary>
     /// <returns>The validated tables.</returns>
-    private OpenTypeGlyphGraph.GlyphTables CreateGlyphTables() => OpenTypeGlyphGraph.ReadTables(_bytes, _directoryOffset);
+    private OpenTypeGlyphGraph.GlyphTables? CreateGlyphTables() => OpenTypeGlyphGraph.ReadOutlineTables(_bytes, _directoryOffset);
 
     /// <summary>Reads the optional WPF-style vertical metrics.</summary>
     /// <returns>The explicit metrics, or null for synthesized metrics.</returns>

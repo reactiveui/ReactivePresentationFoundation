@@ -10,6 +10,34 @@ namespace RPF.Media.Tests;
 /// <summary>Checks glyph outlines at the edges of the supported composite forms and rendering sizes.</summary>
 public sealed class GlyphTypefaceOutlineUnsupportedTests
 {
+    /// <summary>A face without usable TrueType outline tables still supplies horizontal metrics and independent empty paths.</summary>
+    /// <param name="removeGlyphs">Whether to omit the glyph data.</param>
+    /// <param name="removeLocations">Whether to omit the location index.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task MissingOutlineTablesPreserveMetrics(bool removeGlyphs, bool removeLocations)
+    {
+        const double advance = 0.6;
+        const double leftBearing = 0.12;
+        var tables = SyntheticSfnt.ReadTables(ControlledTrueTypeFont.Create());
+        _ = tables.RemoveAll(table => (removeGlyphs && table.Tag == SyntheticVariations.GlyfTag)
+            || (removeLocations && table.Tag == SyntheticVariations.LocaTag));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(SyntheticSfnt.Build(SyntheticSfnt.TrueTypeVersion, tables));
+        var face = new GlyphTypeface(fixture.Uri);
+
+        await Assert.That(face.AdvanceWidths[1]).IsEqualTo(advance);
+        await Assert.That(face.LeftSideBearings[1]).IsEqualTo(leftBearing);
+        await Assert.That(face.RightSideBearings[1]).IsEqualTo(advance - leftBearing);
+        var outline = face.GetGlyphOutline(1, ControlledTrueTypeFont.UnitsPerEm, 0);
+        await Assert.That(outline).IsTypeOf<PathGeometry>();
+        await Assert.That(outline.IsEmpty()).IsTrue();
+        await Assert.That(face.GetGlyphOutline(1, ControlledTrueTypeFont.UnitsPerEm, 0)).IsNotSameReferenceAs(outline);
+        await Assert.That(face.GetGlyphOutline(ushort.MaxValue, ControlledTrueTypeFont.UnitsPerEm, 0).IsEmpty()).IsTrue();
+    }
+
     /// <summary>Scaled offsets with nonidentity composite transforms pass through the component matrix and draw the component.</summary>
     /// <param name="glyphIndex">The composite glyph index.</param>
     /// <returns>The asynchronous assertion.</returns>

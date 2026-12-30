@@ -109,7 +109,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
-- `System.Windows.Media.GlyphTypeface` — Check variable-font metrics, composite and fractional instances, CFF2 blends, malformed data and unsupported outlines.
+- `System.Windows.Media.GlyphTypeface` — Windows WPF 11 and RPF agree on 40 installed Segoe UI Variable and Sitka selections and 120 glyph metric and outline-bound comparisons. All 24 native cases passed for missing TrueType outline tables, unsupported sizes, invalid face indices and reserved or malformed CFF2 instructions. On .NET 10 and 11 the media suite passed 5,100 tests with 18 skips per runtime on both Windows and Fedora. Verify nondefault CFF2 blends and fractional composite outlines through native family selection. Explicit named-instance URI fragments are an RPF extension.
 
 ### Owner decision (0 entries)
 

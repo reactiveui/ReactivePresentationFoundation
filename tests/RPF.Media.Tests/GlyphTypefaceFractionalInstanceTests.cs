@@ -107,6 +107,36 @@ public sealed class GlyphTypefaceFractionalInstanceTests
     /// <summary>The bottom side bearing at the mapped coordinate: the rounded box is 0 to 700, so 1004 - 102 - 700 = 202.</summary>
     private const double MappedBottomBearing = 202;
 
+    /// <summary>DirectWrite faces use design-unit outlines and explicit RPF instances retain fractional points in the same cache.</summary>
+    /// <param name="installedFirst">Whether the installed face populates the cache first.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task InstalledAndExplicitInstancesKeepIndependentOutlines(bool installedFirst)
+    {
+        const int normalWidth = 5;
+        const int settledHours = 1;
+        const double roundedWidth = 501;
+        const double roundedHeight = 701;
+        var fixture = new GlyphTypefaceContractTests.FontFixture(FractionalVariableFont.Create("Rpf Shared Instance"));
+        File.SetLastWriteTimeUtc(fixture.Uri.LocalPath, TimeProvider.System.GetUtcNow().UtcDateTime.AddHours(-settledHours));
+        var index = (uint)FractionalVariableFont.InstanceFaceIndex(FractionalVariableFont.Semi);
+        var source = new SystemFontFace(fixture.Uri.LocalPath, index, new(VariableFontFixture.SemiWeight, normalWidth, 0), [], []) { IsInstalledFace = true };
+        await Assert.That(source.TryOpen(StyleSimulations.None, out var installed)).IsTrue();
+        var direct = new GlyphTypeface(source.Location);
+        await Assert.That(direct.FontData).IsSameReferenceAs(installed!.FontData);
+        _ = (installedFirst ? installed : direct).GetGlyphOutline(Square, Em, 0);
+        var rounded = installed.GetGlyphOutline(Square, Em, 0).Bounds;
+        var exact = direct.GetGlyphOutline(Square, Em, 0).Bounds;
+        await Assert.That(rounded.X).IsEqualTo(SemiBearing);
+        await Assert.That(rounded.Width).IsEqualTo(roundedWidth);
+        await Assert.That(rounded.Height).IsEqualTo(roundedHeight);
+        await Assert.That(exact.X).IsEqualTo(SemiOutlineLeft);
+        await Assert.That(exact.Width).IsEqualTo(SemiWidth);
+        await Assert.That(exact.Height).IsEqualTo(SemiHeight);
+    }
+
     /// <summary>The outline of the Semi instance is not rounded; its metrics are the rounded results, the vertical ones from the phantom points.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

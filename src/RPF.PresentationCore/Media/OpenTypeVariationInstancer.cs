@@ -236,15 +236,18 @@ internal static class OpenTypeVariationInstancer
     /// <param name="directoryOffset">The offset of the table directory of the face.</param>
     /// <param name="instance">The index of the named instance.</param>
     /// <param name="normalized">The normalized coordinates of the instance.</param>
-    /// <returns>A standalone font file of the instance.</returns>
-    /// <exception cref="InvalidDataException">The font has no variation axes or its tables are malformed.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The font has no such named instance.</exception>
-    internal static byte[] CreateImage(ReadOnlySpan<byte> font, int directoryOffset, int instance, out double[] normalized)
+    /// <returns>A standalone font file, or null when the encoded index selects no named instance.</returns>
+    /// <exception cref="InvalidDataException">The variation tables are malformed.</exception>
+    internal static byte[]? CreateInstanceImage(ReadOnlySpan<byte> font, int directoryOffset, int instance, out double[]? normalized)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(font, directoryOffset);
         var variations = ReadVariations(font, tables);
-        ArgumentOutOfRangeException.ThrowIfNegative(instance);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(instance, variations.Instances.Length);
+        if (variations is null || (uint)instance >= (uint)variations.Instances.Length)
+        {
+            normalized = null;
+            return null;
+        }
+
         var user = variations.Instances[instance].Coordinates;
         normalized = variations.Normalize(user);
         return CreateImage(font, directoryOffset, tables, variations, user, normalized);
@@ -253,12 +256,12 @@ internal static class OpenTypeVariationInstancer
     /// <summary>Reads the variation axes of a font.</summary>
     /// <param name="font">The complete font file.</param>
     /// <param name="tables">The table directory.</param>
-    /// <returns>The variations.</returns>
-    internal static OpenTypeFontVariations ReadVariations(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables)
+    /// <returns>The variations, or null for a static font.</returns>
+    private static OpenTypeFontVariations? ReadVariations(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables)
     {
         if (!tables.TryGetValue(OpenTypeFontVariations.FvarTag, out var fvar))
         {
-            throw new InvalidDataException("The font has no fvar table.");
+            return null;
         }
 
         var avar = tables.TryGetValue(OpenTypeFontVariations.AvarTag, out var range) ? font.Slice(range.Offset, range.Length) : default;

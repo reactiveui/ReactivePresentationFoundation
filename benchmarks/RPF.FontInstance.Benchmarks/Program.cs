@@ -12,26 +12,16 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
+        if (args is ["--face-profile", var operations])
+        {
+            ProfileFaces(operations);
+
+            return;
+        }
+
         if (args is ["--contour-profile", var runs])
         {
-            const int glyphs = 32;
-            var contours = new RunContourBenchmarks { Count = glyphs, Sideways = true };
-            var tabs = new FormattedTabBenchmarks();
-            contours.Setup();
-            try
-            {
-                var limit = int.Parse(runs, System.Globalization.CultureInfo.InvariantCulture);
-                for (var i = 0; i < limit; i++)
-                {
-                    _ = contours.Build();
-                    _ = contours.BuildAndMeasure();
-                    _ = tabs.Draw();
-                }
-            }
-            finally
-            {
-                contours.Cleanup();
-            }
+            ProfileContours(runs);
 
             return;
         }
@@ -74,5 +64,57 @@ internal static class Program
         }
 
         _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    }
+
+    /// <summary>Runs the workload outside the timed benchmark for EventPipe collection.</summary>
+    /// <param name="operations">The requested iteration count.</param>
+    private static void ProfileFaces(string operations)
+    {
+        const int pairs = 16;
+        var installed = new InstalledOutlineBenchmarks { Character = 'é' };
+        installed.Setup();
+        var faces = new VariableInstanceBenchmarks { Pairs = pairs };
+        faces.Setup();
+        try
+        {
+            var limit = int.Parse(operations, System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = 0; i < limit; i++)
+            {
+                _ = installed.ReadInstalledOutline();
+                _ = faces.RejectStaticInstance();
+                _ = faces.ReadAbsentOutline();
+                _ = faces.CreateTrueTypeInstance();
+                _ = faces.CreateCff2Instance();
+                _ = faces.ReadCff2Control();
+            }
+        }
+        finally
+        {
+            faces.Cleanup();
+        }
+    }
+
+    /// <summary>Runs the workload outside the timed benchmark for EventPipe collection.</summary>
+    /// <param name="runs">The requested iteration count.</param>
+    private static void ProfileContours(string runs)
+    {
+        const int glyphs = 32;
+        var contours = new RunContourBenchmarks { Count = glyphs, Sideways = true };
+        var tabs = new FormattedTabBenchmarks();
+        contours.Setup();
+        try
+        {
+            var limit = int.Parse(runs, System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = 0; i < limit; i++)
+            {
+                _ = contours.Build();
+                _ = contours.BuildAndMeasure();
+                _ = tabs.Draw();
+            }
+        }
+        finally
+        {
+            contours.Cleanup();
+        }
     }
 }

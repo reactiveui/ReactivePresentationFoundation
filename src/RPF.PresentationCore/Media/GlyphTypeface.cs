@@ -466,7 +466,7 @@ public class GlyphTypeface : ISupportInitialize
         }
 
         var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
-        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation, sideways && !HasBoldSimulation));
+        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation, sideways && !HasBoldSimulation, InstalledTraits is not null));
         return HasBoldSimulation ? OpenTypeBoldSimulation.Apply(outline, renderingEmSize) : outline;
     }
 
