@@ -247,7 +247,7 @@ These apply to the `Portable` backend.
 - A damaged picture raises `DecodeFailed` and shows one transparent pixel. With `CacheOption.None` it throws.
 - There is no ICO encoder.
 - `WmpBitmapEncoder` saves the first frame and ignores additional frames. Pass a thumbnail, populated `BitmapMetadata("wmphoto")` and color contexts to `BitmapFrame.Create` to embed them. The encoder stores the first color profile. The thumbnail is separate from the full-size frames.
-- CMYK display uses Windows Imaging Component on Windows. The portable conversion on Linux and macOS can produce different colors. Use `BitmapCreateOptions.PreservePixelFormat` to read the original ink samples.
+- CMYK display uses Windows Imaging Component on Windows. The portable conversion on Linux and macOS can produce different colors. For a `BitmapImage` loaded from a URI, changing `PreservePixelFormat` alone reuses the cached pixel format. Set `CreateOptions` to `BitmapCreateOptions.IgnoreImageCache | BitmapCreateOptions.PreservePixelFormat` before `EndInit()` to read the original ink samples even if a display image is cached.
 - Converted pixels can differ from Windows in the last bit, mainly with color profiles and unusual pixel formats.
 
 ## Go deeper

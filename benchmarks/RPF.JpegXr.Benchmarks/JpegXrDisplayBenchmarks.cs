@@ -48,7 +48,7 @@ public class JpegXrDisplayBenchmarks
     }
 
     /// <summary>A host that detects accidental routing of JPEG XR to the host decoder.</summary>
-    private sealed class UnusedDecoder : IImageDecoder
+    internal sealed class UnusedDecoder : IImageDecoder
     {
         /// <inheritdoc/>
         public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => throw new InvalidOperationException("JPEG XR must use its managed decoder.");
