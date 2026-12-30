@@ -62,8 +62,8 @@ The 12 types below account for **23 open code items**. Parentheses give the item
 - `System.Windows.Input.InputMethod` (1) — Read back IME state and configuration on live hosts. Wayland and IBus approximate the open state and lack reliable conversion and sentence modes.
 - `System.Windows.Media.GlyphRun` (2) — Simple convex TrueType contours match the Windows WPF upright and sideways samples with regular and simulated italic faces. Finish curve normalization for complex contours and verify sideways oblique CFF and simulated bold outlines.
 - `System.Windows.Media.GlyphRunDrawing` (1) — Match hinted WPF glyph rasterization, including empty render output.
-- `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS.
-- `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS.
+- `System.Windows.Media.Imaging.BitmapDecoder` (1) — Match WIC CMYK display conversion for TIFF and JPEG XR frames on Linux and macOS. On Windows x64, a perceptual ICM transform in `BEST_MODE` from the installed RSWOP to sRGB profiles, truncating each 16-bit result by integer division by 257, matched WPF 11 on 65,536 generated colors and all 651 fixture pixels. A portable equivalent is still needed.
+- `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS. Four TIFF and JPEG XR URI cache cases passed on WPF 11. RPF passed all 15 focused imaging cases on each of Windows and Fedora under .NET 10 and 11 without skips. Both platforms check the original ink samples and reuse of the cached format in either load order. Only Windows checks display bytes against WPF.
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (1) — Match Windows rounding and wide-gamut clipping in the managed color converter.
 
 ### Needs a Windows or macOS host (4 entries)

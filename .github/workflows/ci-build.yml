@@ -124,7 +124,7 @@ jobs:
           RPF_WPF_LAYOUT_REFERENCE: ${{ runner.temp }}/wic-layouts-${{ github.run_attempt }}
         run: >-
           dotnet test --project validation/BitmapSourcePixelOracle -c Release -p:RPFBitmapWpf11=true --
-          --treenode-filter "/*/*/(ColorConvertedBitmapLayoutTests|JpegXrEncoderNativeTests|Tiff*ContractTests|BitmapFrameDecodedContractTests|BitmapFrameSourceContractTests)/*" --report-trx
+          --treenode-filter "/*/*/(BitmapImageCmykContractTests|ColorConvertedBitmapLayoutTests|JpegXrEncoderNativeTests|Tiff*ContractTests|BitmapFrameDecodedContractTests|BitmapFrameSourceContractTests)/*" --report-trx
       - name: Bitmap conversion and metadata
         env:
           RPF_WPF_LAYOUT_REFERENCE: ${{ runner.temp }}/wic-layouts-${{ github.run_attempt }}
@@ -203,7 +203,7 @@ jobs:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: >-
           dotnet test --project tests/RPF.Wpf.Skia.Tests -c Release -f net11.0 --
-          --treenode-filter "/*/*/(ShaderEffectRenderingTests|BitmapDecoderCustomSchemeTests|BitmapFrameDecodedContractTests|Tiff*Tests|BitmapEncoderDecoderTests|SkiaImageDecoderTests|Jpeg*Tests)/*" --report-trx
+          --treenode-filter "/*/*/(BitmapImageCmykContractTests|ShaderEffectRenderingTests|BitmapDecoderCustomSchemeTests|BitmapFrameDecodedContractTests|Tiff*Tests|BitmapEncoderDecoderTests|SkiaImageDecoderTests|Jpeg*Tests)/*" --report-trx
 
       - name: Native AOT folder selection and veto
         if: runner.os == 'Linux'

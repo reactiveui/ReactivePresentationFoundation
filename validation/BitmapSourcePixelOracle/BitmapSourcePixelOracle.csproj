@@ -38,4 +38,7 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../tests/RPF.Media.Tests/Fixtures/JpegXr/fmt17.jxr" Link="TiffFixtures/fmt17.jxr" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
