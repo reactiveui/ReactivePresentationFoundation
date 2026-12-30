@@ -230,14 +230,15 @@ internal static class InstanceFonts
 
     /// <summary>Creates a CFF2 variable font whose squares have a blended left edge and whose 'HVAR' table changes the advances.</summary>
     /// <param name="glyphCount">The number of glyphs after the empty glyph zero.</param>
+    /// <param name="control">An optional program for glyph zero.</param>
     /// <returns>The font bytes.</returns>
-    internal static byte[] CreateCff2(int glyphCount)
+    internal static byte[] CreateCff2(int glyphCount, byte[]? control = null)
     {
         var program = SyntheticCff2.CharString(Cff2Start, Cff2StartDelta, 1, Blend, Cff2Start, RelativeMove, Cff2Side, 0, 0, Cff2Side, -Cff2Side, 0, RelativeLine);
         var charStrings = new byte[glyphCount + 1][];
         var advances = new int[glyphCount + 1];
         var rows = new int[glyphCount + 1][];
-        charStrings[0] = [];
+        charStrings[0] = control ?? [];
         rows[0] = [0];
         advances[0] = Advance;
         for (var glyph = 1; glyph <= glyphCount; glyph++)
