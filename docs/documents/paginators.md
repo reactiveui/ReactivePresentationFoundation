@@ -148,6 +148,8 @@ The base class does no background work. `GetPageAsync` calls `GetPage` and raise
 | `FlowDocument` | Lays out in slices of about 20 ms at background priority |
 | `FixedDocument` | One page for each `PageContent` |
 
+Async flow pagination checks the time budget between top-level block copies, layout steps and column breaks. This includes a height-only change that reuses the existing layout and a floater that continues into another column. An edit invalidates the unfinished run. Individual steps, such as copying a large nested block or measuring an embedded control, can take longer than the target slice.
+
 The XPS and print writers call `GetPage` in page order. They stop when `IsPageCountValid` is true and all pages are done, or at `DocumentPage.Missing`.
 
 ### Every option

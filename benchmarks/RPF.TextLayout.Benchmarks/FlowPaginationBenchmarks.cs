@@ -6,6 +6,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 using BenchmarkDotNet.Attributes;
 
 namespace RPF.TextLayout.Benchmarks;
@@ -127,6 +128,34 @@ public class FlowPaginationBenchmarks
         return _paginator.PageCount;
     }
 
+    /// <summary>Paginates a fresh copy on the dispatcher, including the initial column plan.</summary>
+    /// <returns>The number of pages computed asynchronously.</returns>
+    [Benchmark]
+    public int PaginateInBackground()
+    {
+        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        for (var i = 0; i < Paragraphs; i++)
+        {
+            document.Blocks.Add(new Paragraph(new Run(_first.Text)));
+        }
+
+        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
+        paginator.PageSize = new(PageWidth, PageHeight);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, e) =>
+        {
+            if (e.Cancelled || e.Error is not null)
+            {
+                throw new InvalidOperationException("Background pagination failed.", e.Error);
+            }
+
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+        return paginator.PageCount;
+    }
+
     /// <summary>Builds the page in the middle of the document.</summary>
     /// <returns>The size of the page.</returns>
     [Benchmark]
@@ -148,6 +177,23 @@ public class FlowPaginationBenchmarks
         }
 
         return count;
+    }
+
+    /// <summary>Repeats fresh pagination for the allocation and CPU traces.</summary>
+    /// <returns>The number of pages produced.</returns>
+    internal static int ProfileBackground()
+    {
+        const int ParagraphCount = 100;
+        const int Repetitions = 40;
+        var workload = new FlowPaginationBenchmarks { Paragraphs = ParagraphCount };
+        workload.Setup();
+        var pages = 0;
+        for (var i = 0; i < Repetitions; i++)
+        {
+            pages += workload.PaginateInBackground();
+        }
+
+        return pages;
     }
 
     /// <summary>Measures characters independently of installed fonts.</summary>

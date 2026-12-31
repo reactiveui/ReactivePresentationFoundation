@@ -138,6 +138,9 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores whether the document holds user interface elements inside its text, which the phase that describes the layout found.</summary>
     private bool _embedded;
 
+    /// <summary>Stores the unpublished state of a suspended column pass.</summary>
+    private FlowPaginationPlanner.ColumnPlan? _columnPlan;
+
     /// <summary>Stores the columns that the plan cut the layout into, until the phase that checks the figures.</summary>
     private List<FlowSlab>? _planned;
 
@@ -318,13 +321,13 @@ internal sealed class FlowPaginationRun
         return _phase switch
         {
             PhaseStart => StartRun(),
-            PhaseCopy => CopyDocument(),
+            PhaseCopy => CopyDocument(deadline),
             PhaseCreateHost => CreateHost(),
             PhaseBeginLayout => BeginLayout(),
             PhaseLayout => StepLayout(deadline),
             PhaseCompleteLayout => CompleteLayout(),
             PhaseModel => DescribeLayout(),
-            PhasePlan => PlanColumns(),
+            PhasePlan => PlanColumns(deadline),
             PhaseReplan => Replan(),
             _ => CheckHints(),
         };
@@ -407,16 +410,25 @@ internal sealed class FlowPaginationRun
     }
 
     /// <summary>Copies the document unless an earlier pass made an editor, which a layout that repeats for figures or floaters lays out again with other hints.</summary>
-    /// <returns>Always true: the phase is complete.</returns>
-    private bool CopyDocument()
+    /// <param name="deadline">The timestamp at which copying yields.</param>
+    /// <returns>Whether the document is ready for the host.</returns>
+    private bool CopyDocument(long deadline)
     {
-        if (_host is null && TryKeepCopy())
+        if (_host is null)
         {
-            _phase = PhaseBeginLayout;
-            return true;
+            if (_copy is null && TryKeepCopy())
+            {
+                _phase = PhaseBeginLayout;
+                return true;
+            }
+
+            _copy ??= FlowDocumentPaginator.StartCopy(_document);
+            if (!FlowDocumentPaginator.ContinueCopy(_document, _copy, deadline))
+            {
+                return false;
+            }
         }
 
-        _copy = _host is null ? FlowDocumentPaginator.CopyDocument(_document) : null;
         _phase = PhaseCreateHost;
         return true;
     }
@@ -512,14 +524,34 @@ internal sealed class FlowPaginationRun
     }
 
     /// <summary>Cuts the described layout into columns.</summary>
-    /// <returns>Always true: the phase is complete.</returns>
-    private bool PlanColumns()
+    /// <param name="deadline">The timestamp at which the plan yields.</param>
+    /// <returns>Whether every column has been planned.</returns>
+    private bool PlanColumns(long deadline)
     {
-        _cuts = _forbidBreaks || _embedded ? null : new List<FlowFloaterBreak>();
-        _planned = Plan(_model!, _cuts, out var trace);
+        if (_columnPlan is null)
+        {
+            _cuts = _forbidBreaks || _embedded ? null : new List<FlowFloaterBreak>();
+            var earlierTrace = CanResumePlan(_model!, out var earlier, out var sharedUnits) ? earlier.Trace : null;
+            _columnPlan = new(_model!, ContentHeight, earlierTrace, sharedUnits, _cuts, Hints);
+        }
+
+        if (!_columnPlan.Advance(deadline))
+        {
+            return false;
+        }
+
+        _planned = _columnPlan.Slabs;
+        var trace = _columnPlan.Result;
+        _columnPlan = null;
         _trace = trace;
         if (_passIndex == 0)
         {
+            ReusedBands = trace.ReusedBands;
+            if (ReusedBands > 0)
+            {
+                KeepEarlierCuts(_baseline!, _planned, ReusedBands, _cuts);
+            }
+
             _firstTrace = trace;
             _firstCuts = _cuts;
         }
@@ -654,45 +686,45 @@ internal sealed class FlowPaginationRun
         return model;
     }
 
-    /// <summary>Cuts the layout into columns, continuing from the columns of the baseline that cannot have changed.</summary>
-    /// <param name="model">The laid out document.</param>
-    /// <param name="cuts">Receives where floaters that do not fit their column are cut, or null when floaters are cut as one box.</param>
-    /// <param name="trace">Receives what a later pagination needs to continue from this one.</param>
-    /// <returns>The columns.</returns>
-    private List<FlowSlab> Plan(FlowPaginationModel model, List<FlowFloaterBreak>? cuts, out FlowPaginationPlanner.Trace trace)
-    {
-        if (!CanResumePlan(model, out var earlier, out var sharedUnits))
-        {
-            return FlowPaginationPlanner.Plan(model, ContentHeight, null, 0, out trace, cuts, Hints);
-        }
-
-        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight, earlier.Trace, sharedUnits, out trace, cuts, Hints);
-        ReusedBands = trace.ReusedBands;
-        KeepEarlierCuts(earlier, slabs, trace.ReusedBands, cuts);
-        return slabs;
-    }
-
     /// <summary>Checks whether the plan can continue from the columns of the baseline.</summary>
     /// <param name="model">The laid out document.</param>
     /// <param name="earlier">Receives the baseline.</param>
     /// <param name="sharedUnits">Receives the number of units at the start that are those of the baseline.</param>
-    /// <returns>Whether the document has no figures, the layout took blocks from the baseline, and the first block that was laid out again starts at the same unit as in the baseline.</returns>
+    /// <returns>Whether the shared blocks contain all figures and end at the same unit in both revisions.</returns>
     private bool CanResumePlan(FlowPaginationModel model, [NotNullWhen(true)] out FlowPaginationBaseline? earlier, out int sharedUnits)
     {
         earlier = _baseline;
         sharedUnits = 0;
-        if (earlier is null || !SharesPlan() || model.Figures.Count > 0 || model.BlockUnitStarts is not { } starts)
+        if (earlier is null || !SharesPlan() || model.BlockUnitStarts is not { } starts)
         {
             return false;
         }
 
-        if (_reusedBlocks >= starts.Length || _reusedBlocks >= earlier.BlockUnitStarts.Length || starts[_reusedBlocks] != earlier.BlockUnitStarts[_reusedBlocks])
+        if (_reusedBlocks >= starts.Length || _reusedBlocks >= earlier.BlockUnitStarts.Length || starts[_reusedBlocks] != earlier.BlockUnitStarts[_reusedBlocks]
+            || !SharesFigures(model, earlier))
         {
             return false;
         }
 
         sharedUnits = starts[_reusedBlocks];
         return true;
+    }
+
+    /// <summary>Checks both revisions because removing the last figure can also affect preceding columns.</summary>
+    /// <param name="model">The new first pass.</param>
+    /// <param name="earlier">The baseline whose first pass supplied the prefix.</param>
+    /// <returns>Whether every figure belongs to the reused blocks in both revisions.</returns>
+    private bool SharesFigures(FlowPaginationModel model, FlowPaginationBaseline earlier)
+    {
+        // A later model can take over the figure list. The original per-block offsets still describe the baseline.
+        if (earlier.Models is not { Count: > 0 } models || models[0]?.BlockFigureStarts is not { } previous)
+        {
+            return false;
+        }
+
+        var count = model.Figures.Count;
+        return previous[^1] == count && (count == 0 ||
+            (model.BlockFigureStarts is { } current && current[_reusedBlocks] == count && previous[_reusedBlocks] == count));
     }
 
     /// <summary>Checks whether the units of the first pass can be those of the baseline.</summary>

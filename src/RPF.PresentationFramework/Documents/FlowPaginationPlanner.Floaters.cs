@@ -285,7 +285,9 @@ internal static partial class FlowPaginationPlanner
     /// <param name="unitRanges">The text of the units of each band, to which an empty range is added for every new band.</param>
     /// <param name="height">The height of a column.</param>
     /// <param name="cuts">Receives the cuts of floaters, or null.</param>
-    private static void AddTrailingBands(FlowPaginationModel model, List<FlowSlab> slabs, List<BandText> unitRanges, double height, List<FlowFloaterBreak>? cuts)
+    /// <param name="deadline">The timestamp at which another trailing column must wait.</param>
+    /// <returns>Whether all trailing content has been accounted for.</returns>
+    private static bool AddTrailingBands(FlowPaginationModel model, List<FlowSlab> slabs, List<BandText> unitRanges, double height, List<FlowFloaterBreak>? cuts, long deadline)
     {
         while (slabs.Count != 0)
         {
@@ -293,7 +295,7 @@ internal static partial class FlowPaginationPlanner
             var reach = GetTrailingReach(model, last.Bottom);
             if (reach <= last.Bottom + Tolerance)
             {
-                return;
+                return true;
             }
 
             var bottom = reach;
@@ -313,7 +315,13 @@ internal static partial class FlowPaginationPlanner
 
             slabs.Add(new(last.Bottom, bottom, start, stop, FlowBreakKind.None));
             unitRanges.Add(default);
+            if (deadline != long.MaxValue && System.Diagnostics.Stopwatch.GetTimestamp() >= deadline)
+            {
+                return false;
+            }
         }
+
+        return true;
     }
 
     /// <summary>Finds where to cut the floaters that reach more than a column below the last band, and records the cuts.</summary>
