@@ -49,6 +49,79 @@ public sealed class TextBoxImeCompositionTests
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previousMeasurer;
 
+    /// <summary>Renders a colored dashed line and a squiggle from consecutive preedit updates.</summary>
+    /// <param name="rich">Whether to use a rich text editor.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PreeditUsesServiceLineColorAndShape(bool rich)
+    {
+        var result = await PopupTests.OnUiThread(factory =>
+        {
+            const double WindowSize = 300;
+            const double BoxWidth = 150;
+            const double BoxHeight = 100;
+            TextBoxBase box = rich ? new RichTextBox() : new TextBox();
+            box.Width = BoxWidth;
+            box.Height = BoxHeight;
+            var window = new Window { Width = WindowSize, Height = WindowSize, Content = box };
+            var router = new ImeCompositionRouter();
+            window.Show();
+            _ = Keyboard.Focus(box);
+            try
+            {
+                return (dashed: RenderClause(router, box, ImePreeditStyle.Dashed), wave: RenderClause(router, box, ImePreeditStyle.Squiggle));
+            }
+            finally
+            {
+                _ = Keyboard.Focus(null);
+                window.Close();
+            }
+        });
+
+        const double BoldThickness = 0.08;
+        const double BoldDash = 0.39;
+        const double BoldSpace = 0.06;
+        const double Tolerance = 0.00001;
+        await Assert.That(result.dashed.Found).IsTrue();
+        await Assert.That(Math.Abs(result.dashed.Dash - (BoldDash / BoldThickness))).IsLessThan(Tolerance);
+        await Assert.That(Math.Abs(result.dashed.Gap - (BoldSpace / BoldThickness))).IsLessThan(Tolerance);
+        await Assert.That(result.wave.Found).IsTrue();
+        await Assert.That(result.wave.Dash).IsEqualTo(0);
+    }
+
+    /// <summary>Commit replaces both UTF-16 units and the next preedit starts at the resulting caret.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CommitSurrogatePairAndRestartAtCollapsedCaret()
+    {
+        const string Pair = "\U0001F642";
+        var result = await PopupTests.OnUiThread(static factory =>
+        {
+            using var scene = new Scene(factory, Original);
+            scene.Box.Select(SelectionOffset, SelectionSize);
+            scene.Router.SetPreedit(scene.Box, Pair, Pair.Length, null);
+            FrameworkTextComposition? commit = null;
+            FrameworkTextComposition? restart = null;
+            TextCompositionManager.AddPreviewTextInputHandler(scene.Box, (_, args) => commit = (FrameworkTextComposition)args.TextComposition);
+            TextCompositionManager.AddPreviewTextInputStartHandler(scene.Box, (_, args) => restart = (FrameworkTextComposition)args.TextComposition);
+            scene.Router.Commit(scene.Box, "x");
+            var committed = scene.Box.Text;
+            var caret = scene.Box.CaretIndex;
+            scene.Router.SetPreedit(scene.Box, "y", 1, null);
+            return (commit!.ResultOffset, commit.ResultLength, committed, caret, restart!.CompositionOffset, restart.CompositionLength, scene.Box.Text);
+        });
+
+        await Assert.That(result.ResultOffset).IsEqualTo(SelectionOffset);
+        await Assert.That(result.ResultLength).IsEqualTo(Pair.Length);
+        await Assert.That(result.committed).IsEqualTo("axd");
+        await Assert.That(result.caret).IsEqualTo(SelectionOffset + 1);
+        await Assert.That(result.CompositionOffset).IsEqualTo(result.caret);
+        await Assert.That(result.CompositionLength).IsEqualTo(0);
+        await Assert.That(result.Text).IsEqualTo("axyd");
+    }
+
     /// <summary>The start of a composition replaces the selection with the preedit text, puts the caret where the input method says and raises one text change.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -330,6 +403,33 @@ public sealed class TextBoxImeCompositionTests
         await Assert.That(result.Text).IsEqualTo("abce");
         await Assert.That(result.deleted).IsTrue();
         await Assert.That(result.CaretIndex).IsEqualTo(PreeditCaret);
+    }
+
+    /// <summary>Records the colored line in one preedit update.</summary>
+    /// <param name="router">The composition router.</param>
+    /// <param name="box">The editor.</param>
+    /// <param name="style">The requested line.</param>
+    /// <returns>Whether a mark was drawn and its dash pattern relative to pen thickness.</returns>
+    private static (bool Found, double Dash, double Gap) RenderClause(ImeCompositionRouter router, TextBoxBase box, ImePreeditStyle style)
+    {
+        const uint RedArgb = 0xFFFF0000;
+        router.SetPreedit(box, Preedit, -1, [new ImePreeditRun(0, Preedit.Length, style) { UnderlineArgb = RedArgb, BoldUnderline = true }]);
+        box.UpdateLayout();
+        using var drawing = new DrawingRecorder();
+        var view = box.Template?.FindName(RichTextBoxTestViews.ContentHostName, box) is ScrollViewer { Content: UIElement content } ? content : box;
+        view.RenderDrawing(drawing);
+
+        foreach (var command in drawing.Commands)
+        {
+            if (command is GeometryDrawCommand { Geometry: { } geometry, Pen: { Brush: SolidColorBrush brush } pen } && brush.Color == Colors.Red)
+            {
+                return geometry is LineGeometry && pen.DashStyle.Dashes.Count == 2
+                    ? (true, pen.DashStyle.Dashes[0] / pen.Thickness, pen.DashStyle.Dashes[1] / pen.Thickness)
+                    : (geometry is StreamGeometry && !geometry.Bounds.IsEmpty, 0, 0);
+            }
+        }
+
+        return default;
     }
 
     /// <summary>Holds a shown window with a focused text box, its host and a router that is wired to the host, and records the composition events of the box.</summary>

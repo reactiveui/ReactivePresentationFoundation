@@ -45,6 +45,9 @@ internal sealed partial class PlatformHwndSourceWindow : ITextInputWindowHost
     }
 
     /// <inheritdoc />
+    bool ITextInputWindowHost.ReconvertSelection(bool reconvert) => TextInput()?.ReconvertSelection(_identity, reconvert) == true;
+
+    /// <inheritdoc />
     void ITextInputWindowHost.ResetTextInput()
     {
         if (InputDispatcher() is { } dispatcher)

@@ -6,6 +6,13 @@ namespace RPF.Platform.Windows.Interop;
 /// <summary>Declares the calls that place the child windows an HwndHost hosts; signatures follow Microsoft Learn.</summary>
 internal static unsafe partial class UnsafeNativeMethods
 {
+    /// <summary>Reads a system color requested by a text service.</summary>
+    /// <param name="index">The Win32 color index.</param>
+    /// <returns>A Win32 color reference.</returns>
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial uint GetSysColor(int index);
+
     /// <summary>Tells whether a handle identifies an existing window.</summary>
     /// <param name="window">The window.</param>
     /// <returns>Nonzero if the window exists.</returns>

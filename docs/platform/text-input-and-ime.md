@@ -148,6 +148,14 @@ Windows has two interfaces for input methods: the older IMM32 and the newer Text
 AppContext.SetSwitch("RPF.Platform.UseTextServicesFramework", true);
 ```
 
+### Reconvert a selection
+
+With TSF active, a focused, editable `TextBox` or `RichTextBox` routes `ApplicationCommands.CorrectionList` to the text service. Call `CanExecute(null, editor)` to check availability. Call `Execute(null, editor)` to ask the service to reconvert the current selection. Availability depends on the active input method and the selected text.
+
+A custom RPF window host can implement `ITextInputWindowHost.ReconvertSelection`. Pass `false` to query availability and `true` to request reconversion. The default implementation returns `false`.
+
+TSF clauses can specify a solid, dotted, dashed or wavy underline. The line uses the clause color or the text foreground. RPF hosts can set `ImePreeditRun.UnderlineArgb` to a packed `0xAARRGGBB` value and `BoldUnderline` to request a heavier stroke.
+
 ### Choose IBus on Linux
 
 IBus is a common Linux input method service. RPF uses it when the compositor has no text input support, or when you ask for it.
@@ -160,7 +168,7 @@ RPF_IM_MODULE=ibus ./MyApp
 
 ## Limits
 
-- Composition colors, speech and handwriting are not supported.
+- Line colors and underline styles depend on the input service. Speech and handwriting are unsupported.
 - On Linux, `InputMethod` can read only whether an input method is open, not its conversion or sentence mode.
 - The settings and word registration screens of an IME cannot be shown on Linux or macOS.
 - IME behavior differs between tools. Test with the ones your users use.

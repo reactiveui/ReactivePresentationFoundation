@@ -453,9 +453,15 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
             return;
         }
 
-        foreach (var run in _imeRuns is { Count: > 0 } ? _imeRuns : [new(0, _imeLength, ImePreeditStyle.Input)])
+        if (_imeRuns is not { Count: > 0 } runs)
         {
-            DrawImeRun(drawingContext, glyphs, run);
+            DrawImeRun(drawingContext, glyphs, new(0, _imeLength, ImePreeditStyle.Input));
+            return;
+        }
+
+        for (var i = 0; i < runs.Count; i++)
+        {
+            DrawImeRun(drawingContext, glyphs, runs[i]);
         }
     }
 
@@ -463,12 +469,13 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <param name="drawingContext">The drawing context.</param>
     /// <param name="glyphs">The clusters of the document.</param>
     /// <param name="run">The clause.</param>
-    private void DrawImeRun(DrawingContext drawingContext, List<RichGlyph> glyphs, ImePreeditRun run)
+    private void DrawImeRun(DrawingContext drawingContext, List<RichGlyph> glyphs, in ImePreeditRun run)
     {
         var runStart = _imeStart + run.Start;
         var runEnd = runStart + run.Length;
         var open = false;
         var segment = Rect.Empty;
+        var brush = Foreground;
         foreach (var glyph in glyphs)
         {
             if (glyph.Start >= runEnd || glyph.Start + glyph.Length <= runStart)
@@ -485,9 +492,10 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
 
             if (open)
             {
-                ImeCompositionUnderline.Draw(drawingContext, Foreground, run.Style, segment.Left, segment.Right, segment.Bottom, segment.Height);
+                ImeCompositionUnderline.Draw(drawingContext, brush, run, segment.Left, segment.Right, segment.Bottom, segment.Height);
             }
 
+            brush = glyph.Element.Foreground ?? Foreground;
             segment = rectangle;
             open = true;
         }
@@ -497,6 +505,6 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
             return;
         }
 
-        ImeCompositionUnderline.Draw(drawingContext, Foreground, run.Style, segment.Left, segment.Right, segment.Bottom, segment.Height);
+        ImeCompositionUnderline.Draw(drawingContext, brush, run, segment.Left, segment.Right, segment.Bottom, segment.Height);
     }
 }

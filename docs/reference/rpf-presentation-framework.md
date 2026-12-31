@@ -225,7 +225,7 @@ A host implements the interfaces below only for the features its system has. RPF
 | `IMouseCaptureWindowHost` | interface | Sends all mouse input to the window while you drag. | `SupportsMouseCapture`, `TryCaptureMouse`, `ReleaseMouseCapture` |
 | `IPopupWindowHost` | interface | Places menus and other popups on the screen. | `ConfigurePopup`, `CoordinateSpace`, `WorkArea`, `ClientOrigin`, `TryGetMonitor`, `TryGetPointerPosition`, `TryGetCursorSize` |
 | `PopupCoordinateSpace` | enum | Says what popup positions are measured from. | Values: `Screen`, `OwnerClient` |
-| `ITextInputWindowHost` | interface | Talks to the system's input method. | `SetTextInputEnabled`, `SetTextInputMode`, `SetTextInputCursorRectangle`, `SetTextInputSurroundingText`, `ResetTextInput` |
+| `ITextInputWindowHost` | interface | Talks to the system's input method. | `SetTextInputEnabled`, `SetTextInputMode`, `SetTextInputCursorRectangle`, `SetTextInputSurroundingText`, `ResetTextInput`, `ReconvertSelection` |
 | `IHwndMessageHookWindowHost` | interface | Offers window messages to a message hook. | `SetMessageHook` |
 | `IWin32WindowHost` | interface | Exposes the Windows window handle. | `WindowHandle` |
 | `IWin32WindowOwnerHost` | interface | Sets the owner window on Windows. | `SetOwner` |
@@ -296,8 +296,8 @@ An input method is the system tool that turns key presses into text, such as for
 | Type | Kind | What it is for | Main members |
 | --- | --- | --- | --- |
 | `ImeCompositionRouter` | sealed class | Turns input method messages into WPF text composition events. `SetPreedit` and `Complete` throw `AggregateException` when an error and the cleanup after it both fail. `DeleteSurroundingText` throws `ArgumentOutOfRangeException` for a negative count. | `SetPreedit`, `Commit`, `Complete`, `Cancel`, `DeleteSurroundingText`, `IsComposing`, `Target` (the element being typed into) |
-| `ImePreeditRun` | record struct | One marked part of the preedit text. | `Start`, `Length`, `Style` |
-| `ImePreeditStyle` | enum | How to draw that part. | Values: `Input`, `TargetConverted`, `Converted`, `TargetNotConverted`, `InputError`, `FixedConverted` |
+| `ImePreeditRun` | record struct | One marked part of the preedit text. | `Start`, `Length`, `Style`, `UnderlineArgb`, `BoldUnderline` |
+| `ImePreeditStyle` | enum | How to draw that part. | Values: `Input`, `TargetConverted`, `Converted`, `TargetNotConverted`, `InputError`, `FixedConverted`, `Dashed`, `Squiggle` |
 | `TextInputMode` | record struct | What the focused control asks of the input method. | `State`, `ConversionMode`, `SentenceMode`, `Hints` |
 | `TextInputPurpose` | enum | What kind of text a control takes. | Values: `Normal`, `Digits`, `Number`, `Phone`, `Url`, `Email`, `Password`, `Alpha`, `Name`, `Pin`, `Date`, `Time`, `DateTime` |
 | `TextInputHints` | enum | Extra wishes, such as spell checking or capital letters. | Values: `None`, `Completion`, `Spellcheck`, `AutoCapitalization`, `Lowercase`, `Uppercase`, `Titlecase`, `HiddenText`, `SensitiveData`, `Latin`, `Multiline` |

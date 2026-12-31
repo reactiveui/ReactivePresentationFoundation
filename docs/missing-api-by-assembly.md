@@ -1,6 +1,6 @@
 # Missing WPF API by assembly
 
-**WPF 11.0.0** · **12 types with open code work** · **23 open items**
+**WPF 11.0.0** · **10 types with open code work** · **21 open items**
 
 All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 33 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
@@ -37,23 +37,21 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 6 | 3 | 7 | 0 | 0 | 16 |
+| PresentationFramework | 4 | 3 | 9 | 0 | 0 | 16 |
 | PresentationCore | 6 | 1 | 3 | 0 | 0 | 10 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **12** | **4** | **10** | **7** | **0** | **33** |
+| **Total** | **10** | **4** | **12** | **7** | **0** | **33** |
 
-The 12 types below account for **23 open code items**. Parentheses give the item count for each type.
+The 10 types below account for **21 open code items**. Parentheses give the item count for each type.
 
-### Open code work (12 entries)
+### Open code work (10 entries)
 
 #### PresentationFramework.dll
 
 - `Microsoft.Win32.OpenFolderDialog` (10) — Complete GTK option updates and cancellation of in-flight shortcut lookups. Check keyboard navigation, `ValidateNames`, recent history, the navigation tree, shutdown, modal ownership, Wayland parenting without `xdg-foreign` and Cocoa options. Fedora GTK 3.24.52 passed the X11 and Wayland checks for shortcut mutation, cancellation, late arrivals, selection, rebuilds and navigation. X11 also preserved two user bookmarks. The Native AOT sidebar suite passed six tests on each display backend, including one live chooser test. The Windows WPF 11 sidebar suite passed eight tests without skips. All 14 activated rows matched their registered Shell targets in forward and reversed literal and mixed lists. On Fedora x64, strict .NET 10 and 11 Native AOT builds each passed both full-dialog suite tests without skips on X11 and Wayland. The chooser vetoed the first selection and returned the Unicode folder on retry. This direct framework test does not establish SDK application publish support. The worker and shortcut suite passed 36 tests on Fedora and 31 on Windows with five Unix-only skips. Five Fedora Native AOT cancellation tests passed. On Fedora X11 and nested Wayland, Return navigated to relative and absolute Unicode folders before Select raised `FolderOk` with either `ValidateNames` setting. File-list Return and double-click passed with history enabled, disabled and vetoed. With either validation setting, Windows WPF 11 and GTK accepted relative, quoted and trailing-separator folder names and rejected files and missing directories. Default GTK selection strips trailing separators except at the filesystem root. Windows and GTK returned the parent for missing absolute wildcard names with both validation settings. Relative patterns did not select the parent. GTK preserves existing literal Unix names and checks the final entry without following dangling links. The focused .NET 11 path and acceptance suite passed 110 tests on Fedora and 81 on Windows with 29 Unix-only skips. On .NET 10 and 11 the platform selection suite passed 22 tests on Fedora and 18 on Windows with four Unix-only skips per runtime. On X11 and nested Wayland, six native suites passed per backend without skips, covering typed names and links, recent history responses, persistence, identity races and both queue-capacity cases. The capacity tests inject a pending queue on the GTK dispatcher.
 - `System.Windows.Documents.FlowDocument` (2) — Bound the work in each background pagination slice. Resume layout across edits involving figures or split floaters, including changes to embedded children and page content.
-- `System.Windows.Documents.FrameworkRichTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Check endpoint gravity and frozen pointer identity during insertion into a collapsed composition.
-- `System.Windows.Documents.FrameworkTextComposition` (1) — Complete IME colors, underlines and reconversion commands. Verify the replacement range across a surrogate-pair commit and the next collapsed composition.
 - `System.Windows.SystemParameters` (1) — Resolve remaining portable frame, scrollbar and caption dimensions on Linux and resize border dimensions on macOS. The frame uses the host's horizontal and vertical borders and caption. KDE Folder View sizes, activity changes, the expanded slider and fallback to global settings passed a file-based Fedora check. See [desktop measurements](platform/system-settings.md#window-dimensions).
 - `System.Windows.Window` (1) — Handle initial bounds across window states, DPI changes and size constraints. Check Wayland compositor sizing, macOS geometry, Windows DWM backdrops and the system menu.
 
@@ -92,9 +90,12 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (10 entries)
+### Awaiting Windows/macOS verification only (12 entries)
 
 #### PresentationFramework.dll
+
+- `System.Windows.Documents.FrameworkRichTextComposition` — Confirm colored clause marks and selection reconversion with a live Windows input method in RichTextBox. Native WPF 11 tests confirm frozen endpoint identity and gravity during insertion.
+- `System.Windows.Documents.FrameworkTextComposition` — Confirm the same display attributes and reconversion with a live Windows input method in TextBox. Windows and Fedora tests cover both editors, including the replacement range after a surrogate-pair commit and the next collapsed composition.
 
 - `System.Windows.Controls.InkCanvas` — Compare Windows Tablet PC recognition and native clipboard formats. Verify macOS interaction.
 - `System.Windows.Controls.TextBox` — Compare editing commands, overtype, page scrolling and mixed-direction selection rendering.

@@ -21,6 +21,11 @@ public interface ITextInputWindowHost
     /// <param name="anchor">The index of the other end of the selection in the text.</param>
     void SetTextInputSurroundingText(string text, int cursor, int anchor);
 
+    /// <summary>Queries or requests reconversion of the focused editor's selection.</summary>
+    /// <param name="reconvert">True to request reconversion, false to check availability only.</param>
+    /// <returns>Whether the input method accepts the request.</returns>
+    bool ReconvertSelection(bool reconvert) => false;
+
     /// <summary>Ends the composition in progress, keeping its text, and tells the input method to forget it.</summary>
     void ResetTextInput();
 
