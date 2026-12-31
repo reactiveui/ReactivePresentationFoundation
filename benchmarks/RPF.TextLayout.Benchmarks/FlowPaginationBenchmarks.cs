@@ -53,8 +53,8 @@ public class FlowPaginationBenchmarks
     /// <summary>The paragraph near the end, whose edit leaves nearly all of the earlier pagination to reuse.</summary>
     private Run _late = new();
 
-    /// <summary>The counter that makes every edit a change.</summary>
-    private int _edits;
+    /// <summary>Alternates a single digit so repeated edits preserve the paragraph length.</summary>
+    private int _editDigit;
 
     /// <summary>Gets or sets the number of paragraphs of the document.</summary>
     [Params(100, 500)]
@@ -103,8 +103,8 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int EditAndPaginate()
     {
-        _edits++;
-        _edited.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _edited.Text[EditedPrefixLength..];
+        _editDigit ^= 1;
+        _edited.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_editDigit} ") + _edited.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
@@ -113,8 +113,8 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int EditFirstAndPaginate()
     {
-        _edits++;
-        _first.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _first.Text[EditedPrefixLength..];
+        _editDigit ^= 1;
+        _first.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_editDigit} ") + _first.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
@@ -123,8 +123,8 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int EditNearTheEndAndPaginate()
     {
-        _edits++;
-        _late.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _late.Text[EditedPrefixLength..];
+        _editDigit ^= 1;
+        _late.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_editDigit} ") + _late.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
