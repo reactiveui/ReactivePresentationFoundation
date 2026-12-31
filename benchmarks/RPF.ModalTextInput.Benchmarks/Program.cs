@@ -4,7 +4,25 @@
 using BenchmarkDotNet.Running;
 using RPF.ModalTextInput.Benchmarks;
 
-if (args is ["--trace-folder-environment", var token])
+if (args is ["--trace-clauses", var repetitions] && int.TryParse(repetitions, out int count))
+{
+    const int TraceClauses = 4;
+    using var fixture = new ImeClauseBenchmarks { Clauses = TraceClauses };
+    fixture.Setup();
+    var accepted = false;
+    var commands = 0;
+    for (int i = 0; i < count; i++)
+    {
+        accepted = fixture.Reconvert();
+        commands = fixture.DrawClauses();
+    }
+
+    if (commands == 0 || (!accepted && Environment.GetEnvironmentVariable("RPF_REQUIRE_RECONVERSION") == "1"))
+    {
+        throw new InvalidOperationException("The clause benchmark did not draw or route the command.");
+    }
+}
+else if (args is ["--trace-folder-environment", var token])
 {
     const int TraceOperations = 100_000;
     var fixture = new FolderEnvironmentBenchmarks

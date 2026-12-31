@@ -153,7 +153,14 @@ jobs:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -c Release -f net11.0 --
-          --treenode-filter "/*/*/(HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests|TextFormatterTests)/*" --report-trx
+          --treenode-filter "/*/*/(TextBoxImeCompositionTests|RichTextBoxImeCompositionTests|FrameworkTextCompositionTests|FrameworkRichTextCompositionIdentityTests|ImeCompositionRouterTests|HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests|TextFormatterTests)/*" --report-trx
+      - name: Input method routing and reconversion
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Platform.Tests -c Release -f net11.0 --
+          --treenode-filter "/*/*/(HwndSourceTextInputTests|WindowsIme*Tests|WindowInputDispatcherImeStateTests|WindowInputDispatcherTextInputTests|NativeTextInputModeTests)/*"
+          --minimum-expected-tests 46 --report-trx
       - name: GTK folder navigation, shortcut order, rebuilds and cancellation
         if: runner.os == 'Linux'
         shell: bash

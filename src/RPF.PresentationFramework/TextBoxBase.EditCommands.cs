@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/TextEditor.cs.
 using System.Windows.Documents;
 using System.Windows.Input;
+using RPF.Presentation;
 
 namespace System.Windows.Controls.Primitives;
 
@@ -17,6 +18,7 @@ public abstract partial class TextBoxBase
     internal static void RegisterEditingCommands()
     {
         TextEditorCommands.RegisterCaretCommands(typeof(TextBoxBase));
+        CommandManager.RegisterClassCommandBinding(typeof(TextBoxBase), new(ApplicationCommands.CorrectionList, OnCorrectionList, OnQueryCorrectionList));
         CommandManager.RegisterClassCommandBinding(typeof(TextBoxBase), new(ApplicationCommands.Undo, OnUndo, OnQueryUndo));
         CommandManager.RegisterClassCommandBinding(typeof(TextBoxBase), new(ApplicationCommands.Redo, OnRedo, OnQueryRedo));
         CommandManager.RegisterClassInputBinding(typeof(TextBoxBase), new KeyBinding(ApplicationCommands.Undo, Key.Back, ModifierKeys.Alt));
@@ -31,6 +33,23 @@ public abstract partial class TextBoxBase
     private static bool IsCommandStateProperty(DependencyProperty property) =>
         property == IsReadOnlyProperty || property == IsEnabledProperty || property == AcceptsReturnProperty || property == AcceptsTabProperty
         || property == IsUndoEnabledProperty || property == IsReadOnlyCaretVisibleProperty;
+
+    /// <summary>Asks the text service whether the active selection can be reconverted.</summary>
+    /// <param name="sender">The editor.</param>
+    /// <param name="e">The command query.</param>
+    private static void OnQueryCorrectionList(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = ReconvertSelection(Target(sender), false);
+
+    /// <summary>Invokes the text service on the active selection.</summary>
+    /// <param name="sender">The editor.</param>
+    /// <param name="e">The command data.</param>
+    private static void OnCorrectionList(object sender, ExecutedRoutedEventArgs e) => _ = ReconvertSelection(Target(sender), true);
+
+    /// <summary>Only the focused editor owns the selection reported to the native text service.</summary>
+    /// <param name="target">The command target.</param>
+    /// <param name="reconvert">Whether to execute the request.</param>
+    /// <returns>Whether the service accepts the selection.</returns>
+    private static bool ReconvertSelection(TextBoxBase target, bool reconvert) =>
+        target.IsKeyboardFocused && target is IImeCompositionEditor { CanCompose: true } && TextInputWindowHosts.Find(target)?.ReconvertSelection(reconvert) == true;
 
     /// <summary>Undoes the latest edit.</summary>
     /// <param name="sender">The text control.</param>

@@ -54,6 +54,10 @@ internal sealed partial class WindowsNativeWindowBackend : INativeTextInputBacke
     }
 
     /// <inheritdoc />
+    public bool ReconvertSelection(ulong handle, bool reconvert) =>
+        _windows.TryGetValue(handle, out var window) && window.IsOpen && window.ReconvertSelection(reconvert);
+
+    /// <inheritdoc />
     public int ResetTextInput(ulong handle)
     {
         if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen)

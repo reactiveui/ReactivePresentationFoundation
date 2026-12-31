@@ -120,7 +120,7 @@ Closed += (_, _) => edits.Dispose();
 `ObserveSelectionChanged()` and `ObserveIsDocumentEnabled()` work the same way.
 
 > [!IMPORTANT]
-> **Limit: some input method editor features are missing.** RPF does not yet show all colors and underlines of an [IME](../platform/text-input-and-ime.md). It does not support every reconversion command, which turns typed text back into IME choices.
+> [IME reconversion and clause underlines](../platform/text-input-and-ime.md#reconvert-a-selection) depend on the active text service. Windows TSF can provide line colors and reconvert the current selection.
 
 ## Go deeper
 

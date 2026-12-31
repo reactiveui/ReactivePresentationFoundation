@@ -39,6 +39,45 @@ public sealed class HwndSourceTextInputTests
     /// <summary>The height of the caret rectangle of the reset check.</summary>
     private const int CaretHeight = 4;
 
+    /// <summary>Querying CorrectionList checks the current selection without starting reconversion.</summary>
+    /// <param name="rich">Whether to use a rich text editor.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CorrectionListQueriesAndReconvertsTheFocusedSelection(bool rich)
+    {
+        var result = await OnDispatcherThread((backend, _) =>
+        {
+            System.Windows.Controls.Primitives.TextBoxBase editor = rich ? new RichTextBox() : new TextBox();
+            using var source = new HwndSource(new HwndSourceParameters(SourceName, Extent, Extent)) { RootVisual = editor };
+            editor.UpdateLayout();
+            var command = ApplicationCommands.CorrectionList;
+            var detached = command.CanExecute(null, editor);
+            FocusOn(editor);
+            var unavailable = command.CanExecute(null, editor);
+            backend.CanReconvert = true;
+            var available = command.CanExecute(null, editor);
+            var before = backend.Reconversions;
+            command.Execute(null, editor);
+            editor.IsReadOnly = true;
+            var readOnly = command.CanExecute(null, editor);
+            editor.IsReadOnly = false;
+            InputMethod.SetIsInputMethodSuspended(editor, true);
+            var suspended = command.CanExecute(null, editor);
+            return (detached, unavailable, available, before, backend.Reconversions, backend.ReconversionHandle, readOnly, suspended);
+        });
+
+        await Assert.That(result.detached).IsFalse();
+        await Assert.That(result.unavailable).IsFalse();
+        await Assert.That(result.available).IsTrue();
+        await Assert.That(result.before).IsEqualTo(0);
+        await Assert.That(result.Reconversions).IsEqualTo(1);
+        await Assert.That(result.ReconversionHandle).IsEqualTo(Identity);
+        await Assert.That(result.readOnly).IsFalse();
+        await Assert.That(result.suspended).IsFalse();
+    }
+
     /// <summary>A focused text box in a source tells the window of the source about its text, and the notifications of the window compose in it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -249,6 +288,15 @@ public sealed class HwndSourceTextInputTests
         /// <summary>Gets the requests in order.</summary>
         internal List<string> Calls { get; } = [];
 
+        /// <summary>Gets or sets whether the input method accepts the selection.</summary>
+        internal bool CanReconvert { get; set; }
+
+        /// <summary>Gets the number of reconversion requests.</summary>
+        internal int Reconversions { get; private set; }
+
+        /// <summary>Gets the window of the most recent reconversion.</summary>
+        internal ulong ReconversionHandle { get; private set; }
+
         /// <inheritdoc />
         public override int Poll(ulong handle, out NativeWindowState state)
         {
@@ -282,6 +330,18 @@ public sealed class HwndSourceTextInputTests
 
         /// <inheritdoc />
         public int SetTextInputSurroundingText(ulong handle, string text, int cursor, int anchor) => Record($"surrounding:{handle}:{text}:{cursor}:{anchor}");
+
+        /// <inheritdoc />
+        public bool ReconvertSelection(ulong handle, bool reconvert)
+        {
+            if (reconvert)
+            {
+                Reconversions++;
+                ReconversionHandle = handle;
+            }
+
+            return CanReconvert;
+        }
 
         /// <inheritdoc />
         public int ResetTextInput(ulong handle) => Record($"reset:{handle}");

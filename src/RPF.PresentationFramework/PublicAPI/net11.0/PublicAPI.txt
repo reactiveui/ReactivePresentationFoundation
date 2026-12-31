@@ -568,6 +568,7 @@ namespace RPF.Presentation
     }
     public interface ITextInputWindowHost
     {
+        bool ReconvertSelection(bool reconvert) { }
         void ResetTextInput() { }
         void SetTextInputCursorRectangle(System.Windows.Rect caret) { }
         void SetTextInputEnabled(bool enabled, RPF.Presentation.TextInputPurpose purpose) { }
@@ -650,9 +651,11 @@ namespace RPF.Presentation
     public readonly record struct ImePreeditRun : System.IEquatable<RPF.Presentation.ImePreeditRun>
     {
         public ImePreeditRun(int Start, int Length, RPF.Presentation.ImePreeditStyle Style) { }
+        public bool BoldUnderline { get; init; }
         public int Length { get; init; }
         public int Start { get; init; }
         public RPF.Presentation.ImePreeditStyle Style { get; init; }
+        public uint? UnderlineArgb { get; init; }
     }
     public enum ImePreeditStyle
     {
@@ -662,6 +665,8 @@ namespace RPF.Presentation
         TargetNotConverted = 3,
         InputError = 4,
         FixedConverted = 5,
+        Dashed = 6,
+        Squiggle = 7,
     }
     public static class LinuxSystemColors
     {
