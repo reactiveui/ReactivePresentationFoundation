@@ -160,7 +160,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Platform.Tests -c Release -f net11.0 --
           --treenode-filter "/*/*/(HwndSourceTextInputTests|WindowsIme*Tests|WindowInputDispatcherImeStateTests|WindowInputDispatcherTextInputTests|NativeTextInputModeTests)/*"
-          --minimum-expected-tests 46 --report-trx
+          --minimum-expected-tests 50 --report-trx
       - name: GTK folder navigation, shortcut order, rebuilds and cancellation
         if: runner.os == 'Linux'
         shell: bash
