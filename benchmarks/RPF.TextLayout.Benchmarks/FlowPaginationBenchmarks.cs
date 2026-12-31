@@ -6,6 +6,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 using BenchmarkDotNet.Attributes;
 
 namespace RPF.TextLayout.Benchmarks;
@@ -52,8 +53,8 @@ public class FlowPaginationBenchmarks
     /// <summary>The paragraph near the end, whose edit leaves nearly all of the earlier pagination to reuse.</summary>
     private Run _late = new();
 
-    /// <summary>The counter that makes every edit a change.</summary>
-    private int _edits;
+    /// <summary>Alternates a single digit so repeated edits preserve the paragraph length.</summary>
+    private int _editDigit;
 
     /// <summary>Gets or sets the number of paragraphs of the document.</summary>
     [Params(100, 500)]
@@ -102,8 +103,8 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int EditAndPaginate()
     {
-        _edits++;
-        _edited.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _edited.Text[EditedPrefixLength..];
+        _editDigit ^= 1;
+        _edited.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_editDigit} ") + _edited.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
@@ -112,8 +113,8 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int EditFirstAndPaginate()
     {
-        _edits++;
-        _first.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _first.Text[EditedPrefixLength..];
+        _editDigit ^= 1;
+        _first.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_editDigit} ") + _first.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
@@ -122,9 +123,37 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int EditNearTheEndAndPaginate()
     {
-        _edits++;
-        _late.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _late.Text[EditedPrefixLength..];
+        _editDigit ^= 1;
+        _late.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_editDigit} ") + _late.Text[EditedPrefixLength..];
         return _paginator.PageCount;
+    }
+
+    /// <summary>Paginates a fresh copy on the dispatcher, including the initial column plan.</summary>
+    /// <returns>The number of pages computed asynchronously.</returns>
+    [Benchmark]
+    public int PaginateInBackground()
+    {
+        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        for (var i = 0; i < Paragraphs; i++)
+        {
+            document.Blocks.Add(new Paragraph(new Run(_first.Text)));
+        }
+
+        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
+        paginator.PageSize = new(PageWidth, PageHeight);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, e) =>
+        {
+            if (e.Cancelled || e.Error is not null)
+            {
+                throw new InvalidOperationException("Background pagination failed.", e.Error);
+            }
+
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+        return paginator.PageCount;
     }
 
     /// <summary>Builds the page in the middle of the document.</summary>
@@ -148,6 +177,23 @@ public class FlowPaginationBenchmarks
         }
 
         return count;
+    }
+
+    /// <summary>Repeats fresh pagination for the allocation and CPU traces.</summary>
+    /// <returns>The number of pages produced.</returns>
+    internal static int ProfileBackground()
+    {
+        const int ParagraphCount = 100;
+        const int Repetitions = 40;
+        var workload = new FlowPaginationBenchmarks { Paragraphs = ParagraphCount };
+        workload.Setup();
+        var pages = 0;
+        for (var i = 0; i < Repetitions; i++)
+        {
+            pages += workload.PaginateInBackground();
+        }
+
+        return pages;
     }
 
     /// <summary>Measures characters independently of installed fonts.</summary>

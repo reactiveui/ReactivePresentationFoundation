@@ -509,19 +509,12 @@ public partial class FlowDocument : TextElement
         return clone;
     }
 
-    /// <summary>Copies the document, with what a function makes of each inline user interface container in it.</summary>
-    /// <param name="cloneEmbedded">Makes the copy of an inline user interface container.</param>
-    /// <returns>The copy.</returns>
-    internal FlowDocument Clone(Func<InlineUIContainer, InlineUIContainer> cloneEmbedded)
+    /// <summary>Starts a clone whose blocks will be added in document order by the paginator.</summary>
+    /// <returns>The copy before adding any blocks.</returns>
+    internal FlowDocument BeginPaginationCopy()
     {
         _cloneCount++;
-        var clone = CreateShell();
-        foreach (var block in Blocks)
-        {
-            clone.Blocks.Add(CloneBlock(block, cloneEmbedded));
-        }
-
-        return clone;
+        return CreateShell();
     }
 
     /// <summary>Extracts formatted selected content for clipboard serialization.</summary>
