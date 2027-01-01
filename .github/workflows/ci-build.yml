@@ -302,7 +302,7 @@ jobs:
             --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$XDG_RUNTIME_DIR"
 
   cocoa-folders:
-    name: Cocoa folder panel
+    name: Cocoa folder panel and input languages
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -327,6 +327,19 @@ jobs:
           "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
             --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 5 --zero-tests-policy strict \
             --report-trx --results-directory "$results"
+          grep -q 'outcome="Passed"' "$results"/*.trx
+          if grep -q 'outcome="NotExecuted"' "$results"/*.trx; then exit 1; fi
+
+      - name: Verify native macOS keyboard selection and language notifications
+        env:
+          RPF_ISOLATED_APPKIT_INPUT: '1'
+        run: |
+          project=tests/RPF.Platform.MacOS.Tests
+          app="$project/bin/Release/net11.0-macos/osx-arm64/RPF.Platform.MacOS.Tests.app"
+          results="$RUNNER_TEMP/cocoa-input"
+          "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
+            --treenode-filter '/*/*/MacInputLanguageTests/KeyboardSelectionRoundTrips' \
+            --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$results"
           grep -q 'outcome="Passed"' "$results"/*.trx
           if grep -q 'outcome="NotExecuted"' "$results"/*.trx; then exit 1; fi
 

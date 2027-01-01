@@ -8,6 +8,7 @@
     <OutputType>Exe</OutputType>
     <ApplicationId>org.reactiveui.rpf.platformtests</ApplicationId>
     <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
   </PropertyGroup>
   <ItemGroup>

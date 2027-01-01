@@ -107,7 +107,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 
 #### PresentationCore.dll
 
-- `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
+- `System.Windows.Input.InputLanguageManager` — Verify live macOS keyboard selection and distributed notifications. On Windows x64, four native cases passed without skips on both .NET 10 and 11. A hidden window switched between the loaded en-GB and en-US input languages, repeated the request and switched back. The manager reported the correct old and new languages in order with no duplicate events. The original keyboard layout was restored. The macOS test compiles for .NET 11 and awaits a live run.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
 
