@@ -132,7 +132,7 @@ public abstract partial class FileDialog : CommonItemDialog
             return WindowsFolderDialog.Show(this, hwndOwner);
         }
 
-        using var session = new GtkDialogSession(DialogOwner);
+        using var session = new GtkDialogSession(this);
         return session.Run(token => ShowGtk(session, token));
     }
 

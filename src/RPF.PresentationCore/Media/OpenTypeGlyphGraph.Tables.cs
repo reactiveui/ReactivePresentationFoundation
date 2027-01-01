@@ -11,10 +11,22 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable validated tables, which hold no reference to <paramref name="data"/>.</returns>
     /// <exception cref="InvalidDataException">A required table is absent or malformed.</exception>
-    internal static GlyphTables ReadTables(ReadOnlySpan<byte> data, int directoryOffset = 0)
+    internal static GlyphTables ReadTables(ReadOnlySpan<byte> data, int directoryOffset = 0) =>
+        ReadOutlineTables(data, directoryOffset) ?? throw new InvalidDataException("Missing TrueType outline tables.");
+
+    /// <summary>Reads the outline tables when the face supplies a TrueType outline source.</summary>
+    /// <param name="data">The complete font snapshot.</param>
+    /// <param name="directoryOffset">The selected face directory.</param>
+    /// <returns>The validated tables, or null if the face lacks glyph data or locations.</returns>
+    internal static GlyphTables? ReadOutlineTables(ReadOnlySpan<byte> data, int directoryOffset)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         Require(U32(data, directoryOffset) is TrueTypeVersion or AppleTrueTypeVersion);
+
+        if (!tables.TryGetValue(GlyfTag, out var glyf) || !tables.ContainsKey(LocaTag))
+        {
+            return null;
+        }
 
         var head = OpenTypeFontMetrics.GetTable(data, tables, HeadTag, HeadLength);
         var maxp = OpenTypeFontMetrics.GetTable(data, tables, MaxpTag, MaxpLength);
@@ -22,7 +34,6 @@ internal sealed partial class OpenTypeGlyphGraph
         Require(U32(maxp, 0) == TrueTypeVersion);
         var glyphCount = U16(maxp, GlyphCountOffset);
         Require(glyphCount != 0);
-        Require(tables.TryGetValue(GlyfTag, out var glyf));
         var offsets = ReadLocations(data, tables, head, glyphCount, glyf.Length);
         OpenTypeFontMetrics.TableRange? instance = tables.TryGetValue(OpenTypeInstanceData.Tag, out var exact) ? exact : null;
         var profile = new MaximumProfile(

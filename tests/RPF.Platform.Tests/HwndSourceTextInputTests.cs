@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using RPF.Platform.Windows;
 
 namespace RPF.Platform.Tests;
 
@@ -38,6 +40,146 @@ public sealed class HwndSourceTextInputTests
 
     /// <summary>The height of the caret rectangle of the reset check.</summary>
     private const int CaretHeight = 4;
+
+    /// <summary>An unsupported backend or a stale window handle declines both requests.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnknownSelectionCannotBeReconverted()
+    {
+        using var windows = new WindowsNativeWindowBackend();
+        await CheckBackend(new FakeTextInputBackend());
+        await CheckBackend(windows);
+
+        static async Task CheckBackend(INativeTextInputBackend backend)
+        {
+            await Assert.That(backend.ReconvertSelection(Identity, false)).IsFalse();
+            await Assert.That(backend.ReconvertSelection(Identity, true)).IsFalse();
+        }
+    }
+
+    /// <summary>Only a live top-level window can ask its own backend to reconvert a selection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReconversionFollowsTheWindowLifetime()
+    {
+        var result = await OnDispatcherThread(static (backend, _) =>
+        {
+            backend.CanReconvert = true;
+            using var host = new PlatformWpfWindow(new Window { Width = Extent, Height = Extent }, backend);
+            ITextInputWindowHost input = host;
+            var before = input.ReconvertSelection(false);
+            host.Show();
+            var query = input.ReconvertSelection(false);
+            var execute = input.ReconvertSelection(true);
+            return (before, query, execute, backend.Reconversions, backend.ReconversionHandle);
+        });
+
+        await Assert.That(result.before).IsFalse();
+        await Assert.That(result.query).IsTrue();
+        await Assert.That(result.execute).IsTrue();
+        await Assert.That(result.Reconversions).IsEqualTo(1);
+        await Assert.That(result.ReconversionHandle).IsEqualTo(Identity);
+    }
+
+    /// <summary>Exercises native clause conversion through a hosted editor and its drawing surface.</summary>
+    /// <param name="rich">Whether the editor uses a flow document.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NativeClauseUpdatesReplaceThePreviousMark(bool rich)
+    {
+        var result = await OnDispatcherThread((_, _) =>
+        {
+            TextBoxBase editor = rich ? new RichTextBox() : new TextBox();
+            editor.Width = Extent;
+            editor.Height = Extent;
+            using var source = new HwndSource(new HwndSourceParameters(SourceName, Extent, Extent)) { RootVisual = editor };
+            editor.UpdateLayout();
+            FocusOn(editor);
+            var router = new ImeCompositionRouter();
+            const int ColorReference = 2;
+            const int Red = 0xFF;
+            var attr = new TsfDisplayAttribute { LineStyle = TsfConstants.LineDash, LineColorType = ColorReference, LineColor = Red };
+            var dash = DrawMark([attr.ToRun(0, Preedit.Length)]);
+            attr.LineStyle = TsfConstants.LineSquiggle;
+            attr.BoldLine = 1;
+            var wave = DrawMark([attr.ToRun(0, Preedit.Length)]);
+            attr.LineStyle = TsfConstants.LineNone;
+            var none = DrawMark([attr.ToRun(0, Preedit.Length)]);
+            attr.LineStyle = TsfConstants.LineDot;
+            var dot = DrawMark([attr.ToRun(0, Preedit.Length)]);
+            var fallback = DrawMark(null);
+            return (dash, wave, none, dot, fallback);
+
+            (bool Red, bool Wave, double Thickness) DrawMark(IReadOnlyList<ImePreeditRun>? runs)
+            {
+                router.SetPreedit(editor, Preedit, -1, runs);
+                editor.UpdateLayout();
+                var view = editor.Template?.FindName("PART_ContentHost", editor) is ScrollViewer { Content: UIElement content } ? content : editor;
+                using var drawing = new DrawingRecorder();
+                view.RenderDrawing(drawing);
+                foreach (var command in drawing.Commands)
+                {
+                    if (command is GeometryDrawCommand { Geometry: LineGeometry or StreamGeometry, Pen: { Brush: SolidColorBrush brush } pen } mark)
+                    {
+                        return (brush.Color == Colors.Red, mark.Geometry is StreamGeometry, pen.Thickness);
+                    }
+                }
+
+                return default;
+            }
+        });
+
+        await Assert.That(result.dash.Red).IsTrue();
+        await Assert.That(result.dash.Wave).IsFalse();
+        await Assert.That(result.wave.Red).IsTrue();
+        await Assert.That(result.wave.Wave).IsTrue();
+        await Assert.That(result.wave.Thickness).IsGreaterThan(result.dash.Thickness);
+        await Assert.That(result.none.Red).IsFalse();
+        await Assert.That(result.dot.Red).IsTrue();
+        await Assert.That(result.fallback.Red).IsFalse();
+        await Assert.That(result.fallback.Thickness).IsGreaterThan(0);
+    }
+
+    /// <summary>Querying CorrectionList checks the current selection without starting reconversion.</summary>
+    /// <param name="rich">Whether to use a rich text editor.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CorrectionListQueriesAndReconvertsTheFocusedSelection(bool rich)
+    {
+        var result = await OnDispatcherThread((backend, _) =>
+        {
+            TextBoxBase editor = rich ? new RichTextBox() : new TextBox();
+            using var source = new HwndSource(new HwndSourceParameters(SourceName, Extent, Extent)) { RootVisual = editor };
+            editor.UpdateLayout();
+            var command = ApplicationCommands.CorrectionList;
+            var detached = command.CanExecute(null, editor);
+            FocusOn(editor);
+            var unavailable = command.CanExecute(null, editor);
+            backend.CanReconvert = true;
+            var available = command.CanExecute(null, editor);
+            var before = backend.Reconversions;
+            command.Execute(null, editor);
+            editor.IsReadOnly = true;
+            var readOnly = command.CanExecute(null, editor);
+            editor.IsReadOnly = false;
+            InputMethod.SetIsInputMethodSuspended(editor, true);
+            var suspended = command.CanExecute(null, editor);
+            return (detached, unavailable, available, before, backend.Reconversions, backend.ReconversionHandle, readOnly, suspended);
+        });
+
+        await Assert.That(result.detached).IsFalse();
+        await Assert.That(result.unavailable).IsFalse();
+        await Assert.That(result.available).IsTrue();
+        await Assert.That(result.before).IsEqualTo(0);
+        await Assert.That(result.Reconversions).IsEqualTo(1);
+        await Assert.That(result.ReconversionHandle).IsEqualTo(Identity);
+        await Assert.That(result.readOnly).IsFalse();
+        await Assert.That(result.suspended).IsFalse();
+    }
 
     /// <summary>A focused text box in a source tells the window of the source about its text, and the notifications of the window compose in it.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -238,8 +380,14 @@ public sealed class HwndSourceTextInputTests
     }
 
     /// <summary>A backend with one source window and an input method that records the requests and plays back queued notifications.</summary>
-    private sealed class Backend : InertWindowBackend, INativeHwndSourceBackend, INativeTextInputBackend
+    private sealed class Backend : InertWindowBackend, INativeWindowBackend, INativeHwndSourceBackend, INativeTextInputBackend
     {
+        /// <inheritdoc/>
+        int INativeWindowBackend.SetTopmost(ulong handle, uint topmost) => 0;
+
+        /// <inheritdoc/>
+        ulong INativeWindowBackend.Create(ReadOnlySpan<byte> title, uint width, uint height) => Identity;
+
         /// <inheritdoc />
         public bool SupportsWindowMessages => false;
 
@@ -248,6 +396,15 @@ public sealed class HwndSourceTextInputTests
 
         /// <summary>Gets the requests in order.</summary>
         internal List<string> Calls { get; } = [];
+
+        /// <summary>Gets or sets whether the input method accepts the selection.</summary>
+        internal bool CanReconvert { get; set; }
+
+        /// <summary>Gets the number of reconversion requests.</summary>
+        internal int Reconversions { get; private set; }
+
+        /// <summary>Gets the window of the most recent reconversion.</summary>
+        internal ulong ReconversionHandle { get; private set; }
 
         /// <inheritdoc />
         public override int Poll(ulong handle, out NativeWindowState state)
@@ -282,6 +439,18 @@ public sealed class HwndSourceTextInputTests
 
         /// <inheritdoc />
         public int SetTextInputSurroundingText(ulong handle, string text, int cursor, int anchor) => Record($"surrounding:{handle}:{text}:{cursor}:{anchor}");
+
+        /// <inheritdoc />
+        public bool ReconvertSelection(ulong handle, bool reconvert)
+        {
+            if (reconvert)
+            {
+                Reconversions++;
+                ReconversionHandle = handle;
+            }
+
+            return CanReconvert;
+        }
 
         /// <inheritdoc />
         public int ResetTextInput(ulong handle) => Record($"reset:{handle}");

@@ -23,6 +23,10 @@ public class FolderEntryReturnBenchmarks
     [Params(5, 64, 200)]
     public int NameLength { get; set; }
 
+    /// <summary>Gets or sets whether GTK must force hidden entries visible.</summary>
+    [Params(false, true)]
+    public bool ShowHiddenItems { get; set; }
+
     /// <summary>Creates stable fixture paths outside the measured operation.</summary>
     [GlobalSetup]
     public void Setup()
@@ -42,7 +46,7 @@ public class FolderEntryReturnBenchmarks
     [Benchmark]
     public string ReturnOnChild()
     {
-        var observed = FileDialogNativeTests.ObserveEntryReturn(_root.FullName, _child, validateNames: false, absolute: false);
+        var observed = FileDialogNativeTests.ObserveEntryReturn(_root.FullName, _child, validateNames: false, absolute: false, showHiddenItems: ShowHiddenItems);
         if (!observed.Sent || observed.Navigated != _expectNavigation || observed.Result != true || observed.Events != 1 ||
             !string.Equals(observed.Actual, _child, StringComparison.Ordinal) || (_expectNavigation && observed.EventsAtNavigation != 0))
         {

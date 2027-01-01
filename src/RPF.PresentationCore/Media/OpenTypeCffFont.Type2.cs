@@ -30,6 +30,9 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The hstem opcode.</summary>
         HorizontalStem = 1,
 
+        /// <summary>Reserved single-byte instruction.</summary>
+        ReservedTwo = 2,
+
         /// <summary>The vstem opcode.</summary>
         VerticalStem = 3,
 
@@ -48,6 +51,9 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The rrcurveto opcode.</summary>
         RelativeCurve = 8,
 
+        /// <summary>Reserved single-byte instruction.</summary>
+        ReservedNine = 9,
+
         /// <summary>The callsubr opcode.</summary>
         CallLocal = 10,
 
@@ -57,6 +63,9 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The operator escape opcode.</summary>
         Escape = 12,
 
+        /// <summary>Reserved single-byte instruction.</summary>
+        ReservedThirteen = 13,
+
         /// <summary>The endchar opcode.</summary>
         EndChar = 14,
 
@@ -65,6 +74,9 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The CFF2 blend opcode.</summary>
         Blend = 16,
+
+        /// <summary>Reserved single-byte instruction.</summary>
+        ReservedSeventeen = 17,
 
         /// <summary>The hstemhm opcode.</summary>
         HorizontalStemMask = 18,
@@ -426,7 +438,7 @@ internal sealed partial class OpenTypeCffFont
                 }
 
                 var operation = (Type2Operator)token;
-                if (operation is Type2Operator.Return or Type2Operator.EndChar)
+                if (IsTerminator(operation))
                 {
                     return EndProgram(operation, depth);
                 }
@@ -623,15 +635,13 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == Type2Operator.Escape)
             {
-                RequireGlyphData(!program.IsEmpty, "Truncated CFF escaped operator.");
-                var escapedOperation = (EscapedOperator)ReadByte(ref program);
-                if (escapedOperation == EscapedOperator.DotSection)
-                {
-                    RequireGlyphData(_count == 0, "Invalid CFF dotsection operands.");
-                    return;
-                }
+                ReadEscapedOperator(ref program);
+                return;
+            }
 
-                ExecuteEscapedOperator(escapedOperation);
+            if (IsReservedCff2(operation))
+            {
+                _count = 0;
                 return;
             }
 
@@ -642,6 +652,40 @@ internal sealed partial class OpenTypeCffFont
             }
 
             Draw(operation);
+        }
+
+        /// <summary>Identifies explicit CFF1 program and subroutine terminators.</summary>
+        /// <param name="operation">The single-byte instruction.</param>
+        /// <returns>Whether the program ends at this instruction.</returns>
+        private readonly bool IsTerminator(Type2Operator operation) =>
+            !font._isCff2 && operation is Type2Operator.Return or Type2Operator.EndChar;
+
+        /// <summary>Identifies CFF2 instructions that consume the operands but leave the path open.</summary>
+        /// <param name="operation">The single-byte instruction.</param>
+        /// <returns>Whether the instruction is reserved, including CFF1 terminators in CFF2.</returns>
+        private readonly bool IsReservedCff2(Type2Operator operation) =>
+            font._isCff2 && operation is Type2Operator.ReservedZero or Type2Operator.ReservedTwo or Type2Operator.ReservedNine
+                or Type2Operator.Return or Type2Operator.ReservedThirteen or Type2Operator.EndChar or Type2Operator.ReservedSeventeen;
+
+        /// <summary>Reads a two-byte operator. Only the four flex operators are defined in CFF2.</summary>
+        /// <param name="program">The remaining program bytes.</param>
+        private void ReadEscapedOperator(ref ReadOnlySpan<byte> program)
+        {
+            RequireGlyphData(!program.IsEmpty, "Truncated CFF escaped operator.");
+            var operation = (EscapedOperator)ReadByte(ref program);
+            if (font._isCff2 && operation is < EscapedOperator.HorizontalFlex or > EscapedOperator.AxisFlexWithEndpoint)
+            {
+                _count = 0;
+                return;
+            }
+
+            if (operation == EscapedOperator.DotSection)
+            {
+                RequireGlyphData(_count == 0, "Invalid CFF dotsection operands.");
+                return;
+            }
+
+            ExecuteEscapedOperator(operation);
         }
 
         /// <summary>Executes vsindex or blend: a blend adds the deltas of the active regions, weighted by the scalars of the instance, to the default values.</summary>

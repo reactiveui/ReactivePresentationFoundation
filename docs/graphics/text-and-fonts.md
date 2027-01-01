@@ -229,7 +229,11 @@ ushort glyph = font.CharacterToGlyphMap['A'];
 Geometry outline = font.GetGlyphOutline(glyph, 48, 48);
 ```
 
-The path to a font file differs between machines.
+The path to a font file differs between machines. If a TrueType face lacks the glyph data table (`glyf`) or its location index (`loca`), you can still read its advances. `GetGlyphOutline` returns an empty path.
+
+To select a variable font by family, choose the family, style, weight and stretch with `Typeface` and call `TryGetGlyphTypeface`. For a font file, enumerate `Fonts.GetTypefaces` and choose the named face you want. RPF rounds TrueType points to design units before attaching components and computing advances. This keeps composite outlines and side bearings aligned with DirectWrite.
+
+RPF also supports opening a named instance directly. In the numeric URI fragment, the low 16 bits specify the zero-based collection index and the high 16 bits specify the one-based named instance. For example, `#65536` requests the first named instance of face zero. This RPF extension preserves fractional TrueType outlines. WPF interprets the entire fragment as a face index. If the named instance is unavailable, RPF also checks the entire index and reports an out-of-range value as `faceIndex`.
 
 For `TextFormatter`, derive from `TextSource` to supply runs of text. Call `TextFormatter.Create()`, then call `FormatLine` for each line. Dispose each `TextLine` after you draw it.
 

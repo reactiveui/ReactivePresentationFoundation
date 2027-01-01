@@ -45,38 +45,17 @@ internal static class ImeCompositionUnderline
     /// <returns>True for the clause that is converted and being worked on.</returns>
     internal static bool IsBold(ImePreeditStyle style) => style == ImePreeditStyle.TargetConverted;
 
-    /// <summary>Gets the thickness of the pen that draws the line of a clause.</summary>
-    /// <param name="style">The style of the clause.</param>
+    /// <summary>Draws a single clause segment using its text-service line attributes.</summary>
+    /// <param name="drawingContext">The destination.</param>
+    /// <param name="brush">The foreground used when the service leaves the color unspecified.</param>
+    /// <param name="run">The clause.</param>
+    /// <param name="left">The left edge.</param>
+    /// <param name="right">The right edge.</param>
+    /// <param name="bottom">The bottom of the text.</param>
     /// <param name="textHeight">The height of the text.</param>
-    /// <returns>The thickness of the pen.</returns>
-    internal static double Thickness(ImePreeditStyle style, double textHeight) =>
-        textHeight * (IsBold(style) ? BoldLineHeightRatio : NormalLineHeightRatio);
-
-    /// <summary>Gets the distance of the line of a clause from the bottom of the text, which is half of the height that the line takes.</summary>
-    /// <param name="style">The style of the clause.</param>
-    /// <param name="textHeight">The height of the text.</param>
-    /// <returns>The distance of the center of the line from the bottom of the text.</returns>
-    internal static double Offset(ImePreeditStyle style, double textHeight)
+    internal static void Draw(DrawingContext drawingContext, Brush brush, in ImePreeditRun run, double left, double right, double bottom, double textHeight)
     {
-        if (!IsDotted(style))
-        {
-            return Thickness(style, textHeight) * Half;
-        }
-
-        return textHeight * (IsBold(style) ? BoldDotLineHeightRatio : NormalDotLineHeightRatio) * Half;
-    }
-
-    /// <summary>Draws the line under a clause.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    /// <param name="brush">The brush of the line.</param>
-    /// <param name="style">The style of the clause.</param>
-    /// <param name="left">The left edge of the clause.</param>
-    /// <param name="right">The right edge of the clause.</param>
-    /// <param name="bottom">The bottom edge of the text.</param>
-    /// <param name="textHeight">The height of the text.</param>
-    internal static void Draw(DrawingContext drawingContext, Brush brush, ImePreeditStyle style, double left, double right, double bottom, double textHeight)
-    {
-        if (!HasLine(style))
+        if (!HasLine(run.Style))
         {
             return;
         }
@@ -84,20 +63,96 @@ internal static class ImeCompositionUnderline
         var gap = textHeight * ClauseGapRatio;
         var start = left + gap;
         var end = right - gap;
-        if (end <= start)
+        var bold = run.BoldUnderline || IsBold(run.Style);
+        var thickness = textHeight * (bold ? BoldLineHeightRatio : NormalLineHeightRatio);
+        if (end <= start || thickness <= 0)
         {
             return;
         }
 
-        var thickness = Thickness(style, textHeight);
-        Pen pen = new(brush, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        Pen pen = new(run.UnderlineArgb is { } color ? new SolidColorBrush(FromArgb(color)) : brush, thickness);
+        var offset = thickness * Half;
+        if (run.Style == ImePreeditStyle.Squiggle)
+        {
+            DrawSquiggle(drawingContext, pen, start, end, bottom, offset);
+            return;
+        }
+
+        var y = bottom - ConfigureLine(pen, run.Style, bold, textHeight, offset);
+        drawingContext.DrawLine(pen, new(start, y), new(end, y));
+    }
+
+    /// <summary>Unpacks the color of a clause.</summary>
+    /// <param name="value">The packed ARGB color.</param>
+    /// <returns>The requested line color.</returns>
+    private static Color FromArgb(uint value)
+    {
+        const int AlphaShift = 24;
+        const int RedShift = 16;
+        const int GreenShift = 8;
+        return Color.FromArgb((byte)(value >> AlphaShift), (byte)(value >> RedShift), (byte)(value >> GreenShift), (byte)value);
+    }
+
+    /// <summary>Applies the caps and dash pattern and computes the vertical inset.</summary>
+    /// <param name="pen">The line pen.</param>
+    /// <param name="style">The requested line.</param>
+    /// <param name="bold">Whether the line is bold.</param>
+    /// <param name="textHeight">The height of the text.</param>
+    /// <param name="offset">The standard inset.</param>
+    /// <returns>The inset for this style.</returns>
+    private static double ConfigureLine(Pen pen, ImePreeditStyle style, bool bold, double textHeight, double offset)
+    {
+        const double NormalDashRatio = 0.27;
+        const double BoldDashRatio = 0.39;
+        const double NormalGapRatio = 0.04;
+        const double BoldGapRatio = 0.06;
+        pen.StartLineCap = PenLineCap.Round;
+        pen.EndLineCap = PenLineCap.Round;
         if (IsDotted(style))
         {
             pen.DashStyle = new([DotLength, DotLength], 0);
             pen.DashCap = PenLineCap.Round;
+            offset = textHeight * (bold ? BoldDotLineHeightRatio : NormalDotLineHeightRatio) * Half;
+        }
+        else if (style == ImePreeditStyle.Dashed)
+        {
+            var dash = textHeight * (bold ? BoldDashRatio : NormalDashRatio);
+            var space = textHeight * (bold ? BoldGapRatio : NormalGapRatio);
+            pen.DashStyle = new([dash, space], 0);
+            pen.DashCap = PenLineCap.Round;
         }
 
-        var y = bottom - Offset(style, textHeight);
-        drawingContext.DrawLine(pen, new(start, y), new(end, y));
+        return offset;
+    }
+
+    /// <summary>Draws the four-step pattern of the WPF composition adorner.</summary>
+    /// <param name="drawingContext">The destination.</param>
+    /// <param name="pen">The line pen.</param>
+    /// <param name="start">The inset start.</param>
+    /// <param name="end">The inset end.</param>
+    /// <param name="bottom">The bottom of the text.</param>
+    /// <param name="step">Half the stroke thickness.</param>
+    private static void DrawSquiggle(DrawingContext drawingContext, Pen pen, double start, double end, double bottom, double step)
+    {
+        const int Cycle = 4;
+        var count = (end - start) / step;
+        if (!double.IsFinite(count) || count > int.MaxValue)
+        {
+            return;
+        }
+
+        var geometry = new StreamGeometry();
+        using (var context = geometry.Open())
+        {
+            var y = bottom - pen.Thickness;
+            context.BeginFigure(new(start, y), false, false);
+            for (var i = 0; i < count; i++)
+            {
+                y += i % Cycle is 0 or (Cycle - 1) ? step : -step;
+                context.LineTo(new(start + ((i + 1) * step), y), true, false);
+            }
+        }
+
+        drawingContext.DrawGeometry(null, pen, geometry);
     }
 }

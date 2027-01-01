@@ -154,7 +154,7 @@ public sealed partial class FileDialogNativeTests
             Func<string, FileSystemWatcher> factory = gate.Create;
             var monitor = Activator.CreateInstance(monitorType, BindingFlags.Instance | BindingFlags.NonPublic, null, [invalidate, factory, schedule], null)!;
             monitorField.SetValue(tree, monitor);
-            _ = treeType.GetMethod("ProcessFolder", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tree, [root]);
+            _ = treeType.GetMethod("ProcessFolder", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tree, [root, false]);
             return tree;
         }
         catch

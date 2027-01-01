@@ -31,7 +31,7 @@ public sealed class GtkFolderAcceptanceProbeTests
             var entered = directory.FullName + Path.DirectorySeparatorChar + Path.DirectorySeparatorChar;
             using var probe = new GtkFolderAcceptanceProbe([entered, root], dereferenceLinks: true);
             var selected = await TakeAsync(probe);
-            await Assert.That(selected).IsEquivalentTo(new[] { directory.FullName, root });
+            await Assert.That(selected.SequenceEqual([directory.FullName, root], StringComparer.Ordinal)).IsTrue();
         }
         finally
         {

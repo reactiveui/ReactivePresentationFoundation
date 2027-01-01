@@ -23,4 +23,10 @@ public enum ImePreeditStyle
 
     /// <summary>The clause is converted and was fixed by the input method; WPF draws no line under it.</summary>
     FixedConverted = 5,
+
+    /// <summary>The text service requests a dashed underline.</summary>
+    Dashed = 6,
+
+    /// <summary>The text service requests a wavy underline.</summary>
+    Squiggle = 7,
 }

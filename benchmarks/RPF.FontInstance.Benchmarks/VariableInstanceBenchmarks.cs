@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Media;
 using BenchmarkDotNet.Attributes;
+using RPF.Media.Tests;
 
 namespace RPF.FontInstance.Benchmarks;
 
@@ -22,8 +23,20 @@ public class VariableInstanceBenchmarks
     /// <summary>The URI of the TrueType instance.</summary>
     private Uri _trueTypeUri = Unwritten;
 
+    /// <summary>The family location without an explicit instance selector.</summary>
+    private Uri _familyUri = Unwritten;
+
     /// <summary>The URI of the static TrueType font.</summary>
     private Uri _staticUri = Unwritten;
+
+    /// <summary>The URI of a static face with a high-bit fragment.</summary>
+    private Uri _invalidUri = Unwritten;
+
+    /// <summary>A face with metrics but no TrueType outline source.</summary>
+    private GlyphTypeface? _noOutlines;
+
+    /// <summary>Cycles through sizes beyond the two outline cache generations.</summary>
+    private int _size;
 
     /// <summary>The URI of the CFF2 instance.</summary>
     private Uri _cff2Uri = Unwritten;
@@ -58,8 +71,14 @@ public class VariableInstanceBenchmarks
     public void Setup()
     {
         _trueTypeUri = Write(InstanceFonts.CreateTrueType(Pairs));
-        _cff2Uri = Write(InstanceFonts.CreateCff2(Pairs));
-        _staticUri = Write(InstanceFonts.CreateStaticTrueType(Pairs), instance: false);
+        _familyUri = new(_trueTypeUri.LocalPath);
+        _cff2Uri = Write(InstanceFonts.CreateCff2(Pairs, Convert.FromHexString("8B8B158C8C058D8C0CFF8C8B05")));
+        var font = InstanceFonts.CreateStaticTrueType(Pairs);
+        _staticUri = Write(font, instance: false);
+        _invalidUri = new($"{_staticUri.AbsoluteUri}#{InstanceFonts.SemiFaceIndex}");
+        var tables = SyntheticSfnt.ReadTables(font);
+        _ = tables.RemoveAll(static item => item.Tag is SyntheticVariations.GlyfTag or SyntheticVariations.LocaTag);
+        _noOutlines = new(Write(SyntheticSfnt.Build(SyntheticSfnt.TrueTypeVersion, tables), instance: false));
         _trueType = new(_trueTypeUri);
         _italicTrueType = new(_trueTypeUri, StyleSimulations.ItalicSimulation);
         _static = new(_staticUri);
@@ -79,6 +98,66 @@ public class VariableInstanceBenchmarks
         }
 
         _files.Clear();
+    }
+
+    /// <summary>Opens a static face using an unavailable instance index.</summary>
+    /// <returns>The exception type for the rejected index.</returns>
+    [Benchmark]
+    public Type RejectStaticInstance()
+    {
+        try
+        {
+            return new GlyphTypeface(_invalidUri).GetType();
+        }
+        catch (Exception error) when (error is FileFormatException or ArgumentOutOfRangeException)
+        {
+            return error.GetType();
+        }
+    }
+
+    /// <summary>Requests an outline from a face with no outline tables.</summary>
+    /// <returns>Whether the face returns an empty outline.</returns>
+    [Benchmark]
+    public bool ReadAbsentOutline()
+    {
+        const int size = 16;
+        try
+        {
+            return _noOutlines!.GetGlyphOutline(1, size, 0).IsEmpty();
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Decodes a CFF2 contour across a reserved escaped instruction at a fresh size.</summary>
+    /// <returns>The bounds of the resumed contour.</returns>
+    [Benchmark]
+    public double ReadCff2Control()
+    {
+        const int sizes = 2048;
+        const int minimum = 12;
+        const double steps = 64;
+        _size = (_size + 1) % sizes;
+        return _cff2!.GetGlyphOutline(0, minimum + (_size / steps), 0).Bounds.Width;
+    }
+
+    /// <summary>Resolves the family instance and reads an attached composite and its horizontal metrics.</summary>
+    /// <returns>A checksum of the bounds and metrics.</returns>
+    [Benchmark]
+    public double ReadFamilyComposite()
+    {
+        const int weight = 650;
+        const int size = 1000;
+        var selected = SyntheticVariations.SelectFace(_familyUri, weight);
+        if (!selected.TryGetGlyphTypeface(out var face))
+        {
+            throw new InvalidOperationException("Missing benchmark typeface.");
+        }
+
+        var glyph = (ushort)(Pairs + 1);
+        return face.GetGlyphOutline(glyph, size, 0).Bounds.Width + face.RightSideBearings[glyph] + face.AdvanceWidths[glyph];
     }
 
     /// <summary>Opens the TrueType instance, which builds its static font, its exact values and its varied control values.</summary>

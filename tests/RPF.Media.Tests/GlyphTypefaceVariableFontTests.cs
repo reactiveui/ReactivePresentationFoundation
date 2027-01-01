@@ -232,8 +232,12 @@ public sealed class GlyphTypefaceVariableFontTests
         _ = tables.RemoveAll(static table => table.Tag == SyntheticVariations.FvarTag);
         var staticFont = new FontScope(SyntheticSfnt.Build(SyntheticSfnt.TrueTypeVersion, tables));
 
-        await Assert.That(() => scope.Open(InstanceCount)).ThrowsExactly<ArgumentOutOfRangeException>();
-        await Assert.That(() => staticFont.Open(0)).ThrowsExactly<FileFormatException>();
+        var variableError = await Assert.That(() => scope.Open(InstanceCount)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(variableError!.ParamName).IsEqualTo("faceIndex");
+        await Assert.That(variableError.ActualValue).IsEqualTo((object)(uint)VariableFontFixture.InstanceFaceIndex(InstanceCount));
+        var staticError = await Assert.That(() => staticFont.Open(0)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(staticError!.ParamName).IsEqualTo("faceIndex");
+        await Assert.That(staticError.ActualValue).IsEqualTo((object)(uint)VariableFontFixture.InstanceFaceIndex(0));
     }
 
     /// <summary>Collects the points of the figures of an outline.</summary>

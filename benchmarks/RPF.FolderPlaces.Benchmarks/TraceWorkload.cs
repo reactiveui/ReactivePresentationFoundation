@@ -63,9 +63,8 @@ public static class TraceWorkload
     /// <param name="mode">The selected probe or single-place scenario.</param>
     public static void Run(string mode)
     {
-        if (mode == "gtk-preflight")
+        if (TryRunPreflight(mode))
         {
-            RunPreflight();
             return;
         }
 
@@ -93,9 +92,16 @@ public static class TraceWorkload
     }
 
     /// <summary>Profiles asynchronous GTK custom-place preparation.</summary>
-    private static void RunPreflight()
+    /// <param name="input">The benchmark shortcut fixture.</param>
+    /// <returns>Whether the requested mode was handled.</returns>
+    private static bool TryRunPreflight(string input)
     {
-        using var preflight = new GtkPreflightBenchmarkAdapter("injected");
+        if (input is not ("gtk-preflight" or "gtk-known"))
+        {
+            return false;
+        }
+
+        using var preflight = new GtkPreflightBenchmarkAdapter(input == "gtk-known" ? "known" : "injected");
         for (var index = 0; index < WarmupCount; index++)
         {
             _ = preflight.Run();
@@ -106,6 +112,8 @@ public static class TraceWorkload
         {
             _ = preflight.Run();
         }
+
+        return true;
     }
 
     /// <summary>Measures the warmed shared resolver's long ordinary-name allocations.</summary>

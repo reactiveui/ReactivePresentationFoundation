@@ -17,6 +17,9 @@ public sealed class GtkPreflightBenchmarkAdapter : IDisposable
     /// <summary>The captured existing directory.</summary>
     private readonly string _root;
 
+    /// <summary>The path expected from each successful lookup.</summary>
+    private readonly string _expectedPath;
+
     /// <summary>The detached place descriptors.</summary>
     private readonly FileDialogCustomPlace[] _places;
 
@@ -39,16 +42,18 @@ public sealed class GtkPreflightBenchmarkAdapter : IDisposable
             "empty" => 0,
             "one" or "rooted-missing" or "rooted-existing" => 1,
             "four" => MediumPlaces,
-            "many" or "injected" => ManyPlaces,
+            "many" or "injected" or "known" => ManyPlaces,
             _ => throw new ArgumentException("Unknown benchmark fixture.", nameof(mode)),
         };
+        var (descriptor, expectedPath, exists) = CreateInput(mode, _root);
+        _expectedPath = expectedPath;
         _places = new FileDialogCustomPlace[count];
         for (var index = 0; index < count; index++)
         {
-            _places[index] = new(_root);
+            _places[index] = descriptor;
         }
 
-        _exists = mode == "injected" ? static _ => true : null;
+        _exists = exists;
         _expectedCount = count;
         if (mode is "rooted-missing" or "rooted-existing")
         {
@@ -84,7 +89,7 @@ public sealed class GtkPreflightBenchmarkAdapter : IDisposable
 
             for (var index = 0; index < paths.Length; index++)
             {
-                if (!string.Equals(paths[index], _root, StringComparison.Ordinal))
+                if (!string.Equals(paths[index], _expectedPath, StringComparison.Ordinal))
                 {
                     throw new InvalidOperationException("Unexpected shortcut path.");
                 }
@@ -140,6 +145,28 @@ public sealed class GtkPreflightBenchmarkAdapter : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    /// <summary>Prepares the expected mapping outside the timed probe.</summary>
+    /// <param name="mode">The requested input.</param>
+    /// <param name="root">The temporary folder.</param>
+    /// <returns>The descriptor, expected path and optional existence check.</returns>
+    private static (FileDialogCustomPlace Descriptor, string Path, Func<string, bool>? Exists) CreateInput(string mode, string root)
+    {
+        if (mode != "known")
+        {
+            return (new(root), root, mode == "injected" ? static _ => true : null);
+        }
+
+        var place = FileDialogCustomPlaces.Music;
+        var path = GtkKnownFolders.Resolve(place);
+        if (string.IsNullOrEmpty(path))
+        {
+            place = FileDialogCustomPlaces.Contacts;
+            path = GtkKnownFolders.Resolve(place);
+        }
+
+        return (place, path ?? throw new InvalidOperationException("No profile directory is available."), static _ => true);
+    }
 
     /// <summary>Captures allocation counters on the worker that resolves the descriptors.</summary>
     /// <param name="measuredDescriptors">The number of descriptors before the final marker.</param>

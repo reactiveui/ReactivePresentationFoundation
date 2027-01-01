@@ -52,6 +52,13 @@ public sealed partial class PlatformWpfWindow
         _ = backend.SetTextInputMode(_handle, NativeTextInputMode.From(mode));
     }
 
+    bool ITextInputWindowHost.ReconvertSelection(bool reconvert)
+    {
+        VerifyAccess();
+        return ActiveTextInputBackend()?.ReconvertSelection(_handle, reconvert) == true;
+    }
+
+    /// <inheritdoc />
     void ITextInputWindowHost.ResetTextInput()
     {
         VerifyAccess();

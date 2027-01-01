@@ -26,12 +26,44 @@ internal sealed partial class FlowDocumentPaginator
     /// <returns>The copy, which no editor holds yet.</returns>
     internal static FlowDocument CopyDocument(FlowDocument document)
     {
-        _documentHostCount++;
-        _copiedBlockCount += document.Blocks.Count;
-        var copy = document.Clone(InlineStandIn);
-        CopyInheritedTextOptions(document, copy);
-        ReplaceElements(copy.Blocks);
+        var copy = StartCopy(document);
+        _ = ContinueCopy(document, copy, long.MaxValue);
         return copy;
+    }
+
+    /// <summary>Copies inherited options before the first block joins the new tree.</summary>
+    /// <param name="document">The source document.</param>
+    /// <returns>An independent document without blocks.</returns>
+    internal static FlowDocument StartCopy(FlowDocument document)
+    {
+        _documentHostCount++;
+        var copy = document.BeginPaginationCopy();
+        CopyInheritedTextOptions(document, copy);
+        return copy;
+    }
+
+    /// <summary>Copies at least one remaining block, including its measurement proxies, before checking the deadline.</summary>
+    /// <param name="document">The unchanged source revision.</param>
+    /// <param name="copy">The copy in progress.</param>
+    /// <param name="deadline">The last timestamp at which another block can start.</param>
+    /// <returns>Whether the copy is complete.</returns>
+    internal static bool ContinueCopy(FlowDocument document, FlowDocument copy, long deadline)
+    {
+        var blocks = document.Blocks;
+        var target = copy.Blocks;
+        while (target.Count < blocks.Count)
+        {
+            var block = FlowDocument.CloneTopLevelBlock(blocks[target.Count], InlineStandIn);
+            target.Add(block);
+            ReplaceElements(block);
+            _copiedBlockCount++;
+            if (deadline != long.MaxValue && System.Diagnostics.Stopwatch.GetTimestamp() >= deadline)
+            {
+                break;
+            }
+        }
+
+        return target.Count == blocks.Count;
     }
 
     /// <summary>Reads a text option of a document: the value of the document, which is the value of the viewer that holds it when the document sets none itself.</summary>

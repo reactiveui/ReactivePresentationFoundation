@@ -69,18 +69,17 @@ public sealed partial class BitmapImage
         return true;
     }
 
-    /// <summary>Compares the settings that change the decoded pixels.</summary>
+    /// <summary>Compares the settings WPF uses for URI cache hits. PreservePixelFormat applies only on a cache miss.</summary>
     /// <param name="other">The cached image.</param>
-    /// <returns>Whether the cached pixels are the pixels this image would decode.</returns>
+    /// <returns>Whether this image can use the cached representation.</returns>
     private bool HasSameDecodeSettings(BitmapImage other)
     {
-        const BitmapCreateOptions PixelOptions = BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.PreservePixelFormat;
         return other.SourceRect.Equals(SourceRect)
             && other.DecodePixelWidth == DecodePixelWidth
             && other.DecodePixelHeight == DecodePixelHeight
             && other.Rotation == Rotation
             && other._cacheOption != BitmapCacheOption.None
-            && (other._createOptions & PixelOptions) == (_createOptions & PixelOptions);
+            && (other._createOptions & BitmapCreateOptions.IgnoreColorProfile) == (_createOptions & BitmapCreateOptions.IgnoreColorProfile);
     }
 
     /// <summary>Puts this image in the image cache when it was decoded from a URI without a failure.</summary>

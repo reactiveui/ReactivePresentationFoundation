@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+
 namespace System.Windows.Documents;
 
 /// <summary>Cuts a document that is laid out in one column into the columns of its pages, honouring breaks, keeps, widows and orphans.</summary>
@@ -17,103 +19,6 @@ internal static partial class FlowPaginationPlanner
 
     /// <summary>The position of the end offset of a line among its values.</summary>
     private const int LineEndOffset = 3;
-
-    /// <summary>Cuts the document into bands of at most a height.</summary>
-    /// <param name="model">The laid out document.</param>
-    /// <param name="height">The height of a column.</param>
-    /// <returns>The bands in order.</returns>
-    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height) => Plan(model, height, null, 0, out _);
-
-    /// <summary>
-    /// Cuts the document into bands of at most a height, continuing from the bands of an earlier plan that cannot have changed: a band
-    /// depends only on the units up to the first unit that did not fit it, so the bands that read no unit of the changed part of the document are those of the earlier plan.
-    /// </summary>
-    /// <param name="model">The laid out document.</param>
-    /// <param name="height">The height of a column.</param>
-    /// <param name="earlier">The plan of an earlier layout of the same document, or null to plan every band.</param>
-    /// <param name="sharedUnits">The number of units at the start of the model that are the same as the first units of the earlier plan.</param>
-    /// <param name="trace">Receives what a later plan needs to continue from this one.</param>
-    /// <param name="cuts">Receives where the plan cuts a floater that does not fit its column, or null when floaters are cut as one box.</param>
-    /// <param name="hints">The hints the document was laid out with: bands start at the anchor lines of figures without room and above parts that keep text away.</param>
-    /// <returns>The bands in order.</returns>
-    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, out Trace trace, List<FlowFloaterBreak>? cuts = null, FlowFigureHints? hints = null)
-    {
-        var units = model.Units;
-        ApplyColumnStarts(model, hints);
-        var slabs = new List<FlowSlab>();
-        var unitRanges = new List<BandText>();
-        var starts = new List<BandStart>();
-        var limits = new List<int>();
-        var first = 0;
-        var kept = earlier?.CountReading(sharedUnits) ?? 0;
-        if (earlier is not null && kept > 0)
-        {
-            earlier.CopyTo(kept, slabs, unitRanges, starts, limits);
-            var resume = earlier.GetStart(kept);
-            first = resume.First;
-            units[first].Top = resume.Top;
-            units[first].TextStart = resume.TextStart;
-        }
-
-        while (first < units.Count)
-        {
-            var top = GetBandTop(units[first].Top, slabs, hints);
-            starts.Add(new(first, top, units[first].TextStart));
-            var end = FindEnd(model, first, top, height, out var forced, out var readLimit);
-            limits.Add(readLimit);
-            if (end == first + 1 && TrySplitUnit(units[first], top, height, out var split))
-            {
-                slabs.Add(new(top, split.At, units[first].TextStart, split.FirstEnd, FlowBreakKind.None));
-                unitRanges.Add(new(units[first].TextStart, split.FirstEnd, GetLinesOutside(units[first], top, split.At)));
-                units[first].Top = split.At;
-                units[first].TextStart = split.RestStart;
-                continue;
-            }
-
-            slabs.Add(CreateBand(model, first, end, top, height, forced, cuts));
-            unitRanges.Add(new(units[first].TextStart, units[end - 1].TextEnd, GetLinesOutside(units[first], top, double.PositiveInfinity)));
-            first = end;
-        }
-
-        trace = new(slabs.ToArray(), unitRanges.ToArray(), starts.ToArray(), limits.ToArray()) { ReusedBands = kept };
-        AddTrailingBands(model, slabs, unitRanges, height, cuts);
-        AssignHoles(model, slabs, unitRanges);
-        return slabs;
-    }
-
-    /// <summary>Finds the unit that starts the next band.</summary>
-    /// <param name="model">The laid out document.</param>
-    /// <param name="first">The first unit of the band.</param>
-    /// <param name="top">The top of the band.</param>
-    /// <param name="height">The height of the band.</param>
-    /// <param name="forced">Receives what forced the band to end.</param>
-    /// <param name="readLimit">Receives the first unit that the decision did not look beyond: the unit that did not fit, or the unit count.</param>
-    /// <returns>The index of the first unit after the band, which holds at least one unit.</returns>
-    private static int FindEnd(FlowPaginationModel model, int first, double top, double height, out FlowBreakKind forced, out int readLimit)
-    {
-        forced = FlowBreakKind.None;
-        readLimit = model.Units.Count;
-        var units = model.Units;
-        var limit = top + height + Tolerance;
-        for (var index = first + 1; index < units.Count; index++)
-        {
-            var unit = units[index];
-            if (unit.BreakBefore != FlowBreakKind.None)
-            {
-                forced = unit.BreakBefore;
-                readLimit = index;
-                return index;
-            }
-
-            if (unit.Bottom > limit)
-            {
-                readLimit = index;
-                return AdjustBoundary(model, first, index, top + height);
-            }
-        }
-
-        return units.Count;
-    }
 
     /// <summary>Moves a boundary back until it breaks no keep, widow, orphan or obstacle rule.</summary>
     /// <param name="model">The laid out document.</param>
@@ -376,6 +281,185 @@ internal static partial class FlowPaginationPlanner
     /// <param name="RestStart">The first UTF-16 offset of the text of the part below the cut.</param>
     private readonly record struct UnitSplit(double At, int FirstEnd, int RestStart);
 
+    /// <summary>Holds the unpublished columns for a single pass, including the cursor inside a split unit.</summary>
+    /// <param name="model">The layout to divide.</param>
+    /// <param name="height">The column height.</param>
+    /// <param name="earlier">The plan of the preceding revision, when reusable.</param>
+    /// <param name="sharedUnits">The number of identical leading units.</param>
+    /// <param name="cuts">The cuts made in floaters.</param>
+    /// <param name="hints">The figure positions for this pass.</param>
+    internal sealed class ColumnPlan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, List<FlowFloaterBreak>? cuts, FlowFigureHints? hints)
+    {
+        /// <summary>Checks the deadline at least once per group of lines when a column is very tall.</summary>
+        private const int ScanBatch = 64;
+
+        /// <summary>The text covered by each column.</summary>
+        private readonly List<BandText> _ranges = [];
+
+        /// <summary>The cursor before each column.</summary>
+        private readonly List<BandStart> _starts = [];
+
+        /// <summary>The last unit inspected when choosing each break.</summary>
+        private readonly List<int> _limits = [];
+
+        /// <summary>The next unit to examine within an unfinished column, or zero to begin a new one.</summary>
+        private int _next;
+
+        /// <summary>The first unit of the next column.</summary>
+        private int _first;
+
+        /// <summary>The number of columns copied from the earlier trace.</summary>
+        private int _kept;
+
+        /// <summary>Whether the starting position has been resolved.</summary>
+        private bool _started;
+
+        /// <summary>Gets the columns in reading order.</summary>
+        internal List<FlowSlab> Slabs { get; } = [];
+
+        /// <summary>Gets the main text trace, captured before trailing floater columns.</summary>
+        internal Trace Result { get; private set; } = null!;
+
+        /// <summary>Continues from the last complete column without repeating a split or recording a cut twice.</summary>
+        /// <param name="deadline">The timestamp at which another column must wait.</param>
+        /// <returns>Whether the finished columns may be published.</returns>
+        internal bool Advance(long deadline)
+        {
+            if (!_started && !Start(deadline))
+            {
+                return false;
+            }
+
+            while (_first < model.Units.Count)
+            {
+                if (!AddColumn(deadline))
+                {
+                    return false;
+                }
+
+                if (deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+                {
+                    return false;
+                }
+            }
+
+            Result ??= new(Slabs.ToArray(), _ranges.ToArray(), _starts.ToArray(), _limits.ToArray()) { ReusedBands = _kept };
+            if (!AddTrailingBands(model, Slabs, _ranges, height, cuts, deadline))
+            {
+                return false;
+            }
+
+            AssignHoles(model, Slabs, _ranges);
+            return true;
+        }
+
+        /// <summary>Copies complete leading columns, then restores the cursor at the first changed column.</summary>
+        /// <param name="deadline">The timestamp at which copying yields.</param>
+        /// <returns>Whether the cursor is ready for a new break decision.</returns>
+        private bool Start(long deadline)
+        {
+            if (earlier is not null)
+            {
+                while (earlier.CanKeep(_kept, sharedUnits))
+                {
+                    earlier.CopyTo(_kept, Slabs, _ranges, _starts, _limits);
+                    _kept++;
+                    if (deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+                    {
+                        return false;
+                    }
+                }
+
+                if (_kept > 0)
+                {
+                    var resume = earlier.GetStart(_kept);
+                    _first = resume.First;
+                    model.Units[_first].Top = resume.Top;
+                    model.Units[_first].TextStart = resume.TextStart;
+                }
+            }
+
+            ApplyColumnStarts(model, hints);
+            _started = true;
+            return true;
+        }
+
+        /// <summary>Finishes one break decision and advances the cursor, including within a tall unit.</summary>
+        /// <param name="deadline">The deadline for scanning long columns.</param>
+        /// <returns>Whether the break was found.</returns>
+        private bool AddColumn(long deadline)
+        {
+            var units = model.Units;
+            var unit = units[_first];
+            var top = GetBandTop(unit.Top, Slabs, hints);
+            var end = FindEnd(top, deadline, out var forced, out var readLimit);
+            if (end < 0)
+            {
+                return false;
+            }
+
+            _next = 0;
+            _starts.Add(new(_first, top, unit.TextStart));
+            _limits.Add(readLimit);
+            if (end == _first + 1 && TrySplitUnit(unit, top, height, out var split))
+            {
+                Slabs.Add(new(top, split.At, unit.TextStart, split.FirstEnd, FlowBreakKind.None));
+                _ranges.Add(new(unit.TextStart, split.FirstEnd, GetLinesOutside(unit, top, split.At)));
+                unit.Top = split.At;
+                unit.TextStart = split.RestStart;
+                return true;
+            }
+
+            Slabs.Add(CreateBand(model, _first, end, top, height, forced, cuts));
+            _ranges.Add(new(unit.TextStart, units[end - 1].TextEnd, GetLinesOutside(unit, top, double.PositiveInfinity)));
+            _first = end;
+            return true;
+        }
+
+        /// <summary>Scans the next group of units without repeating work on a resumed column.</summary>
+        /// <param name="top">The column origin.</param>
+        /// <param name="deadline">The timestamp at which to pause.</param>
+        /// <param name="forced">The kind of explicit break found.</param>
+        /// <param name="readLimit">The last unit that influenced the break.</param>
+        /// <returns>The first unit of the next column, or a negative value to yield.</returns>
+        private int FindEnd(double top, long deadline, out FlowBreakKind forced, out int readLimit)
+        {
+            forced = FlowBreakKind.None;
+            var units = model.Units;
+            readLimit = units.Count;
+            var limit = top + height + Tolerance;
+            var index = _next == 0 ? _first + 1 : _next;
+            while (index < units.Count)
+            {
+                var stop = index + Math.Min(ScanBatch, units.Count - index);
+                for (; index < stop; index++)
+                {
+                    var unit = units[index];
+                    if (unit.BreakBefore != FlowBreakKind.None)
+                    {
+                        forced = unit.BreakBefore;
+                        readLimit = index;
+                        return index;
+                    }
+
+                    if (unit.Bottom > limit)
+                    {
+                        readLimit = index;
+                        return AdjustBoundary(model, _first, index, top + height);
+                    }
+                }
+
+                if (index < units.Count && deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+                {
+                    _next = index;
+                    return -1;
+                }
+            }
+
+            return units.Count;
+        }
+    }
+
     /// <summary>What a plan needs of its bands to continue from them: the bands, the text of their units, the state each band started from and how far each one read.</summary>
     internal sealed class Trace
     {
@@ -407,40 +491,29 @@ internal static partial class FlowPaginationPlanner
         /// <summary>Gets the number of bands at the start of the plan that were taken from the earlier plan the plan continued from.</summary>
         internal int ReusedBands { get; init; }
 
-        /// <summary>Counts the bands at the start of the plan that read no unit from an index on.</summary>
-        /// <param name="unit">The index of the first unit that may have changed.</param>
-        /// <returns>The number of bands, which is less than the number of bands of the plan when the plan holds a band that reads the last units.</returns>
-        internal int CountReading(int unit)
-        {
-            var count = 0;
-            while (count < _limits.Length - 1 && _limits[count] < unit)
-            {
-                count++;
-            }
-
-            return count;
-        }
+        /// <summary>Checks that a band read only unchanged units and has a successor to resume from.</summary>
+        /// <param name="band">The band to inspect.</param>
+        /// <param name="unit">The first unit that may have changed.</param>
+        /// <returns>Whether the band can be copied.</returns>
+        internal bool CanKeep(int band, int unit) => band < _limits.Length - 1 && _limits[band] < unit;
 
         /// <summary>Gets the state a band started from.</summary>
         /// <param name="band">The index of the band.</param>
         /// <returns>The state.</returns>
         internal BandStart GetStart(int band) => _starts[band];
 
-        /// <summary>Copies the first bands of the plan.</summary>
-        /// <param name="count">The number of bands.</param>
+        /// <summary>Copies one complete band and its break decision.</summary>
+        /// <param name="index">The band to copy.</param>
         /// <param name="slabs">Receives the bands.</param>
         /// <param name="ranges">Receives the text of the units of each band.</param>
         /// <param name="starts">Receives the state each band started from.</param>
         /// <param name="limits">Receives how far each band read.</param>
-        internal void CopyTo(int count, List<FlowSlab> slabs, List<BandText> ranges, List<BandStart> starts, List<int> limits)
+        internal void CopyTo(int index, List<FlowSlab> slabs, List<BandText> ranges, List<BandStart> starts, List<int> limits)
         {
-            for (var index = 0; index < count; index++)
-            {
-                slabs.Add(_bands[index]);
-                ranges.Add(_ranges[index]);
-                starts.Add(_starts[index]);
-                limits.Add(_limits[index]);
-            }
+            slabs.Add(_bands[index]);
+            ranges.Add(_ranges[index]);
+            starts.Add(_starts[index]);
+            limits.Add(_limits[index]);
         }
     }
 }

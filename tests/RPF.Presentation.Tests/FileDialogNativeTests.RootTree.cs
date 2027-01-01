@@ -31,12 +31,12 @@ public sealed partial class FileDialogNativeTests
             var unexpanded = ExerciseFolderRootTreeUnexpandedLink(root.FullName);
             var bulk = ExerciseFolderRootTreeBulk(root.FullName);
             var blocked = ExerciseFolderRootTreeBlocked(root.FullName);
-            var close = ObserveChooserClose();
-            var messageClosed = ObserveMessageClose();
-            var afterAcceptance = ObserveCloseAfterAcceptance(root.FullName);
+            var close = RunOnGtkWorker(ObserveChooserClose);
+            var messageClosed = RunOnGtkWorker(ObserveMessageClose);
+            var afterAcceptance = RunOnGtkWorker(() => ObserveCloseAfterAcceptance(root.FullName));
             var linkOptions = (ObserveDereferenceMutation(root.FullName, true), ObserveDereferenceMutation(root.FullName, false));
-            var responses = (ObserveTwoResponses(Yes, No), ObserveTwoResponses(No, Yes), ObserveTwoResponses(0, Yes));
-            var queuedResponse = ObserveQueuedResponse();
+            var responses = RunOnGtkWorker(static () => (ObserveTwoResponses(Yes, No), ObserveTwoResponses(No, Yes), ObserveTwoResponses(0, Yes)));
+            var queuedResponse = RunOnGtkWorker(ObserveQueuedResponse);
             var hidden = Environment.GetEnvironmentVariable("GSETTINGS_BACKEND") == "memory"
                 ? new[] { ObserveHiddenVisibility(root.FullName, false, false), ObserveHiddenVisibility(root.FullName, true, false), ObserveHiddenVisibility(root.FullName, false, true) }
                 : [];

@@ -125,7 +125,7 @@ public sealed class OpenFolderDialog : CommonItemDialog
             return ShowPlatformDialog();
         }
 
-        using var session = new GtkDialogSession(DialogOwner);
+        using var session = new GtkDialogSession(this);
         return session.Run(token => ShowGtk(session, token));
     }
 

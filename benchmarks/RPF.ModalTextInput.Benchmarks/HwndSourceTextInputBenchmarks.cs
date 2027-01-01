@@ -29,6 +29,9 @@ public class HwndSourceTextInputBenchmarks : IDisposable
     [Params(0, 2)]
     public int Notifications { get; set; }
 
+    /// <summary>Gets the editor shown by the benchmark source.</summary>
+    internal TextBox Editor => (TextBox)_source.RootVisual!;
+
     /// <summary>Creates the source, focuses its text box and pumps until the first frame is drawn.</summary>
     [GlobalSetup]
     public void Setup()
@@ -140,6 +143,9 @@ public class HwndSourceTextInputBenchmarks : IDisposable
 
         /// <inheritdoc />
         public int SetTextInputSurroundingText(ulong handle, string text, int cursor, int anchor) => 0;
+
+        /// <inheritdoc />
+        public bool ReconvertSelection(ulong handle, bool reconvert) => handle == Identity;
 
         /// <inheritdoc />
         public int ResetTextInput(ulong handle) => 0;

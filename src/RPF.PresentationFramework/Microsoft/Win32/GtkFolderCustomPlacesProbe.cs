@@ -31,7 +31,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     private readonly Place?[] _places;
 
     /// <summary>The known-folder resolver, without GTK state.</summary>
-    private readonly Func<Guid, string?, string?> _resolvePlace;
+    private readonly Func<Guid, string?, string?>? _resolvePlace;
 
     /// <summary>The filesystem check, without GTK state.</summary>
     private readonly Func<string, bool>? _directoryExists;
@@ -81,7 +81,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         FileDialogOptions? fileDialog = null)
     {
         _places = SnapshotPlaces(places, canContinue);
-        _resolvePlace = resolvePlace ?? GtkKnownFolders.Resolve;
+        _resolvePlace = resolvePlace;
         _directoryExists = directoryExists;
         _fileDialog = fileDialog is not null;
         if (canContinue?.Invoke() == false)
@@ -112,7 +112,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     {
         lock (_gate)
         {
-            _closed = true;
+            Volatile.Write(ref _closed, true);
             _ready = false;
             _paths = [];
             _error = null;
@@ -363,7 +363,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                 }
 
                 // A null descriptor retains its original dereference failure at this position.
-                var path = _resolvePlace(place!.KnownFolder, place.Path);
+                var path = ResolvePlace(place!.KnownFolder, place.Path, ref cancellationCheck);
                 if (IsClosed())
                 {
                     return;
@@ -402,6 +402,21 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                 _ready = true;
             }
         }
+    }
+
+    /// <summary>Shares the probe cancellation check across known-folder and filesystem lookups.</summary>
+    /// <param name="knownFolder">The shortcut identifier.</param>
+    /// <param name="path">The original literal path.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>The shortcut path, or null for an unavailable shortcut.</returns>
+    private string? ResolvePlace(Guid knownFolder, string? path, ref Func<bool>? cancellationCheck)
+    {
+        if (_resolvePlace is { } resolve)
+        {
+            return resolve(knownFolder, path);
+        }
+
+        return knownFolder == Guid.Empty ? path : GtkKnownFolders.ResolveCancellable(knownFolder, path, GetCancellationCheck(ref cancellationCheck));
     }
 
     /// <summary>Resolves a valid shortcut or invokes an injected filesystem check.</summary>
@@ -536,15 +551,9 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
 
     /// <summary>Checks cancellation between potentially blocking operations.</summary>
     /// <returns>Whether the dialog no longer needs a result.</returns>
-    private bool IsClosed()
-    {
-        lock (_gate)
-        {
-            return _closed;
-        }
-    }
+    private bool IsClosed() => Volatile.Read(ref _closed);
 
-    /// <summary>Reuses the worker-owned cancellation callback after the first filesystem lookup.</summary>
+    /// <summary>Reuses the worker-owned cancellation callback for known folders and filesystem lookups.</summary>
     /// <param name="cancellationCheck">The callback stored in the active read.</param>
     /// <returns>The callback that observes this probe's cancellation state.</returns>
     private Func<bool> GetCancellationCheck(ref Func<bool>? cancellationCheck) => cancellationCheck ??= IsClosed;
@@ -602,8 +611,8 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     /// <returns>The existing desktop directory, or null.</returns>
     private string? ResolveDesktopName(string path, ref Func<bool>? cancellationCheck)
     {
-        var desktop = _resolvePlace(FileDialogCustomPlaces.Desktop.KnownFolder, null);
-        return !string.IsNullOrEmpty(desktop) && Path.IsPathFullyQualified(desktop)
+        var desktop = ResolvePlace(FileDialogCustomPlaces.Desktop.KnownFolder, null, ref cancellationCheck);
+        return !IsClosed() && !string.IsNullOrEmpty(desktop) && Path.IsPathFullyQualified(desktop)
             ? ResolveDirectorySafely(path, desktop, ref cancellationCheck)
             : null;
     }

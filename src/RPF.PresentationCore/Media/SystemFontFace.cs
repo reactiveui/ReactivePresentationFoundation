@@ -142,7 +142,7 @@ internal sealed class SystemFontFace
 
         try
         {
-            glyphTypeface = new(Location, simulations) { InstalledTraits = IsInstalledFace ? Traits : null };
+            glyphTypeface = new(simulations, this);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException)
         {
@@ -213,7 +213,7 @@ internal sealed class SystemFontFace
         var glyphTypeface = Volatile.Read(ref _glyphTypefaces[(int)StyleSimulations.None]);
         try
         {
-            glyphTypeface ??= new GlyphTypeface(Location, StyleSimulations.None);
+            glyphTypeface ??= new GlyphTypeface(StyleSimulations.None, this);
             return ToRanges(glyphTypeface.CharacterToGlyphMap.Keys);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException)

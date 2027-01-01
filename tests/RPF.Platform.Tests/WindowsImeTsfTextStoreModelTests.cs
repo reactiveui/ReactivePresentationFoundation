@@ -191,8 +191,49 @@ public sealed class WindowsImeTsfTextStoreModelTests
         await Assert.That(bold.ToStyle()).IsEqualTo(ImePreeditStyle.TargetConverted);
         await Assert.That(solid.ToStyle()).IsEqualTo(ImePreeditStyle.TargetNotConverted);
         await Assert.That(dot.ToStyle()).IsEqualTo(ImePreeditStyle.Input);
-        await Assert.That(squiggle.ToStyle()).IsEqualTo(ImePreeditStyle.Input);
+        await Assert.That(squiggle.ToStyle()).IsEqualTo(ImePreeditStyle.Squiggle);
         await Assert.That(none.ToStyle()).IsEqualTo(ImePreeditStyle.FixedConverted);
+    }
+
+    /// <summary>Only Windows can resolve a system color index. Unspecified colors always follow the text.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DisplayAttributesResolveSystemLineColorsOnWindows()
+    {
+        const int WindowText = 8;
+        const uint Alpha = 0xFF000000;
+        var attr = new TsfDisplayAttribute { LineStyle = TsfConstants.LineSolid, LineColor = WindowText };
+        await Assert.That(attr.ToRun(0, 1).UnderlineArgb).IsNull();
+        attr.LineColorType = 1;
+        uint? expected = OperatingSystem.IsWindows() ? Alpha : null;
+        await Assert.That(attr.ToRun(0, 1).UnderlineArgb & Alpha).IsEqualTo(expected);
+    }
+
+    /// <summary>Win32 colors, weight and dash patterns survive coalescing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DisplayAttributesPreserveColorAndWeight()
+    {
+        const int ColorReference = 2;
+        const int Red = 0xFF;
+        const int Blue = 0xFF0000;
+        const uint RedArgb = 0xFFFF0000;
+        const uint BlueArgb = 0xFF0000FF;
+        var attr = new TsfDisplayAttribute { LineStyle = TsfConstants.LineDash, LineColorType = ColorReference, LineColor = Red };
+        List<ImePreeditRun> runs = [];
+        TsfDisplayAttribute.AddRun(runs, attr.ToRun(0, 1));
+        TsfDisplayAttribute.AddRun(runs, attr.ToRun(1, 1));
+        attr.LineColor = Blue;
+        TsfDisplayAttribute.AddRun(runs, attr.ToRun(TwoCharacters, 1));
+        attr.BoldLine = 1;
+        TsfDisplayAttribute.AddRun(runs, attr.ToRun(TwoCharacters + 1, 1));
+        await Assert.That(runs.Count).IsEqualTo(TwoCharacters + 1);
+        await Assert.That(runs[0].Style).IsEqualTo(ImePreeditStyle.Dashed);
+        await Assert.That(runs[0].Length).IsEqualTo(TwoCharacters);
+        await Assert.That(runs[0].UnderlineArgb).IsEqualTo(RedArgb);
+        await Assert.That(runs[1].UnderlineArgb).IsEqualTo(BlueArgb);
+        await Assert.That(runs[1].BoldUnderline).IsFalse();
+        await Assert.That(runs[TwoCharacters].BoldUnderline).IsTrue();
     }
 
     /// <summary>Adjacent clauses with one style join, and empty clauses are dropped.</summary>

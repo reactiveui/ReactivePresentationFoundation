@@ -235,30 +235,34 @@ internal static class OpenTypeVariationInstancer
     /// <param name="font">The complete font file.</param>
     /// <param name="directoryOffset">The offset of the table directory of the face.</param>
     /// <param name="instance">The index of the named instance.</param>
+    /// <param name="rounded">Whether to use integer design points for family selection.</param>
     /// <param name="normalized">The normalized coordinates of the instance.</param>
-    /// <returns>A standalone font file of the instance.</returns>
-    /// <exception cref="InvalidDataException">The font has no variation axes or its tables are malformed.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The font has no such named instance.</exception>
-    internal static byte[] CreateImage(ReadOnlySpan<byte> font, int directoryOffset, int instance, out double[] normalized)
+    /// <returns>A standalone font file, or null when the encoded index selects no named instance.</returns>
+    /// <exception cref="InvalidDataException">The variation tables are malformed.</exception>
+    internal static byte[]? CreateInstanceImage(ReadOnlySpan<byte> font, int directoryOffset, int instance, bool rounded, out double[]? normalized)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(font, directoryOffset);
         var variations = ReadVariations(font, tables);
-        ArgumentOutOfRangeException.ThrowIfNegative(instance);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(instance, variations.Instances.Length);
+        if (variations is null || (uint)instance >= (uint)variations.Instances.Length)
+        {
+            normalized = null;
+            return null;
+        }
+
         var user = variations.Instances[instance].Coordinates;
         normalized = variations.Normalize(user);
-        return CreateImage(font, directoryOffset, tables, variations, user, normalized);
+        return CreateImage(font, directoryOffset, tables, variations, user, normalized, rounded);
     }
 
     /// <summary>Reads the variation axes of a font.</summary>
     /// <param name="font">The complete font file.</param>
     /// <param name="tables">The table directory.</param>
-    /// <returns>The variations.</returns>
-    internal static OpenTypeFontVariations ReadVariations(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables)
+    /// <returns>The variations, or null for a static font.</returns>
+    private static OpenTypeFontVariations? ReadVariations(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables)
     {
         if (!tables.TryGetValue(OpenTypeFontVariations.FvarTag, out var fvar))
         {
-            throw new InvalidDataException("The font has no fvar table.");
+            return null;
         }
 
         var avar = tables.TryGetValue(OpenTypeFontVariations.AvarTag, out var range) ? font.Slice(range.Offset, range.Length) : default;
@@ -272,6 +276,7 @@ internal static class OpenTypeVariationInstancer
     /// <param name="variations">The variations.</param>
     /// <param name="user">The coordinates of the instance in the units of the axes.</param>
     /// <param name="normalized">The normalized coordinates of the instance.</param>
+    /// <param name="rounded">Whether to use integer design points for family selection.</param>
     /// <returns>The font file.</returns>
     private static byte[] CreateImage(
         ReadOnlySpan<byte> font,
@@ -279,7 +284,8 @@ internal static class OpenTypeVariationInstancer
         Dictionary<uint, OpenTypeFontMetrics.TableRange> tables,
         OpenTypeFontVariations variations,
         double[] user,
-        double[] normalized)
+        double[] normalized,
+        bool rounded)
     {
         var output = new SortedDictionary<uint, byte[]>();
         foreach (var (tag, range) in tables)
@@ -298,7 +304,7 @@ internal static class OpenTypeVariationInstancer
 
         var glyphCount = BinaryPrimitives.ReadUInt16BigEndian(maxp.AsSpan(GlyphCountField));
         var horizontal = ReadHorizontal(hhea, hmtx, glyphCount);
-        var glyphs = InstanceOutlines(font, tables, normalized, horizontal, glyphCount, head, output);
+        var glyphs = InstanceOutlines(font, tables, (normalized, rounded), horizontal, glyphCount, head, output);
         var exact = new double[glyphCount * OpenTypeInstanceData.FieldCount];
         Array.Fill(exact, double.NaN);
         ComputeHorizontal(font, tables, normalized, horizontal, glyphs, exact);
@@ -347,7 +353,7 @@ internal static class OpenTypeVariationInstancer
     /// <summary>Writes the outlines of the instance when the font has TrueType outlines and glyph variations.</summary>
     /// <param name="font">The complete font file.</param>
     /// <param name="tables">The table directory.</param>
-    /// <param name="normalized">The normalized coordinates.</param>
+    /// <param name="instanceAxes">The normalized coordinates and point rounding rule.</param>
     /// <param name="horizontal">The advance and bearing of each glyph.</param>
     /// <param name="glyphCount">The number of glyphs.</param>
     /// <param name="head">The head table, which is changed.</param>
@@ -356,20 +362,27 @@ internal static class OpenTypeVariationInstancer
     private static OpenTypeTrueTypeInstancer? InstanceOutlines(
         ReadOnlySpan<byte> font,
         Dictionary<uint, OpenTypeFontMetrics.TableRange> tables,
-        double[] normalized,
+        (double[] Coordinates, bool Rounded) instanceAxes,
         (ushort Advance, short Bearing)[] horizontal,
         int glyphCount,
         byte[] head,
         SortedDictionary<uint, byte[]> output)
     {
         if (!tables.TryGetValue(OpenTypeGlyphVariations.GvarTag, out var gvarRange) || !tables.TryGetValue(GlyfTag, out var glyf) || !tables.TryGetValue(LocaTag, out var loca)
-            || OpenTypeGlyphVariations.TryRead(font.Slice(gvarRange.Offset, gvarRange.Length)) is not { } variations)
+            || OpenTypeGlyphVariations.TryRead(font.Slice(gvarRange.Offset, gvarRange.Length), instanceAxes.Rounded) is not { } variations)
         {
             return null;
         }
 
         var longLoca = BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(HeadLocationFormatField)) != 0;
-        var instance = OpenTypeTrueTypeInstancer.TryCreate(font.Slice(glyf.Offset, glyf.Length), font.Slice(loca.Offset, loca.Length), longLoca, glyphCount, variations, normalized, horizontal)
+        var instance = OpenTypeTrueTypeInstancer.TryCreate(
+            font.Slice(glyf.Offset, glyf.Length),
+            font.Slice(loca.Offset, loca.Length),
+            longLoca,
+            glyphCount,
+            variations,
+            instanceAxes.Coordinates,
+            horizontal)
             ?? throw new InvalidDataException("The glyf or loca table is malformed.");
         output[GlyfTag] = instance.Glyf;
         output[LocaTag] = instance.Loca;

@@ -138,6 +138,52 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         }
     }
 
+    /// <summary>Disposal also cancels the secondary Desktop query used to anchor a bare shortcut.</summary>
+    /// <param name="throwOnRelease">Whether the abandoned Desktop query faults on return.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DisposeDuringDesktopResolutionAbandonsBareShortcut(bool throwOnRelease)
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        var calls = 0;
+        var desktop = FileDialogCustomPlaces.Desktop.KnownFolder;
+        using var probe = new GtkFolderCustomPlacesProbe(
+            [new FileDialogCustomPlace(FirstPath), new FileDialogCustomPlace(SecondPath)],
+            (knownFolder, path) =>
+            {
+                _ = Interlocked.Increment(ref calls);
+                if (knownFolder != desktop)
+                {
+                    return path;
+                }
+
+                WaitForRelease(started, release, finished, throwOnRelease);
+                return Environment.CurrentDirectory;
+            });
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            await Task.Run(probe.Dispose).WaitAsync(Timeout);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+            release.Set();
+            await Assert.That(finished.Wait(Timeout)).IsTrue();
+            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(SentinelPath)], directoryExists: static _ => true);
+            await Assert.That(await TakeAsync(sentinel)).IsEquivalentTo([SentinelPath], CollectionOrdering.Matching);
+            const int ShortcutAndDesktopCalls = 2;
+            await Assert.That(Volatile.Read(ref calls)).IsEqualTo(ShortcutAndDesktopCalls);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            _ = finished.Wait(Timeout);
+        }
+    }
+
     /// <summary>Disposal while either stage is blocked returns promptly and stops later operations.</summary>
     /// <param name="blockResolver">Whether descriptor resolution blocks instead of the filesystem.</param>
     /// <param name="throwOnRelease">Whether abandoned work fails after it is released.</param>

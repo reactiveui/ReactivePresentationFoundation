@@ -353,8 +353,12 @@ internal sealed unsafe class Win32TsfDocument : ITsfDocument
             }
 
             TsfDisplayAttribute.AddRun(runs, position - composition.Start, rangeStart - position, ImePreeditStyle.Input);
-            var style = TryReadAttribute(property, range, out var attribute) ? attribute.ToStyle() : ImePreeditStyle.Input;
-            TsfDisplayAttribute.AddRun(runs, rangeStart - composition.Start, rangeEnd - rangeStart, style);
+            var offset = rangeStart - composition.Start;
+            var length = rangeEnd - rangeStart;
+            var run = TryReadAttribute(property, range, out var attribute)
+                ? attribute.ToRun(offset, length)
+                : new(offset, length, ImePreeditStyle.Input);
+            TsfDisplayAttribute.AddRun(runs, run);
             return rangeEnd;
         }
         finally

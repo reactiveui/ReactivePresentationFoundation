@@ -187,7 +187,7 @@ A custom word list goes in `SpellCheck.CustomDictionaries`, as in WPF.
 
 ## Know the typing limits
 
-- RPF does not yet show all [input method editor (IME)](../platform/text-input-and-ime.md) colors and underlines. It does not support all reconversion commands. Reconversion turns typed text back into IME choices.
+- [IME reconversion and clause underlines](../platform/text-input-and-ime.md#reconvert-a-selection) depend on the active text service. Windows TSF can provide line colors and reconvert the current selection.
 - On Linux, RPF cannot always report the exact IME state.
 
 ## Go deeper

@@ -68,6 +68,241 @@ public sealed class FlowPaginationSliceTests
         await Assert.That(paginator.PageCount).IsEqualTo(expected);
     }
 
+    /// <summary>Each expired slice copies at most one paragraph. Editing the source discards the partial copy.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EditingBetweenCopiedBlocksRestartsFromTheCurrentRevision()
+    {
+        var document = LongDocument();
+        var paginator = SlicedPaginator(document);
+        var before = FlowInternals.CopiedBlockCount;
+        var frame = new DispatcherFrame();
+        var copied = 0L;
+        var completions = 0;
+        paginator.ComputePageCountCompleted += (_, _) =>
+        {
+            completions++;
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(new());
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(CheckCopy, DispatcherPriority.Background);
+        Dispatcher.PushFrame(frame);
+
+        var expected = LongDocument();
+        ReplaceFirstBlock(expected);
+        var synchronous = Paginate(expected, HundredWide, FourLinePage);
+        await Assert.That(copied).IsEqualTo(1L);
+        await Assert.That(completions).IsEqualTo(1);
+        await Assert.That(paginator.PageCount).IsEqualTo(synchronous.PageCount);
+        await Assert.That(PageText(paginator, 0)).IsEqualTo(PageText(synchronous, 0));
+
+        void CheckCopy()
+        {
+            if (completions != 0)
+            {
+                return;
+            }
+
+            copied = FlowInternals.CopiedBlockCount - before;
+            if (copied == 0)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(CheckCopy, DispatcherPriority.Background);
+                return;
+            }
+
+            ReplaceFirstBlock(document);
+        }
+
+        static void ReplaceFirstBlock(FlowDocument source)
+        {
+            _ = source.Blocks.Remove(source.Blocks[0]);
+            source.Blocks.Insert(0, new BlockUIContainer(new SizedChild(new(HundredWide, FourLinePage))));
+        }
+    }
+
+    /// <summary>Only the unchanged prefix may supply columns when a document has a figure.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LateEditRetainsColumnsAfterAnUnchangedFigure()
+    {
+        const double FigureWidth = 40;
+        var document = LongDocument();
+        var figure = new Figure { Width = new(FigureWidth), HorizontalAnchor = FigureHorizontalAnchor.ColumnLeft, Padding = default, Margin = default };
+        figure.Blocks.Add(TextParagraph("fig"));
+        var anchor = new Paragraph { Margin = default };
+        anchor.Inlines.Add(figure);
+        anchor.Inlines.Add(new Run("caption"));
+        document.Blocks.Insert(1, anchor);
+        var paginator = SlicedPaginator(document);
+        paginator.ComputePageCount();
+
+        document.Blocks.Add(TextParagraph("appended"));
+        await CheckColumnsAsync();
+        await Assert.That(FlowInternals.GetReusedBands(paginator)).IsGreaterThan(0);
+
+        figure.Blocks.Add(TextParagraph("more"));
+        await CheckColumnsAsync();
+        await Assert.That(FlowInternals.GetReusedBands(paginator)).IsEqualTo(0);
+
+        _ = document.Blocks.Remove(anchor);
+        await CheckColumnsAsync();
+
+        async Task CheckColumnsAsync()
+        {
+            ComputeInSlices(paginator);
+            var fresh = FlowInternals.CreateFreshPaginator(document);
+            fresh.PageSize = paginator.PageSize;
+            await Assert.That(paginator.PageCount).IsEqualTo(fresh.PageCount);
+            await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(fresh));
+            await Assert.That(PageText(paginator, 0)).IsEqualTo(PageText(fresh, 0));
+        }
+    }
+
+    /// <summary>Reusing the prefix of a changed document must remeasure a child inside an anchored block.</summary>
+    /// <param name="figure">Whether the anchor is a figure instead of a split floater.</param>
+    /// <param name="inline">Whether the hosted child belongs to an inline.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, true)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(false, false)]
+    public async Task ResizedAnchoredChildMatchesFreshPages(bool figure, bool inline)
+    {
+        const double Width = 40;
+        const double ChildWidth = 20;
+        const double Small = 10;
+        const double Large = 38;
+        const int Prefix = 6;
+        const int ExtraLines = 9;
+        var child = new SizedChild(new(ChildWidth, Small));
+        AnchoredBlock anchored = figure
+            ? new Figure { Width = new(Width), HorizontalAnchor = FigureHorizontalAnchor.ColumnLeft }
+            : new Floater { Width = Width, HorizontalAlignment = HorizontalAlignment.Left };
+        anchored.Padding = default;
+        anchored.Margin = default;
+        anchored.Blocks.Add(inline
+            ? new Paragraph(new InlineUIContainer(child)) { Margin = default }
+            : new BlockUIContainer(child) { Margin = default });
+        var caption = new Run("ink");
+        anchored.Blocks.Add(new Paragraph(caption) { Margin = default });
+        if (!figure)
+        {
+            for (var i = 0; i < ExtraLines; i++)
+            {
+                anchored.Blocks.Add(TextParagraph($"p{i}"));
+            }
+        }
+
+        var document = LongDocument();
+        var anchor = new Paragraph(anchored) { Margin = default };
+        anchor.Inlines.Add(new Run("side"));
+        document.Blocks.Insert(Prefix, anchor);
+        var paginator = SlicedPaginator(document);
+        paginator.ComputePageCount();
+        child.Resize(new(ChildWidth, Large));
+        document.Blocks.Add(TextParagraph("tail"));
+        await VerifyPagesAsync();
+        caption.Text = "revised text in anchor";
+        await VerifyPagesAsync();
+
+        async Task VerifyPagesAsync()
+        {
+            ComputeInSlices(paginator);
+
+            var fresh = FlowInternals.CreateFreshPaginator(document);
+            fresh.PageSize = paginator.PageSize;
+            await Assert.That(paginator.PageCount).IsEqualTo(fresh.PageCount);
+            await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(fresh));
+            await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsLessThanOrEqualTo(Prefix);
+            await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsGreaterThan(0);
+            for (var i = 0; i < paginator.PageCount; i++)
+            {
+                await Assert.That(PageText(paginator, i)).IsEqualTo(PageText(fresh, i));
+            }
+        }
+    }
+
+    /// <summary>Columns beyond the last text line keep the floater text exactly once across yields.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TrailingFloaterColumnsSurviveSuspension()
+    {
+        const int LinesInFloater = 12;
+        const double FloaterWidth = 40;
+        var floater = new Floater { Width = FloaterWidth, HorizontalAlignment = HorizontalAlignment.Left };
+        for (var i = 0; i < LinesInFloater; i++)
+        {
+            floater.Blocks.Add(TextParagraph($"f{i}"));
+        }
+
+        var anchor = new Paragraph { Margin = default };
+        anchor.Inlines.Add(floater);
+        anchor.Inlines.Add(new Run("xy"));
+        var document = Document(anchor);
+        var paginator = SlicedPaginator(document);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, _) => frame.Continue = false;
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+
+        var fresh = FlowInternals.CreateFreshPaginator(document);
+        fresh.PageSize = paginator.PageSize;
+        await Assert.That(paginator.PageCount).IsGreaterThan(1);
+        await Assert.That(paginator.PageCount).IsEqualTo(fresh.PageCount);
+        await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(fresh));
+        for (var i = 0; i < paginator.PageCount; i++)
+        {
+            await Assert.That(PageText(paginator, i)).IsEqualTo(PageText(fresh, i));
+        }
+    }
+
+    /// <summary>A single very tall column gives the dispatcher time between batches of lines.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ALongSingleColumnResumesInsideTheScan()
+    {
+        const int LinesInColumn = 512;
+        const double TallPage = FourLinePage * LinesInColumn;
+        const int MinimumTurns = 10;
+        var document = Document(LinesParagraph(LinesInColumn));
+        var paginator = SlicedPaginator(document);
+        paginator.ComputePageCount();
+        paginator.PageSize = new(HundredWide, TallPage);
+        var before = FlowInternals.GetSliceCount(paginator);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, _) => frame.Continue = false;
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+
+        var expected = FlowInternals.CreateFreshPaginator(document);
+        expected.PageSize = paginator.PageSize;
+        await Assert.That(paginator.PageCount).IsEqualTo(1);
+        await Assert.That(FlowInternals.GetSliceCount(paginator) - before).IsGreaterThanOrEqualTo(MinimumTurns);
+        await Assert.That(PageText(paginator, 0)).IsEqualTo(PageText(expected, 0));
+    }
+
+    /// <summary>A height-only replan yields between columns even when the entire layout is current.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HeightChangePlansColumnsAcrossDispatcherTurns()
+    {
+        const double TwoLinePage = FourLinePage / 2;
+        var paginator = SlicedPaginator(LongDocument());
+        paginator.ComputePageCount();
+        var slices = FlowInternals.GetSliceCount(paginator);
+        paginator.PageSize = new(HundredWide, TwoLinePage);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, _) => frame.Continue = false;
+        paginator.ComputePageCountAsync(new());
+        Dispatcher.PushFrame(frame);
+
+        var expected = Paginate(LongDocument(), HundredWide, TwoLinePage);
+        await Assert.That(paginator.PageCount).IsEqualTo(expected.PageCount);
+        await Assert.That(FlowInternals.GetSliceCount(paginator) - slices).IsGreaterThanOrEqualTo(expected.PageCount);
+        await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(expected));
+    }
+
     /// <summary>A page that is requested asynchronously shows what the same page of the synchronous pagination shows.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -160,6 +395,18 @@ public sealed class FlowPaginationSliceTests
         await Assert.That(FlowInternals.GetSliceCount(paginator)).IsGreaterThanOrEqualTo(ManySlices);
         await Assert.That(paginator.PageCount).IsEqualTo(expected.PageCount);
         await Assert.That(PageText(paginator, RequestedPage)).IsEqualTo(PageText(expected, RequestedPage));
+    }
+
+    /// <summary>Pumps a single request without leaving handlers on a reused paginator.</summary>
+    /// <param name="paginator">The paginator to advance.</param>
+    private static void ComputeInSlices(DocumentPaginator paginator)
+    {
+        var frame = new DispatcherFrame();
+        AsyncCompletedEventHandler completed = (_, _) => frame.Continue = false;
+        paginator.ComputePageCountCompleted += completed;
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+        paginator.ComputePageCountCompleted -= completed;
     }
 
     /// <summary>Gets the paginator of a document with slices that last no time, so that every piece of work is a slice of its own.</summary>

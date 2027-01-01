@@ -440,23 +440,26 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
             return;
         }
 
-        foreach (var run in _imeRuns is { Count: > 0 } ? _imeRuns : [new(0, _imeLength, ImePreeditStyle.Input)])
+        var runs = _imeRuns;
+        var count = runs is { Count: > 0 } ? runs.Count : 1;
+        for (var i = 0; i < count; i++)
         {
+            var run = runs is { Count: > 0 } ? runs[i] : new(0, _imeLength, ImePreeditStyle.Input);
             var start = Math.Clamp(_imeStart + run.Start - visualLine.Start, 0, line.Length);
             var end = Math.Clamp(_imeStart + run.Start + run.Length - visualLine.Start, 0, line.Length);
             if (end > start)
             {
-                DrawUnderline(drawingContext, run.Style, x + WidthOf(line[..start]), WidthOf(line[start..end]), y + LineHeight);
+                DrawUnderline(drawingContext, run, x + WidthOf(line[..start]), WidthOf(line[start..end]), y + LineHeight);
             }
         }
     }
 
     /// <summary>Draws one underline as the composition adorner of WPF does: dotted for text being input or converted, solid for the clause being worked on, bold for the converted target.</summary>
     /// <param name="drawingContext">The drawing context.</param>
-    /// <param name="style">The style of the clause.</param>
+    /// <param name="run">The decorated clause.</param>
     /// <param name="x">The left edge.</param>
     /// <param name="width">The width.</param>
     /// <param name="bottom">The bottom edge of the line of text.</param>
-    private void DrawUnderline(DrawingContext drawingContext, ImePreeditStyle style, double x, double width, double bottom) =>
-        ImeCompositionUnderline.Draw(drawingContext, Foreground, style, x, x + width, bottom, LineHeight);
+    private void DrawUnderline(DrawingContext drawingContext, in ImePreeditRun run, double x, double width, double bottom) =>
+        ImeCompositionUnderline.Draw(drawingContext, Foreground, run, x, x + width, bottom, LineHeight);
 }

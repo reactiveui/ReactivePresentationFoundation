@@ -58,6 +58,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlace.cs" Link="Production/FileDialogCustomPlace.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlaces.cs" Link="Production/FileDialogCustomPlaces.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="Production/GtkKnownFolders.cs" />
+    <Compile Include="../../tests/RPF.DesktopSettings.Tests/GtkKnownFolderCancellationTests.cs" Link="GtkKnownFolderCancellationTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesExecutor.cs" Link="Production/GtkFolderCustomPlacesExecutor.cs" />
     <Compile Include="$(RPFGtkFolderCustomPlacesProbeSource)" Link="Production/GtkFolderCustomPlacesProbe.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFileCustomPlacesProbeTests.cs" Link="GtkFileCustomPlacesProbeTests.cs" />

@@ -36,6 +36,12 @@ internal interface INativeTextInputBackend
     /// <returns>Zero on success or a negative error.</returns>
     int SetTextInputSurroundingText(ulong handle, string text, int cursor, int anchor);
 
+    /// <summary>Queries or requests reconversion of the selection.</summary>
+    /// <param name="handle">The window identity.</param>
+    /// <param name="reconvert">Whether to execute the request.</param>
+    /// <returns>Whether the input method accepts the request.</returns>
+    bool ReconvertSelection(ulong handle, bool reconvert) => false;
+
     /// <summary>Tells the input method to forget its composition.</summary>
     /// <param name="handle">The window identity.</param>
     /// <returns>Zero on success or a negative error.</returns>
