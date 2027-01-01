@@ -51,11 +51,11 @@ internal sealed partial class FlowDocumentPaginator
     /// <returns>Whether the copy is complete.</returns>
     internal static bool ContinueCopy(FlowDocument document, FlowDocument copy, long deadline, ref FlowDocument.PaginationCopy? cursor)
     {
-        var blocks = document.Blocks;
-        var target = copy.Blocks;
+        var blocks = document.BlockItems;
+        var target = copy.BlockItems;
         while (target.Count < blocks.Count)
         {
-            if (cursor is not null || (deadline != long.MaxValue && blocks[target.Count] is Section or List))
+            if (cursor is not null || (deadline != long.MaxValue && FlowDocument.PaginationCopy.NeedsCursor(blocks[target.Count])))
             {
                 var before = target.Count;
                 cursor ??= new(document, copy, InlineStandIn, ReplaceElements);

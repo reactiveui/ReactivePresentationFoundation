@@ -56,7 +56,7 @@ The samples are too sparse to quantify a saving or establish zero allocation.
 
 CompareEditedPages toggles one character of the first paragraph with a
 PagesChanged subscriber and reads the completed page count. The baseline
-is d71512d6 with the same benchmark driver. This measures the synchronous
+includes resumable layout description and grouping with the same driver. This measures the synchronous
 path through the same comparison used by dispatcher slices. The interrupted
 comparison test separately checks when the event becomes observable.
 
@@ -94,8 +94,8 @@ include initial layout. They cannot establish per-edit allocation.
 
 ## Resuming column fingerprints
 
-The comparison workload above ran again against the framework from
-50162223 and the version with resumable fingerprinting. The baseline ran
+The comparison workload above ran again after page comparison became
+resumable, before and after adding resumable fingerprinting. The baseline ran
 first with the same Release host, GC and 96 invocations per iteration.
 All intervals overlap, including the .NET 10 case with 500 paragraphs.
 Throughput is inconclusive. This workload measures a full edit. It does
@@ -125,7 +125,7 @@ the memo or prove zero allocations.
 
 CompareNestedPages edits the first paragraph of two nested sections with
 different backgrounds and listens for changed pages. This comparison
-uses the recursive implementation from 6ed74642 and the resumable walk
+uses the text-chunk implementation with recursive box traversal and the resumable walk
 with the same benchmark assembly. The baseline ran first. Both used
 four invocations, seven warmups and 16 iterations under the same Release
 runtime, host and GC settings as above.
@@ -185,3 +185,36 @@ The detached copy requires separate ListItem instances to preserve the
 original tree. A stack of value-type frames retains one position per
 ancestor across dispatcher calls. No frame array appeared in the sampled
 allocations, so its contribution cannot be quantified from these traces.
+
+## Copying tables with formatted cells
+
+CopyRichTable builds a fresh one-column table with three runs per row,
+two inside nested bold and italic spans. It requests background pagination
+and pumps the dispatcher until completion. The baseline already sliced
+lists and sections. The same driver ran before and after slicing tables
+and inline collections on Windows x64 with concurrent workstation GC,
+Release, seven warmups, 16 measured iterations and four invocations per
+iteration. Errors are half-widths of the 99.9% confidence intervals.
+
+| Runtime | Rows | Recursive ms ± error | Sliced ms ± error |
+| --- | ---: | ---: | ---: |
+| .NET 10 | 100 | 225.2 ± 5.73 | 250.4 ± 12.44 |
+| .NET 10 | 500 | 1,343.1 ± 33.20 | 1,365.7 ± 69.52 |
+| .NET 11 | 100 | 256.4 ± 7.71 | 234.8 ± 13.99 |
+| .NET 11 | 500 | 1,319.7 ± 17.15 | 1,184.8 ± 14.07 |
+
+The smaller .NET 10 case was slower. Its 500-row intervals overlap and
+are inconclusive. Both .NET 11 means were lower. Concurrent builds and
+tests varied during measurement, so these results establish no general
+throughput improvement. The eight interruption tests fail with the old
+copier and pass with the new one, including edits during a detached copy.
+
+Separate EventPipe runs used --rich-table-copy with 40 tables of 100 rows.
+ContinueCopy had 0 / 1,510 and 0 / 1,520 self / inclusive CPU samples on
+.NET 10 and 0 / 1,397 and 12 / 1,426 on .NET 11. Advance accounted for
+0 / 927 and 0 / 1,033 respectively. GcVerbose attributed 2,129,952 and
+1,812,200 weighted bytes of TableCell to CloneCell and 2,557,888 and
+1,807,400 to CopyCell, excluding cells created by benchmark setup.
+Each detached row needs its own cells because attaching an existing cell
+would change the source tree. No frame array was sampled at the cursor.
+These samples cannot establish a change in total allocations.

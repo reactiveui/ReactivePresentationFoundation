@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $results = Join-Path ([System.IO.Path]::GetTempPath()) ('rpf-flow-' + [guid]::NewGuid())
 $arguments = @(
     '--treenode-filter', '/*/*/(FlowPagesChangedTests|FlowPagination*Tests|FlowColumnTests|FlowInlineContainerPaginationTests|FlowPaginator*Tests|FlowFigurePageTests|FlowFloaterTests)/*',
-    '--minimum-expected-tests', '124',
+    '--minimum-expected-tests', '132',
     '--zero-tests-policy', 'strict',
     '--report-trx', '--results-directory', $results
 )
@@ -28,7 +28,7 @@ if ($reports.Count -ne 1) {
 }
 [xml]$report = Get-Content -LiteralPath $reports[0].FullName -Raw
 $cases = @($report.TestRun.Results.UnitTestResult)
-if ($cases.Count -lt 124 -or @($cases | Where-Object outcome -ne 'Passed').Count) {
+if ($cases.Count -lt 132 -or @($cases | Where-Object outcome -ne 'Passed').Count) {
     throw 'Every pagination case must run and pass.'
 }
 

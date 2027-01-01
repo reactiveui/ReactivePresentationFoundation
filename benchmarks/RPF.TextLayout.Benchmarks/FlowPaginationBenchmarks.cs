@@ -139,6 +139,31 @@ public class FlowPaginationBenchmarks
     [Benchmark]
     public int CopyNestedBlocks() => PaginateInBackground(false, true);
 
+    /// <summary>Copies and paginates formatted paragraphs inside table cells.</summary>
+    /// <returns>The resulting page count.</returns>
+    [Benchmark]
+    public int CopyRichTable()
+    {
+        var table = new Table { CellSpacing = 0, Margin = default };
+        table.Columns.Add(new() { Width = new(PageWidth * Halves, GridUnitType.Pixel) });
+        var group = new TableRowGroup();
+        for (var i = 0; i < Paragraphs; i++)
+        {
+            var bold = new Bold(new Run("first"));
+            bold.Inlines.Add(new Run(" second"));
+            var paragraph = new Paragraph(new Italic(bold));
+            paragraph.Inlines.Add(new Run(" third"));
+            var row = new TableRow();
+            row.Cells.Add(new(paragraph));
+            group.Rows.Add(row);
+        }
+
+        table.RowGroups.Add(group);
+        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        document.Blocks.Add(table);
+        return ComputePages(document);
+    }
+
     /// <summary>Builds the page in the middle of the document.</summary>
     /// <returns>The size of the page.</returns>
     [Benchmark]
@@ -183,8 +208,9 @@ public class FlowPaginationBenchmarks
     /// <summary>Repeats fresh pagination for the allocation and CPU traces.</summary>
     /// <param name="breakPages">Whether the trace should include forced page boundaries.</param>
     /// <param name="nested">Whether to copy a nested list.</param>
+    /// <param name="table">Whether to trace formatted table cells.</param>
     /// <returns>The number of pages produced.</returns>
-    internal static int ProfileBackground(bool breakPages = false, bool nested = false)
+    internal static int ProfileBackground(bool breakPages = false, bool nested = false, bool table = false)
     {
         const int ParagraphCount = 100;
         const int Repetitions = 40;
@@ -193,10 +219,32 @@ public class FlowPaginationBenchmarks
         var pages = 0;
         for (var i = 0; i < Repetitions; i++)
         {
-            pages += workload.PaginateInBackground(breakPages, nested);
+            pages += table ? workload.CopyRichTable() : workload.PaginateInBackground(breakPages, nested);
         }
 
         return pages;
+    }
+
+    /// <summary>Drives the dispatcher until background pagination completes.</summary>
+    /// <param name="document">The unpaginated document.</param>
+    /// <returns>The resulting page count.</returns>
+    private static int ComputePages(FlowDocument document)
+    {
+        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
+        paginator.PageSize = new(PageWidth, PageHeight);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, e) =>
+        {
+            if (e.Cancelled || e.Error is not null)
+            {
+                throw new InvalidOperationException("Background pagination failed.", e.Error);
+            }
+
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+        return paginator.PageCount;
     }
 
     /// <summary>Paginates a fresh document with optional explicit page breaks.</summary>
@@ -232,21 +280,7 @@ public class FlowPaginationBenchmarks
             document.Blocks.Add(section);
         }
 
-        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
-        paginator.PageSize = new(PageWidth, PageHeight);
-        var frame = new DispatcherFrame();
-        paginator.ComputePageCountCompleted += (_, e) =>
-        {
-            if (e.Cancelled || e.Error is not null)
-            {
-                throw new InvalidOperationException("Background pagination failed.", e.Error);
-            }
-
-            frame.Continue = false;
-        };
-        paginator.ComputePageCountAsync(frame);
-        Dispatcher.PushFrame(frame);
-        return paginator.PageCount;
+        return ComputePages(document);
     }
 
     /// <summary>Installs the measurer and creates the document for the selected comparison.</summary>
