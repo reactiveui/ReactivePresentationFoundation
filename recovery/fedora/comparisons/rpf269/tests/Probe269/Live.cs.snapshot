@@ -1,0 +1,27 @@
+using System.Windows;
+using TUnit.Core;
+using TUnit.Assertions;
+using TUnit.Assertions.Extensions;
+/// <summary>Checks live KDE file reads.</summary>
+public class Live
+{
+    /// <summary>Checks activity and icon layout updates.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadFiles()
+    {
+        var file = Path.Combine(Environment.GetEnvironmentVariable("XDG_STATE_HOME")!, "kactivitymanagerdstaterc");
+        var updates = Path.Combine(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME")!, "plasmashellrc");
+        await Assert.That(SystemParameters.IconWidth).IsEqualTo(48);
+        await Assert.That(SystemParameters.IconHeight).IsEqualTo(48);
+        await File.WriteAllTextAsync(file, "[main]\ncurrentActivity=work\n");
+        await Task.Delay(1600);
+        await Assert.That(SystemParameters.IconWidth).IsEqualTo(256);
+        await File.WriteAllTextAsync(updates, "[Updates]\nperformed=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/maintain_max_icon_size.js\n");
+        await Task.Delay(1600);
+        await Assert.That(SystemParameters.IconHeight).IsEqualTo(160);
+        await File.WriteAllTextAsync(file, "[main]\ncurrentActivity=unrelated\n");
+        await Task.Delay(1600);
+        await Assert.That(SystemParameters.IconWidth).IsEqualTo(88);
+    }
+}

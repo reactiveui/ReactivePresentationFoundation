@@ -1,0 +1,11 @@
+package com.chrispulman.rpf.designer
+
+import com.intellij.openapi.application.ApplicationStarter
+import kotlin.system.exitProcess
+
+class DesignerChecks : ApplicationStarter {
+    override fun main(args: List<String>) {
+        println("RPF_CHECKS_READY")
+        exitProcess(0)
+    }
+}

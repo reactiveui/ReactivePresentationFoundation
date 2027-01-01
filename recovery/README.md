@@ -41,6 +41,11 @@ history changes. Historical paths in the patches may no longer exist.
 | `fedora/experiments/reflection-attributes-0409` | A Skia text measurement test variant. | Check the current Skia suite for equivalent width and shaping expectations. |
 | `fedora/experiments/rpf-hidden-native` | Earlier Linux hidden-file and folder-root enumeration implementations. | Check cancellation, disposal and native path handling against the current split implementations. |
 | `fedora/experiments/rpf-consumer-v3-1207` | A standalone packaged XAML permissions consumer. | Replace historical package pins with a current local build and check type ownership before reusing the test. |
+| `fedora/comparisons/rpf250` and `rpf265` | Rider editor, project trust and designer scenarios. | Compare the assertions with the current Rider smoke tests. Retain the current test runner and dependencies. |
+| `fedora/comparisons/rpf263`, `rpf263final`, `rpf264` and `rpf292` | Earlier pagination implementations, figure tests and a benchmark. | Check against #197 for an uncovered regression case. Reuse the new resumable paginator and measure any changes on both runtimes. |
+| `fedora/comparisons/rpf267cleanup` | Git location handling and diagnostic tests. | Check current cleanup command behavior on Windows and Linux before reusing any test. |
+| `fedora/comparisons/rpf269` | A KDE settings probe. | Review alongside the current desktop settings tests. Use disposable XDG directories because this probe writes configuration files. |
+| `fedora/comparisons/rpf284` | A font enumeration test variant. | Compare the destination buffer and simulated face count with current media tests. |
 | `windows/gtk-close-count` | A GTK custom-place probe from an earlier cleanup investigation. | Compare cancellation, close counts and ownership against the current GTK code. |
 | `windows/window-benchmark-baseline-1207` | Earlier folder-place and GTK source files with their original relative paths. | Use for comparison with current code. Repeat measurements on the same host before drawing a performance conclusion. |
 
