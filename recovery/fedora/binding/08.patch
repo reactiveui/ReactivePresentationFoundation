@@ -1,0 +1,187 @@
+diff --git a/tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParityInitialNotificationTests.cs b/tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParityInitialNotificationTests.cs
+new file mode 100644
+index 000000000..c329a9709
+--- /dev/null
++++ b/tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParityInitialNotificationTests.cs
+@@ -0,0 +1,181 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Threading;
++
++namespace RPF.Presentation.Tests;
++
++/// <summary>Checks initial source getter notifications that reenter a TextBox target transfer.</summary>
++[NotInParallel]
++public sealed class BindingSourceTransferDirtyParityInitialNotificationTests
++{
++    /// <summary>Checks native initial-transfer state when a getter raises PropertyChanged then edits the target.</summary>
++    /// <param name="mode">The binding direction.</param>
++    /// <param name="trigger">The source-update policy.</param>
++    /// <param name="expectedTarget">The target value published by native WPF.</param>
++    /// <param name="expectedSource">The source field after initial binding.</param>
++    /// <param name="expectedGets">The native source getter count.</param>
++    /// <param name="expectedWrites">The native source setter count.</param>
++    [Test]
++    [Arguments(BindingMode.OneWay, UpdateSourceTrigger.PropertyChanged, "nested", "source", 2, 0)]
++    [Arguments(BindingMode.TwoWay, UpdateSourceTrigger.Explicit, "source", "source", 2, 0)]
++    [Arguments(BindingMode.TwoWay, UpdateSourceTrigger.PropertyChanged, "nested", "nested", 3, 1)]
++    public async Task InitialGetterNotificationAndNestedTargetEditMatchNative(
++        BindingMode mode,
++        UpdateSourceTrigger trigger,
++        string expectedTarget,
++        string expectedSource,
++        int expectedGets,
++        int expectedWrites)
++    {
++        var result = await OnTargetThread(() => RunInitialTransfer(mode, trigger));
++
++        await Assert.That(result.Immediate.Target).IsEqualTo(expectedTarget);
++        await Assert.That(result.Immediate.Source).IsEqualTo(expectedSource);
++        await Assert.That(result.Immediate.Gets).IsEqualTo(expectedGets);
++        await Assert.That(result.Immediate.Writes).IsEqualTo(expectedWrites);
++        await Assert.That(result.Immediate.Dirty).IsFalse();
++        await Assert.That(result.Immediate.BindingInstalled).IsTrue();
++
++        await Assert.That(result.Settled.Target).IsEqualTo(expectedTarget);
++        await Assert.That(result.Settled.Source).IsEqualTo(expectedSource);
++        await Assert.That(result.Settled.Gets).IsEqualTo(expectedGets);
++        await Assert.That(result.Settled.Writes).IsEqualTo(expectedWrites);
++        await Assert.That(result.Settled.Dirty).IsFalse();
++        await Assert.That(result.Settled.BindingInstalled).IsTrue();
++
++        await Assert.That(result.InstalledExpressionPreserved).IsTrue();
++        await Assert.That(result.TargetAfterNotification).IsEqualTo(string.Empty);
++        await Assert.That(result.TargetChanges).Contains("nested");
++        await Assert.That(result.TargetWasNestedInsideGetter).IsTrue();
++    }
++
++    /// <summary>Runs binding installation and captures immediate and settled states without reading the source getter.</summary>
++    private static InitialTransferResult RunInitialTransfer(BindingMode mode, UpdateSourceTrigger trigger)
++    {
++        var target = new TextBox();
++        var source = new InitialNotificationSource();
++        var targetChanges = new List<string>();
++        var property = TextBox.TextProperty;
++        DependencyPropertyDescriptor.FromProperty(property, target.GetType())
++            .AddValueChanged(target, (_, _) => targetChanges.Add(target.Text));
++
++        source.OnRead = () =>
++        {
++            if (source.Notified)
++            {
++                return;
++            }
++
++            source.Notified = true;
++            source.RaiseChanged();
++            source.TargetAfterNotification = target.Text;
++            target.SetCurrentValue(property, "nested");
++            source.TargetWasNestedInsideGetter = target.Text == "nested";
++        };
++
++        var binding = new Binding(nameof(InitialNotificationSource.Value))
++        {
++            Source = source,
++            Mode = mode,
++            UpdateSourceTrigger = trigger,
++        };
++        var expression = (BindingExpression)BindingOperations.SetBinding(target, property, binding);
++        var immediate = Capture(target, source, expression);
++        target.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
++        var settled = Capture(target, source, expression);
++
++        return new InitialTransferResult(
++            immediate,
++            settled,
++            ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, property)),
++            source.TargetAfterNotification,
++            targetChanges.ToArray(),
++            source.TargetWasNestedInsideGetter);
++    }
++
++    /// <summary>Captures binding state while avoiding an additional application getter call.</summary>
++    private static TransferSnapshot Capture(TextBox target, InitialNotificationSource source, BindingExpression expression) =>
++        new(target.Text, source.Raw, source.Gets, source.Writes, expression.IsDirty,
++            ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBox.TextProperty)));
++
++    /// <summary>Runs target operations on an STA for native WPF and directly for RPF.</summary>
++    private static Task<T> OnTargetThread<T>(Func<T> action)
++    {
++#if NATIVE_WPF
++        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var thread = new Thread(() =>
++        {
++            try { completion.SetResult(action()); }
++            catch (Exception exception) { completion.SetException(exception); }
++        });
++        thread.SetApartmentState(ApartmentState.STA);
++        thread.Start();
++        return completion.Task;
++#else
++        return Task.FromResult(action());
++#endif
++    }
++
++    /// <summary>Records actual getter and setter calls while exposing raw state without extra reads.</summary>
++    private sealed class InitialNotificationSource : INotifyPropertyChanged
++    {
++        private string _value = "source";
++
++        /// <inheritdoc/>
++        public event PropertyChangedEventHandler? PropertyChanged;
++
++        /// <summary>Gets the one-shot getter callback.</summary>
++        public Action? OnRead { get; set; }
++
++        /// <summary>Gets source state without invoking the observed getter.</summary>
++        public string Raw => _value;
++
++        /// <summary>Gets the actual number of value getter calls.</summary>
++        public int Gets { get; private set; }
++
++        /// <summary>Gets the actual number of source setter calls.</summary>
++        public int Writes { get; private set; }
++
++        /// <summary>Gets or sets whether the initial callback already raised its notification.</summary>
++        public bool Notified { get; set; }
++
++        /// <summary>Gets the target value before the outer getter resumes after notification.</summary>
++        public string? TargetAfterNotification { get; set; }
++
++        /// <summary>Gets whether the nested value was visible before the initial getter returned.</summary>
++        public bool TargetWasNestedInsideGetter { get; set; }
++
++        /// <summary>Gets or sets the value through the real binding accessor.</summary>
++        public string Value
++        {
++            get
++            {
++                Gets++;
++                OnRead?.Invoke();
++                return _value;
++            }
++            set
++            {
++                Writes++;
++                _value = value;
++                RaiseChanged();
++            }
++        }
++
++        /// <summary>Raises the notification for the bound value.</summary>
++        public void RaiseChanged() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
++    }
++
++    /// <summary>One phase of the initial source transfer.</summary>
++    private sealed record TransferSnapshot(string Target, string Source, int Gets, int Writes, bool Dirty, bool BindingInstalled);
++
++    /// <summary>The complete initial and settled transfer observation.</summary>
++    private sealed record InitialTransferResult(
++        TransferSnapshot Immediate,
++        TransferSnapshot Settled,
++        bool InstalledExpressionPreserved,
++        string? TargetAfterNotification,
++        string[] TargetChanges,
++        bool TargetWasNestedInsideGetter);
++}

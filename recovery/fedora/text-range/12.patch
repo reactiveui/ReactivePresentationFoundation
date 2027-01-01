@@ -1,0 +1,1869 @@
+diff --git a/src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs b/src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs
+index 83a164ed3..ba0e54c0f 100644
+--- a/src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs
++++ b/src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs
+@@ -8,9 +8,21 @@ namespace System.Windows.Documents;
+ /// <summary>Retains physical run ownership for text replacements in an inline host.</summary>
+ public partial class TextRange
+ {
++    /// <summary>The native error when a callback moves a pending hosted editing position.</summary>
++    private const string TextBlockOwnerChangedMessage = "TextPointer is not in the TextTree associated with this object.";
++
++    /// <summary>The direct child count of a plain adjacent run pair.</summary>
++    private const int TextBlockRunPairCount = 2;
++
++    /// <summary>The direct child count of two runs separated by a line break.</summary>
++    private const int TextBlockRunPairWithBreakCount = 3;
++
+     /// <summary>Counts active hosted replacements sharing this range's final change notification.</summary>
+     private int _textBlockEditDepth;
+ 
++    /// <summary>Retains native endpoint identity during direct pair deletion callbacks.</summary>
++    private int _textBlockPairEditDepth;
++
+     /// <summary>Rejects continuation into a physical run moved by a content callback.</summary>
+     /// <param name="container">The original inline host container.</param>
+     /// <param name="run">The physical text owner retained by the replacement.</param>
+@@ -21,7 +33,7 @@ public partial class TextRange
+             return;
+         }
+ 
+-        throw new ArgumentException("TextPointer is not in the TextTree associated with this object.");
++        throw new ArgumentException(TextBlockOwnerChangedMessage);
+     }
+ 
+     /// <summary>Finds the immediate physical run following a run directly owned by a text block.</summary>
+@@ -121,6 +133,102 @@ public partial class TextRange
+         return true;
+     }
+ 
++    /// <summary>Finds the exact direct plain sibling graph characterized for replacement.</summary>
++    /// <param name="block">The physical inline host.</param>
++    /// <returns>The original pair and break, or null for another topology.</returns>
++    private static (Run First, Run Last, LineBreak? Line)? GetTextBlockRunPair(TextBlock block)
++    {
++        var inlines = block.Inlines;
++        if (inlines.Count is not (TextBlockRunPairCount or TextBlockRunPairWithBreakCount) ||
++            inlines[0] is not Run first || inlines[^1] is not Run last)
++        {
++            return null;
++        }
++
++        if (!IsDirectPlainTextBlockRun(first, block) || !IsDirectPlainTextBlockRun(last, block))
++        {
++            return null;
++        }
++
++        LineBreak? line = null;
++        if (inlines.Count == TextBlockRunPairWithBreakCount)
++        {
++            line = inlines[1] as LineBreak;
++            if (!IsPlainTextBlockLineBreak(line))
++            {
++                return null;
++            }
++        }
++
++        return (first, last, line);
++    }
++
++    /// <summary>Checks that an unformatted run is physically and logically owned by the host.</summary>
++    /// <param name="run">The physical text owner.</param>
++    /// <param name="block">The expected inline host.</param>
++    /// <returns>Whether the direct run belongs to the bounded plain cohort.</returns>
++    private static bool IsDirectPlainTextBlockRun(Run run, TextBlock block)
++        => IsPlainTextBlockRun(run) && ReferenceEquals(run.PhysicalParent, block) && ReferenceEquals(run.Parent, block);
++
++    /// <summary>Checks the optional separator without custom subclasses or local formatting.</summary>
++    /// <param name="line">The potential line break.</param>
++    /// <returns>Whether it belongs to the bounded plain cohort.</returns>
++    private static bool IsPlainTextBlockLineBreak(LineBreak? line)
++        => line is not null && line.GetType() == typeof(LineBreak) && HasPlainTextBlockInlineValues(line);
++
++    /// <summary>Limits selection to whole text or an interior interval crossing the direct pair.</summary>
++    /// <param name="owners">The original physical owners.</param>
++    /// <param name="offsets">The selection offsets in the two runs.</param>
++    /// <returns>Whether the physical interval belongs to the supported cohort.</returns>
++    private static bool IsBoundedTextBlockPairSelection((Run First, Run Last, LineBreak? Line) owners, (int First, int Last) offsets)
++    {
++        if (owners.First.PhysicalText.Length == 0 || owners.Last.PhysicalText.Length == 0)
++        {
++            return false;
++        }
++
++        return (offsets.First == 0 && offsets.Last == owners.Last.PhysicalText.Length) ||
++            (offsets.First > 0 && offsets.First < owners.First.PhysicalText.Length && offsets.Last > 0 && offsets.Last < owners.Last.PhysicalText.Length);
++    }
++
++    /// <summary>Checks a legal physical boundary without discarding an empty run's insertion point.</summary>
++    /// <param name="position">The current live endpoint.</param>
++    /// <param name="direction">The inward normalization direction.</param>
++    /// <returns>Whether inward normalization can retain this exact pointer.</returns>
++    private static bool IsRetainedTextBlockPairBoundary(TextPointer position, LogicalDirection direction)
++        => IsEmptyInlinePosition(position) || position.GetInsertionPosition(direction).CompareTo(position) == 0;
++
++    /// <summary>Resolves an independent live selection end after earlier deletion callbacks.</summary>
++    /// <param name="run">The original final physical owner.</param>
++    /// <param name="end">The independently retained forward selection boundary.</param>
++    /// <returns>The current selected prefix length.</returns>
++    private static int GetTextBlockRunDeletionCount(Run run, TextPointer end)
++    {
++        var count = end.SymbolOffset - run.ContentStart.SymbolOffset;
++        if (ReferenceEquals(end.Parent, run) && count >= 0 && count <= run.PhysicalText.Length)
++        {
++            return count;
++        }
++
++        throw new ArgumentException(TextBlockOwnerChangedMessage);
++    }
++
++    /// <summary>Rejects continuation after a callback moves either captured physical owner.</summary>
++    /// <param name="container">The original inline host container.</param>
++    /// <param name="owners">The exact expected physical sibling graph.</param>
++    private static void VerifyTextBlockRunPair(TextContainer container, (Run First, Run Last, LineBreak? Line) owners)
++    {
++        var inlines = container.TextBlock!.Inlines;
++        if (inlines.Count == (owners.Line is null ? TextBlockRunPairCount : TextBlockRunPairWithBreakCount) && ReferenceEquals(inlines[0], owners.First) &&
++            ReferenceEquals(inlines[^1], owners.Last) && (owners.Line is null || ReferenceEquals(inlines[1], owners.Line)) &&
++            ReferenceEquals(owners.First.PhysicalParent, container.TextBlock) && ReferenceEquals(owners.Last.PhysicalParent, container.TextBlock))
++        {
++            return;
++        }
++
++        throw new ArgumentException(TextBlockOwnerChangedMessage);
++    }
++
+     /// <summary>Replaces a selection contained in one hosted physical run.</summary>
+     /// <param name="text">The unmodified replacement text.</param>
+     /// <returns>Whether the hosted selection was handled.</returns>
+@@ -134,7 +242,7 @@ public partial class TextRange
+ 
+         if (Start.Parent is not Run run || !ReferenceEquals(run, End.Parent))
+         {
+-            return TryInsertEmptyTextBlockRange(container, text);
++            return TryReplaceTextBlockRunPair(container, text) || TryInsertEmptyTextBlockRange(container, text);
+         }
+ 
+         var offset = Start.SymbolOffset - run.ContentStart.SymbolOffset;
+@@ -148,6 +256,147 @@ public partial class TextRange
+         return true;
+     }
+ 
++    /// <summary>Replaces a characterized selection across two direct plain text owners.</summary>
++    /// <param name="container">The original inline host container.</param>
++    /// <param name="text">The literal replacement text.</param>
++    /// <returns>Whether the bounded physical topology was handled.</returns>
++    private bool TryReplaceTextBlockRunPair(TextContainer container, string text)
++    {
++        if (GetTextBlockRunPair(container.TextBlock!) is not { } owners ||
++            !ReferenceEquals(Start.Parent, owners.First) || !ReferenceEquals(End.Parent, owners.Last))
++        {
++            return false;
++        }
++
++        var offsets = (Start.SymbolOffset - owners.First.ContentStart.SymbolOffset, End.SymbolOffset - owners.Last.ContentStart.SymbolOffset);
++        if (!IsBoundedTextBlockPairSelection(owners, offsets))
++        {
++            return false;
++        }
++
++        ReplaceTextBlockRunPair(container, owners, offsets, text);
++        return true;
++    }
++
++    /// <summary>Publishes the pair's deletion transaction and insertion completion separately.</summary>
++    /// <param name="container">The original inline host container.</param>
++    /// <param name="owners">The two original runs and optional intervening break.</param>
++    /// <param name="offsets">The physical selection offsets in those runs.</param>
++    /// <param name="text">The literal replacement text.</param>
++    private void ReplaceTextBlockRunPair(TextContainer container, (Run First, Run Last, LineBreak? Line) owners, (int First, int Last) offsets, string text)
++    {
++        var deletionFinished = false;
++        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
++        _textBlockEditDepth++;
++        _textBlockPairEditDepth++;
++        try
++        {
++            var retained = DeleteTextBlockRunPair(container, owners, offsets);
++            deletionFinished = true;
++            if (text.Length != 0)
++            {
++                retained.ReplaceTextRange(offsets.First, 0, text, preserveActivePublication: true);
++                VerifyTextBlockRunOwner(container, retained);
++                _start = TextPointer.CreateSymbol(container, retained.ContentStart.SymbolOffset + offsets.First, LogicalDirection.Backward);
++                _end = TextPointer.CreateSymbol(container, _start.SymbolOffset + text.Length);
++                _normalizedGeneration = container.Generation;
++            }
++        }
++        catch (Exception exception)
++        {
++            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++        }
++        finally
++        {
++            _textBlockPairEditDepth--;
++            _textBlockEditDepth--;
++        }
++
++        // Native insertion publishes range completion even when its host or run
++        // callback throws. Earlier deletion failures leave only their partial edit.
++        if (deletionFinished && _textBlockEditDepth == 0)
++        {
++            try
++            {
++                Changed?.Invoke(this, EventArgs.Empty);
++            }
++            catch (Exception exception)
++            {
++                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++            }
++        }
++
++        failure?.Throw();
++    }
++
++    /// <summary>Deletes selected characters and tags in native physical mutation order.</summary>
++    /// <param name="container">The original inline host container.</param>
++    /// <param name="owners">The original physical owners.</param>
++    /// <param name="offsets">The original physical selection offsets.</param>
++    /// <returns>The run that owns the collapsed replacement position.</returns>
++    private Run DeleteTextBlockRunPair(TextContainer container, (Run First, Run Last, LineBreak? Line) owners, (int First, int Last) offsets)
++    {
++        var (first, last, line) = owners;
++        var inlines = container.TextBlock!.Inlines;
++        var deletionEnd = _end;
++        var full = offsets.First == 0;
++        first.ReplaceTextRange(offsets.First, first.PhysicalText.Length - offsets.First, string.Empty, publishRunBeforeHost: true, preserveActivePublication: true);
++        VerifyTextBlockRunPair(container, owners);
++        if (line is not null)
++        {
++            _ = inlines.Remove(line);
++            VerifyTextBlockRunPair(container, (first, last, null));
++        }
++        else if (full)
++        {
++            _ = inlines.Remove(first);
++            VerifyTextBlockRunOwner(container, last);
++        }
++
++        // Callback edits to the second run move this independent live anchor.
++        // Its original integer offset no longer describes the selected prefix.
++        var lastCount = GetTextBlockRunDeletionCount(last, deletionEnd);
++        last.ReplaceTextRange(0, lastCount, string.Empty, publishRunBeforeHost: true, preserveActivePublication: true);
++        VerifyTextBlockRunOwner(container, last);
++        var retained = full && line is null ? last : first;
++        if (full && line is not null)
++        {
++            VerifyTextBlockRunPair(container, (first, last, null));
++            _ = inlines.Remove(last);
++            VerifyTextBlockRunOwner(container, first);
++        }
++
++        // Keep original returned endpoints live; only this range's own pair
++        // collapses before merging and before insertion callbacks begin.
++        if (full)
++        {
++            _start = TextPointer.CreateSymbol(container, retained.ContentStart.SymbolOffset, LogicalDirection.Backward);
++        }
++
++        _end = _start;
++        _normalizedGeneration = container.Generation;
++        if (!full)
++        {
++            VerifyTextBlockRunPair(container, (first, last, null));
++            if (last.PhysicalText.Length == 0)
++            {
++                // An empty trailing shell has no text to merge. Its live
++                // forward content anchors retain the host's outer end edge.
++                _ = inlines.Remove(last);
++            }
++            else
++            {
++                inlines.MergeTextBlockRuns(0);
++            }
++
++            VerifyTextBlockRunOwner(container, first);
++            _end = _start;
++            _normalizedGeneration = container.Generation;
++        }
++
++        return retained;
++    }
++
+     /// <summary>Creates a physical text owner inside a collapsed empty hosted scope.</summary>
+     /// <param name="container">The original inline host container.</param>
+     /// <param name="text">The unmodified replacement text.</param>
+@@ -337,6 +586,13 @@ public partial class TextRange
+     /// <returns>The legal collapsed caret or the ordinary normalized endpoints.</returns>
+     private (TextPointer Start, TextPointer End) NormalizeTextBlockReplacementEndpoints()
+     {
++        if (_textBlockPairEditDepth != 0 && _start.CompareTo(_end) < 0 &&
++            IsRetainedTextBlockPairBoundary(_start, LogicalDirection.Forward) &&
++            IsRetainedTextBlockPairBoundary(_end, LogicalDirection.Backward))
++        {
++            return (_start, _end);
++        }
++
+         if (_start.Parent is TextBlock && _start.CompareTo(_end) == 0 &&
+             _start.GetPointerContext(LogicalDirection.Backward) == TextPointerContext.Text)
+         {
+diff --git a/src/RPF.PresentationFramework/Documents/TextRange.cs b/src/RPF.PresentationFramework/Documents/TextRange.cs
+index 60d954f5d..bae4bf1f2 100644
+--- a/src/RPF.PresentationFramework/Documents/TextRange.cs
++++ b/src/RPF.PresentationFramework/Documents/TextRange.cs
+@@ -501,6 +501,7 @@ public partial class TextRange
+         var hostedReplacement = _textBlockEditDepth != 0 && container.TextBlock is not null;
+         var normalized = hostedReplacement ? NormalizeTextBlockReplacementEndpoints() : NormalizeEndpoints(_start, _end);
+         if (hostedReplacement &&
++            (_textBlockPairEditDepth == 0 || _start.CompareTo(_end) == 0) &&
+             ReferenceEquals(normalized.Start, normalized.End) && normalized.Start.CompareTo(_start) == 0)
+         {
+             _end = _start;
+diff --git a/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeCallbackParityTests.cs b/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeCallbackParityTests.cs
+new file mode 100644
+index 000000000..a14d81c9d
+--- /dev/null
++++ b/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeCallbackParityTests.cs
+@@ -0,0 +1,732 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Documents;
++
++namespace RPF.Presentation.Tests;
++
++/// <summary>Checks native callback-visible multi-run edits and retained partial failure states.</summary>
++[NotInParallel]
++public sealed class TextBlockMultiRunRangeCallbackParityTests
++{
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment01 = "2FRun,3BTextBlock,3FTextBlock,4BRun,4FRun,4BRun,4FRun,5BRun,5FRun,6BTextBlock,6FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment02 = "5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,6BRun,6FRun,6BRun,7FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment03 = "0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,4FRun,1BRun,4FRun,5BTextBlock,";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment04 = "5FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment05 = "4FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment06 = "2FRun,3BTextBlock,3FTextBlock,3BTextBlock,3FTextBlock,3BTextBlock,3FTextBlock,4BRun,4FRun,4BRun,4FRun,5BRun,5FRun,6BTextBlock,6FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment07 = "5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,6BRun,6FRun,6BRun,7FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment08 = "5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock";
++
++    /// <summary>A repeated immutable native anchor sequence.</summary>
++    private const string NativeAnchorFragment09 = "4FRun,1BRun,4FRun,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,";
++
++    /// <summary>A repeated pair of immutable native anchor sequences.</summary>
++    private const string NativeAnchorGroup01 = $"{NativeAnchorFragment03}{NativeAnchorFragment04}";
++
++    /// <summary>A repeated pair of immutable native anchor sequences.</summary>
++    private const string NativeAnchorGroup02 = $"{NativeAnchorFragment09}{NativeAnchorFragment08}";
++
++#if !RPF_NATIVE_ORACLE
++    /// <summary>The measurer restored after each test.</summary>
++    private ITextMeasurer? _previousMeasurer;
++
++#endif
++
++    /// <summary>Gets 16 successful cases and every measured insertion case's 46 callback failures.</summary>
++    /// <returns>The native scenario and throwing callback ordinal, or zero for success.</returns>
++    public static IEnumerable<(string Mode, int FailAt)> Cases()
++    {
++        foreach (bool mixed in new[] { false, true })
++        {
++            foreach (bool full in new[] { false, true })
++            {
++                foreach (var (mode, throwing) in LayoutCases(mixed, full))
++                {
++                    foreach (int failAt in ThrowOrdinals(mixed, full, throwing))
++                    {
++                        yield return (mode, failAt);
++                    }
++                }
++            }
++        }
++    }
++
++#if !RPF_NATIVE_ORACLE
++    /// <summary>Installs deterministic hosted layout.</summary>
++    [Before(Test)]
++    public void BeforeTest()
++    {
++        _previousMeasurer = TextServices.Measurer;
++        TextServices.Measurer = new BrowserTestTextMeasurer();
++    }
++
++    /// <summary>Restores the original text measurer.</summary>
++    [After(Test)]
++    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
++#endif
++
++    /// <summary>Preserves exact property callbacks, range notification, physical topology and live anchors.</summary>
++    /// <param name="mode">The original topology, selection, layout and replacement.</param>
++    /// <param name="failAt">The callback ordinal that throws the original error.</param>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    [MethodDataSource(nameof(Cases))]
++    public async Task MultiRunCallbacksMatchNativeState(string mode, int failAt)
++    {
++        string actual = await OnSta(() => CaptureCallbacks(mode, failAt));
++        List<string> expected = [];
++        foreach (string row in NativeTrace(mode, failAt).Split('|'))
++        {
++            expected.Add(ExpandNativeRow(row));
++        }
++
++        await Assert.That(actual).IsEqualTo(string.Join('\n', expected));
++    }
++
++    /// <summary>Gets the layout and text cases for one native topology and selection.</summary>
++    /// <param name="mixed">Whether a line break separates runs.</param>
++    /// <param name="full">Whether all host content is selected.</param>
++    /// <returns>The native scenario and whether all callback throw boundaries were observed.</returns>
++    private static IEnumerable<(string Mode, bool Throwing)> LayoutCases(bool mixed, bool full)
++    {
++        foreach (bool measured in new[] { false, true })
++        {
++            foreach (bool empty in new[] { false, true })
++            {
++                yield return (ModeName(mixed, full, measured, empty), measured && !empty);
++            }
++        }
++    }
++
++    /// <summary>Gets the descriptive native scenario name.</summary>
++    /// <param name="mixed">Whether a line break separates runs.</param>
++    /// <param name="full">Whether all content is selected.</param>
++    /// <param name="measured">Whether layout ran before mutation.</param>
++    /// <param name="empty">Whether the replacement is empty.</param>
++    /// <returns>The topology, selection, layout and replacement name.</returns>
++    private static string ModeName(bool mixed, bool full, bool measured, bool empty)
++        => $"{(mixed ? "mixed" : "two")}-{(full ? "full" : "cross")}-{(measured ? "measured" : "unmeasured")}-{(empty ? "empty" : "value")}";
++
++    /// <summary>Gets successful and independently throwing callback ordinals.</summary>
++    /// <param name="mixed">Whether a line break separates runs.</param>
++    /// <param name="full">Whether all content is selected.</param>
++    /// <param name="throwing">Whether native callback failures were independently observed.</param>
++    /// <returns>Zero followed by every independently throwing ordinal.</returns>
++    private static IEnumerable<int> ThrowOrdinals(bool mixed, bool full, bool throwing)
++    {
++        yield return 0;
++        if (!throwing)
++        {
++            yield break;
++        }
++
++        int count = CallbackCount(mixed, full);
++        for (int failAt = 1; failAt <= count; failAt++)
++        {
++            yield return failAt;
++        }
++    }
++
++    /// <summary>Gets the measured replacement's native callback count.</summary>
++    /// <param name="mixed">Whether a line break separates the runs.</param>
++    /// <param name="full">Whether all host content is selected.</param>
++    /// <returns>The normal callback count.</returns>
++    private static int CallbackCount(bool mixed, bool full)
++    {
++        const int MixedCross = 15;
++        const int AdjacentCross = 14;
++        const int MixedFull = 9;
++        const int AdjacentFull = 8;
++        if (full)
++        {
++            return mixed ? MixedFull : AdjacentFull;
++        }
++
++        return mixed ? MixedCross : AdjacentCross;
++    }
++
++    /// <summary>Captures all operations and observations on the document's owning thread.</summary>
++    /// <param name="mode">The native scenario.</param>
++    /// <param name="failAt">The ordinal that throws, or zero.</param>
++    /// <returns>The immutable callback and final-state trace.</returns>
++    private static string CaptureCallbacks(string mode, int failAt)
++    {
++        const int LayoutExtent = 300;
++        var parts = mode.Split('-');
++        bool mixed = parts[0] == "mixed";
++        bool full = parts[1] == "full";
++        bool measured = parts[2] == "measured";
++        const int ValuePart = 3;
++        string value = parts[ValuePart] == "empty" ? string.Empty : "XYZ";
++        var first = new Run("ab");
++        var last = new Run("cd");
++        var block = new TextBlock(first);
++        if (mixed)
++        {
++            block.Inlines.Add(new LineBreak());
++        }
++
++        block.Inlines.Add(last);
++        if (measured)
++        {
++            block.Measure(new(LayoutExtent, LayoutExtent));
++            block.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
++        }
++
++        var root = block.ContentStart;
++        int extent = root.GetOffsetToPosition(block.ContentEnd);
++        List<TextPointer> anchors = [];
++        for (int offset = 0; offset <= extent; offset++)
++        {
++            anchors.Add(root.GetPositionAtOffset(offset, LogicalDirection.Backward)!);
++            anchors.Add(root.GetPositionAtOffset(offset, LogicalDirection.Forward)!);
++        }
++
++        var input = (Start: full ? root : first.ContentStart.GetPositionAtOffset(1)!, End: full ? block.ContentEnd : last.ContentStart.GetPositionAtOffset(1)!);
++        var range = new TextRange(input.Start, input.End);
++        var saved = (range.Start, range.End);
++        string Snapshot() => CaptureSnapshot(block, (first, last), range, root, saved, input, anchors);
++        return ObserveCallbacks(block, (first, last), range, Snapshot, failAt, value);
++    }
++
++    /// <summary>Subscribes native property observers and captures one replacement transaction.</summary>
++    /// <param name="block">The host.</param>
++    /// <param name="runs">The two original runs.</param>
++    /// <param name="range">The live edited range.</param>
++    /// <param name="snapshot">The owning-thread state reader.</param>
++    /// <param name="failAt">The throwing callback ordinal.</param>
++    /// <param name="value">The replacement text.</param>
++    /// <returns>The exact event and state trace.</returns>
++    private static string ObserveCallbacks(TextBlock block, (Run First, Run Last) runs, TextRange range, Func<string> snapshot, int failAt, string value)
++    {
++        List<string> trace = [];
++        var failure = new InvalidOperationException("callback failure");
++        var changed = CreateObserver(trace, snapshot, failAt, failure);
++        var runDescriptor = DependencyPropertyDescriptor.FromProperty(Run.TextProperty, typeof(Run));
++        var blockDescriptor = DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
++        EventHandler firstChanged = (_, _) => changed("runA");
++        EventHandler lastChanged = (_, _) => changed("runZ");
++        EventHandler hostChanged = (_, _) => changed("host");
++        EventHandler rangeChanged = (_, _) => changed("range");
++        runDescriptor.AddValueChanged(runs.First, firstChanged);
++        runDescriptor.AddValueChanged(runs.Last, lastChanged);
++        blockDescriptor.AddValueChanged(block, hostChanged);
++        range.Changed += rangeChanged;
++        try
++        {
++            _ = new TextRange(block.ContentStart, block.ContentEnd).Text;
++            trace.Add($"before:{snapshot()}");
++            try
++            {
++                range.Text = value;
++            }
++            catch (Exception exception)
++            {
++                trace.Add($"caught:{exception.GetType().Name}:{ReferenceEquals(exception, failure)}:{exception.Message}");
++            }
++
++            if (failAt == 0)
++            {
++                _ = new TextRange(block.ContentStart, block.ContentEnd).Text;
++            }
++
++            trace.Add($"after:{snapshot()}");
++            return string.Join('\n', trace);
++        }
++        finally
++        {
++            runDescriptor.RemoveValueChanged(runs.First, firstChanged);
++            runDescriptor.RemoveValueChanged(runs.Last, lastChanged);
++            blockDescriptor.RemoveValueChanged(block, hostChanged);
++            range.Changed -= rangeChanged;
++        }
++    }
++
++    /// <summary>Creates the observer that throws the original exception at one native callback boundary.</summary>
++    /// <param name="trace">The immutable trace rows.</param>
++    /// <param name="snapshot">The physical state reader.</param>
++    /// <param name="failAt">The callback ordinal to interrupt.</param>
++    /// <param name="failure">The exact exception instance.</param>
++    /// <returns>The property and range callback observer.</returns>
++    private static Action<string> CreateObserver(List<string> trace, Func<string> snapshot, int failAt, Exception failure)
++    {
++        int count = 0;
++        return who =>
++        {
++            count++;
++            trace.Add($"{who}:{snapshot()}");
++            if (count != failAt)
++            {
++                return;
++            }
++
++            throw failure;
++        };
++    }
++
++    /// <summary>Reads graph, property cache, original runs, range objects and every original anchor.</summary>
++    /// <param name="block">The original host.</param>
++    /// <param name="runs">The original first and last runs.</param>
++    /// <param name="range">The live edited range.</param>
++    /// <param name="root">The original host origin.</param>
++    /// <param name="saved">The original normalized range endpoints.</param>
++    /// <param name="input">The caller's original endpoints.</param>
++    /// <param name="anchors">Every symbol boundary and both gravities in original order.</param>
++    /// <returns>The native-comparable state.</returns>
++    private static string CaptureSnapshot(
++        TextBlock block,
++        (Run First, Run Last) runs,
++        TextRange range,
++        TextPointer root,
++        (TextPointer Start, TextPointer End) saved,
++        (TextPointer Start, TextPointer End) input,
++        List<TextPointer> anchors)
++    {
++        string graph = CaptureGraph(block, runs.First, runs.Last);
++        string host = block.Text;
++        string first = runs.First.Text;
++        string last = runs.Last.Text;
++        string firstParent = runs.First.Parent?.GetType().Name ?? "-";
++        string lastParent = runs.Last.Parent?.GetType().Name ?? "-";
++        string text = range.Text;
++        string Point(TextPointer pointer) => $"{root.GetOffsetToPosition(pointer)}{pointer.LogicalDirection.ToString()[0]}{pointer.Parent?.GetType().Name ?? "-"}";
++        List<string> anchorStates = [];
++        foreach (var anchor in anchors)
++        {
++            anchorStates.Add(Point(anchor));
++        }
++
++        return string.Join(
++            ';',
++            graph,
++            host,
++            first,
++            last,
++            firstParent,
++            lastParent,
++            text,
++            Point(range.Start),
++            Point(range.End),
++            Point(saved.Start),
++            Point(saved.End),
++            Point(input.Start),
++            Point(input.End),
++            ReferenceEquals(saved.Start, range.Start),
++            ReferenceEquals(saved.End, range.End),
++            string.Join(',', anchorStates));
++    }
++
++    /// <summary>Reads inline identities and literal run values, preserving native transient enumeration errors.</summary>
++    /// <param name="block">The host being observed.</param>
++    /// <param name="first">The original first run.</param>
++    /// <param name="last">The original last run.</param>
++    /// <returns>The current inline graph or native enumeration exception kind.</returns>
++    private static string CaptureGraph(TextBlock block, Run first, Run last)
++    {
++        try
++        {
++            List<string> graph = [];
++            foreach (var inline in block.Inlines)
++            {
++                string identity = ReferenceEquals(inline, last) ? "z" : "new";
++                if (ReferenceEquals(inline, first))
++                {
++                    identity = "a";
++                }
++
++                graph.Add(inline is Run run ? $"{identity}:{run.Text}" : inline.GetType().Name);
++            }
++
++            return string.Join(',', graph);
++        }
++        catch (InvalidCastException exception)
++        {
++            return $"ERROR:{exception.GetType().Name}";
++        }
++    }
++
++    /// <summary>Expands one immutable native trace row.</summary>
++    /// <param name="row">The event and native state identifier, or an exception row.</param>
++    /// <returns>The complete comparable row.</returns>
++    private static string ExpandNativeRow(string row)
++    {
++        if (row.StartsWith("caught:", StringComparison.Ordinal))
++        {
++            return row;
++        }
++
++        int separator = row.IndexOf(':');
++        return $"{row[..separator]}:{NativeState(row[(separator + 1)..])}";
++    }
++
++    /// <summary>Runs capture on a fresh STA thread where supported.</summary>
++    /// <typeparam name="T">The immutable result type.</typeparam>
++    /// <param name="action">The owning-thread action.</param>
++    /// <returns>The captured state.</returns>
++    private static Task<T> OnSta<T>(Func<T> action)
++    {
++        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var thread = new Thread(() =>
++        {
++            try
++            {
++                completion.SetResult(action());
++            }
++            catch (Exception exception)
++            {
++                completion.SetException(exception);
++            }
++        });
++        if (OperatingSystem.IsWindows())
++        {
++            thread.SetApartmentState(ApartmentState.STA);
++        }
++
++        thread.Start();
++        return completion.Task;
++    }
++
++    /// <summary>Gets the immutable native WPF trace observed identically on .NET 10 and .NET 11.</summary>
++    /// <param name="mode">The original topology, selection, layout and replacement.</param>
++    /// <param name="failAt">The throwing callback ordinal, or zero.</param>
++    /// <returns>The event sequence with native-state references.</returns>
++    private static string NativeTrace(string mode, int failAt)
++    {
++        if (failAt == 0)
++        {
++            return NativeNormalTrace(mode);
++        }
++
++        string ordinal = failAt.ToString(System.Globalization.CultureInfo.InvariantCulture);
++        return mode switch
++        {
++            "two-cross-measured-value" => NativeTwoCrossFailure(ordinal),
++            "two-full-measured-value" => NativeTwoFullFailure(ordinal),
++            "mixed-cross-measured-value" => NativeMixedCrossFailure(ordinal),
++            "mixed-full-measured-value" => NativeMixedFullFailure(ordinal),
++            _ => throw new ArgumentOutOfRangeException(nameof(mode)),
++        };
++    }
++
++    /// <summary>Gets immutable native successful callback traces.</summary>
++    /// <param name="mode">The original native scenario.</param>
++    /// <returns>The complete native event and state references.</returns>
++    private static string NativeNormalTrace(string mode) => mode switch
++    {
++        "two-cross-unmeasured-value" => "before:a0|runA:a1|runZ:a2|runA:a3|runA:a4|range:a5|after:a5",
++        "two-cross-unmeasured-empty" => "before:a0|runA:a1|runZ:a2|runA:a3|range:a6|after:a6",
++        "two-cross-measured-value" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|host:b5|host:b6|runA:b7|range:c0|after:c0",
++        "two-cross-measured-empty" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|host:b5|range:b5|after:b5",
++        "two-full-unmeasured-value" => "before:c1|runA:c2|runZ:c3|runZ:c4|range:c5|after:c5",
++        "two-full-unmeasured-empty" => "before:c1|runA:c2|runZ:c3|range:c3|after:c3",
++        "two-full-measured-value" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|host:c3|host:d1|runZ:d2|range:d3|after:d3",
++        "two-full-measured-empty" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|host:c3|range:c3|after:c3",
++        "mixed-cross-unmeasured-value" => "before:d4|runA:d5|runZ:d6|runA:d7|runA:e0|range:e1|after:e1",
++        "mixed-cross-unmeasured-empty" => "before:d4|runA:d5|runZ:d6|runA:d7|range:e2|after:e2",
++        "mixed-cross-measured-value" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|host:f2|host:f3|runA:f4|range:f5|after:f5",
++        "mixed-cross-measured-empty" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|host:f2|range:f2|after:f2",
++        "mixed-full-unmeasured-value" => "before:f6|runA:f7|runZ:g0|runA:g1|range:g2|after:g2",
++        "mixed-full-unmeasured-empty" => "before:f6|runA:f7|runZ:g0|range:g3|after:g3",
++        "mixed-full-measured-value" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|host:g3|host:g7|runA:h0|range:h1|after:h1",
++        "mixed-full-measured-empty" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|host:g3|range:g3|after:g3",
++        _ => throw new ArgumentOutOfRangeException(nameof(mode)),
++    };
++
++    /// <summary>Gets immutable native throwing callback traces.</summary>
++    /// <param name="ordinal">The original native throw ordinal.</param>
++    /// <returns>The complete native event and state references.</returns>
++    private static string NativeTwoCrossFailure(string ordinal) => ordinal switch
++    {
++        "1" => "before:a0|runA:a1|caught:InvalidOperationException:True:callback failure|after:a1",
++        "2" => "before:a0|runA:a1|host:a7|caught:InvalidOperationException:True:callback failure|after:a7",
++        "3" => "before:a0|runA:a1|host:a7|runZ:b0|caught:InvalidOperationException:True:callback failure|after:b0",
++        "4" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|caught:InvalidOperationException:True:callback failure|after:b1",
++        "5" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|caught:InvalidOperationException:True:callback failure|after:b2",
++        "6" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|caught:InvalidOperationException:True:callback failure|after:b2",
++        "7" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|caught:InvalidOperationException:True:callback failure|after:b3",
++        "8" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|caught:InvalidOperationException:True:callback failure|after:b3",
++        "9" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|caught:InvalidOperationException:True:callback failure|" +
++            "after:b4",
++        "10" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|" +
++            "caught:InvalidOperationException:True:callback failure|after:b5",
++        "11" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|host:b5|" +
++            "caught:InvalidOperationException:True:callback failure|after:b5",
++        "12" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|host:b5|host:b6|range:b6|" +
++            "caught:InvalidOperationException:True:callback failure|after:b6",
++        "13" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|host:b5|host:b6|runA:b7|range:b7|" +
++            "caught:InvalidOperationException:True:callback failure|after:b7",
++        "14" => "before:a0|runA:a1|host:a7|runZ:b0|host:b1|host:b2|host:b2|host:b3|host:b3|runA:b4|host:b5|host:b5|host:b6|runA:b7|range:c0|" +
++            "caught:InvalidOperationException:True:callback failure|after:c0",
++        _ => throw new ArgumentOutOfRangeException(nameof(ordinal)),
++    };
++
++    /// <summary>Gets immutable native throwing callback traces.</summary>
++    /// <param name="ordinal">The original native throw ordinal.</param>
++    /// <returns>The complete native event and state references.</returns>
++    private static string NativeTwoFullFailure(string ordinal) => ordinal switch
++    {
++        "1" => "before:c1|runA:c2|caught:InvalidOperationException:True:callback failure|after:c2",
++        "2" => "before:c1|runA:c2|host:c6|caught:InvalidOperationException:True:callback failure|after:c6",
++        "3" => "before:c1|runA:c2|host:c6|host:c7|caught:InvalidOperationException:True:callback failure|after:c7",
++        "4" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|caught:InvalidOperationException:True:callback failure|after:d0",
++        "5" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|host:c3|caught:InvalidOperationException:True:callback failure|after:c3",
++        "6" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|host:c3|host:d1|range:d1|caught:InvalidOperationException:True:callback failure|after:d1",
++        "7" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|host:c3|host:d1|runZ:d2|range:d2|caught:InvalidOperationException:True:callback failure|after:d2",
++        "8" => "before:c1|runA:c2|host:c6|host:c7|runZ:d0|host:c3|host:d1|runZ:d2|range:d3|caught:InvalidOperationException:True:callback failure|after:d3",
++        _ => throw new ArgumentOutOfRangeException(nameof(ordinal)),
++    };
++
++    /// <summary>Gets immutable native throwing callback traces.</summary>
++    /// <param name="ordinal">The original native throw ordinal.</param>
++    /// <returns>The complete native event and state references.</returns>
++    private static string NativeMixedCrossFailure(string ordinal) => ordinal switch
++    {
++        "1" => "before:d4|runA:d5|caught:InvalidOperationException:True:callback failure|after:d5",
++        "2" => "before:d4|runA:d5|host:e3|caught:InvalidOperationException:True:callback failure|after:e3",
++        "3" => "before:d4|runA:d5|host:e3|host:e4|caught:InvalidOperationException:True:callback failure|after:e4",
++        "4" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|caught:InvalidOperationException:True:callback failure|after:e5",
++        "5" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|caught:InvalidOperationException:True:callback failure|after:e6",
++        "6" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|caught:InvalidOperationException:True:callback failure|after:e7",
++        "7" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|caught:InvalidOperationException:True:callback failure|after:e7",
++        "8" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|caught:InvalidOperationException:True:callback failure|after:f0",
++        "9" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|caught:InvalidOperationException:True:callback failure|" +
++            "after:f0",
++        "10" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|" +
++            "caught:InvalidOperationException:True:callback failure|after:f1",
++        "11" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|" +
++            "caught:InvalidOperationException:True:callback failure|after:f2",
++        "12" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|host:f2|" +
++            "caught:InvalidOperationException:True:callback failure|after:f2",
++        "13" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|host:f2|host:f3|range:f3|" +
++            "caught:InvalidOperationException:True:callback failure|after:f3",
++        "14" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|host:f2|host:f3|runA:f4|range:f4|" +
++            "caught:InvalidOperationException:True:callback failure|after:f4",
++        "15" => "before:d4|runA:d5|host:e3|host:e4|runZ:e5|host:e6|host:e7|host:e7|host:f0|host:f0|runA:f1|host:f2|host:f2|host:f3|runA:f4|range:f5|" +
++            "caught:InvalidOperationException:True:callback failure|after:f5",
++        _ => throw new ArgumentOutOfRangeException(nameof(ordinal)),
++    };
++
++    /// <summary>Gets immutable native throwing callback traces.</summary>
++    /// <param name="ordinal">The original native throw ordinal.</param>
++    /// <returns>The complete native event and state references.</returns>
++    private static string NativeMixedFullFailure(string ordinal) => ordinal switch
++    {
++        "1" => "before:f6|runA:f7|caught:InvalidOperationException:True:callback failure|after:f7",
++        "2" => "before:f6|runA:f7|host:g4|caught:InvalidOperationException:True:callback failure|after:g4",
++        "3" => "before:f6|runA:f7|host:g4|host:g5|caught:InvalidOperationException:True:callback failure|after:g5",
++        "4" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|caught:InvalidOperationException:True:callback failure|after:g6",
++        "5" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|caught:InvalidOperationException:True:callback failure|after:g0",
++        "6" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|host:g3|caught:InvalidOperationException:True:callback failure|after:g3",
++        "7" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|host:g3|host:g7|range:g7|caught:InvalidOperationException:True:callback failure|after:g7",
++        "8" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|host:g3|host:g7|runA:h0|range:h0|caught:InvalidOperationException:True:callback failure|" +
++            "after:h0",
++        "9" => "before:f6|runA:f7|host:g4|host:g5|runZ:g6|host:g0|host:g3|host:g7|runA:h0|range:h1|caught:InvalidOperationException:True:callback failure|" +
++            "after:h1",
++        _ => throw new ArgumentOutOfRangeException(nameof(ordinal)),
++    };
++
++    /// <summary>Gets a literal native observation; fields are graph, cache, runs, parents, range text, six pointers, identities and anchors.</summary>
++    /// <param name="id">The immutable native state identifier.</param>
++    /// <returns>The exact native state; pointers encode root offset, gravity and parent type.</returns>
++    private static string NativeState(string id) => id[0] switch
++    {
++        'a' => NativeStatesA(id),
++        'b' => NativeStatesB(id),
++        'c' => NativeStatesC(id),
++        'd' => NativeStatesD(id),
++        'e' => NativeStatesE(id),
++        'f' => NativeStatesF(id),
++        'g' => NativeStatesG(id),
++        'h' => NativeStatesH(id),
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group A.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesA(string id) => id switch
++    {
++        "a0" => "a:ab,z:cd;;ab;cd;TextBlock;TextBlock;bc;2BRun;6FRun;2BRun;6FRun;2BRun;6BRun;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,3BRun," +
++            "3FRun,4BTextBlock,4FTextBlock,5BRun,5FRun,6BRun,6FRun,7BRun,7FRun,8BTextBlock,8FTextBlock",
++        "a1" => "a:a,z:cd;;a;cd;TextBlock;TextBlock;c;4BRun;5FRun;2BRun;5FRun;2BRun;5BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun," +
++            "2FRun,3BTextBlock,3FTextBlock,4BRun,4FRun,5BRun,5FRun,6BRun,6FRun,7BTextBlock,7FTextBlock",
++        "a2" => $"a:a,z:d;;a;d;TextBlock;TextBlock;;2BRun;2BRun;2BRun;4FRun;2BRun;4BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun,{NativeAnchorFragment01}",
++        "a3" => "a:ad;;ad;d;TextBlock;Run;;2BRun;2BRun;2BRun;3FRun;2BRun;3BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,3BRun,3FRun,3BRun,3FRun,4BRun,4FRun,5BRun,6FTextBlock",
++        "a4" => "a:aXYZd;;aXYZd;d;TextBlock;-;;2BRun;2BRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,5FRun," +
++            "2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,6BRun,6FRun,6BRun,7FTextBlock",
++        "a5" => $"a:aXYZd;;aXYZd;d;TextBlock;-;XYZ;2BRun;5FRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,{NativeAnchorFragment02}",
++        "a6" => "a:ad;;ad;d;TextBlock;-;;2BRun;2BRun;2BRun;2FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,4FTextBlock",
++        "a7" => "a:a,z:cd;acd;a;cd;TextBlock;TextBlock;c;4BRun;5FRun;2BRun;5FRun;2BRun;5BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun," +
++            "2BRun,2FRun,3BTextBlock,3FTextBlock,4BRun,4FRun,5BRun,5FRun,6BRun,6FRun,7BTextBlock,7FTextBlock",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group B.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesB(string id) => id switch
++    {
++        "b0" => $"a:a,z:d;acd;a;d;TextBlock;TextBlock;;2BRun;2BRun;2BRun;4FRun;2BRun;4BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun,{NativeAnchorFragment01}",
++        "b1" => $"a:a,z:d;ad;a;d;TextBlock;TextBlock;;2BRun;2BRun;2BRun;4FRun;2BRun;4BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun,{NativeAnchorFragment01}",
++        "b2" => "ERROR:InvalidCastException;ad;a;d;-;TextBlock;;2BRun;2BRun;1BTextBlock;2FRun;1BTextBlock;2BRun;False;False;0BTextBlock,0FTextBlock," +
++            "0BTextBlock,0FTextBlock,1BTextBlock,1FTextBlock,1BTextBlock,1FTextBlock,1BTextBlock,1FTextBlock,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun," +
++            "4BTextBlock,4FTextBlock",
++        "b3" => "a:a;ad;a;d;-;TextBlock;;2BRun;2BRun;2BRun;3FRun;2BRun;3BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,3BRun,3FRun,3BRun,3FRun,4BRun,4FRun,5BRun,6FTextBlock",
++        "b4" => "a:ad;ad;ad;d;TextBlock;Run;;2BRun;2BRun;2BRun;3FRun;2BRun;3BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun," +
++            "2BRun,2FRun,3BRun,3FRun,3BRun,3FRun,4BRun,4FRun,5BRun,6FTextBlock",
++        "b5" => "a:ad;ad;ad;d;TextBlock;-;;2BRun;2BRun;2BRun;2FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,4FTextBlock",
++        "b6" => "a:ad;aXYZd;ad;d;TextBlock;-;;2BRun;2BRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,5FRun," +
++            "2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,6BRun,6FRun,6BRun,7FTextBlock",
++        "b7" => $"a:aXYZd;aXYZd;aXYZd;d;TextBlock;-;;2BRun;2BRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,{NativeAnchorFragment02}",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group C.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesC(string id) => id switch
++    {
++        "c0" => $"a:aXYZd;aXYZd;aXYZd;d;TextBlock;-;XYZ;2BRun;5FRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,{NativeAnchorFragment02}",
++        "c1" => "a:ab,z:cd;;ab;cd;TextBlock;TextBlock;abcd;1BRun;7FRun;1BRun;7FRun;0BTextBlock;8FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun," +
++            "2BRun,2FRun,3BRun,3FRun,4BTextBlock,4FTextBlock,5BRun,5FRun,6BRun,6FRun,7BRun,7FRun,8BTextBlock,8FTextBlock",
++        "c2" => "a:,z:cd;;;cd;TextBlock;TextBlock;cd;1BRun;5FRun;1BRun;5FRun;0BTextBlock;6FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun," +
++            "1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock,3BRun,3FRun,4BRun,4FRun,5BRun,5FRun,6BTextBlock,6FTextBlock",
++        "c3" => "z:;;;;-;TextBlock;;1BRun;1BRun;0BTextBlock;1FRun;0BTextBlock;2FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock," +
++            "0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun,1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock",
++        "c4" => "z:XYZ;;;XYZ;-;TextBlock;;1BRun;1BRun;0BTextBlock;4FRun;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock," +
++            "0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,4FRun,1BRun,4FRun,5BTextBlock,5FTextBlock",
++        "c5" => $"z:XYZ;;;XYZ;-;TextBlock;XYZ;1BRun;4FRun;0BTextBlock;4FRun;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,{NativeAnchorGroup01}",
++        "c6" => "a:,z:cd;cd;;cd;TextBlock;TextBlock;cd;1BRun;5FRun;1BRun;5FRun;0BTextBlock;6FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun," +
++            "1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock,3BRun,3FRun,4BRun,4FRun,5BRun,5FRun,6BTextBlock,6FTextBlock",
++        "c7" => "z:cd;cd;;cd;-;TextBlock;cd;1BRun;3FRun;0BTextBlock;3FRun;0BTextBlock;4FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock," +
++            $"0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,3BRun,3FRun,4BTextBlock,{NativeAnchorFragment05}",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group D.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesD(string id) => id switch
++    {
++        "d0" => "z:;cd;;;-;TextBlock;;1BRun;1BRun;0BTextBlock;1FRun;0BTextBlock;2FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock," +
++            "0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun,1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock",
++        "d1" => "z:;XYZ;;;-;TextBlock;;1BRun;1BRun;0BTextBlock;4FRun;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock," +
++            "0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,4FRun,1BRun,4FRun,5BTextBlock,5FTextBlock",
++        "d2" => $"z:XYZ;XYZ;;XYZ;-;TextBlock;;1BRun;1BRun;0BTextBlock;4FRun;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,{NativeAnchorGroup01}",
++        "d3" => $"z:XYZ;XYZ;;XYZ;-;TextBlock;XYZ;1BRun;4FRun;0BTextBlock;4FRun;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,0BTextBlock,{NativeAnchorGroup01}",
++        "d4" => "a:ab,LineBreak,z:cd;;ab;cd;TextBlock;TextBlock;b\r\nc;2BRun;8FRun;2BRun;8FRun;2BRun;8BRun;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun," +
++            "2FRun,3BRun,3FRun,4BTextBlock,4FTextBlock,5BLineBreak,5FLineBreak,6BTextBlock,6FTextBlock,7BRun,7FRun,8BRun,8FRun,9BRun,9FRun,10BTextBlock," +
++            "10FTextBlock",
++        "d5" => "a:a,LineBreak,z:cd;;a;cd;TextBlock;TextBlock;\r\nc;2BRun;7FRun;2BRun;7FRun;2BRun;7BRun;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun," +
++            "2FRun,2BRun,2FRun,3BTextBlock,3FTextBlock,4BLineBreak,4FLineBreak,5BTextBlock,5FTextBlock,6BRun,6FRun,7BRun,7FRun,8BRun,8FRun,9BTextBlock," +
++            "9FTextBlock",
++        "d6" => $"a:a,z:d;;a;d;TextBlock;TextBlock;;2BRun;2BRun;2BRun;4FRun;2BRun;4BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun,{NativeAnchorFragment06}",
++        "d7" => "a:ad;;ad;d;TextBlock;Run;;2BRun;2BRun;2BRun;3FRun;2BRun;3BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,3FRun,4BRun,4FRun,5BRun,6FTextBlock",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group E.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesE(string id) => id switch
++    {
++        "e0" => "a:aXYZd;;aXYZd;d;TextBlock;-;;2BRun;2BRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,5FRun," +
++            "2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,6BRun,6FRun,6BRun,7FTextBlock",
++        "e1" => $"a:aXYZd;;aXYZd;d;TextBlock;-;XYZ;2BRun;5FRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,{NativeAnchorFragment07}",
++        "e2" => "a:ad;;ad;d;TextBlock;-;;2BRun;2BRun;2BRun;2FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,2BRun,2FRun,2BRun,2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,4FTextBlock",
++        "e3" => "a:a,LineBreak,z:cd;a\r\ncd;a;cd;TextBlock;TextBlock;\r\nc;2BRun;7FRun;2BRun;7FRun;2BRun;7BRun;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun," +
++            "2BRun,2FRun,2BRun,2FRun,3BTextBlock,3FTextBlock,4BLineBreak,4FLineBreak,5BTextBlock,5FTextBlock,6BRun,6FRun,7BRun,7FRun,8BRun,8FRun," +
++            "9BTextBlock,9FTextBlock",
++        "e4" => "a:a,z:cd;acd;a;cd;TextBlock;TextBlock;c;4BRun;5FRun;2BRun;5FRun;2BRun;5BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun," +
++            "2BRun,2FRun,3BTextBlock,3FTextBlock,3BTextBlock,3FTextBlock,3BTextBlock,3FTextBlock,4BRun,4FRun,5BRun,5FRun,6BRun,6FRun,7BTextBlock," +
++            "7FTextBlock",
++        "e5" => $"a:a,z:d;acd;a;d;TextBlock;TextBlock;;2BRun;2BRun;2BRun;4FRun;2BRun;4BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun,{NativeAnchorFragment06}",
++        "e6" => $"a:a,z:d;ad;a;d;TextBlock;TextBlock;;2BRun;2BRun;2BRun;4FRun;2BRun;4BRun;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,2BRun,2FRun,2BRun,{NativeAnchorFragment06}",
++        "e7" => "ERROR:InvalidCastException;ad;a;d;-;TextBlock;;2BRun;2BRun;1BTextBlock;2FRun;1BTextBlock;2BRun;False;False;0BTextBlock,0FTextBlock," +
++            "0BTextBlock,0FTextBlock,1BTextBlock,1FTextBlock,1BTextBlock,1FTextBlock,1BTextBlock,1FTextBlock,1BTextBlock,1FTextBlock,1BTextBlock," +
++            "1FTextBlock,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,4BTextBlock,4FTextBlock",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group F.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesF(string id) => id switch
++    {
++        "f0" => "a:a;ad;a;d;-;TextBlock;;2BRun;2BRun;2BRun;3FRun;2BRun;3BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,3FRun,4BRun,4FRun,5BRun,6FTextBlock",
++        "f1" => "a:ad;ad;ad;d;TextBlock;Run;;2BRun;2BRun;2BRun;3FRun;2BRun;3BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun," +
++            "2BRun,2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,3FRun,4BRun,4FRun,5BRun,6FTextBlock",
++        "f2" => "a:ad;ad;ad;d;TextBlock;-;;2BRun;2BRun;2BRun;2FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,2FRun,2BRun,2FRun,2BRun," +
++            "2FRun,2BRun,2FRun,2BRun,2FRun,2BRun,2FRun,2BRun,2FRun,3BRun,3FRun,3BRun,4FTextBlock",
++        "f3" => "a:ad;aXYZd;ad;d;TextBlock;-;;2BRun;2BRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,5FRun," +
++            "2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,2BRun,5FRun,6BRun,6FRun,6BRun,7FTextBlock",
++        "f4" => $"a:aXYZd;aXYZd;aXYZd;d;TextBlock;-;;2BRun;2BRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,{NativeAnchorFragment07}",
++        "f5" => $"a:aXYZd;aXYZd;aXYZd;d;TextBlock;-;XYZ;2BRun;5FRun;2BRun;5FRun;2BRun;2BRun;False;False;0BTextBlock,1FRun,0BTextBlock,1FRun,2BRun,5FRun,2BRun,{NativeAnchorFragment07}",
++        "f6" => "a:ab,LineBreak,z:cd;;ab;cd;TextBlock;TextBlock;ab\r\ncd;1BRun;9FRun;1BRun;9FRun;0BTextBlock;10FTextBlock;True;True;0BTextBlock,0FTextBlock," +
++            "1BRun,1FRun,2BRun,2FRun,3BRun,3FRun,4BTextBlock,4FTextBlock,5BLineBreak,5FLineBreak,6BTextBlock,6FTextBlock,7BRun,7FRun,8BRun,8FRun,9BRun," +
++            "9FRun,10BTextBlock,10FTextBlock",
++        "f7" => "a:,LineBreak,z:cd;;;cd;TextBlock;TextBlock;\r\ncd;1BRun;7FRun;1BRun;7FRun;0BTextBlock;8FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun," +
++            "1FRun,1BRun,1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock,3BLineBreak,3FLineBreak,4BTextBlock,4FTextBlock,5BRun,5FRun,6BRun,6FRun,7BRun,7FRun," +
++            "8BTextBlock,8FTextBlock",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group G.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesG(string id) => id switch
++    {
++        "g0" => "a:,z:;;;;TextBlock;TextBlock;;1BRun;3FRun;1BRun;3FRun;0BTextBlock;4FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun,1FRun," +
++            $"1BRun,1FRun,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,3BRun,3FRun,3BRun,3FRun,3BRun,3FRun,4BTextBlock,{NativeAnchorFragment05}",
++        "g1" => "a:XYZ;;XYZ;;TextBlock;-;;1BRun;1BRun;1BRun;5FTextBlock;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,4FRun," +
++            $"1BRun,4FRun,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,{NativeAnchorFragment08}",
++        "g2" => $"a:XYZ;;XYZ;;TextBlock;-;XYZ;1BRun;4FRun;1BRun;5FTextBlock;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,{NativeAnchorGroup02}",
++        "g3" => "a:;;;;TextBlock;-;;1BRun;1BRun;1BRun;2FTextBlock;0BTextBlock;2FTextBlock;False;False;0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun,1FRun,1BRun," +
++            "1FRun,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock," +
++            "2FTextBlock,2BTextBlock,2FTextBlock",
++        "g4" => "a:,LineBreak,z:cd;\r\ncd;;cd;TextBlock;TextBlock;\r\ncd;1BRun;7FRun;1BRun;7FRun;0BTextBlock;8FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun," +
++            "1FRun,1BRun,1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock,3BLineBreak,3FLineBreak,4BTextBlock,4FTextBlock,5BRun,5FRun,6BRun,6FRun,7BRun,7FRun," +
++            "8BTextBlock,8FTextBlock",
++        "g5" => "a:,z:cd;cd;;cd;TextBlock;TextBlock;cd;1BRun;5FRun;1BRun;5FRun;0BTextBlock;6FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun," +
++            "1FRun,1BRun,1FRun,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,3BRun,3FRun,4BRun,4FRun,5BRun,5FRun,6BTextBlock," +
++            "6FTextBlock",
++        "g6" => "a:,z:;cd;;;TextBlock;TextBlock;;1BRun;3FRun;1BRun;3FRun;0BTextBlock;4FTextBlock;True;True;0BTextBlock,0FTextBlock,1BRun,1FRun,1BRun,1FRun," +
++            $"1BRun,1FRun,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,2BTextBlock,2FTextBlock,3BRun,3FRun,3BRun,3FRun,3BRun,3FRun,4BTextBlock,{NativeAnchorFragment05}",
++        "g7" => "a:;XYZ;;;TextBlock;-;;1BRun;1BRun;1BRun;5FTextBlock;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,4FRun," +
++            $"1BRun,4FRun,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,5BTextBlock,5FTextBlock,{NativeAnchorFragment08}",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++
++    /// <summary>Gets literal native observations in state group H.</summary>
++    /// <param name="id">The native state identifier.</param>
++    /// <returns>The exact native physical state and all live anchors.</returns>
++    private static string NativeStatesH(string id) => id switch
++    {
++        "h0" => $"a:XYZ;XYZ;XYZ;;TextBlock;-;;1BRun;1BRun;1BRun;5FTextBlock;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,{NativeAnchorGroup02}",
++        "h1" => $"a:XYZ;XYZ;XYZ;;TextBlock;-;XYZ;1BRun;4FRun;1BRun;5FTextBlock;0BTextBlock;5FTextBlock;False;False;0BTextBlock,0FTextBlock,1BRun,4FRun,1BRun,{NativeAnchorGroup02}",
++        _ => throw new ArgumentOutOfRangeException(nameof(id)),
++    };
++}
+diff --git a/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeReentrantReplacementParityTests.cs b/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeReentrantReplacementParityTests.cs
+new file mode 100644
+index 000000000..7ff04d0f5
+--- /dev/null
++++ b/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeReentrantReplacementParityTests.cs
+@@ -0,0 +1,324 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Documents;
++
++namespace RPF.Presentation.Tests;
++
++/// <summary>Checks native live selection boundaries when deletion callbacks edit either run.</summary>
++[NotInParallel]
++public sealed class TextBlockMultiRunRangeReentrantReplacementParityTests
++{
++    /// <summary>The original interior selection start in host symbols.</summary>
++    private const int CrossSelectionStart = 2;
++
++#if !RPF_NATIVE_ORACLE
++    /// <summary>The text measurer restored after each test.</summary>
++    private ITextMeasurer? _previousMeasurer;
++
++#endif
++
++    /// <summary>Gets both direct pair shapes, selection scopes, callback targets and text lengths.</summary>
++    /// <returns>The sixteen native-backed reentrant replacement cases.</returns>
++    public static IEnumerable<(bool WithBreak, bool Full, bool First, string CallbackText)> Cases()
++    {
++        foreach (bool withBreak in new[] { false, true })
++        {
++            foreach (bool full in new[] { false, true })
++            {
++                foreach (bool first in new[] { false, true })
++                {
++                    foreach (string callbackText in new[] { string.Empty, "UVWXYZ" })
++                    {
++                        yield return (withBreak, full, first, callbackText);
++                    }
++                }
++            }
++        }
++    }
++
++#if !RPF_NATIVE_ORACLE
++    /// <summary>Installs deterministic hosted layout.</summary>
++    [Before(Test)]
++    public void BeforeTest()
++    {
++        _previousMeasurer = TextServices.Measurer;
++        TextServices.Measurer = new BrowserTestTextMeasurer();
++    }
++
++    /// <summary>Restores the prior text measurer.</summary>
++    [After(Test)]
++    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
++#endif
++
++    /// <summary>Retains live deletion bounds while a callback replaces the first or last run's text.</summary>
++    /// <param name="withBreak">Whether the original runs surround one line break.</param>
++    /// <param name="full">Whether all host text or interior characters are selected.</param>
++    /// <param name="first">Whether the callback changes the actively publishing first run.</param>
++    /// <param name="callbackText">The empty or longer callback replacement.</param>
++    /// <returns>The native-backed assertions.</returns>
++    [Test]
++    [MethodDataSource(nameof(Cases))]
++    public async Task CallbackTextEditsRetainNativeLiveDeletionBounds(bool withBreak, bool full, bool first, string callbackText)
++    {
++        var actual = await OnSta(() => Capture(withBreak, full, first, callbackText));
++        await Assert.That(actual).IsEqualTo(Expected(withBreak, full, first, callbackText));
++    }
++
++    /// <summary>Builds the independently measured native final snapshot.</summary>
++    /// <param name="withBreak">Whether the original runs surround a break.</param>
++    /// <param name="full">Whether all text is selected.</param>
++    /// <param name="first">Whether the callback changes the first run.</param>
++    /// <param name="callbackText">The text assigned by the callback.</param>
++    /// <returns>The complete native expected state.</returns>
++    private static ReplacementState Expected(bool withBreak, bool full, bool first, string callbackText)
++    {
++        var (text, firstText, lastText, keepFirst) = ExpectedText(withBreak, full, first, callbackText);
++        int start = full ? 1 : CrossSelectionStart;
++        var (savedEnd, endParent) = ExpectedSavedEnd(withBreak, full, first, start);
++        return new(
++            null,
++            true,
++            1,
++            keepFirst ? "first" : "last",
++            firstText,
++            lastText,
++            keepFirst,
++            !keepFirst,
++            "X",
++            text,
++            start,
++            start + 1,
++            full && !withBreak ? 0 : start,
++            savedEnd,
++            endParent);
++    }
++
++    /// <summary>Gets the native retained owner and both materialized original run values.</summary>
++    /// <param name="withBreak">Whether the original runs surround a break.</param>
++    /// <param name="full">Whether all text is selected.</param>
++    /// <param name="first">Whether the callback changes the first run.</param>
++    /// <param name="callbackText">The callback's text.</param>
++    /// <returns>The final text, original run values and retained owner.</returns>
++    private static (string Text, string First, string Last, bool KeepFirst) ExpectedText(bool withBreak, bool full, bool first, string callbackText)
++    {
++        string crossText = first ? "aXd" : "aX";
++        string text = full ? "X" : crossText;
++        bool keepFirst = !full || withBreak;
++        string detachedFirst = first ? callbackText : string.Empty;
++        string detachedLast = !full && first ? "d" : string.Empty;
++        string firstText = keepFirst ? text : detachedFirst;
++        string lastText = keepFirst ? detachedLast : text;
++        return (text, firstText, lastText, keepFirst);
++    }
++
++    /// <summary>Gets the native independent forward endpoint after deletion and insertion.</summary>
++    /// <param name="withBreak">Whether the original runs surround a break.</param>
++    /// <param name="full">Whether all text is selected.</param>
++    /// <param name="first">Whether the callback changes the first run.</param>
++    /// <param name="start">The final range start.</param>
++    /// <returns>The saved forward endpoint's offset and physical parent.</returns>
++    private static (int Offset, string Parent) ExpectedSavedEnd(bool withBreak, bool full, bool first, int start)
++    {
++        const int AfterFullBreak = 3;
++        const int AfterCrossLastEdit = 4;
++        if (full && withBreak)
++        {
++            return (AfterFullBreak, nameof(TextBlock));
++        }
++
++        return !full && !first ? (AfterCrossLastEdit, nameof(TextBlock)) : (start + 1, nameof(Run));
++    }
++
++    /// <summary>Captures a complete edit and both independently retained selection boundaries.</summary>
++    /// <param name="withBreak">Whether a break separates the runs.</param>
++    /// <param name="full">Whether to select all text.</param>
++    /// <param name="changeFirst">Whether to assign text to the publishing run.</param>
++    /// <param name="callbackText">The callback's assigned text.</param>
++    /// <returns>The immutable observed native state.</returns>
++    private static ReplacementState Capture(bool withBreak, bool full, bool changeFirst, string callbackText)
++    {
++        var first = new Run("ab");
++        var last = new Run("cd");
++        var block = new TextBlock(first);
++        if (withBreak)
++        {
++            block.Inlines.Add(new LineBreak());
++        }
++
++        block.Inlines.Add(last);
++        const int LayoutExtent = 300;
++        block.Measure(new(LayoutExtent, LayoutExtent));
++        block.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
++        var root = block.ContentStart;
++        var range = new TextRange(full ? root : first.ContentStart.GetPositionAtOffset(1)!, full ? block.ContentEnd : last.ContentStart.GetPositionAtOffset(1)!);
++        var saved = (range.Start, range.End);
++        var result = ObserveCallbacks((first, last), range, () => Observe(block, (first, last), range, root, saved), changeFirst, callbackText);
++        return new(
++            result.Error,
++            result.Mutated,
++            result.Changes,
++            ReadGraph(block, first, last),
++            first.Text,
++            last.Text,
++            ReferenceEquals(first.Parent, block),
++            ReferenceEquals(last.Parent, block),
++            range.Text,
++            block.Text,
++            root.GetOffsetToPosition(range.Start),
++            root.GetOffsetToPosition(range.End),
++            root.GetOffsetToPosition(saved.Start),
++            root.GetOffsetToPosition(saved.End),
++            saved.End.Parent?.GetType().Name);
++    }
++
++    /// <summary>Subscribes independent run observers and executes one replacement.</summary>
++    /// <param name="runs">The original physical text owners.</param>
++    /// <param name="range">The range being replaced.</param>
++    /// <param name="observe">The callback state reader.</param>
++    /// <param name="changeFirst">Whether the callback changes the actively publishing run.</param>
++    /// <param name="callbackText">The callback's assigned text.</param>
++    /// <returns>The error, callback assignment and final notification state.</returns>
++    private static (string? Error, bool Mutated, int Changes) ObserveCallbacks((Run First, Run Last) runs, TextRange range, Action observe, bool changeFirst, string callbackText)
++    {
++        bool mutated = false;
++        int changes = 0;
++        var descriptor = DependencyPropertyDescriptor.FromProperty(Run.TextProperty, typeof(Run));
++        EventHandler firstChanged = (_, _) =>
++        {
++            observe();
++            if (mutated)
++            {
++                return;
++            }
++
++            mutated = true;
++            (changeFirst ? runs.First : runs.Last).Text = callbackText;
++            observe();
++        };
++        EventHandler lastChanged = (_, _) => observe();
++        descriptor.AddValueChanged(runs.First, firstChanged);
++        descriptor.AddValueChanged(runs.Last, lastChanged);
++        range.Changed += (_, _) =>
++        {
++            observe();
++            changes++;
++        };
++        observe();
++        string? error = null;
++        try
++        {
++            range.Text = "X";
++        }
++        catch (Exception exception)
++        {
++            error = exception.GetType().Name;
++        }
++
++        observe();
++        return (error, mutated, changes);
++    }
++
++    /// <summary>Materializes the same callback state as the independent native oracle.</summary>
++    /// <param name="block">The host.</param>
++    /// <param name="runs">The original runs.</param>
++    /// <param name="range">The edited range.</param>
++    /// <param name="root">The host origin.</param>
++    /// <param name="saved">The independently saved range boundaries.</param>
++    private static void Observe(TextBlock block, (Run First, Run Last) runs, TextRange range, TextPointer root, (TextPointer Start, TextPointer End) saved)
++    {
++        foreach (var inline in block.Inlines)
++        {
++            if (inline is Run run)
++            {
++                _ = run.Text;
++            }
++        }
++
++        _ = block.Text;
++        _ = runs.First.Text;
++        _ = runs.Last.Text;
++        _ = range.Text;
++        _ = root.GetOffsetToPosition(range.Start);
++        _ = root.GetOffsetToPosition(range.End);
++        _ = root.GetOffsetToPosition(saved.Start);
++        _ = root.GetOffsetToPosition(saved.End);
++    }
++
++    /// <summary>Reads retained original identities without adding new text property observers.</summary>
++    /// <param name="block">The host.</param>
++    /// <param name="first">The first original owner.</param>
++    /// <param name="last">The last original owner.</param>
++    /// <returns>The current physical graph labels.</returns>
++    private static string ReadGraph(TextBlock block, Run first, Run last)
++    {
++        List<string> graph = [];
++        foreach (var inline in block.Inlines)
++        {
++            string other = ReferenceEquals(inline, last) ? "last" : "other";
++            graph.Add(ReferenceEquals(inline, first) ? "first" : other);
++        }
++
++        return string.Join('|', graph);
++    }
++
++    /// <summary>Runs each document operation on a fresh owning STA thread.</summary>
++    /// <typeparam name="T">The captured immutable result.</typeparam>
++    /// <param name="action">The owning-thread operation.</param>
++    /// <returns>The asynchronous captured result.</returns>
++    private static Task<T> OnSta<T>(Func<T> action)
++    {
++        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var thread = new Thread(() =>
++        {
++            try
++            {
++                completion.SetResult(action());
++            }
++            catch (Exception exception)
++            {
++                completion.SetException(exception);
++            }
++        });
++        if (OperatingSystem.IsWindows())
++        {
++            thread.SetApartmentState(ApartmentState.STA);
++        }
++
++        thread.Start();
++        return completion.Task;
++    }
++
++    /// <summary>The graph, property values, range and retained anchor snapshot.</summary>
++    /// <param name="Error">Any replacement failure type.</param>
++    /// <param name="Mutated">Whether the callback executed its assignment.</param>
++    /// <param name="Changes">The final range notification count.</param>
++    /// <param name="Graph">The retained original inline identity.</param>
++    /// <param name="First">The first original run's text.</param>
++    /// <param name="Last">The last original run's text.</param>
++    /// <param name="FirstHosted">Whether the first run remains attached.</param>
++    /// <param name="LastHosted">Whether the last run remains attached.</param>
++    /// <param name="Text">The selected replacement.</param>
++    /// <param name="Host">The cached host text.</param>
++    /// <param name="Start">The final owned range start.</param>
++    /// <param name="End">The final owned range end.</param>
++    /// <param name="SavedStart">The independently saved start.</param>
++    /// <param name="SavedEnd">The independently saved end.</param>
++    /// <param name="SavedEndParent">The physical scope of the saved end.</param>
++    private sealed record ReplacementState(
++        string? Error,
++        bool Mutated,
++        int Changes,
++        string Graph,
++        string First,
++        string Last,
++        bool FirstHosted,
++        bool LastHosted,
++        string Text,
++        string Host,
++        int Start,
++        int End,
++        int SavedStart,
++        int SavedEnd,
++        string? SavedEndParent);
++}
+diff --git a/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeReplacementParityTests.cs b/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeReplacementParityTests.cs
+new file mode 100644
+index 000000000..a89f79043
+--- /dev/null
++++ b/tests/RPF.Presentation.Tests/TextBlockMultiRunRangeReplacementParityTests.cs
+@@ -0,0 +1,474 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Documents;
++
++namespace RPF.Presentation.Tests;
++
++/// <summary>Checks direct multi-inline replacement against native WPF on .NET 10 and .NET 11.</summary>
++[NotInParallel]
++public sealed class TextBlockMultiRunRangeReplacementParityTests
++{
++    /// <summary>The original extent of adjacent two-character runs.</summary>
++    private const int AdjacentExtent = 8;
++
++    /// <summary>The original extent when a line break separates the runs.</summary>
++    private const int BreakExtent = 10;
++
++    /// <summary>The opening and closing symbols of a run.</summary>
++    private const int RunSymbols = 2;
++
++    /// <summary>The cross-range start offset within the host.</summary>
++    private const int CrossStart = 2;
++
++    /// <summary>The retained suffix character's final end offset before insertion.</summary>
++    private const int SuffixEnd = 3;
++
++    /// <summary>The merged run's final extent before insertion.</summary>
++    private const int MergedExtent = 4;
++
++    /// <summary>The original second run's content-start offset when adjacent.</summary>
++    private const int LastContentStart = 5;
++
++    /// <summary>The original second run's content-end offset when adjacent.</summary>
++    private const int LastContentEnd = 7;
++
++#if !RPF_NATIVE_ORACLE
++    /// <summary>The text measurer installed before each test.</summary>
++    private ITextMeasurer? _previousMeasurer;
++
++#endif
++
++    /// <summary>Gets the 192 topology, layout, endpoint, gravity, and replacement combinations.</summary>
++    /// <returns>The native-supported replacement cases.</returns>
++    public static IEnumerable<(bool WithBreak, bool Measured, bool Full, bool Reverse, LogicalDirection Gravity, string? Value)> Cases()
++    {
++        foreach (bool withBreak in new[] { false, true })
++        {
++            foreach (bool measured in new[] { false, true })
++            {
++                foreach (bool full in new[] { false, true })
++                {
++                    foreach (var (reverse, gravity, value) in EndpointCases())
++                    {
++                        yield return (withBreak, measured, full, reverse, gravity, value);
++                    }
++                }
++            }
++        }
++    }
++
++#if !RPF_NATIVE_ORACLE
++    /// <summary>Installs deterministic hosted layout.</summary>
++    [Before(Test)]
++    public void BeforeTest()
++    {
++        _previousMeasurer = TextServices.Measurer;
++        TextServices.Measurer = new BrowserTestTextMeasurer();
++    }
++
++    /// <summary>Restores the previous text measurer.</summary>
++    [After(Test)]
++    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
++#endif
++
++    /// <summary>Checks retained run identity, detached nodes, literal text, and every live symbol anchor.</summary>
++    /// <param name="withBreak">Whether a line break separates the original runs.</param>
++    /// <param name="measured">Whether the host has participated in layout.</param>
++    /// <param name="full">Whether the range covers all host content or crosses interior run positions.</param>
++    /// <param name="reverse">Whether the caller supplies the endpoints in reverse order.</param>
++    /// <param name="gravity">The direction on the caller's endpoint pointers.</param>
++    /// <param name="value">The replacement text, including null rejection.</param>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    [MethodDataSource(nameof(Cases))]
++    public async Task MultiRunReplacementMatchesNativeState(bool withBreak, bool measured, bool full, bool reverse, LogicalDirection gravity, string? value)
++    {
++        var actual = await OnSta(() => CaptureReplacement(withBreak, measured, full, reverse, gravity, value));
++        await Assert.That(actual.Error).IsEqualTo(value is null ? "ArgumentNullException:textData" : null);
++        await Assert.That(actual.Initial.Start).IsEqualTo(full ? 1 : CrossStart);
++        await Assert.That(actual.Initial.End).IsEqualTo((withBreak ? BreakExtent : AdjacentExtent) - (full ? 1 : CrossStart));
++        await Assert.That(actual.Initial.StartGravity).IsEqualTo(LogicalDirection.Backward);
++        await Assert.That(actual.Initial.EndGravity).IsEqualTo(LogicalDirection.Forward);
++        string adjacentText = full ? "abcd" : "bc";
++        string breakText = full ? "ab\r\ncd" : "b\r\nc";
++        await Assert.That(actual.Initial.Text).IsEqualTo(withBreak ? breakText : adjacentText);
++        await Assert.That(actual.Final).IsEqualTo(value is null ? actual.Initial : Expected(withBreak, measured, full, gravity, value));
++    }
++
++    /// <summary>Gets caller endpoint ordering, gravity, and replacement combinations.</summary>
++    /// <returns>The endpoint and replacement cases.</returns>
++    private static IEnumerable<(bool Reverse, LogicalDirection Gravity, string? Value)> EndpointCases()
++    {
++        foreach (bool reverse in new[] { false, true })
++        {
++            foreach (var gravity in new[] { LogicalDirection.Backward, LogicalDirection.Forward })
++            {
++                foreach (string? value in new string?[] { string.Empty, "XYZ", "X\nY", "X\rY", "X\r\nY", null })
++                {
++                    yield return (reverse, gravity, value);
++                }
++            }
++        }
++    }
++
++    /// <summary>Builds the state measured independently from native WPF.</summary>
++    /// <param name="withBreak">Whether a line break originally separated the runs.</param>
++    /// <param name="measured">Whether the host participated in layout.</param>
++    /// <param name="full">Whether the complete content was selected.</param>
++    /// <param name="gravity">The caller's pointer gravity.</param>
++    /// <param name="value">The non-null replacement text.</param>
++    /// <returns>The native replacement state.</returns>
++    private static DocumentState Expected(bool withBreak, bool measured, bool full, LogicalDirection gravity, string value)
++    {
++        int length = value.Length;
++        int start = full ? 1 : CrossStart;
++        var (keepFirst, text, firstText, lastText) = ExpectedText(full, withBreak, value);
++        var (savedStart, savedEnd) = ExpectedSaved(full, withBreak, start, length);
++        int inputShift = gravity == LogicalDirection.Forward ? length : 0;
++        int inputStart = full ? 0 : start + inputShift;
++        int inputEnd = full ? length + RunSymbols : inputStart;
++        var endGravity = length == 0 ? LogicalDirection.Backward : LogicalDirection.Forward;
++        return new(
++            keepFirst ? "first" : "last",
++            firstText,
++            lastText,
++            keepFirst,
++            !keepFirst,
++            false,
++            value,
++            text,
++            measured ? text : string.Empty,
++            text.Length + RunSymbols,
++            start,
++            start + length,
++            LogicalDirection.Backward,
++            endGravity,
++            !full && length == 0,
++            false,
++            savedStart,
++            savedEnd,
++            LogicalDirection.Backward,
++            LogicalDirection.Forward,
++            inputStart,
++            inputEnd,
++            ExpectedAnchors(withBreak, full, length));
++    }
++
++    /// <summary>Gets the native surviving run and both originals' literal text.</summary>
++    /// <param name="full">Whether all content was selected.</param>
++    /// <param name="withBreak">Whether a line break separated the runs.</param>
++    /// <param name="value">The literal replacement.</param>
++    /// <returns>The surviving run, complete text, and original run texts.</returns>
++    private static (bool KeepFirst, string Text, string First, string Last) ExpectedText(bool full, bool withBreak, string value)
++    {
++        bool keepFirst = !full || withBreak;
++        string text = full ? value : $"a{value}d";
++        return (keepFirst, text, keepFirst ? text : string.Empty, keepFirst ? string.Empty : text);
++    }
++
++    /// <summary>Gets the saved normalized range endpoint offsets after replacement.</summary>
++    /// <param name="full">Whether all content was selected.</param>
++    /// <param name="withBreak">Whether the original host included a line break.</param>
++    /// <param name="start">The normalized replacement start.</param>
++    /// <param name="length">The inserted length.</param>
++    /// <returns>The saved start and end offsets.</returns>
++    private static (int Start, int End) ExpectedSaved(bool full, bool withBreak, int start, int length)
++    {
++        int savedStart = full && !withBreak ? 0 : start;
++        int savedEnd = full && withBreak ? length + RunSymbols : start + length;
++        return (savedStart, savedEnd);
++    }
++
++    /// <summary>Describes every original symbol anchor after native extraction, merging, and insertion.</summary>
++    /// <param name="withBreak">Whether the original extent included a line break.</param>
++    /// <param name="full">Whether all host content was selected.</param>
++    /// <param name="length">The inserted literal text length.</param>
++    /// <returns>The ordered offset, parent, and gravity snapshots.</returns>
++    private static string ExpectedAnchors(bool withBreak, bool full, int length)
++    {
++        int extent = withBreak ? BreakExtent : AdjacentExtent;
++        List<string> anchors = [];
++        for (int original = 0; original <= extent; original++)
++        {
++            foreach (var direction in new[] { LogicalDirection.Backward, LogicalDirection.Forward })
++            {
++                var expected = full
++                    ? FullAnchor(withBreak, original, direction, length)
++                    : CrossAnchor(extent, original, direction, length);
++
++                anchors.Add($"{expected.Offset}:{expected.Parent}:{direction}");
++            }
++        }
++
++        return string.Join('|', anchors);
++    }
++
++    /// <summary>Gets a native anchor after full replacement.</summary>
++    /// <param name="withBreak">Whether the host included a line break.</param>
++    /// <param name="original">The original symbol offset.</param>
++    /// <param name="direction">The original anchor gravity.</param>
++    /// <param name="length">The inserted length.</param>
++    /// <returns>The final offset and parent kind.</returns>
++    private static (int Offset, string Parent) FullAnchor(bool withBreak, int original, LogicalDirection direction, int length)
++    {
++        int runStart = withBreak ? 1 : LastContentStart;
++        int runEnd = withBreak ? SuffixEnd : LastContentEnd;
++        if (original < runStart)
++        {
++            return (0, "host");
++        }
++
++        if (original > runEnd)
++        {
++            return (length + RunSymbols, "host");
++        }
++
++        return (1 + (direction == LogicalDirection.Forward ? length : 0), "run");
++    }
++
++    /// <summary>Gets a native anchor after cross-run interior replacement.</summary>
++    /// <param name="extent">The original host extent.</param>
++    /// <param name="original">The original symbol offset.</param>
++    /// <param name="direction">The original anchor gravity.</param>
++    /// <param name="length">The inserted length.</param>
++    /// <returns>The final offset and parent kind.</returns>
++    private static (int Offset, string Parent) CrossAnchor(int extent, int original, LogicalDirection direction, int length)
++    {
++        bool forward = direction == LogicalDirection.Forward;
++        if (original < CrossStart)
++        {
++            return forward ? (1, "run") : (0, "host");
++        }
++
++        if (original <= extent - CrossStart)
++        {
++            return (CrossStart + (forward ? length : 0), "run");
++        }
++
++        return original == extent - 1 || !forward ? (length + SuffixEnd, "run") : (length + MergedExtent, "host");
++    }
++
++    /// <summary>Captures all document state on its owning thread.</summary>
++    /// <param name="withBreak">Whether to separate the runs with a line break.</param>
++    /// <param name="measured">Whether to measure and arrange the host.</param>
++    /// <param name="full">Whether to select all content.</param>
++    /// <param name="reverse">Whether to reverse the input endpoints.</param>
++    /// <param name="gravity">The caller's pointer gravity.</param>
++    /// <param name="value">The text assigned to the range.</param>
++    /// <returns>The immutable initial and final states and any rejection.</returns>
++    private static ReplacementObservation CaptureReplacement(bool withBreak, bool measured, bool full, bool reverse, LogicalDirection gravity, string? value)
++    {
++        var first = new Run("ab");
++        var last = new Run("cd");
++        LineBreak? line = withBreak ? new LineBreak() : null;
++        var block = new TextBlock(first);
++        if (line is not null)
++        {
++            block.Inlines.Add(line);
++        }
++
++        block.Inlines.Add(last);
++        if (measured)
++        {
++            const int LayoutExtent = 300;
++            block.Measure(new(LayoutExtent, LayoutExtent));
++            block.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
++        }
++
++        var root = block.ContentStart;
++        int extent = root.GetOffsetToPosition(block.ContentEnd);
++        List<TextPointer> anchors = [];
++        for (int offset = 0; offset <= extent; offset++)
++        {
++            anchors.Add(root.GetPositionAtOffset(offset, LogicalDirection.Backward)!);
++            anchors.Add(root.GetPositionAtOffset(offset, LogicalDirection.Forward)!);
++        }
++
++        var inputStart = (full ? block.ContentStart : first.ContentStart.GetPositionAtOffset(1)!).GetPositionAtOffset(0, gravity)!;
++        var inputEnd = (full ? block.ContentEnd : last.ContentStart.GetPositionAtOffset(1)!).GetPositionAtOffset(0, gravity)!;
++        var range = new TextRange(reverse ? inputEnd : inputStart, reverse ? inputStart : inputEnd);
++        var oldStart = range.Start;
++        var oldEnd = range.End;
++        var saved = (oldStart, oldEnd);
++        var input = (inputStart, inputEnd);
++        var initial = CaptureState(block, (first, last, line), root, range, saved, input, anchors);
++        string? error = null;
++        try
++        {
++            range.Text = value!;
++        }
++        catch (ArgumentNullException exception)
++        {
++            error = $"{exception.GetType().Name}:{exception.ParamName}";
++        }
++
++        return new(initial, CaptureState(block, (first, last, line), root, range, saved, input, anchors), error);
++    }
++
++    /// <summary>Reads a live document into an immutable value on the owning thread.</summary>
++    /// <param name="block">The inline host.</param>
++    /// <param name="nodes">The original runs and optional line break.</param>
++    /// <param name="root">The retained host origin.</param>
++    /// <param name="range">The edited range.</param>
++    /// <param name="saved">The saved normalized endpoints.</param>
++    /// <param name="input">The caller's lower and upper pointers.</param>
++    /// <param name="anchors">All original symbol anchors.</param>
++    /// <returns>The current document state.</returns>
++    private static DocumentState CaptureState(
++        TextBlock block,
++        (Run First, Run Last, LineBreak? Break) nodes,
++        TextPointer root,
++        TextRange range,
++        (TextPointer Start, TextPointer End) saved,
++        (TextPointer Start, TextPointer End) input,
++        List<TextPointer> anchors)
++    {
++            var (first, last, line) = nodes;
++            List<string> graph = [];
++            foreach (var inline in block.Inlines)
++            {
++                graph.Add(InlineIdentity(inline, first, last, line));
++            }
++
++            List<string> anchorStates = [];
++            foreach (var pointer in anchors)
++            {
++                string parent = pointer.Parent is Run ? "run" : "break";
++                if (ReferenceEquals(pointer.Parent, block))
++                {
++                    parent = "host";
++                }
++
++                anchorStates.Add($"{root.GetOffsetToPosition(pointer)}:{parent}:{pointer.LogicalDirection}");
++            }
++
++            return new(
++                string.Join('|', graph),
++                first.Text,
++                last.Text,
++                ReferenceEquals(first.Parent, block),
++                ReferenceEquals(last.Parent, block),
++                line is not null && ReferenceEquals(line.Parent, block),
++                range.Text,
++                new TextRange(block.ContentStart, block.ContentEnd).Text,
++                block.Text,
++                root.GetOffsetToPosition(block.ContentEnd),
++                root.GetOffsetToPosition(range.Start),
++                root.GetOffsetToPosition(range.End),
++                range.Start.LogicalDirection,
++                range.End.LogicalDirection,
++                ReferenceEquals(saved.Start, range.Start),
++                ReferenceEquals(saved.End, range.End),
++                root.GetOffsetToPosition(saved.Start),
++                root.GetOffsetToPosition(saved.End),
++                saved.Start.LogicalDirection,
++                saved.End.LogicalDirection,
++                root.GetOffsetToPosition(input.Start),
++                root.GetOffsetToPosition(input.End),
++                string.Join('|', anchorStates));
++    }
++
++    /// <summary>Reads original inline object identity without creating replacement labels.</summary>
++    /// <param name="inline">The current host child.</param>
++    /// <param name="first">The original first run.</param>
++    /// <param name="last">The original last run.</param>
++    /// <param name="line">The optional original line break.</param>
++    /// <returns>The original identity label or an unexpected new-child label.</returns>
++    private static string InlineIdentity(Inline inline, Run first, Run last, LineBreak? line)
++    {
++        if (ReferenceEquals(inline, first))
++        {
++            return "first";
++        }
++
++        if (ReferenceEquals(inline, last))
++        {
++            return "last";
++        }
++
++        return ReferenceEquals(inline, line) ? "break" : "new";
++    }
++
++    /// <summary>Runs document operations on a fresh owning STA thread where supported.</summary>
++    /// <typeparam name="T">The result type.</typeparam>
++    /// <param name="action">The owning-thread capture.</param>
++    /// <returns>The immutable captured state.</returns>
++    private static Task<T> OnSta<T>(Func<T> action)
++    {
++        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var thread = new Thread(() =>
++        {
++            try
++            {
++                completion.SetResult(action());
++            }
++            catch (Exception exception)
++            {
++                completion.SetException(exception);
++            }
++        });
++        if (OperatingSystem.IsWindows())
++        {
++            thread.SetApartmentState(ApartmentState.STA);
++        }
++
++        thread.Start();
++        return completion.Task;
++    }
++
++    /// <summary>The immutable replacement result.</summary>
++    /// <param name="Initial">The initial document state.</param>
++    /// <param name="Final">The final document state.</param>
++    /// <param name="Error">The exception name and parameter, if rejected.</param>
++    private sealed record ReplacementObservation(DocumentState Initial, DocumentState Final, string? Error);
++
++    /// <summary>The complete graph, text, endpoint, and live-anchor state.</summary>
++    /// <param name="Graph">Original object identities in host order.</param>
++    /// <param name="First">The original first run's text, including after detachment.</param>
++    /// <param name="Last">The original last run's text, including after detachment.</param>
++    /// <param name="FirstHosted">Whether the original first run is retained by the host.</param>
++    /// <param name="LastHosted">Whether the original last run is retained by the host.</param>
++    /// <param name="BreakHosted">Whether the original line break is retained by the host.</param>
++    /// <param name="Text">The current range text.</param>
++    /// <param name="AllText">The current host text.</param>
++    /// <param name="Property">The host's cached text property.</param>
++    /// <param name="Extent">The current host symbol extent.</param>
++    /// <param name="Start">The current range start offset.</param>
++    /// <param name="End">The current range end offset.</param>
++    /// <param name="StartGravity">The current range start gravity.</param>
++    /// <param name="EndGravity">The current range end gravity.</param>
++    /// <param name="StartRetained">Whether the range retains its original start object.</param>
++    /// <param name="EndRetained">Whether the range retains its original end object.</param>
++    /// <param name="SavedStart">The saved range start's current offset.</param>
++    /// <param name="SavedEnd">The saved range end's current offset.</param>
++    /// <param name="SavedStartGravity">The saved start's current gravity.</param>
++    /// <param name="SavedEndGravity">The saved end's current gravity.</param>
++    /// <param name="InputStart">The supplied lower pointer's current offset.</param>
++    /// <param name="InputEnd">The supplied upper pointer's current offset.</param>
++    /// <param name="Anchors">Every original symbol anchor's offset, parent, and gravity.</param>
++    private sealed record DocumentState(
++        string Graph,
++        string First,
++        string Last,
++        bool FirstHosted,
++        bool LastHosted,
++        bool BreakHosted,
++        string Text,
++        string AllText,
++        string Property,
++        int Extent,
++        int Start,
++        int End,
++        LogicalDirection StartGravity,
++        LogicalDirection EndGravity,
++        bool StartRetained,
++        bool EndRetained,
++        int SavedStart,
++        int SavedEnd,
++        LogicalDirection SavedStartGravity,
++        LogicalDirection SavedEndGravity,
++        int InputStart,
++        int InputEnd,
++        string Anchors);
++}

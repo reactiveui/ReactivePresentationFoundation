@@ -1,0 +1,46 @@
+# RPF recovery notes
+
+This branch preserves work from retired Windows and Fedora checkouts. Its starting
+point is `a1d364ce` from [PR #198](https://github.com/reactiveui/ReactivePresentationFoundation/pull/198),
+which includes [PR #197](https://github.com/reactiveui/ReactivePresentationFoundation/pull/197)
+through `59979e7e`. Use [the inventory](../docs/missing-api-by-assembly.md) on
+the latest main branch for current status. Keep these recovery files off main.
+
+## Resume work
+
+1. Fetch the recovery branch and inspect the relevant folder below.
+2. Start a new topic branch from current main. Check whether the behavior or test
+   has landed under a different name. Compare the intended behavior with WPF 11.
+3. Port only the missing changes. Run focused TUnit tests and the applicable
+   native checks. Record platform results and remaining gaps in the inventory.
+
+```sh
+git fetch origin main CP_recovery_native_work
+git switch --detach origin/CP_recovery_native_work
+git apply --stat recovery/fedora/binding/04.patch
+git apply --check recovery/fedora/binding/04.patch
+```
+
+All 13 Fedora patches passed a Git index applicability check against their
+individual original bases. Current branches may have different history or
+files. A failed check on a newer tree requires manual comparison. The patches
+overlap and must be evaluated independently. They have no effect on the build.
+The [manifest](fedora/manifest.txt) maps each number to its original base
+commit and stash description. Some old base commits may be unavailable after
+history changes. Historical paths in the patches may no longer exist.
+
+## Contents and remaining checks
+
+| Folder | Preserved material | What to check before reuse |
+| --- | --- | --- |
+| `fedora/packages-and-inventory` | 00–02 cover a package pin, forwarded permissions and previous inventory edits. | Compare package ownership and transitive references with current project files. Keep current inventory counts and dependency versions. |
+| `fedora/folder-dialogs` | 03 includes GTK and AppKit place resolution, cancellation, shutdown, separate callers and native fixtures. | Compare with the merged dialog changes. Reproduce any remaining discrepancy with native path and dispatcher tests before porting it. |
+| `fedora/binding` | 04–11 are alternative iterations of initial target updates, OneTime transfers, getter reentry, notifications and ClearAllBindings. | Check existing binding tests for equivalent cases. Compare callback order, observer lifetime and final values on Windows WPF and RPF. Retain only reproducible gaps. |
+| `fedora/text-range` | 12 contains multi-run text range replacements and reentrant callback tests. | Compare live ranges, deletion boundaries and selection state with current TextRange and RichTextBox implementations. |
+| `windows/gtk-close-count` | A GTK custom-place probe from an earlier cleanup investigation. | Compare cancellation, close counts and ownership against the current GTK code. |
+| `windows/window-benchmark-baseline-1207` | Earlier folder-place and GTK source files with their original relative paths. | Use for comparison with current code. Repeat measurements on the same host before drawing a performance conclusion. |
+
+The Windows files have a `.snapshot` suffix to exclude them from compilation.
+The other checkout changes were already present upstream, local SDK pins,
+generated reports or temporary macOS cross-compilation settings. No result
+from a previous build establishes that a recovered patch passes on current main.
