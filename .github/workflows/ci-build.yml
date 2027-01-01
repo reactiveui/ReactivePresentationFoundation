@@ -212,6 +212,19 @@ jobs:
           dotnet test --project tests/RPF.Wpf.Skia.Tests -c Release -f net11.0 --
           --treenode-filter "/*/*/(BitmapImageCmykContractTests|ShaderEffectRenderingTests|BitmapDecoderCustomSchemeTests|BitmapFrameDecodedContractTests|Tiff*Tests|BitmapEncoderDecoderTests|SkiaImageDecoderTests|Jpeg*Tests)/*" --report-trx
 
+      - name: Wayland folder ownership without xdg-foreign
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends weston wayland-utils
+          project=tests/RPF.Platform.Linux.Tests
+          dotnet build "$project" -c Release -f net11.0
+          timeout -k 10s 210s dbus-run-session -- xvfb-run -a -s '-screen 0 1440x1000x24' \
+            bash validation/FileDialogs/run-wayland-owner.sh "$project/bin/Release/net11.0/RPF.Platform.Linux.Tests.dll"
+
       - name: Native AOT folder selection and veto
         if: runner.os == 'Linux'
         shell: bash

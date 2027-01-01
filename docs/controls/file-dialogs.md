@@ -162,6 +162,8 @@ The [dialog types](../reference/presentation-framework-other-namespaces.md) are 
 
 Without an owner, Windows uses the active window. Linux and macOS use the active or main window of the app.
 
+On Wayland, RPF uses [xdg-foreign](https://wayland.app/protocols/xdg-foreign-unstable-v2) to tell the compositor which window owns the GTK chooser. If the compositor lacks this protocol, RPF still blocks input to the owner and restores it when the chooser closes. The compositor can place the chooser independently of its owner.
+
 ### What happens on accept
 
 1. `AddExtension` adds an extension to a name that has none.

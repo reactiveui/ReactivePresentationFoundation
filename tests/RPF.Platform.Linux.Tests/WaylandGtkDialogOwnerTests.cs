@@ -53,6 +53,9 @@ public sealed partial class WaylandGtkDialogOwnerTests
         await Assert.That(result.Result).IsFalse();
         await Assert.That(result.ChooserFound).IsTrue();
         await Assert.That(result.OwnerEnabled).IsTrue();
+        await Assert.That(result.OnlyOwnerSuppressedAtVeto).IsTrue();
+        await Assert.That(result.OnlyOwnerSuppressedAfterVeto).IsTrue();
+        await Assert.That(result.InputRestored).IsTrue();
         await Assert.That(result.Vetoes).IsEqualTo(1);
     }
 
@@ -85,17 +88,22 @@ public sealed partial class WaylandGtkDialogOwnerTests
 
     /// <summary>Creates and drives the owner and chooser on one thread.</summary>
     /// <returns>The dialog outcome and observed lifecycle state.</returns>
-    private static (bool? Result, bool ChooserFound, bool OwnerEnabled, int Vetoes) RunDialog()
+    private static (bool? Result, bool ChooserFound, bool OwnerEnabled, int Vetoes,
+        bool OnlyOwnerSuppressedAtVeto, bool OnlyOwnerSuppressedAfterVeto, bool InputRestored) RunDialog()
     {
         var previousFactory = PresentationRuntime.HostFactory;
         LinuxWpfBootstrap.Initialize();
         var owner = new Window { Title = "RPF isolated Wayland owner" };
+        var other = new Window { Title = "RPF independent Wayland window" };
+        var suppressedAtVeto = false;
+        var suppressedAfterVeto = false;
         var found = false;
         var ticks = 0;
         var vetoes = 0;
         var dialog = new OpenFolderDialog { Title = DialogTitle, InitialDirectory = Path.GetTempPath(), AddToRecent = false };
         dialog.FolderOk += (_, args) =>
         {
+            suppressedAtVeto = OnlyOwnerSuppressed(owner, other);
             vetoes++;
             args.Cancel = true;
         };
@@ -103,38 +111,66 @@ public sealed partial class WaylandGtkDialogOwnerTests
         timer.Tick += (_, _) =>
         {
             ticks++;
-            var widget = FindChooser();
-            if (widget != 0)
+            var afterVeto = vetoes > 0;
+            if (afterVeto)
             {
-                found = true;
-                if (vetoes > 0 || ticks >= MaximumTicks)
-                {
-                    NativeMethods.Respond(widget, Cancel);
-                }
-                else if (ticks >= SelectionTick && NativeMethods.SetFilename(GtkChooserLookup.Find(widget), Path.GetTempPath()) != 0)
-                {
-                    NativeMethods.Respond(widget, Accept);
-                }
+                suppressedAfterVeto = OnlyOwnerSuppressed(owner, other);
             }
-            else if (ticks >= MaximumTicks)
-            {
-                throw new TimeoutException("The isolated GTK chooser did not appear.");
-            }
+
+            found |= GtkTestDispatcher.Invoke(() => DriveChooser(ticks, afterVeto));
         };
         try
         {
             owner.Show();
+            other.Show();
             timer.Start();
             var result = dialog.ShowDialog(owner);
-            return (result, found, owner.IsEnabled, vetoes);
+            var restored = owner.NativeHost is PlatformWpfWindow { IsDialogInputSuppressed: false }
+                && other.NativeHost is PlatformWpfWindow { IsDialogInputSuppressed: false };
+            return (result, found, owner.IsEnabled, vetoes, suppressedAtVeto, suppressedAfterVeto, restored);
         }
         finally
         {
             timer.Stop();
+            other.Close();
             owner.Close();
             PresentationRuntime.HostFactory = previousFactory;
         }
     }
+
+    /// <summary>Drives the live widget only on its GTK thread.</summary>
+    /// <param name="ticks">The current poll number.</param>
+    /// <param name="afterVeto">Whether the caller has vetoed a selection.</param>
+    /// <returns>Whether the chooser was visible.</returns>
+    private static bool DriveChooser(int ticks, bool afterVeto)
+    {
+        var widget = FindChooser();
+        if (widget != 0)
+        {
+            if (afterVeto || ticks >= MaximumTicks)
+            {
+                NativeMethods.Respond(widget, Cancel);
+            }
+            else if (ticks >= SelectionTick && NativeMethods.SetFilename(GtkChooserLookup.Find(widget), Path.GetTempPath()) != 0)
+            {
+                NativeMethods.Respond(widget, Accept);
+            }
+        }
+        else if (ticks >= MaximumTicks)
+        {
+            throw new TimeoutException("The isolated GTK chooser did not appear.");
+        }
+
+        return widget != 0;
+    }
+
+    /// <summary>Checks native input admission without changing either window's managed enabled state.</summary>
+    /// <param name="owner">The explicit dialog owner.</param>
+    /// <param name="other">The independently opened window.</param>
+    /// <returns>Whether only the owner is protected from input.</returns>
+    private static bool OnlyOwnerSuppressed(Window owner, Window other) =>
+        owner.NativeHost is PlatformWpfWindow { IsDialogInputSuppressed: true }
+        && other.NativeHost is PlatformWpfWindow { IsDialogInputSuppressed: false } && owner.IsEnabled && other.IsEnabled;
 
     /// <summary>Finds this process's chooser among GTK top-level widgets.</summary>
     /// <returns>The borrowed GTK widget, or zero.</returns>
