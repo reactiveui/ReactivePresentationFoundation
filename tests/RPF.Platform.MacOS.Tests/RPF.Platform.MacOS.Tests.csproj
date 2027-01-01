@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" />
     <PackageReference Include="TUnit" />
+    <None Update="$(MSBuildThisFileDirectory)../../testconfig.json" PublishFolderType="Assembly" />
     <Using Include="RPF.Platform.MacOS" />
     <Using Include="RPF.Presentation" />
     <Using Include="System.Windows" />
