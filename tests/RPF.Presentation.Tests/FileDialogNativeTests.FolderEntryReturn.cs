@@ -14,14 +14,16 @@ public sealed partial class FileDialogNativeTests
     /// <param name="child">The existing direct child folder.</param>
     /// <param name="validateNames">The validation setting for the chooser.</param>
     /// <param name="absolute">Whether the user enters a full path.</param>
+    /// <param name="showHiddenItems">Whether to force hidden entries visible.</param>
     /// <returns>The input, navigation and final-selection observations.</returns>
     public static (bool Sent, bool Navigated, int EventsAtNavigation, bool? Result, int Events, string Actual) ObserveEntryReturn(
         string root,
         string child,
         bool validateNames,
-        bool absolute)
+        bool absolute,
+        bool showHiddenItems)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = root, ValidateNames = validateNames, AddToRecent = false };
+        var dialog = new OpenFolderDialog { InitialDirectory = root, ValidateNames = validateNames, AddToRecent = false, ShowHiddenItems = showHiddenItems };
         var events = 0;
         dialog.FolderOk += (_, _) => events++;
         var prepared = false;
@@ -89,7 +91,7 @@ public sealed partial class FileDialogNativeTests
         try
         {
             var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child 日本語 100%")).FullName;
-            var observed = ObserveEntryReturn(root.FullName, child, validateNames, absolute);
+            var observed = ObserveEntryReturn(root.FullName, child, validateNames, absolute, showHiddenItems: false);
             await AssertEntryReturn(observed.Sent, observed.Navigated, observed.EventsAtNavigation, observed.Result, observed.Events, observed.Actual, child);
         }
         finally

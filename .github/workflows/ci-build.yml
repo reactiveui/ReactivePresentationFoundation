@@ -181,8 +181,8 @@ jobs:
               method=NativeOpenAndSaveOperateCorrectly
               minimum=1
               if [[ "$suite" == RPF_FOLDER_ENTRY_RETURN_TESTS ]]; then
-                method=NativeFolderEntryReturnNavigatesBeforeAcceptance
-                minimum=4
+                method='(NativeFolderEntryReturnNavigatesBeforeAcceptance|NativeFolderStartupOptionsApplyOnNextShow)'
+                minimum=5
               elif [[ "$suite" == RPF_FOLDER_EDITED_EXISTING_TESTS ]]; then
                 method=NativeFolderEditedExistingFileIsRejected
                 minimum=2
