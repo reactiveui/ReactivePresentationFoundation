@@ -330,31 +330,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Gets the page that holds a band.</summary>
     /// <param name="slab">The index of the band, or -1.</param>
     /// <returns>The zero based page number, or 0 for no band.</returns>
-    private int GetPageOfSlab(int slab)
-    {
-        if (slab < 0 || slab >= _slabs.Count)
-        {
-            return 0;
-        }
-
-        var low = 0;
-        var high = _pages.Count - 1;
-        while (low < high)
-        {
-            var middle = low + ((high - low) >> 1);
-            var range = _pages[middle];
-            if (slab < range.First + range.Count)
-            {
-                high = middle;
-            }
-            else
-            {
-                low = middle + 1;
-            }
-        }
-
-        return low;
-    }
+    private int GetPageOfSlab(int slab) => slab < 0 || slab >= _slabs.Count ? 0 : FindPage(_pages, slab);
 
     /// <summary>Gets the first UTF-16 offset of a page.</summary>
     /// <param name="pageNumber">The zero based number of the page.</param>
@@ -407,12 +383,12 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
             }
         }
 
-        if (!GroupPages(run, deadline))
+        if (!GroupPages(run, deadline) || !ComparePages(run, deadline, out var change))
         {
             return false;
         }
 
-        Commit(run);
+        Commit(run, change);
         return true;
     }
 
@@ -429,6 +405,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
         {
+            ResetComparison();
             _pendingPages.Clear();
             _groupedSlabs = -1;
             run = CreateRun(actual, key);
@@ -466,19 +443,20 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         // The pages that changed are told from the hashes of the pages as they were, which the layout of the editor no longer describes once its copy changed.
         _printed = host.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), 0);
-        _printedFrom = 0;
     }
 
     /// <summary>Checks whether the hashes of the columns of the last pagination are kept for every column.</summary>
     /// <returns>Whether the kept hashes start at the first column and cover every column.</returns>
-    private bool HasKeptPrintsFromStart() => _printed is { } kept && _printedFrom == 0 && kept.Length == _slabs.Count;
+    private bool HasKeptPrintsFromStart() => _printed is { } kept && kept.Length == _slabs.Count;
 
     /// <summary>Publishes the pages that a complete pagination computed.</summary>
     /// <param name="run">The pagination.</param>
-    private void Commit(FlowPaginationRun run)
+    /// <param name="change">The changed page range, if any.</param>
+    private void Commit(FlowPaginationRun run, (int Start, int Count)? change)
     {
-        var hadPages = _pages.Count > 0 && HasPagesChangedHandlers;
-        var earlier = hadPages ? CaptureEarlierPages(run) : null;
+        _printed = _pendingPrints;
+        ResetComparison();
+        _allReported = false;
         _run = null;
         _slabs = run.Slabs;
         (_pages, _pendingPages) = (_pendingPages, _pages);
@@ -498,7 +476,11 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _reusedBlocks = run.ReusedBlocks;
         _reusedBands = run.ReusedBands;
         _firstChangedPage = GetPageOfSlab(Math.Min(_reusedBands, _slabs.Count - 1));
-        ReportChangedPages(run, earlier, hadPages);
+        if (change is { } range)
+        {
+            OnPagesChanged(new(range.Start, range.Count));
+        }
+
         OnPaginationCompleted(EventArgs.Empty);
     }
 
@@ -515,6 +497,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         var slabs = run.Slabs;
         if (slabs.Count == 0)
         {
+            _pendingPages.Clear();
             _pendingPages.Add(new(0, 0));
             return true;
         }

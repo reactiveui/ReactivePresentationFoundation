@@ -51,3 +51,43 @@ Publication now takes ownership of the completed slab list and alternates
 page buffers. The baseline contained only one PageRange[] sample in
 GroupPages on .NET 10 and one FlowSlab[] sample in Commit on .NET 11.
 The samples are too sparse to quantify a saving or establish zero allocation.
+
+## Comparing changed pages
+
+CompareEditedPages toggles one character of the first paragraph with a
+PagesChanged subscriber and reads the completed page count. The baseline
+is d71512d6 with the same benchmark driver. This measures the synchronous
+path through the same comparison used by dispatcher slices. The interrupted
+comparison test separately checks when the event becomes observable.
+
+The same Windows host, Release runtimes, GC, warmups and iteration count
+were used with 96 invocations per iteration after shorter pilot iterations.
+The sliced version ran first. The randomized tests continued in separate
+processes. All confidence intervals overlap, so timing is inconclusive.
+
+| Runtime | Paragraphs | Baseline ms ± error | Sliced ms ± error |
+| --- | ---: | ---: | ---: |
+| .NET 10.0.15 | 100 | 2.931 ± 0.5319 | 2.298 ± 0.6504 |
+| .NET 10.0.15 | 500 | 9.185 ± 0.6408 | 9.873 ± 1.4326 |
+| .NET 11.0.0 | 100 | 1.996 ± 0.1563 | 2.275 ± 0.2606 |
+| .NET 11.0.0 | 500 | 8.570 ± 0.6218 | 8.785 ± 0.2044 |
+
+Separate --compare-pages profiles covered setup and 40 edits to one
+100-paragraph document. EventPipe sampled thread time gave the following
+self / inclusive counts.
+
+| Method | .NET 10 baseline | .NET 10 sliced | .NET 11 baseline | .NET 11 sliced |
+| --- | ---: | ---: | ---: | ---: |
+| PaginateSlice | 0 / 609 | 0 / 569 | 1 / 556 | 0 / 525 |
+| FindChangedPages or ComparePages | 0 / 72 | 0 / 131 | 0 / 104 | 0 / 55 |
+| ComputeBandFingerprints | 5 / 77 | 10 / 133 | 2 / 111 | 3 / 61 |
+
+Fingerprinting includes calls before an edit mutates the prior layout.
+It remains a separate source of dispatcher latency. The comparison now
+uses the published and pending lists directly, avoiding snapshots of
+both lists. GcVerbose sampled only one PageRange[] allocation at
+CaptureEarlierPages on the .NET 10 baseline. That is insufficient to
+estimate savings. Layout stacks for RichGlyph at AppendTextGlyphs
+accounted for 2,664,168 and 2,770,256 weighted bytes on .NET 10 and
+2,664,160 and 2,023,864 on .NET 11 (baseline then sliced). These samples
+include initial layout. They cannot establish per-edit allocation.

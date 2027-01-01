@@ -84,6 +84,12 @@ internal static class FlowInternals
     /// <returns>The number of slices.</returns>
     internal static int GetSliceCount(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("SliceCount", AnyMember)!.GetValue(paginator)!;
 
+    /// <summary>Reads the next page being compared without completing the pagination.</summary>
+    /// <param name="paginator">The source being repaginated.</param>
+    /// <returns>The page index, or minus one outside comparison.</returns>
+    internal static int GetComparisonPage(DocumentPaginator paginator) =>
+        (int)paginator.GetType().GetField("_nextComparison", AnyMember)!.GetValue(paginator)!;
+
     /// <summary>Reads the next unpublished column without forcing synchronous pagination.</summary>
     /// <param name="paginator">The paginator to inspect.</param>
     /// <returns>The column index, or minus one before grouping starts.</returns>

@@ -75,6 +75,49 @@ public sealed class FlowPaginationBudgetTests
         await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(expected.Columns);
     }
 
+    /// <summary>Changing an already compared page abandons the incomplete event range.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditDuringPageComparisonOnlyReportsTheFinalChange()
+    {
+        var document = Long();
+        var paginator = SlicedPaginator(document);
+        var changes = new List<PagesChangedEventArgs>();
+        var frame = Frame(paginator, changes);
+        var interrupted = false;
+        var premature = false;
+        SetText(document, 0, Lines(ParagraphLines, 'x'));
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+        Dispatcher.PushFrame(frame);
+
+        var expected = Synchronous(Middle, Lines(ParagraphLines, 'z'));
+        await Assert.That(interrupted).IsTrue();
+        await Assert.That(premature).IsFalse();
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0].Start).IsEqualTo(expected.Changes[0].Start);
+        await Assert.That(changes[0].Count).IsEqualTo(expected.Changes[0].Count);
+        await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(expected.Columns);
+
+        void Observe()
+        {
+            if (!frame.Continue || changes.Count > 0)
+            {
+                return;
+            }
+
+            if (FlowInternals.GetComparisonPage(paginator) != 1)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+                return;
+            }
+
+            interrupted = true;
+            premature = paginator.IsPageCountValid;
+            SetText(document, 0, Lines(ParagraphLines));
+            SetText(document, Middle, Lines(ParagraphLines, 'z'));
+        }
+    }
+
     /// <summary>An edit while a run is under way starts the repagination over from the new document, and the result is that of the synchronous pagination.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

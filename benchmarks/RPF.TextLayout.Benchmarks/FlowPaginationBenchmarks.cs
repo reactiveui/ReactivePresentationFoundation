@@ -53,6 +53,9 @@ public class FlowPaginationBenchmarks
     /// <summary>The paragraph near the end, whose edit leaves nearly all of the earlier pagination to reuse.</summary>
     private Run _late = new();
 
+    /// <summary>Whether the comparison workload has installed its listener.</summary>
+    private bool _listening;
+
     /// <summary>Alternates a single digit so repeated edits preserve the paragraph length.</summary>
     private int _editDigit;
 
@@ -118,6 +121,20 @@ public class FlowPaginationBenchmarks
         return _paginator.PageCount;
     }
 
+    /// <summary>Recomputes changed pages with a subscriber after an edit at the start.</summary>
+    /// <returns>The number of published pages.</returns>
+    [Benchmark]
+    public int CompareEditedPages()
+    {
+        if (!_listening)
+        {
+            _paginator.PagesChanged += static (_, _) => { };
+            _listening = true;
+        }
+
+        return EditFirstAndPaginate();
+    }
+
     /// <summary>Changes a paragraph at nine tenths of the document and paginates again.</summary>
     /// <returns>The number of pages.</returns>
     [Benchmark]
@@ -159,6 +176,23 @@ public class FlowPaginationBenchmarks
         }
 
         return count;
+    }
+
+    /// <summary>Runs repeated page comparisons for allocation and CPU sampling.</summary>
+    /// <returns>The accumulated page count.</returns>
+    internal static int ProfileComparison()
+    {
+        const int ParagraphCount = 100;
+        const int Repetitions = 40;
+        var workload = new FlowPaginationBenchmarks { Paragraphs = ParagraphCount };
+        workload.Setup();
+        var pages = 0;
+        for (var index = 0; index < Repetitions; index++)
+        {
+            pages += workload.CompareEditedPages();
+        }
+
+        return pages;
     }
 
     /// <summary>Repeats fresh pagination for the allocation and CPU traces.</summary>
