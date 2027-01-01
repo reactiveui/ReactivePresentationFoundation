@@ -1,0 +1,11 @@
+#!/bin/bash
+# usage: runtests.sh <repo> <outdir> ; runs each test project, one summary line each
+repo=$1; out=$2; mkdir -p "$out"; cd "$repo"
+for p in tests/*/*.csproj; do
+  n=$(basename "$p" .csproj)
+  case $n in RPF.Aot.Smoke|RPF.Xaml.NamespaceFixture|RPF.Platform.Guard|RPF.App.Smoke.Tests|RPF.Dashboard.Desktop.Probe|RPF.Application.Construction.Probe) continue;; esac
+  timeout 1500 dotnet test --project "$p" -c Release -nologo > "$out/$n.log" 2>&1
+  rc=$?
+  echo "$n rc=$rc $(grep -E 'total:|failed:|succeeded:|skipped:' "$out/$n.log" | tr -s ' \n' ' ' | head -c 160)" >> "$out/summary.txt"
+done
+echo DONE >> "$out/summary.txt"

@@ -1,7 +1,7 @@
 # RPF recovery notes
 
 This branch preserves work from retired Windows and Fedora checkouts. It includes
-the verified native tests and inventory at `ebda1dc2` from [PR #198](https://github.com/reactiveui/ReactivePresentationFoundation/pull/198),
+the merged native tests and inventory at `cfb063df` from [PR #198](https://github.com/reactiveui/ReactivePresentationFoundation/pull/198),
 which includes [PR #197](https://github.com/reactiveui/ReactivePresentationFoundation/pull/197)
 through `59979e7e`. Use [the inventory](../docs/missing-api-by-assembly.md) on
 the latest main branch for current status. Keep these recovery files off main.
@@ -46,6 +46,7 @@ history changes. Historical paths in the patches may no longer exist.
 | `fedora/comparisons/rpf267cleanup` | Git location handling and diagnostic tests. | Check current cleanup command behavior on Windows and Linux before reusing any test. |
 | `fedora/comparisons/rpf269` | A KDE settings probe. | Review alongside the current desktop settings tests. Use disposable XDG directories because this probe writes configuration files. |
 | `fedora/comparisons/rpf284` | A font enumeration test variant. | Compare the destination buffer and simulated face count with current media tests. |
+| `windows/test-helper` | Standalone Bash helper for running test projects individually and collecting a summary. | Check the project exclusions and timeout before reuse. Choose a fresh output directory outside the checkout. The helper records exit codes and does not fail the batch for a failed project. |
 | `windows/gtk-close-count` | A GTK custom-place probe from an earlier cleanup investigation. | Compare cancellation, close counts and ownership against the current GTK code. |
 | `windows/window-benchmark-baseline-1207` | Earlier folder-place and GTK source files with their original relative paths. | Use for comparison with current code. Repeat measurements on the same host before drawing a performance conclusion. |
 
