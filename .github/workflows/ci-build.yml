@@ -258,8 +258,12 @@ jobs:
           project=tests/RPF.Platform.MacOS.Tests
           dotnet build "$project" -c Release -r osx-arm64 -p:RPFMacTestFramework=net11.0-macos
           app="$project/bin/Release/net11.0-macos/osx-arm64/RPF.Platform.MacOS.Tests.app"
+          results="$RUNNER_TEMP/cocoa-folders"
           "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
-            --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 3 --zero-tests-policy strict
+            --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 3 --zero-tests-policy strict \
+            --report-trx --results-directory "$results"
+          grep -q 'outcome="Passed"' "$results"/*.trx
+          if grep -q 'outcome="NotExecuted"' "$results"/*.trx; then exit 1; fi
 
   # The branch ruleset can require only this check. It waits for every other job and fails when any of them
   # failed or was cancelled, so skipped jobs and matrix legs count correctly and a new job needs no ruleset change.

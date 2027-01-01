@@ -81,9 +81,16 @@ public sealed class FixedDocumentSequencePackageTests
         var second = CurrentlyLoaded(sequence.References[1]);
         await Assert.That(first).IsNotNull();
         await Assert.That(second).IsNotNull();
-        await Assert.That(HasLogicalChild(first!.Pages[0])).IsTrue();
+
+        // Source pages are weakly cached. The invalid-page tests verify eager loading
+        // independently of whether a collection ran after LoadSequence.
+        var firstPage = first!.Pages[0].GetPageRoot(false);
+        var secondPage = second!.Pages[0].GetPageRoot(false);
+        await Assert.That(HasLogicalChild(first.Pages[0])).IsTrue();
         await Assert.That(HasLogicalChild(first.Pages[1])).IsFalse();
-        await Assert.That(HasLogicalChild(second!.Pages[0])).IsTrue();
+        await Assert.That(HasLogicalChild(second.Pages[0])).IsTrue();
+        GC.KeepAlive(firstPage);
+        GC.KeepAlive(secondPage);
     }
 
     /// <summary>Repeated references to the same fixed-document part are invalid.</summary>
@@ -142,6 +149,15 @@ public sealed class FixedDocumentSequencePackageTests
         using var fixture = new XpsFixedPageMaterializerTests.Fixture($"<FixedPage xmlns='{FixedNamespace}' Width='0' Height='200' xml:lang='en-US'/>");
         fixture.AddDocument(FirstDocument, $"<FixedDocument xmlns='{FixedNamespace}'><PageContent Source='page.fpage'/></FixedDocument>");
         fixture.AddSequence(SequenceName, $"<FixedDocumentSequence xmlns='{FixedNamespace}'><DocumentReference Source='first.fdoc'/></FixedDocumentSequence>");
+        await Assert.That(() => fixture.LoadSequence(SequenceName)).Throws<XamlParseException>();
+    }
+
+    /// <summary>The first page of the second document is also parsed during sequence loading.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InvalidFirstPageOfSecondDocumentFailsSequenceLoad()
+    {
+        using var fixture = CreateFixture(SequenceMarkup, $"<FixedPage xmlns='{FixedNamespace}' Width='0' Height='200' xml:lang='en-US'/>");
         await Assert.That(() => fixture.LoadSequence(SequenceName)).Throws<XamlParseException>();
     }
 
@@ -236,12 +252,13 @@ public sealed class FixedDocumentSequencePackageTests
 
     /// <summary>Assembles two documents and three pages in a registered package.</summary>
     /// <param name="sequenceMarkup">The sequence source.</param>
+    /// <param name="thirdPage">The first page of the second document.</param>
     /// <returns>The package fixture.</returns>
-    private static XpsFixedPageMaterializerTests.Fixture CreateFixture(string sequenceMarkup)
+    private static XpsFixedPageMaterializerTests.Fixture CreateFixture(string sequenceMarkup, string thirdPage = OtherPage)
     {
         var fixture = new XpsFixedPageMaterializerTests.Fixture(FirstPage);
         fixture.AddPage("next.fpage", OtherPage);
-        fixture.AddPage("third.fpage", OtherPage);
+        fixture.AddPage("third.fpage", thirdPage);
         fixture.AddDocument(FirstDocument, FirstMarkup);
         fixture.AddDocument(SecondDocument, SecondMarkup);
         fixture.AddSequence(SequenceName, sequenceMarkup);
