@@ -27,7 +27,8 @@ internal sealed partial class FlowDocumentPaginator
     internal static FlowDocument CopyDocument(FlowDocument document)
     {
         var copy = StartCopy(document);
-        _ = ContinueCopy(document, copy, long.MaxValue);
+        FlowDocument.PaginationCopy? cursor = null;
+        _ = ContinueCopy(document, copy, long.MaxValue, ref cursor);
         return copy;
     }
 
@@ -42,17 +43,27 @@ internal sealed partial class FlowDocumentPaginator
         return copy;
     }
 
-    /// <summary>Copies at least one remaining block, including its measurement proxies, before checking the deadline.</summary>
+    /// <summary>Copies a block or advances a detached section or list before checking the deadline.</summary>
     /// <param name="document">The unchanged source revision.</param>
     /// <param name="copy">The copy in progress.</param>
     /// <param name="deadline">The last timestamp at which another block can start.</param>
+    /// <param name="cursor">The nested copy in progress, if needed.</param>
     /// <returns>Whether the copy is complete.</returns>
-    internal static bool ContinueCopy(FlowDocument document, FlowDocument copy, long deadline)
+    internal static bool ContinueCopy(FlowDocument document, FlowDocument copy, long deadline, ref FlowDocument.PaginationCopy? cursor)
     {
-        var blocks = document.Blocks;
-        var target = copy.Blocks;
+        var blocks = document.BlockItems;
+        var target = copy.BlockItems;
         while (target.Count < blocks.Count)
         {
+            if (cursor is not null || (deadline != long.MaxValue && FlowDocument.PaginationCopy.NeedsCursor(blocks[target.Count])))
+            {
+                var before = target.Count;
+                cursor ??= new(document, copy, InlineStandIn, ReplaceElements);
+                var complete = cursor.Advance(deadline);
+                _copiedBlockCount += target.Count - before;
+                return complete || target.Count == blocks.Count;
+            }
+
             var block = FlowDocument.CloneTopLevelBlock(blocks[target.Count], InlineStandIn);
             target.Add(block);
             ReplaceElements(block);

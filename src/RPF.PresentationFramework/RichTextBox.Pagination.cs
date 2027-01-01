@@ -24,9 +24,16 @@ public partial class RichTextBox
     /// The description of an earlier layout of this text box whose units can stand in for the units of the blocks that the layout took from it, or null to describe every block.
     /// A description that is used is taken over: its lists and units become those of the result and it must not be used again.
     /// </param>
-    /// <returns>The units, the ranges a break must not fall into and the height of the document.</returns>
-    internal FlowPaginationModel BuildPaginationModel(double width, FlowPaginationModel? earlier = null)
+    /// <param name="deadline">The timestamp at which a fresh description yields.</param>
+    /// <param name="pending">The unfinished description for the current pass.</param>
+    /// <returns>The completed description, or null when the caller must resume it.</returns>
+    internal FlowPaginationModel? BuildPaginationModel(double width, FlowPaginationModel? earlier, long deadline, ref IPaginationDescription? pending)
     {
+        if (pending is not null)
+        {
+            return pending.Advance(deadline);
+        }
+
         var layout = BuildLayout(width);
         if (earlier is { IsTakenOver: false } kept)
         {
@@ -43,7 +50,8 @@ public partial class RichTextBox
             }
         }
 
-        return Describe(layout);
+        pending = new PaginationCollector(layout);
+        return pending.Advance(deadline);
     }
 
     /// <summary>Widens the extents of the lines of some glyphs so that they cover the glyphs.</summary>
@@ -208,37 +216,6 @@ public partial class RichTextBox
         }
     }
 
-    /// <summary>Describes every block of a laid out document.</summary>
-    /// <param name="layout">The layout.</param>
-    /// <returns>The description.</returns>
-    private static FlowPaginationModel Describe(RichLayout layout)
-    {
-        var lines = new Dictionary<int, PaginationLine>();
-        var embedded = AddToLines(layout.Glyphs, 0, layout.Glyphs.Count, lines);
-        var units = new List<FlowPaginationUnit>();
-        var obstacles = new List<FlowObstacle>();
-        var figures = new List<FlowFigureInfo>();
-        if (layout.Root is not { } root)
-        {
-            return new(units, obstacles, layout.Height, figures) { HasEmbeddedElements = embedded, Layout = layout };
-        }
-
-        var count = root.Children.Count;
-        var starts = new BlockStarts(new int[count + 1], new int[count + 1], new int[count + 1]);
-        var collector = new PaginationCollector(lines, units, obstacles, figures, default);
-        collector.CollectBlocks(root, 0, count, starts);
-        SealUnits(units, 0, units.Count);
-        return new(units, obstacles, layout.Height, figures)
-        {
-            HasEmbeddedElements = embedded,
-            BlockUnitStarts = starts.Units,
-            BlockObstacleStarts = starts.Obstacles,
-            BlockFigureStarts = starts.Figures,
-            CarriesBreaks = collector.CarriesBreaks,
-            Layout = layout,
-        };
-    }
-
     /// <summary>Widens the extent of the line of a glyph so that it covers the glyph.</summary>
     /// <param name="lines">The extents of the lines by identity.</param>
     /// <param name="glyph">The glyph.</param>
@@ -374,7 +351,12 @@ public partial class RichTextBox
     /// <param name="obstacles">Receives the vertical ranges of floaters and figures, as pairs of top and bottom.</param>
     /// <param name="figures">Receives the figures with the place the layout gave them.</param>
     /// <param name="bases">The number of units, obstacles and figures of the description before the first block that is recorded.</param>
-    private sealed class PaginationCollector(Dictionary<int, PaginationLine> lines, List<FlowPaginationUnit> units, List<FlowObstacle> obstacles, List<FlowFigureInfo> figures, BlockCounts bases)
+    private sealed partial class PaginationCollector(
+        Dictionary<int, PaginationLine> lines,
+        List<FlowPaginationUnit> units,
+        List<FlowObstacle> obstacles,
+        List<FlowFigureInfo> figures,
+        BlockCounts bases)
     {
         /// <summary>The break that the next unit starts with.</summary>
         private FlowBreakKind _pending;

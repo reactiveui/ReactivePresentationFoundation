@@ -36,8 +36,23 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Stores whether all pages were reported as changed since the last pagination, so that the pagination does not report them again.</summary>
     private bool _allReported;
 
-    /// <summary>Stores the index of the first column that the kept hashes cover.</summary>
-    private int _printedFrom;
+    /// <summary>The published layout being hashed before its copy can be edited.</summary>
+    private RichTextBox.IBandFingerprints? _previousPass;
+
+    /// <summary>The candidate layout being hashed before its pages can be compared.</summary>
+    private RichTextBox.IBandFingerprints? _candidatePass;
+
+    /// <summary>First unpublished page still to compare, or minus one before comparison.</summary>
+    private int _nextComparison = -1;
+
+    /// <summary>First differing page, or minus one when no difference has been seen.</summary>
+    private int _firstDifference;
+
+    /// <summary>Last differing page.</summary>
+    private int _lastDifference;
+
+    /// <summary>Fingerprints of the completed layout that are still awaiting publication.</summary>
+    private ulong[]? _pendingPrints;
 
     /// <summary>Stores whether a pagination in progress changed the copy that the editor of the last pagination holds, so that the layout of the editor no longer describes its pages.</summary>
     private bool _committedHostStale;
@@ -64,14 +79,30 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Gets or sets how long the background repagination waits after the last edit before it starts; every edit starts the wait again, and zero starts at once.</summary>
     internal TimeSpan RefreshDelay { get; set; } = TimeSpan.FromMilliseconds(QuietMilliseconds);
 
-    /// <summary>Gets the hashes of the columns of the pagination before when they were kept for its layout.</summary>
-    /// <param name="before">The pagination before.</param>
-    /// <param name="firstBand">The first column that is compared.</param>
-    /// <param name="kept">The hashes that the last comparison or the editor of a pagination in progress kept, or null.</param>
-    /// <param name="keptFrom">The first column that the kept hashes cover.</param>
-    /// <returns>The hashes, or null when they must be computed.</returns>
-    private static ulong[]? GetKeptPrints(in EarlierPages before, int firstBand, ulong[]? kept, int keptFrom) =>
-        kept is not null && keptFrom <= firstBand && kept.Length == before.Slabs.Length ? kept : null;
+    /// <summary>Locates the page containing a column in a complete page map.</summary>
+    /// <param name="pages">Published or pending page ranges.</param>
+    /// <param name="slab">Column index or minus one for an empty document.</param>
+    /// <returns>The zero-based page index.</returns>
+    private static int FindPage(List<PageRange> pages, int slab)
+    {
+        var low = 0;
+        var high = pages.Count - 1;
+        while (low < high)
+        {
+            var middle = low + ((high - low) >> 1);
+            var range = pages[middle];
+            if (slab < range.First + range.Count)
+            {
+                high = middle;
+            }
+            else
+            {
+                low = middle + 1;
+            }
+        }
+
+        return low;
+    }
 
     /// <summary>Hashes what a page shows and the document range it shows.</summary>
     /// <param name="slabs">The columns of the pagination.</param>
@@ -211,109 +242,145 @@ internal sealed partial class FlowDocumentPaginator
         QueueRefresh();
     }
 
-    /// <summary>Takes what the pagination before looks like when the pagination that completes is to be compared with it.</summary>
-    /// <param name="run">The pagination that completes.</param>
-    /// <returns>The earlier pagination, or null when no event is to be raised or the page geometry changed, which changes all pages.</returns>
-    private EarlierPages? CaptureEarlierPages(FlowPaginationRun run) =>
-        _pages.Count == 0 || !HasPagesChangedHandlers || _actualSize != run.ActualSize || _paginatedKey != run.Key
-            ? null
-            : new([.. _slabs], [.. _pages], _committedHostStale ? null : _layoutHost);
-
-    /// <summary>Raises the event for the pages that the pagination that just completed changed.</summary>
-    /// <param name="run">The pagination that completed.</param>
-    /// <param name="earlier">The pagination before it, or null when the page geometry changed.</param>
-    /// <param name="hadPages">Whether pages were computed before and someone listened.</param>
-    private void ReportChangedPages(FlowPaginationRun run, EarlierPages? earlier, bool hadPages)
+    /// <summary>Discards any unfinished comparison when the document changes.</summary>
+    private void ResetComparison()
     {
-        var allReported = _allReported;
-        _allReported = false;
+        _previousPass = null;
+        _candidatePass = null;
+        _nextComparison = -1;
+        _pendingPrints = null;
+        _firstDifference = -1;
+        _lastDifference = -1;
+    }
 
-        // The hashes that are kept describe the pagination before; the pagination that completed keeps its own, or none.
-        var kept = _printed;
-        var keptFrom = _printedFrom;
-        _printed = null;
-        if (!hadPages)
+    /// <summary>Preserves the published layout before a reused editor changes it.</summary>
+    /// <param name="deadline">When to yield.</param>
+    /// <returns>Whether the run can start updating the layout.</returns>
+    private bool PreparePreviousPrints(long deadline)
+    {
+        if (_pages.Count == 0 || !HasPagesChangedHandlers || HasKeptPrintsFromStart() || _committedHostStale)
         {
-            return;
+            return true;
         }
 
-        if (earlier is not { } before)
+        _previousPass ??= _layoutHost?.BeginBandFingerprints(_slabs.Count, 0);
+        if (_previousPass is null)
         {
-            if (!allReported)
+            return true;
+        }
+
+        if (!_previousPass.Advance(CollectionsMarshal.AsSpan(_slabs), deadline))
+        {
+            return false;
+        }
+
+        _printed = _previousPass.Result;
+        _previousPass = null;
+        return true;
+    }
+
+    /// <summary>Compares completed page ranges while both layouts are still available.</summary>
+    /// <param name="run">The unpublished pagination.</param>
+    /// <param name="deadline">When to yield to the dispatcher.</param>
+    /// <param name="change">The event range to publish with the new pages.</param>
+    /// <returns>Whether all needed pages have been compared.</returns>
+    private bool ComparePages(FlowPaginationRun run, long deadline, out (int Start, int Count)? change)
+    {
+        change = null;
+        if (_pages.Count == 0 || !HasPagesChangedHandlers)
+        {
+            return true;
+        }
+
+        if (_actualSize != run.ActualSize || _paginatedKey != run.Key)
+        {
+            if (!_allReported)
             {
-                OnPagesChanged(new(0, FollowingPagesCount));
+                change = (0, FollowingPagesCount);
             }
 
-            return;
+            return true;
         }
 
-        if (FindChangedPages(run.ReusedBands, before, kept, keptFrom) is { } change)
+        var common = Math.Min(_pages.Count, _pendingPages.Count);
+        if (_nextComparison < 0 && !BeginComparison(run, common, deadline))
         {
-            OnPagesChanged(new(change.Start, change.Count));
+            return false;
         }
+
+        if (_pendingPrints is null)
+        {
+            change = (_nextComparison, FollowingPagesCount);
+            return true;
+        }
+
+        if (!CompareRanges(run, common, deadline))
+        {
+            return false;
+        }
+
+        change = GetChangedRange(_firstDifference, _lastDifference, common, _pages.Count != _pendingPages.Count);
+        return true;
     }
 
-    /// <summary>Finds the pages that differ between the pagination before and the pagination that completed, for the same page geometry.</summary>
-    /// <param name="reusedBands">The number of columns at the start that the pagination took from the one before.</param>
-    /// <param name="before">The pagination before it.</param>
-    /// <param name="kept">The hashes of the columns of the pagination before that were kept, or null.</param>
-    /// <param name="keptFrom">The first column that the kept hashes cover.</param>
-    /// <returns>The first page that differs and the number of pages to report, or null when no page differs.</returns>
-    private (int Start, int Count)? FindChangedPages(int reusedBands, in EarlierPages before, ulong[]? kept, int keptFrom)
+    /// <summary>Finds the first affected page and prepares the two sets of column hashes.</summary>
+    /// <param name="run">Unpublished layout.</param>
+    /// <param name="common">Number of pages in both layouts.</param>
+    /// <param name="deadline">When to yield.</param>
+    /// <returns>Whether hashing is finished.</returns>
+    private bool BeginComparison(FlowPaginationRun run, int common, long deadline)
     {
-        // The columns before the first one that was planned again, and so the pages before the page of that column, are those of the pagination before.
-        var common = Math.Min(before.Pages.Length, _pages.Count);
-        var firstPage = Math.Min(GetPageOfSlab(Math.Min(Math.Min(reusedBands, before.Slabs.Length), _slabs.Count - 1)), common - 1);
-        var firstBand = _pages[firstPage].First;
-        var slabs = CollectionsMarshal.AsSpan(_slabs);
-        var newPrints = ComputePrints(before, firstBand, kept, keptFrom, out var oldPrints);
-        if (oldPrints is null || newPrints is null)
+        var firstSlab = Math.Min(Math.Min(run.ReusedBands, _slabs.Count), run.Slabs.Count - 1);
+        var page = Math.Min(FindPage(_pendingPages, firstSlab), common - 1);
+        var firstBand = _pendingPages[page].First;
+        if (!PreparePreviousPrints(deadline))
         {
-            return (firstPage, FollowingPagesCount);
+            return false;
         }
 
-        var first = -1;
-        var last = -1;
-        for (var page = firstPage; page < common; page++)
+        _candidatePass ??= run.LayoutHost?.BeginBandFingerprints(run.Slabs.Count, firstBand);
+        if (_printed is null || _candidatePass is null)
         {
-            if (GetPagePrint(before.Slabs, before.Pages[page], oldPrints) == GetPagePrint(slabs, _pages[page], newPrints))
+            _nextComparison = page;
+            return true;
+        }
+
+        if (!_candidatePass.Advance(CollectionsMarshal.AsSpan(run.Slabs), deadline))
+        {
+            return false;
+        }
+
+        _pendingPrints = _candidatePass.Result;
+        _candidatePass = null;
+        Array.Copy(_printed, _pendingPrints, Math.Min(_printed.Length, firstBand));
+        _nextComparison = page;
+        return deadline == long.MaxValue || Stopwatch.GetTimestamp() < deadline;
+    }
+
+    /// <summary>Advances the comparison without publishing partial results.</summary>
+    /// <param name="run">Unpublished layout.</param>
+    /// <param name="common">Number of pages in both layouts.</param>
+    /// <param name="deadline">When to yield.</param>
+    /// <returns>Whether all common pages have been compared.</returns>
+    private bool CompareRanges(FlowPaginationRun run, int common, long deadline)
+    {
+        var slabs = CollectionsMarshal.AsSpan(run.Slabs);
+        var previous = CollectionsMarshal.AsSpan(_slabs);
+        while (_nextComparison < common)
+        {
+            var page = _nextComparison++;
+            if (GetPagePrint(previous, _pages[page], _printed!) != GetPagePrint(slabs, _pendingPages[page], _pendingPrints!))
             {
-                continue;
+                _firstDifference = _firstDifference < 0 ? page : _firstDifference;
+                _lastDifference = page;
             }
 
-            first = first < 0 ? page : first;
-            last = page;
+            if (_nextComparison < common && deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+            {
+                return false;
+            }
         }
 
-        return GetChangedRange(first, last, common, before.Pages.Length != _pages.Count);
+        return true;
     }
-
-    /// <summary>Hashes the columns of the pagination that completed from the first column that was planned again, and finds the hashes of the pagination before.</summary>
-    /// <param name="before">The pagination before.</param>
-    /// <param name="firstBand">The first column that was planned again.</param>
-    /// <param name="kept">The hashes of the columns of the pagination before that were kept, or null.</param>
-    /// <param name="keptFrom">The first column that the kept hashes cover.</param>
-    /// <param name="oldPrints">Receives the hashes of the pagination before from the first column on, or null when its layout is gone.</param>
-    /// <returns>The hashes of the pagination that completed from the first column on, or null when it holds no layout.</returns>
-    private ulong[]? ComputePrints(in EarlierPages before, int firstBand, ulong[]? kept, int keptFrom, out ulong[]? oldPrints)
-    {
-        oldPrints = GetKeptPrints(before, firstBand, kept, keptFrom) ?? before.Host?.ComputeBandFingerprints(before.Slabs, firstBand);
-        var newPrints = _layoutHost?.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), firstBand);
-        _printedFrom = firstBand;
-        _printed = newPrints;
-        if (newPrints is not null && kept is not null && keptFrom == 0 && ReferenceEquals(oldPrints, kept))
-        {
-            // The columns before the first one that was planned again are those of the pagination before, so their hashes are too.
-            Array.Copy(kept, newPrints, Math.Min(firstBand, Math.Min(kept.Length, newPrints.Length)));
-            _printedFrom = 0;
-        }
-
-        return newPrints;
-    }
-
-    /// <summary>What the pagination before a new pagination looked like.</summary>
-    /// <param name="Slabs">The columns.</param>
-    /// <param name="Pages">The columns of each page.</param>
-    /// <param name="Host">The editor that laid the document out, which holds the layout the columns show.</param>
-    private readonly record struct EarlierPages(FlowSlab[] Slabs, PageRange[] Pages, RichTextBox? Host);
 }

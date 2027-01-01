@@ -53,6 +53,9 @@ public class FlowPaginationBenchmarks
     /// <summary>The paragraph near the end, whose edit leaves nearly all of the earlier pagination to reuse.</summary>
     private Run _late = new();
 
+    /// <summary>Whether the comparison workload has installed its listener.</summary>
+    private bool _listening;
+
     /// <summary>Alternates a single digit so repeated edits preserve the paragraph length.</summary>
     private int _editDigit;
 
@@ -62,41 +65,7 @@ public class FlowPaginationBenchmarks
 
     /// <summary>Creates the document and installs the measurement service.</summary>
     [GlobalSetup]
-    public void Setup()
-    {
-        TextServices.Measurer = new CharacterMeasurer();
-        _document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
-        for (var index = 0; index < Paragraphs; index++)
-        {
-            var text = new StringBuilder(ParagraphLength + Filler.Length);
-            _ = text.Append(CultureInfo.InvariantCulture, $"Paragraph {index} ");
-            while (text.Length < ParagraphLength)
-            {
-                _ = text.Append(Filler);
-            }
-
-            var run = new Run(text.ToString(0, ParagraphLength));
-            _document.Blocks.Add(new Paragraph(run));
-            if (index == Paragraphs / Halves)
-            {
-                _edited = run;
-            }
-
-            if (index == 0)
-            {
-                _first = run;
-            }
-
-            if (index == Paragraphs - (Paragraphs / Tenths))
-            {
-                _late = run;
-            }
-        }
-
-        _paginator = ((IDocumentPaginatorSource)_document).DocumentPaginator;
-        _paginator.PageSize = new(PageWidth, PageHeight);
-        _paginator.ComputePageCount();
-    }
+    public void Setup() => SetupDocument(false);
 
     /// <summary>Changes one paragraph in the middle and paginates again.</summary>
     /// <returns>The number of pages.</returns>
@@ -118,6 +87,33 @@ public class FlowPaginationBenchmarks
         return _paginator.PageCount;
     }
 
+    /// <summary>Recomputes changed pages with a subscriber after an edit at the start.</summary>
+    /// <returns>The number of published pages.</returns>
+    [Benchmark]
+    public int CompareEditedPages()
+    {
+        if (!_listening)
+        {
+            _paginator.PagesChanged += static (_, _) => { };
+            _listening = true;
+        }
+
+        return EditFirstAndPaginate();
+    }
+
+    /// <summary>Compares painted sections whose backgrounds span many pages.</summary>
+    /// <returns>The number of published pages.</returns>
+    [Benchmark]
+    public int CompareNestedPages()
+    {
+        if (!_listening)
+        {
+            SetupDocument(true);
+        }
+
+        return CompareEditedPages();
+    }
+
     /// <summary>Changes a paragraph at nine tenths of the document and paginates again.</summary>
     /// <returns>The number of pages.</returns>
     [Benchmark]
@@ -131,29 +127,41 @@ public class FlowPaginationBenchmarks
     /// <summary>Paginates a fresh copy on the dispatcher, including the initial column plan.</summary>
     /// <returns>The number of pages computed asynchronously.</returns>
     [Benchmark]
-    public int PaginateInBackground()
+    public int PaginateInBackground() => PaginateInBackground(false);
+
+    /// <summary>Groups many short pages after each paragraph requests a new page.</summary>
+    /// <returns>The asynchronously computed page count.</returns>
+    [Benchmark]
+    public int GroupForcedPages() => PaginateInBackground(true);
+
+    /// <summary>Copies and lays out a section containing a numbered list in dispatcher slices.</summary>
+    /// <returns>The asynchronously computed page count.</returns>
+    [Benchmark]
+    public int CopyNestedBlocks() => PaginateInBackground(false, true);
+
+    /// <summary>Copies and paginates formatted paragraphs inside table cells.</summary>
+    /// <returns>The resulting page count.</returns>
+    [Benchmark]
+    public int CopyRichTable()
     {
-        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        var table = new Table { CellSpacing = 0, Margin = default };
+        table.Columns.Add(new() { Width = new(PageWidth * Halves, GridUnitType.Pixel) });
+        var group = new TableRowGroup();
         for (var i = 0; i < Paragraphs; i++)
         {
-            document.Blocks.Add(new Paragraph(new Run(_first.Text)));
+            var bold = new Bold(new Run("first"));
+            bold.Inlines.Add(new Run(" second"));
+            var paragraph = new Paragraph(new Italic(bold));
+            paragraph.Inlines.Add(new Run(" third"));
+            var row = new TableRow();
+            row.Cells.Add(new(paragraph));
+            group.Rows.Add(row);
         }
 
-        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
-        paginator.PageSize = new(PageWidth, PageHeight);
-        var frame = new DispatcherFrame();
-        paginator.ComputePageCountCompleted += (_, e) =>
-        {
-            if (e.Cancelled || e.Error is not null)
-            {
-                throw new InvalidOperationException("Background pagination failed.", e.Error);
-            }
-
-            frame.Continue = false;
-        };
-        paginator.ComputePageCountAsync(frame);
-        Dispatcher.PushFrame(frame);
-        return paginator.PageCount;
+        table.RowGroups.Add(group);
+        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        document.Blocks.Add(table);
+        return ComputePages(document);
     }
 
     /// <summary>Builds the page in the middle of the document.</summary>
@@ -179,9 +187,30 @@ public class FlowPaginationBenchmarks
         return count;
     }
 
+    /// <summary>Runs repeated page comparisons for allocation and CPU sampling.</summary>
+    /// <param name="nested">Whether to exercise painted sections.</param>
+    /// <returns>The accumulated page count.</returns>
+    internal static int ProfileComparison(bool nested = false)
+    {
+        const int ParagraphCount = 100;
+        const int Repetitions = 40;
+        var workload = new FlowPaginationBenchmarks { Paragraphs = ParagraphCount };
+        workload.Setup();
+        var pages = 0;
+        for (var index = 0; index < Repetitions; index++)
+        {
+            pages += nested ? workload.CompareNestedPages() : workload.CompareEditedPages();
+        }
+
+        return pages;
+    }
+
     /// <summary>Repeats fresh pagination for the allocation and CPU traces.</summary>
+    /// <param name="breakPages">Whether the trace should include forced page boundaries.</param>
+    /// <param name="nested">Whether to copy a nested list.</param>
+    /// <param name="table">Whether to trace formatted table cells.</param>
     /// <returns>The number of pages produced.</returns>
-    internal static int ProfileBackground()
+    internal static int ProfileBackground(bool breakPages = false, bool nested = false, bool table = false)
     {
         const int ParagraphCount = 100;
         const int Repetitions = 40;
@@ -190,10 +219,116 @@ public class FlowPaginationBenchmarks
         var pages = 0;
         for (var i = 0; i < Repetitions; i++)
         {
-            pages += workload.PaginateInBackground();
+            pages += table ? workload.CopyRichTable() : workload.PaginateInBackground(breakPages, nested);
         }
 
         return pages;
+    }
+
+    /// <summary>Drives the dispatcher until background pagination completes.</summary>
+    /// <param name="document">The unpaginated document.</param>
+    /// <returns>The resulting page count.</returns>
+    private static int ComputePages(FlowDocument document)
+    {
+        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
+        paginator.PageSize = new(PageWidth, PageHeight);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, e) =>
+        {
+            if (e.Cancelled || e.Error is not null)
+            {
+                throw new InvalidOperationException("Background pagination failed.", e.Error);
+            }
+
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+        return paginator.PageCount;
+    }
+
+    /// <summary>Paginates a fresh document with optional explicit page breaks.</summary>
+    /// <param name="breakPages">Whether to force a page boundary before every subsequent paragraph.</param>
+    /// <param name="nested">Whether to create a nested list.</param>
+    /// <returns>The page count.</returns>
+    private int PaginateInBackground(bool breakPages, bool nested = false)
+    {
+        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        var items = nested ? new List { MarkerStyle = TextMarkerStyle.Decimal } : null;
+        for (var i = 0; i < Paragraphs; i++)
+        {
+            var paragraph = new Paragraph(new Run(_first.Text));
+            if (breakPages && i != 0)
+            {
+                paragraph.BreakPageBefore = true;
+            }
+
+            if (items is null)
+            {
+                document.Blocks.Add(paragraph);
+            }
+            else
+            {
+                items.ListItems.Add(new(paragraph));
+            }
+        }
+
+        if (items is not null)
+        {
+            var section = new Section();
+            section.Blocks.Add(items);
+            document.Blocks.Add(section);
+        }
+
+        return ComputePages(document);
+    }
+
+    /// <summary>Installs the measurer and creates the document for the selected comparison.</summary>
+    /// <param name="nested">Whether to wrap paragraphs in painted nested sections.</param>
+    private void SetupDocument(bool nested)
+    {
+        TextServices.Measurer = new CharacterMeasurer();
+        _document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        var blocks = _document.Blocks;
+        if (nested)
+        {
+            var outer = new Section { Background = Brushes.Blue };
+            var inner = new Section { Background = Brushes.White };
+            outer.Blocks.Add(inner);
+            blocks.Add(outer);
+            blocks = inner.Blocks;
+        }
+
+        for (var index = 0; index < Paragraphs; index++)
+        {
+            var text = new StringBuilder(ParagraphLength + Filler.Length);
+            _ = text.Append(CultureInfo.InvariantCulture, $"Paragraph {index} ");
+            while (text.Length < ParagraphLength)
+            {
+                _ = text.Append(Filler);
+            }
+
+            var run = new Run(text.ToString(0, ParagraphLength));
+            blocks.Add(new Paragraph(run));
+            if (index == Paragraphs / Halves)
+            {
+                _edited = run;
+            }
+
+            if (index == 0)
+            {
+                _first = run;
+            }
+
+            if (index == Paragraphs - (Paragraphs / Tenths))
+            {
+                _late = run;
+            }
+        }
+
+        _paginator = ((IDocumentPaginatorSource)_document).DocumentPaginator;
+        _paginator.PageSize = new(PageWidth, PageHeight);
+        _paginator.ComputePageCount();
     }
 
     /// <summary>Measures characters independently of installed fonts.</summary>

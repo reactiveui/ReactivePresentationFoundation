@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Documents;
+using System.Windows.Media;
 using System.Windows.Threading;
 using static RPF.Presentation.Tests.FlowLayoutTestSupport;
 using static RPF.Presentation.Tests.FlowPageTestSupport;
@@ -73,6 +74,111 @@ public sealed class FlowPaginationBudgetTests
         await Assert.That(changes[0].Start).IsEqualTo(expected.Changes[0].Start);
         await Assert.That(changes[0].Count).IsEqualTo(expected.Changes[0].Count);
         await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(expected.Columns);
+    }
+
+    /// <summary>Changing a nested background affects every band and an interrupted change can be replaced.</summary>
+    /// <param name="interrupt">Whether to restore the background and change only the last paragraph.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NestedBackgroundCanYieldInsideASection(bool interrupt)
+    {
+        var document = Document();
+        var outer = new Section { Background = Brushes.Blue };
+        var inner = new Section { Background = Brushes.White };
+        for (var index = 0; index < Paragraphs; index++)
+        {
+            inner.Blocks.Add(LinesParagraph(ParagraphLines));
+        }
+
+        outer.Blocks.Add(inner);
+        document.Blocks.Add(outer);
+        var paginator = SlicedPaginator(document);
+        var count = paginator.PageCount;
+        var changes = new List<PagesChangedEventArgs>();
+        var frame = Frame(paginator, changes);
+        var turns = 0;
+        inner.Background = Brushes.Red;
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+        Dispatcher.PushFrame(frame);
+
+        await Assert.That(count).IsGreaterThan(1);
+        await Assert.That(turns).IsGreaterThanOrEqualTo(interrupt ? count + 1 : count + count + Paragraphs);
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0].Start).IsEqualTo(interrupt ? count - 1 : 0);
+        await Assert.That(changes[0].Count).IsEqualTo(interrupt ? 1 : count);
+
+        void Observe()
+        {
+            if (!frame.Continue || changes.Count > 0)
+            {
+                return;
+            }
+
+            if (FlowInternals.IsHashingPages(paginator, true))
+            {
+                turns++;
+                if (interrupt && turns > count)
+                {
+                    inner.Background = Brushes.White;
+                    inner.Blocks[Paragraphs - 1].Background = Brushes.Red;
+                    return;
+                }
+            }
+
+            _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+        }
+    }
+
+    /// <summary>Interrupting either fingerprint pass or the comparison abandons the incomplete event range.</summary>
+    /// <param name="candidate">True for the new layout, false for the published layout and null for the page loop.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    [Arguments(null)]
+    public async Task AnEditDuringPageComparisonOnlyReportsTheFinalChange(bool? candidate)
+    {
+        var document = Long();
+        var paginator = SlicedPaginator(document);
+        var changes = new List<PagesChangedEventArgs>();
+        var frame = Frame(paginator, changes);
+        var interrupted = false;
+        var premature = false;
+        SetText(document, 0, Lines(ParagraphLines, 'x'));
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+        Dispatcher.PushFrame(frame);
+
+        var expected = Synchronous(Middle, Lines(ParagraphLines, 'z'));
+        await Assert.That(interrupted).IsTrue();
+        await Assert.That(premature).IsFalse();
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0].Start).IsEqualTo(expected.Changes[0].Start);
+        await Assert.That(changes[0].Count).IsEqualTo(expected.Changes[0].Count);
+        await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(expected.Columns);
+
+        void Observe()
+        {
+            if (!frame.Continue || changes.Count > 0)
+            {
+                return;
+            }
+
+            var ready = candidate is { } pending
+                ? FlowInternals.IsHashingPages(paginator, pending)
+                : FlowInternals.GetComparisonPage(paginator) == 1;
+            if (!ready)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+                return;
+            }
+
+            interrupted = true;
+            premature = paginator.IsPageCountValid;
+            SetText(document, 0, Lines(ParagraphLines));
+            SetText(document, Middle, Lines(ParagraphLines, 'z'));
+        }
     }
 
     /// <summary>An edit while a run is under way starts the repagination over from the new document, and the result is that of the synchronous pagination.</summary>
