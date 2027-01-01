@@ -101,6 +101,46 @@ public sealed class NativeDialogTests
         await Assert.That(result.Returned).IsEqualTo(Copies);
     }
 
+    /// <summary>Captures the public dialog's accepted ticket for the isolated print job test.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CaptureAcceptedPrintTicket()
+    {
+        const int Copies = 2;
+        var path = Environment.GetEnvironmentVariable("RPF_ACCEPTED_PRINT_TICKET");
+        if (string.IsNullOrEmpty(path))
+        {
+            Skip.Test("Requires a temporary output path for the paired print job test.");
+            return;
+        }
+
+        var result = await AppKitThread.RunAsync(() =>
+        {
+            var service = PresentationRuntime.PrintDialogService;
+            try
+            {
+                PresentationRuntime.PrintDialogService = new MacPrintDialogService();
+                var original = new System.Printing.PrintTicket { CopyCount = Copies };
+                var dialog = new System.Windows.Controls.PrintDialog { PrintTicket = original };
+                using var timer = RespondToModalWindow(1);
+                var accepted = dialog.ShowDialog();
+                var ticket = dialog.PrintTicket;
+                using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+                ticket.SaveTo(stream);
+                return (accepted, Reused: ReferenceEquals(original, ticket), ticket.CopyCount, ticket.Collation);
+            }
+            finally
+            {
+                PresentationRuntime.PrintDialogService = service;
+            }
+        });
+
+        await Assert.That(result.accepted).IsTrue();
+        await Assert.That(result.Reused).IsFalse();
+        await Assert.That(result.CopyCount).IsEqualTo(Copies);
+        await Assert.That(result.Collation).IsNotNull();
+    }
+
     /// <summary>Converts a borrowed AppKit cursor without transferring ownership of the shared NSCursor.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

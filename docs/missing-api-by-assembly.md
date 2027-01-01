@@ -2,7 +2,7 @@
 
 **WPF 11.0.0** · **10 types with open code work** · **12 open items**
 
-All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 33 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
+All 19 in-scope assemblies expose the expected public type and member names. The core work list covers 31 types with remaining implementation or verification work. Eight additional types in XPS, printing and Ribbon have partial implementations.
 
 ## Public API coverage
 
@@ -37,12 +37,12 @@ Each core type appears in one category. The open item count measures separate co
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Code complete, awaiting AD RMS | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|---:|
-| PresentationFramework | 4 | 3 | 9 | 0 | 0 | 16 |
-| PresentationCore | 6 | 1 | 3 | 0 | 0 | 10 |
+| PresentationFramework | 4 | 2 | 9 | 0 | 0 | 15 |
+| PresentationCore | 6 | 1 | 2 | 0 | 0 | 9 |
 | WindowsBase | 0 | 0 | 0 | 7 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 0 | 0 | 0 | 0 |
 | UIAutomationProvider | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **10** | **4** | **12** | **7** | **0** | **33** |
+| **Total** | **10** | **3** | **11** | **7** | **0** | **31** |
 
 The 10 types below account for **12 open code items**. Parentheses give the item count for each type.
 
@@ -64,17 +64,16 @@ The 10 types below account for **12 open code items**. Parentheses give the item
 - `System.Windows.Media.Imaging.BitmapImage` (1) — Match WIC JPEG XR CMYK display conversion on Linux and macOS. Four TIFF and JPEG XR URI cache cases passed on WPF 11. RPF passed all 15 focused imaging cases on each of Windows and Fedora under .NET 10 and 11 without skips. Both platforms check the original ink samples and reuse of the cached format in either load order. Only Windows checks display bytes against WPF.
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (1) — Match Windows rounding and wide-gamut clipping in the managed color converter.
 
-### Needs a Windows or macOS host (4 entries)
+### Needs a Windows or macOS host (3 entries)
 
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkPresenter` — Verify a live Windows high-contrast theme switch. Controlled palette changes redraw strokes and hide highlighters.
-- `System.Windows.Controls.PrintDialog` — Confirm that the accepted macOS ticket reaches a print job. Native panel acceptance and cancellation are covered.
 - `System.Windows.Controls.RichTextBox` — Check cross-process OLE clipboard and drag data, caret direction at embedded objects, rich text edits and pagination on desktop hosts. Keep distinct caret positions at shared UTF-16 offsets.
 
 #### PresentationCore.dll
 
-- `System.Windows.Interop.HwndSource` — Verify child-view clipping on macOS and child focus, IME routing and GPU buffers with a real Wayland compositor and IBus daemon.
+- `System.Windows.Interop.HwndSource` — Verify child focus, IME routing and GPU buffers with a real Wayland compositor and IBus daemon. Eight AppKit window and input-source cases passed on macOS arm64 without skips, including child mask coordinates, clearing and detaching, and the four child positioning combinations.
 
 ### Code complete — awaiting a valid AD RMS environment (7 entries)
 
@@ -90,7 +89,7 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 - `System.Security.RightsManagement.UnsignedPublishLicense` — Sign a publishing template with an activated user.
 - `System.Security.RightsManagement.UseLicense` — Bind a valid use license to a secure environment.
 
-### Awaiting Windows/macOS verification only (12 entries)
+### Awaiting Windows/macOS verification only (11 entries)
 
 #### PresentationFramework.dll
 
@@ -107,7 +106,6 @@ All seven WindowsBase implementations are code complete. End-to-end verification
 
 #### PresentationCore.dll
 
-- `System.Windows.Input.InputLanguageManager` — Exercise keyboard layout changes and input-language notifications on live hosts.
 - `System.Windows.Input.Stylus` — Confirm host-specific gesture handling and document where no native equivalent exists.
 - `System.Windows.Interop.HwndTarget` — Check device transforms and DPI transitions across native displays.
 
