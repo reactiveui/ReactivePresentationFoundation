@@ -1,7 +1,7 @@
 # RPF recovery notes
 
-This branch preserves work from retired Windows and Fedora checkouts. Its starting
-point is `a1d364ce` from [PR #198](https://github.com/reactiveui/ReactivePresentationFoundation/pull/198),
+This branch preserves work from retired Windows and Fedora checkouts. It includes
+the verified native tests and inventory at `ebda1dc2` from [PR #198](https://github.com/reactiveui/ReactivePresentationFoundation/pull/198),
 which includes [PR #197](https://github.com/reactiveui/ReactivePresentationFoundation/pull/197)
 through `59979e7e`. Use [the inventory](../docs/missing-api-by-assembly.md) on
 the latest main branch for current status. Keep these recovery files off main.
