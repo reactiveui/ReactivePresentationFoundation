@@ -238,29 +238,26 @@ jobs:
 
   cocoa-folders:
     name: Cocoa folder panel
-    runs-on: macos-latest
-    timeout-minutes: 35
+    runs-on: xcode-27
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      - uses: reactiveui/actions-common/.github/actions/dotnet-environment@4b9228be72dacbf00a4648cafa4946b92f9fa853 # main
         with:
-          dotnet-version: |
+          dotnet-versions: |
             10.0.x
             11.0.x
-      - name: Install macOS workload
-        run: |
-          if [[ -w "$DOTNET_ROOT" ]]; then
-            dotnet workload install macos
-          else
-            sudo "$DOTNET_ROOT/dotnet" workload install macos
-          fi
+          src-folder: .
+          solution-file: RPF.slnx
+          install-workloads: 'true'
+          stamp-version: 'false'
       - name: Check NSOpenPanel options and recent folders
         env:
           RPF_ISOLATED_APPKIT_RECENTS: '1'
         run: |
           project=tests/RPF.Platform.MacOS.Tests
-          dotnet build "$project" -c Release -r osx-arm64
-          app="$project/bin/Release/net10.0-macos26.0/osx-arm64/RPF.Platform.MacOS.Tests.app"
+          dotnet build "$project" -c Release -r osx-arm64 -p:RPFMacTestFramework=net11.0-macos
+          app="$project/bin/Release/net11.0-macos/osx-arm64/RPF.Platform.MacOS.Tests.app"
           "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
             --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 3 --zero-tests-policy strict
 
