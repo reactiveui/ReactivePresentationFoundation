@@ -91,3 +91,32 @@ estimate savings. Layout stacks for RichGlyph at AppendTextGlyphs
 accounted for 2,664,168 and 2,770,256 weighted bytes on .NET 10 and
 2,664,160 and 2,023,864 on .NET 11 (baseline then sliced). These samples
 include initial layout. They cannot establish per-edit allocation.
+
+## Resuming column fingerprints
+
+The comparison workload above ran again against the framework from
+50162223 and the version with resumable fingerprinting. The baseline ran
+first with the same Release host, GC and 96 invocations per iteration.
+All intervals overlap, including the .NET 10 case with 500 paragraphs.
+Throughput is inconclusive. This workload measures a full edit. It does
+not measure dispatcher latency.
+
+| Runtime | Paragraphs | Baseline ms ± error | Sliced ms ± error |
+| --- | ---: | ---: | ---: |
+| .NET 10.0.15 | 100 | 1.888 ± 0.0829 | 2.005 ± 0.1309 |
+| .NET 10.0.15 | 500 | 7.767 ± 0.6001 | 8.429 ± 0.0670 |
+| .NET 11.0.0 | 100 | 1.775 ± 0.0810 | 1.798 ± 0.0572 |
+| .NET 11.0.0 | 500 | 8.121 ± 0.4032 | 8.056 ± 0.1972 |
+
+Separate EventPipe sampled thread time traces over 40 edits showed
+ComputeBandFingerprints at 9 / 101 self / inclusive samples on .NET 10
+and 3 / 55 on .NET 11. StyleMemo.Advance recorded 1 / 142 and 1 / 135
+respectively. The samples include first execution and waits. The increased
+inclusive count merits monitoring on large layouts.
+
+GcVerbose attributed 2,025,568 and 2,877,872 weighted bytes on .NET 10
+and 1,705,608 and 2,023,872 on .NET 11 to RichGlyph in AppendTextGlyphs
+(baseline then sliced, including initial layout). The cursor retains
+the layout and result in the existing style memo. No separate cursor
+allocation was sampled. Sampling cannot resolve the size change of
+the memo or prove zero allocations.

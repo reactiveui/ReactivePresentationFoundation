@@ -36,6 +36,12 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Stores whether all pages were reported as changed since the last pagination, so that the pagination does not report them again.</summary>
     private bool _allReported;
 
+    /// <summary>The published layout being hashed before its copy can be edited.</summary>
+    private RichTextBox.IBandFingerprints? _previousPass;
+
+    /// <summary>The candidate layout being hashed before its pages can be compared.</summary>
+    private RichTextBox.IBandFingerprints? _candidatePass;
+
     /// <summary>First unpublished page still to compare, or minus one before comparison.</summary>
     private int _nextComparison = -1;
 
@@ -239,10 +245,38 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Discards any unfinished comparison when the document changes.</summary>
     private void ResetComparison()
     {
+        _previousPass = null;
+        _candidatePass = null;
         _nextComparison = -1;
         _pendingPrints = null;
         _firstDifference = -1;
         _lastDifference = -1;
+    }
+
+    /// <summary>Preserves the published layout before a reused editor changes it.</summary>
+    /// <param name="deadline">When to yield.</param>
+    /// <returns>Whether the run can start updating the layout.</returns>
+    private bool PreparePreviousPrints(long deadline)
+    {
+        if (_pages.Count == 0 || !HasPagesChangedHandlers || HasKeptPrintsFromStart() || _committedHostStale)
+        {
+            return true;
+        }
+
+        _previousPass ??= _layoutHost?.BeginBandFingerprints(_slabs.Count, 0);
+        if (_previousPass is null)
+        {
+            return true;
+        }
+
+        if (!_previousPass.Advance(CollectionsMarshal.AsSpan(_slabs), deadline))
+        {
+            return false;
+        }
+
+        _printed = _previousPass.Result;
+        _previousPass = null;
+        return true;
     }
 
     /// <summary>Compares completed page ranges while both layouts are still available.</summary>
@@ -269,18 +303,15 @@ internal sealed partial class FlowDocumentPaginator
         }
 
         var common = Math.Min(_pages.Count, _pendingPages.Count);
-        if (_nextComparison < 0)
+        if (_nextComparison < 0 && !BeginComparison(run, common, deadline))
         {
-            if (!BeginComparison(run, common))
-            {
-                change = (_nextComparison, FollowingPagesCount);
-                return true;
-            }
+            return false;
+        }
 
-            if (Stopwatch.GetTimestamp() >= deadline)
-            {
-                return false;
-            }
+        if (_pendingPrints is null)
+        {
+            change = (_nextComparison, FollowingPagesCount);
+            return true;
         }
 
         if (!CompareRanges(run, common, deadline))
@@ -295,25 +326,35 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Finds the first affected page and prepares the two sets of column hashes.</summary>
     /// <param name="run">Unpublished layout.</param>
     /// <param name="common">Number of pages in both layouts.</param>
-    /// <returns>Whether the two layouts both have fingerprints.</returns>
-    private bool BeginComparison(FlowPaginationRun run, int common)
+    /// <param name="deadline">When to yield.</param>
+    /// <returns>Whether hashing is finished.</returns>
+    private bool BeginComparison(FlowPaginationRun run, int common, long deadline)
     {
         var firstSlab = Math.Min(Math.Min(run.ReusedBands, _slabs.Count), run.Slabs.Count - 1);
-        _nextComparison = Math.Min(FindPage(_pendingPages, firstSlab), common - 1);
-        var firstBand = _pendingPages[_nextComparison].First;
-        if (!HasKeptPrintsFromStart() && !_committedHostStale)
-        {
-            _printed = _layoutHost?.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), 0);
-        }
-
-        _pendingPrints = run.LayoutHost?.ComputeBandFingerprints(CollectionsMarshal.AsSpan(run.Slabs), firstBand);
-        if (_printed is null || _pendingPrints is null)
+        var page = Math.Min(FindPage(_pendingPages, firstSlab), common - 1);
+        var firstBand = _pendingPages[page].First;
+        if (!PreparePreviousPrints(deadline))
         {
             return false;
         }
 
+        _candidatePass ??= run.LayoutHost?.BeginBandFingerprints(run.Slabs.Count, firstBand);
+        if (_printed is null || _candidatePass is null)
+        {
+            _nextComparison = page;
+            return true;
+        }
+
+        if (!_candidatePass.Advance(CollectionsMarshal.AsSpan(run.Slabs), deadline))
+        {
+            return false;
+        }
+
+        _pendingPrints = _candidatePass.Result;
+        _candidatePass = null;
         Array.Copy(_printed, _pendingPrints, Math.Min(_printed.Length, firstBand));
-        return true;
+        _nextComparison = page;
+        return deadline == long.MaxValue || Stopwatch.GetTimestamp() < deadline;
     }
 
     /// <summary>Advances the comparison without publishing partial results.</summary>

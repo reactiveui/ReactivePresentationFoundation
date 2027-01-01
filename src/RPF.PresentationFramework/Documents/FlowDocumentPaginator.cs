@@ -371,7 +371,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         if (_groupedSlabs < 0)
         {
-            if (run.Step(deadline))
+            if (!PreparePreviousPrints(deadline) || run.Step(deadline))
             {
                 return false;
             }
@@ -442,7 +442,13 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         }
 
         // The pages that changed are told from the hashes of the pages as they were, which the layout of the editor no longer describes once its copy changed.
-        _printed = host.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), 0);
+        _previousPass ??= host.BeginBandFingerprints(_slabs.Count, 0);
+        if (_previousPass is { } pass)
+        {
+            _ = pass.Advance(CollectionsMarshal.AsSpan(_slabs), long.MaxValue);
+            _printed = pass.Result;
+            _previousPass = null;
+        }
     }
 
     /// <summary>Checks whether the hashes of the columns of the last pagination are kept for every column.</summary>

@@ -75,10 +75,14 @@ public sealed class FlowPaginationBudgetTests
         await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(expected.Columns);
     }
 
-    /// <summary>Changing an already compared page abandons the incomplete event range.</summary>
+    /// <summary>Interrupting either fingerprint pass or the comparison abandons the incomplete event range.</summary>
+    /// <param name="candidate">True for the new layout, false for the published layout and null for the page loop.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AnEditDuringPageComparisonOnlyReportsTheFinalChange()
+    [Arguments(false)]
+    [Arguments(true)]
+    [Arguments(null)]
+    public async Task AnEditDuringPageComparisonOnlyReportsTheFinalChange(bool? candidate)
     {
         var document = Long();
         var paginator = SlicedPaginator(document);
@@ -105,7 +109,10 @@ public sealed class FlowPaginationBudgetTests
                 return;
             }
 
-            if (FlowInternals.GetComparisonPage(paginator) != 1)
+            var ready = candidate is { } pending
+                ? FlowInternals.IsHashingPages(paginator, pending)
+                : FlowInternals.GetComparisonPage(paginator) == 1;
+            if (!ready)
             {
                 _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
                 return;
