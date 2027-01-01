@@ -97,6 +97,42 @@ public sealed class PrintDialogPrintingTests
         }
     }
 
+    /// <summary>Spools the ticket captured by the AppKit process without accessing an installed printer.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcceptedPanelTicketReachesJob()
+    {
+        const int AcceptedCopies = 2;
+        var path = Environment.GetEnvironmentVariable("RPF_ACCEPTED_PRINT_TICKET");
+        if (string.IsNullOrEmpty(path))
+        {
+            Skip.Test("Requires the ticket exported by the native print panel test.");
+            return;
+        }
+
+        var result = Submit(path);
+        await Assert.That(result.Copies).IsEqualTo(AcceptedCopies);
+        await Assert.That(result.Collation).IsNotNull();
+        await Assert.That(result.JobCopies).IsEqualTo(result.Copies);
+        await Assert.That(result.JobCollation).IsEqualTo(result.Collation);
+        await Assert.That(result.SequenceCopies).IsEqualTo(result.Copies);
+
+        static (int? Copies, Collation? Collation, int? JobCopies, Collation? JobCollation, int? SequenceCopies) Submit(string file)
+        {
+            using var input = File.OpenRead(file);
+            var ticket = new PrintTicket(input);
+            var spooler = PrintSystemProbe.CreateSpooler();
+            using var server = PrintSystemProbe.OpenServer(spooler);
+            using var queue = PrintSystemProbe.Install(server, QueueName);
+            var dialog = new PrintDialog { PrintQueue = queue, PrintTicket = ticket };
+            dialog.PrintVisual(CreateVisual(), Description);
+            var jobs = spooler.FindQueue(QueueName).Jobs;
+            var submitted = jobs.GetTicket(1);
+            using var document = new MemoryStream(jobs.GetDocument(1));
+            return (ticket.CopyCount, ticket.Collation, submitted?.CopyCount, submitted?.Collation, ReadSequenceCopies(document));
+        }
+    }
+
     /// <summary>Verifies the printable area is what the printer reports for the print ticket, and is computed again as WPF computes it.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

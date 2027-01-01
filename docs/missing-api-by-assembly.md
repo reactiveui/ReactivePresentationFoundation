@@ -69,7 +69,7 @@ The 10 types below account for **12 open code items**. Parentheses give the item
 #### PresentationFramework.dll
 
 - `System.Windows.Controls.InkPresenter` — Verify a live Windows high-contrast theme switch. Controlled palette changes redraw strokes and hide highlighters.
-- `System.Windows.Controls.PrintDialog` — Confirm that the accepted macOS ticket reaches a print job. Native panel acceptance and cancellation are covered.
+- `System.Windows.Controls.PrintDialog` — Verify the macOS panel ticket in the isolated RPF print job and XPS document. With a sample ticket, the print-dialog and backend suites passed 14 cases on Fedora and nine on Windows (five excluded on Windows) under both .NET 10 and 11. Native panel acceptance and cancellation are covered. The paired test awaits a macOS run.
 - `System.Windows.Controls.RichTextBox` — Check cross-process OLE clipboard and drag data, caret direction at embedded objects, rich text edits and pagination on desktop hosts. Keep distinct caret positions at shared UTF-16 offsets.
 
 #### PresentationCore.dll

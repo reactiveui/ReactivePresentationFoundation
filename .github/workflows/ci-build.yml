@@ -302,7 +302,7 @@ jobs:
             --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$XDG_RUNTIME_DIR"
 
   cocoa-folders:
-    name: Cocoa folder panel and input languages
+    name: Cocoa dialogs, child windows and input languages
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -316,32 +316,8 @@ jobs:
           solution-file: RPF.slnx
           install-workloads: 'true'
           stamp-version: 'false'
-      - name: Check NSOpenPanel options and recent folders
-        env:
-          RPF_ISOLATED_APPKIT_RECENTS: '1'
-        run: |
-          project=tests/RPF.Platform.MacOS.Tests
-          dotnet build "$project" -c Release -r osx-arm64 -p:RPFMacTestFramework=net11.0-macos
-          app="$project/bin/Release/net11.0-macos/osx-arm64/RPF.Platform.MacOS.Tests.app"
-          results="$RUNNER_TEMP/cocoa-folders"
-          "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
-            --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 5 --zero-tests-policy strict \
-            --report-trx --results-directory "$results"
-          grep -q 'outcome="Passed"' "$results"/*.trx
-          if grep -q 'outcome="NotExecuted"' "$results"/*.trx; then exit 1; fi
-
-      - name: Verify native macOS keyboard selection and language notifications
-        env:
-          RPF_ISOLATED_APPKIT_INPUT: '1'
-        run: |
-          project=tests/RPF.Platform.MacOS.Tests
-          app="$project/bin/Release/net11.0-macos/osx-arm64/RPF.Platform.MacOS.Tests.app"
-          results="$RUNNER_TEMP/cocoa-input"
-          "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
-            --treenode-filter '/*/*/MacInputLanguageTests/KeyboardSelectionRoundTrips' \
-            --minimum-expected-tests 1 --zero-tests-policy strict --report-trx --results-directory "$results"
-          grep -q 'outcome="Passed"' "$results"/*.trx
-          if grep -q 'outcome="NotExecuted"' "$results"/*.trx; then exit 1; fi
+      - name: Verify native dialogs, child windows and keyboard changes
+        run: bash scripts/Test-AppKit.sh
 
   # The branch ruleset can require only this check. It waits for every other job and fails when any of them
   # failed or was cancelled, so skipped jobs and matrix legs count correctly and a new job needs no ruleset change.
