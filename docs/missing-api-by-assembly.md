@@ -74,7 +74,7 @@ The 10 types below account for **12 open code items**. Parentheses give the item
 
 #### PresentationCore.dll
 
-- `System.Windows.Interop.HwndSource` — Verify child-view clipping on macOS and child focus, IME routing and GPU buffers with a real Wayland compositor and IBus daemon.
+- `System.Windows.Interop.HwndSource` — Verify child focus, IME routing and GPU buffers with a real Wayland compositor and IBus daemon. Eight AppKit window and input-source cases passed on macOS arm64 without skips, including child mask coordinates, clearing and detaching, and the four child positioning combinations.
 
 ### Code complete — awaiting a valid AD RMS environment (7 entries)
 
