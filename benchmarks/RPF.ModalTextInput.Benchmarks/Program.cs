@@ -4,7 +4,26 @@
 using BenchmarkDotNet.Running;
 using RPF.ModalTextInput.Benchmarks;
 
-if (args is ["--trace-clauses", var repetitions] && int.TryParse(repetitions, out int count))
+if (args is ["--trace-folder-completion", var variant, var loops] && int.TryParse(loops, out var folderIterations))
+{
+    const int TraceFolders = 8;
+    var fixture = new MacFolderOptionsBenchmarks { Folders = TraceFolders };
+    fixture.Setup();
+    Func<bool> operation = variant switch
+    {
+        "base" => fixture.Original,
+        "changed" => fixture.Complete,
+        _ => throw new ArgumentException("Expected base or changed."),
+    };
+    for (var index = 0; index < folderIterations; index++)
+    {
+        if (!operation())
+        {
+            throw new InvalidOperationException("Folder selection failed.");
+        }
+    }
+}
+else if (args is ["--trace-clauses", var repetitions] && int.TryParse(repetitions, out int count))
 {
     const int TraceClauses = 4;
     using var fixture = new ImeClauseBenchmarks { Clauses = TraceClauses };

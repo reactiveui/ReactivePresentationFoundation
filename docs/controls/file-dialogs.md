@@ -131,7 +131,7 @@ These apply to the `Portable` backend.
 | Property | What it does | Where it differs |
 | --- | --- | --- |
 | `ClientGuid` | Remembers the last folder for this ID. Use one ID for each purpose. | On Linux, RPF stores the folder itself. |
-| `AddToRecent` | Adds the choice to the system's recent list. The default is `true`. | The macOS folder panel ignores it. |
+| `AddToRecent` | Adds the choice to the system's recent list. The default is `true`. | On macOS, the folder panel registers accepted folders with AppKit after selection succeeds. Disabling this option leaves private `ClientGuid` history enabled. |
 | `ForcePreviewPane` | Shows the preview pane. | It works only on Windows. |
 | `ShowReadOnly`, `ReadOnlyChecked` | Let WPF code compile. | No system shows a read-only check box. |
 

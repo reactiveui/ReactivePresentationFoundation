@@ -42,7 +42,7 @@ internal static class MacFolderDialog
         }
 
         MacWindow.EnsureApplication();
-        var options = new StartupOptions(model.DereferenceLinks, model.Multiselect, model.ShowHiddenItems, model.Title, model.FolderName, model.RootDirectory, model.ClientGuid);
+        var options = new MacFolderOptions(model);
         var snapshot = FolderDialogPreflightSnapshot.CaptureForDeferredPlaces(options.Client, model.InitialDirectory, model.DefaultDirectory);
         var request = new FolderDialogStartupRequest(
             snapshot,
@@ -75,6 +75,27 @@ internal static class MacFolderDialog
         return names;
     }
 
+    /// <summary>Configures the native chooser from a single snapshot before attaching its accessory.</summary>
+    /// <param name="panel">The newly opened panel.</param>
+    /// <param name="options">Settings captured on entry to the dialog.</param>
+    /// <param name="directory">The resolved startup directory.</param>
+    internal static void ConfigurePanel(NSOpenPanel panel, in MacFolderOptions options, string? directory)
+    {
+        panel.CanChooseDirectories = true;
+        panel.CanChooseFiles = false;
+        panel.CanCreateDirectories = true;
+        panel.AllowsMultipleSelection = options.Multiselect;
+        panel.ResolvesAliases = options.DereferenceLinks;
+        panel.ShowsHiddenFiles = options.ShowHiddenItems;
+        panel.Title = options.Title;
+
+        if (directory is not null)
+        {
+            using var url = NSUrl.FromFilename(directory);
+            panel.DirectoryUrl = url;
+        }
+    }
+
     /// <summary>Shows the panel using startup values captured before dispatcher reentry.</summary>
     /// <param name="model">The dialog whose accepted selection is finalized.</param>
     /// <param name="options">The captured managed options.</param>
@@ -86,7 +107,7 @@ internal static class MacFolderDialog
     /// <returns>Whether a selection was accepted.</returns>
     private static bool ShowPrepared(
         OpenFolderDialog model,
-        StartupOptions options,
+        MacFolderOptions options,
         FolderDialogPreflightResult prepared,
         string? root,
         NSWindow? owner,
@@ -94,20 +115,8 @@ internal static class MacFolderDialog
         CancellationToken ownerClosed)
     {
         using var panel = NSOpenPanel.OpenPanel;
-        panel.CanChooseDirectories = true;
-        panel.CanChooseFiles = false;
-        panel.CanCreateDirectories = true;
-        panel.AllowsMultipleSelection = options.Multiselect;
-        panel.ResolvesAliases = options.DereferenceLinks;
-        panel.ShowsHiddenFiles = options.ShowHiddenItems;
-        panel.Title = options.Title;
         var directory = prepared.InitialDirectory;
-
-        if (directory is not null)
-        {
-            panel.DirectoryUrl = NSUrl.FromFilename(directory);
-        }
-
+        ConfigurePanel(panel, in options, directory);
         using var accessory = new MacFolderDialogAccessory(panel, options.FolderName, directory, prepared.Places, options.Multiselect, root);
 
         while (!ownerClosed.IsCancellationRequested)
@@ -141,7 +150,7 @@ internal static class MacFolderDialog
                 continue;
             }
 
-            return PresentationRuntime.CompleteFolderDialogSelection(model, () => CommitAcceptedSelection(options.Client, names, ownerClosed));
+            return options.Complete(model, names, () => CommitAcceptedSelection(options.Client, names, ownerClosed), MacJumpListBackend.RecordRecent, ownerClosed);
         }
 
         return false;
@@ -385,14 +394,4 @@ internal static class MacFolderDialog
         pump.ThrowIfFailed();
         return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
     }
-
-    /// <summary>Options captured before startup can pump dispatcher work.</summary>
-    /// <param name="DereferenceLinks">Whether directory links are resolved.</param>
-    /// <param name="Multiselect">Whether multiple folders may be selected.</param>
-    /// <param name="ShowHiddenItems">Whether hidden folders are shown.</param>
-    /// <param name="Title">The panel title.</param>
-    /// <param name="FolderName">The initial name entry.</param>
-    /// <param name="RootDirectory">The optional navigation root.</param>
-    /// <param name="Client">The captured history client.</param>
-    private sealed record StartupOptions(bool DereferenceLinks, bool Multiselect, bool ShowHiddenItems, string Title, string FolderName, string RootDirectory, Guid? Client);
 }

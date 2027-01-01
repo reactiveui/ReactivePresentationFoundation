@@ -17,13 +17,20 @@ internal sealed class MacJumpListBackend : IJumpListBackend
     public IJumpListSession? Begin() => TryAttach() ? new MacJumpListSession(this) : null;
 
     /// <inheritdoc/>
-    public void AddToRecent(string path) =>
-        NSDocumentController.SharedDocumentController.NoteNewRecentDocumentURL(NSUrl.FromFilename(path));
+    public void AddToRecent(string path) => RecordRecent(path);
 
     /// <inheritdoc/>
     public void AddToRecent(JumpTask task)
     {
         // The recent documents of the system hold files only; a task has no place in them.
+    }
+
+    /// <summary>Registers a local file or directory with the application's recent documents.</summary>
+    /// <param name="path">The accepted filesystem path.</param>
+    internal static void RecordRecent(string path)
+    {
+        using var url = NSUrl.FromFilename(path);
+        NSDocumentController.SharedDocumentController.NoteNewRecentDocumentURL(url);
     }
 
     /// <summary>Gives the dock the menu of a finished jump list.</summary>
