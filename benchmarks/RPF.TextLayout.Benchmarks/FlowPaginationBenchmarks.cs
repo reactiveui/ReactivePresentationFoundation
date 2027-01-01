@@ -131,30 +131,12 @@ public class FlowPaginationBenchmarks
     /// <summary>Paginates a fresh copy on the dispatcher, including the initial column plan.</summary>
     /// <returns>The number of pages computed asynchronously.</returns>
     [Benchmark]
-    public int PaginateInBackground()
-    {
-        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
-        for (var i = 0; i < Paragraphs; i++)
-        {
-            document.Blocks.Add(new Paragraph(new Run(_first.Text)));
-        }
+    public int PaginateInBackground() => PaginateInBackground(false);
 
-        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
-        paginator.PageSize = new(PageWidth, PageHeight);
-        var frame = new DispatcherFrame();
-        paginator.ComputePageCountCompleted += (_, e) =>
-        {
-            if (e.Cancelled || e.Error is not null)
-            {
-                throw new InvalidOperationException("Background pagination failed.", e.Error);
-            }
-
-            frame.Continue = false;
-        };
-        paginator.ComputePageCountAsync(frame);
-        Dispatcher.PushFrame(frame);
-        return paginator.PageCount;
-    }
+    /// <summary>Groups many short pages after each paragraph requests a new page.</summary>
+    /// <returns>The asynchronously computed page count.</returns>
+    [Benchmark]
+    public int GroupForcedPages() => PaginateInBackground(true);
 
     /// <summary>Builds the page in the middle of the document.</summary>
     /// <returns>The size of the page.</returns>
@@ -180,8 +162,9 @@ public class FlowPaginationBenchmarks
     }
 
     /// <summary>Repeats fresh pagination for the allocation and CPU traces.</summary>
+    /// <param name="breakPages">Whether the trace should include forced page boundaries.</param>
     /// <returns>The number of pages produced.</returns>
-    internal static int ProfileBackground()
+    internal static int ProfileBackground(bool breakPages = false)
     {
         const int ParagraphCount = 100;
         const int Repetitions = 40;
@@ -190,10 +173,44 @@ public class FlowPaginationBenchmarks
         var pages = 0;
         for (var i = 0; i < Repetitions; i++)
         {
-            pages += workload.PaginateInBackground();
+            pages += workload.PaginateInBackground(breakPages);
         }
 
         return pages;
+    }
+
+    /// <summary>Paginates a fresh document with optional explicit page breaks.</summary>
+    /// <param name="breakPages">Whether to force a page boundary before every subsequent paragraph.</param>
+    /// <returns>The page count.</returns>
+    private int PaginateInBackground(bool breakPages)
+    {
+        var document = new FlowDocument { FontSize = TextSize, ColumnWidth = PageWidth * Halves };
+        for (var i = 0; i < Paragraphs; i++)
+        {
+            var paragraph = new Paragraph(new Run(_first.Text));
+            if (breakPages && i != 0)
+            {
+                paragraph.BreakPageBefore = true;
+            }
+
+            document.Blocks.Add(paragraph);
+        }
+
+        var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
+        paginator.PageSize = new(PageWidth, PageHeight);
+        var frame = new DispatcherFrame();
+        paginator.ComputePageCountCompleted += (_, e) =>
+        {
+            if (e.Cancelled || e.Error is not null)
+            {
+                throw new InvalidOperationException("Background pagination failed.", e.Error);
+            }
+
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        Dispatcher.PushFrame(frame);
+        return paginator.PageCount;
     }
 
     /// <summary>Measures characters independently of installed fonts.</summary>

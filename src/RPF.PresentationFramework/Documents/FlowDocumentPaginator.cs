@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/documents/FlowDocumentPaginator.cs.
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Data;
 
@@ -38,10 +39,16 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     private readonly FlowDocument _document;
 
     /// <summary>Stores the columns that the document was cut into.</summary>
-    private readonly List<FlowSlab> _slabs = [];
+    private List<FlowSlab> _slabs = [];
 
     /// <summary>Stores which columns belong to which page.</summary>
-    private readonly List<PageRange> _pages = [];
+    private List<PageRange> _pages = [];
+
+    /// <summary>Collects unpublished page ranges until the final column has been grouped.</summary>
+    private List<PageRange> _pendingPages = [];
+
+    /// <summary>The next column to group, or minus one while layout and planning are incomplete.</summary>
+    private int _groupedSlabs = -1;
 
     /// <summary>Stores the size the viewer offers to a page.</summary>
     private Size _pageSize = new(DefaultPageWidth, DefaultPageHeight);
@@ -325,15 +332,28 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <returns>The zero based page number, or 0 for no band.</returns>
     private int GetPageOfSlab(int slab)
     {
-        for (var page = 0; slab >= 0 && page < _pages.Count; page++)
+        if (slab < 0 || slab >= _slabs.Count)
         {
-            if (slab < _pages[page].First + _pages[page].Count)
+            return 0;
+        }
+
+        var low = 0;
+        var high = _pages.Count - 1;
+        while (low < high)
+        {
+            var middle = low + ((high - low) >> 1);
+            var range = _pages[middle];
+            if (slab < range.First + range.Count)
             {
-                return page;
+                high = middle;
+            }
+            else
+            {
+                low = middle + 1;
             }
         }
 
-        return 0;
+        return low;
     }
 
     /// <summary>Gets the first UTF-16 offset of a page.</summary>
@@ -361,17 +381,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     }
 
     /// <summary>Computes the pages when the document or the page size changed.</summary>
-    private void Paginate()
-    {
-        if (StartRun() is not { } run)
-        {
-            return;
-        }
-
-        _ = run.Step(long.MaxValue);
-
-        Commit(run);
-    }
+    private void Paginate() => _ = PaginateSlice(long.MaxValue);
 
     /// <summary>Does the work of the pagination for a time and publishes the pages when it is complete.</summary>
     /// <param name="deadline">The timestamp after which no further piece of work is started.</param>
@@ -383,7 +393,21 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
             return true;
         }
 
-        if (run.Step(deadline))
+        if (_groupedSlabs < 0)
+        {
+            if (run.Step(deadline))
+            {
+                return false;
+            }
+
+            _groupedSlabs = 0;
+            if (Stopwatch.GetTimestamp() >= deadline)
+            {
+                return false;
+            }
+        }
+
+        if (!GroupPages(run, deadline))
         {
             return false;
         }
@@ -405,6 +429,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
         {
+            _pendingPages.Clear();
+            _groupedSlabs = -1;
             run = CreateRun(actual, key);
             _run = run;
         }
@@ -454,9 +480,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         var hadPages = _pages.Count > 0 && HasPagesChangedHandlers;
         var earlier = hadPages ? CaptureEarlierPages(run) : null;
         _run = null;
-        _slabs.Clear();
-        _pages.Clear();
-        _slabs.AddRange(run.Slabs);
+        _slabs = run.Slabs;
+        (_pages, _pendingPages) = (_pendingPages, _pages);
         _paginatedRevision = run.Revision;
         _paginatedKey = run.Key;
         _actualSize = run.ActualSize;
@@ -472,7 +497,6 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _baseline = run.Result;
         _reusedBlocks = run.ReusedBlocks;
         _reusedBands = run.ReusedBands;
-        GroupPages();
         _firstChangedPage = GetPageOfSlab(Math.Min(_reusedBands, _slabs.Count - 1));
         ReportChangedPages(run, earlier, hadPages);
         OnPaginationCompleted(EventArgs.Empty);
@@ -482,31 +506,37 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <returns>The page.</returns>
     private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap) { Hints = _hints, IsPaged = true };
 
-    /// <summary>Puts the columns on pages: a page holds as many columns as fit next to each other, and a forced page break ends a page early.</summary>
-    private void GroupPages()
+    /// <summary>Resumes the final pass over columns without exposing an incomplete page map.</summary>
+    /// <param name="run">The completed column plan.</param>
+    /// <param name="deadline">The timestamp after which no further column is grouped.</param>
+    /// <returns>Whether the ranges are ready for publication.</returns>
+    private bool GroupPages(FlowPaginationRun run, long deadline)
     {
-        var first = 0;
-        var inPage = 0;
-        for (var index = 0; index < _slabs.Count; index++)
+        var slabs = run.Slabs;
+        if (slabs.Count == 0)
         {
-            inPage++;
-            var endsPage = inPage == _columns.Count || _slabs[index].EndedBy == FlowBreakKind.Page || index == _slabs.Count - 1;
-            if (!endsPage)
+            _pendingPages.Add(new(0, 0));
+            return true;
+        }
+
+        var first = _pendingPages.Count == 0 ? 0 : _pendingPages[^1].First + _pendingPages[^1].Count;
+        while (_groupedSlabs < slabs.Count)
+        {
+            var index = _groupedSlabs++;
+            var count = _groupedSlabs - first;
+            if (count == run.Columns.Count || slabs[index].EndedBy == FlowBreakKind.Page || _groupedSlabs == slabs.Count)
             {
-                continue;
+                _pendingPages.Add(new(first, count));
+                first = _groupedSlabs;
             }
 
-            _pages.Add(new(first, inPage));
-            first = index + 1;
-            inPage = 0;
+            if (_groupedSlabs < slabs.Count && deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+            {
+                return false;
+            }
         }
 
-        if (_pages.Count != 0)
-        {
-            return;
-        }
-
-        _pages.Add(new(0, 0));
+        return true;
     }
 
     /// <summary>Which columns belong to a page.</summary>

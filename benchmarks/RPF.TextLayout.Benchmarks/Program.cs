@@ -44,7 +44,8 @@ internal static class Program
     /// <param name="args">The command arguments.</param>
     /// <returns>Whether a profiling workload was requested.</returns>
     private static bool IsProfile(string[] args) => args is
-        ["--background-pages" or "--minmax-profile" or "--formatter-paragraph-profile" or "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile" or "--font-location-profile"];
+        ["--forced-pages" or "--background-pages" or "--minmax-profile" or "--formatter-paragraph-profile" or
+            "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile" or "--font-location-profile"];
 
     /// <summary>Runs the selected trace workload.</summary>
     /// <param name="kind">The profile argument.</param>
@@ -52,6 +53,7 @@ internal static class Program
     {
         var result = kind switch
         {
+            "--forced-pages" => FlowPaginationBenchmarks.ProfileBackground(true),
             "--background-pages" => FlowPaginationBenchmarks.ProfileBackground(),
             "--font-location-profile" => FontLocationBenchmarks.Profile(),
             "--wic-layout-profile" => WicLayoutBenchmarks.Profile(),

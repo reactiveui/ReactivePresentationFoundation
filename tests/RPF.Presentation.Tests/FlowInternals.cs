@@ -84,6 +84,12 @@ internal static class FlowInternals
     /// <returns>The number of slices.</returns>
     internal static int GetSliceCount(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("SliceCount", AnyMember)!.GetValue(paginator)!;
 
+    /// <summary>Reads the next unpublished column without forcing synchronous pagination.</summary>
+    /// <param name="paginator">The paginator to inspect.</param>
+    /// <returns>The column index, or minus one before grouping starts.</returns>
+    internal static int GetGroupedColumns(DocumentPaginator paginator) =>
+        (int)paginator.GetType().GetField("_groupedSlabs", AnyMember)!.GetValue(paginator)!;
+
     /// <summary>Checks whether a flow document paginator holds a pagination that was started and is not complete.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>
     /// <returns>Whether a run is under way.</returns>

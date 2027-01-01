@@ -135,6 +135,12 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores what the finished layout looks like to the planner, from the phase that describes it until the phase that checks the figures.</summary>
     private FlowPaginationModel? _model;
 
+    /// <summary>The unfinished glyph, block or unit pass for the current layout.</summary>
+    private RichTextBox.IPaginationDescription? _description;
+
+    /// <summary>The measured height while describing the second layout of embedded children.</summary>
+    private double? _measuredHeight;
+
     /// <summary>Stores whether the document holds user interface elements inside its text, which the phase that describes the layout found.</summary>
     private bool _embedded;
 
@@ -326,7 +332,7 @@ internal sealed class FlowPaginationRun
             PhaseBeginLayout => BeginLayout(),
             PhaseLayout => StepLayout(deadline),
             PhaseCompleteLayout => CompleteLayout(),
-            PhaseModel => DescribeLayout(),
+            PhaseModel => DescribeLayout(deadline),
             PhasePlan => PlanColumns(deadline),
             PhaseReplan => Replan(),
             _ => CheckHints(),
@@ -506,10 +512,33 @@ internal sealed class FlowPaginationRun
     }
 
     /// <summary>Describes the finished layout to the planner.</summary>
-    /// <returns>Always true: the phase is complete.</returns>
-    private bool DescribeLayout()
+    /// <param name="deadline">The timestamp after which the description yields.</param>
+    /// <returns>Whether the layout is ready to plan.</returns>
+    private bool DescribeLayout(long deadline)
     {
-        _model = BuildModel(_host!, GetEarlierModel(), out var embedded);
+        var host = _host!;
+        var width = Columns.ColumnWidth;
+        var earlier = _measuredHeight.HasValue ? null : GetEarlierModel();
+        var model = host.BuildPaginationModel(width, earlier, deadline, ref _description);
+        if (model is null)
+        {
+            return false;
+        }
+
+        _description = null;
+        if (!_measuredHeight.HasValue && model.HasEmbeddedElements)
+        {
+            host.Measure(new(width, double.PositiveInfinity));
+            host.Arrange(new(0, 0, width, Math.Max(1, host.DesiredSize.Height)));
+            _measuredHeight = host.DesiredSize.Height;
+            return true;
+        }
+
+        var embedded = _measuredHeight.HasValue;
+        DocumentHeight = Math.Max(1, Math.Max(model.Height, _measuredHeight.GetValueOrDefault()));
+        Figures = model.Figures.Count > 0 ? model.Figures : null;
+        _measuredHeight = null;
+        _model = model;
         (_keptModels ??= []).Add(_model);
         if (_passIndex == 0)
         {
@@ -660,30 +689,6 @@ internal sealed class FlowPaginationRun
         }
 
         return kept.Count == _passIndex + 1 && !kept.Contains(null) ? new(_host!, trace, firstStarts, _firstCuts) { Page = page, Passes = kept, Models = _keptModels } : null;
-    }
-
-    /// <summary>Describes the finished layout to the planner and measures the embedded user interface elements of the document.</summary>
-    /// <param name="host">The editor that laid the document out.</param>
-    /// <param name="earlier">The description of the layout that the layout of the pass continued from, which the description takes over, or null.</param>
-    /// <param name="embedded">Receives whether the document holds user interface elements inside its text.</param>
-    /// <returns>The model of the layout.</returns>
-    private FlowPaginationModel BuildModel(RichTextBox host, FlowPaginationModel? earlier, out bool embedded)
-    {
-        var width = Columns.ColumnWidth;
-        var model = host.BuildPaginationModel(width, earlier);
-        var measuredHeight = 0.0;
-        embedded = model.HasEmbeddedElements;
-        if (embedded)
-        {
-            host.Measure(new(width, double.PositiveInfinity));
-            host.Arrange(new(0, 0, width, Math.Max(1, host.DesiredSize.Height)));
-            measuredHeight = host.DesiredSize.Height;
-            model = host.BuildPaginationModel(width);
-        }
-
-        DocumentHeight = Math.Max(1, Math.Max(model.Height, measuredHeight));
-        Figures = model.Figures.Count > 0 ? model.Figures : null;
-        return model;
     }
 
     /// <summary>Checks whether the plan can continue from the columns of the baseline.</summary>
