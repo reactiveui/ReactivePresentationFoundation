@@ -43,8 +43,15 @@ internal static class Program
     /// <summary>Checks whether the argument selects a trace workload.</summary>
     /// <param name="args">The command arguments.</param>
     /// <returns>Whether a profiling workload was requested.</returns>
-    private static bool IsProfile(string[] args) => args is
-        ["--background-pages" or "--minmax-profile" or "--formatter-paragraph-profile" or "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile" or "--font-location-profile"];
+    private static bool IsProfile(string[] args) => args is [var kind] && (IsPaginationProfile(kind) || kind is
+        "--minmax-profile" or "--formatter-paragraph-profile" or
+            "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile" or "--font-location-profile");
+
+    /// <summary>Recognizes the pagination trace workloads.</summary>
+    /// <param name="kind">The profile argument.</param>
+    /// <returns>Whether a pagination workload was selected.</returns>
+    private static bool IsPaginationProfile(string kind) =>
+        kind is "--rich-table-copy" or "--nested-copy" or "--nested-pages" or "--compare-pages" or "--forced-pages" or "--background-pages";
 
     /// <summary>Runs the selected trace workload.</summary>
     /// <param name="kind">The profile argument.</param>
@@ -52,7 +59,7 @@ internal static class Program
     {
         var result = kind switch
         {
-            "--background-pages" => FlowPaginationBenchmarks.ProfileBackground(),
+            _ when IsPaginationProfile(kind) => RunPaginationProfile(kind),
             "--font-location-profile" => FontLocationBenchmarks.Profile(),
             "--wic-layout-profile" => WicLayoutBenchmarks.Profile(),
             "--imaging-profile" => ImagingCachedBitmapBenchmarks.Profile(),
@@ -62,6 +69,20 @@ internal static class Program
         };
         GC.KeepAlive(result);
     }
+
+    /// <summary>Runs the requested pagination workload.</summary>
+    /// <param name="kind">The pagination profile argument.</param>
+    /// <returns>The number of pages produced.</returns>
+    private static int RunPaginationProfile(string kind) =>
+        kind switch
+        {
+            "--rich-table-copy" => FlowPaginationBenchmarks.ProfileBackground(table: true),
+            "--nested-copy" => FlowPaginationBenchmarks.ProfileBackground(nested: true),
+            "--nested-pages" => FlowPaginationBenchmarks.ProfileComparison(true),
+            "--compare-pages" => FlowPaginationBenchmarks.ProfileComparison(),
+            "--forced-pages" => FlowPaginationBenchmarks.ProfileBackground(true),
+            _ => FlowPaginationBenchmarks.ProfileBackground(),
+        };
 
     /// <summary>Records process memory while a freshly presented window remains open.</summary>
     /// <param name="width">The requested window width.</param>

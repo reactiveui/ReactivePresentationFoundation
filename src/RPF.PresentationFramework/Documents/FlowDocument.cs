@@ -183,43 +183,7 @@ public partial class FlowDocument : TextElement
     /// <returns>The operation result.</returns>
     internal static Inline CloneInline(Inline inline, string? text = null, bool effectiveFormatting = true, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded = null)
     {
-        // The effective formatting that is copied includes the values of the theme styles, which elements take when they are initialized.
-        inline.CompleteInitialization();
-        Inline clone = inline switch
-        {
-            Run run => new Run(text ?? run.PhysicalText),
-            LineBreak => new LineBreak(),
-            InlineUIContainer container => cloneEmbedded is null ? CloneEmbeddedInline(container) : cloneEmbedded(container),
-            Hyperlink link => new Hyperlink
-            {
-                NavigateUri = link.NavigateUri
-            },
-            Bold => new Bold(),
-            Italic => new Italic(),
-            Underline => new Underline(),
-            Span => new Span(),
-            Floater floater => CloneFloater(floater, cloneEmbedded),
-            Figure figure => CloneFigure(figure, cloneEmbedded),
-            _ => throw new NotSupportedException("The inline type is not supported."),
-        };
-        clone.CompleteInitialization();
-        CopyBaseline(inline, clone);
-        if (effectiveFormatting)
-        {
-            inline.CopyFormattingTo(clone);
-        }
-        else
-        {
-            inline.CopyLocalFormattingTo(clone);
-        }
-
-        if (inline is Hyperlink originalLink && clone is Hyperlink clonedLink)
-        {
-            originalLink.CopyNavigationTo(clonedLink);
-        }
-
-        ClonePhysicalChildren(inline, clone, text, effectiveFormatting, cloneEmbedded);
-
+        var clone = CloneInlineWithoutSpanChildren(inline, text, effectiveFormatting, cloneEmbedded);
         if (inline is Span span && clone is Span spanClone)
         {
             foreach (var child in span.Inlines)
@@ -681,6 +645,53 @@ public partial class FlowDocument : TextElement
         }
 
         return false;
+    }
+
+    /// <summary>Copies an inline while leaving a span's children for its caller.</summary>
+    /// <param name="inline">The source.</param>
+    /// <param name="text">Optional replacement text.</param>
+    /// <param name="effectiveFormatting">Whether to materialize inherited formatting.</param>
+    /// <param name="cloneEmbedded">The embedded element snapshot strategy.</param>
+    /// <returns>The independent inline.</returns>
+    private static Inline CloneInlineWithoutSpanChildren(Inline inline, string? text, bool effectiveFormatting, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded)
+    {
+        // The effective formatting that is copied includes the values of the theme styles, which elements take when they are initialized.
+        inline.CompleteInitialization();
+        Inline clone = inline switch
+        {
+            Run run => new Run(text ?? run.PhysicalText),
+            LineBreak => new LineBreak(),
+            InlineUIContainer container => cloneEmbedded is null ? CloneEmbeddedInline(container) : cloneEmbedded(container),
+            Hyperlink link => new Hyperlink
+            {
+                NavigateUri = link.NavigateUri
+            },
+            Bold => new Bold(),
+            Italic => new Italic(),
+            Underline => new Underline(),
+            Span => new Span(),
+            Floater floater => CloneFloater(floater, cloneEmbedded),
+            Figure figure => CloneFigure(figure, cloneEmbedded),
+            _ => throw new NotSupportedException("The inline type is not supported."),
+        };
+        clone.CompleteInitialization();
+        CopyBaseline(inline, clone);
+        if (effectiveFormatting)
+        {
+            inline.CopyFormattingTo(clone);
+        }
+        else
+        {
+            inline.CopyLocalFormattingTo(clone);
+        }
+
+        if (inline is Hyperlink originalLink && clone is Hyperlink clonedLink)
+        {
+            originalLink.CopyNavigationTo(clonedLink);
+        }
+
+        ClonePhysicalChildren(inline, clone, text, effectiveFormatting, cloneEmbedded);
+        return clone;
     }
 
     /// <summary>Provides CloneBlock.</summary>

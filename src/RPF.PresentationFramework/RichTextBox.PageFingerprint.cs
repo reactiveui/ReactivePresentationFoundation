@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using System.Windows.Documents;
 using System.Windows.Media;
 using MS.Internal.Text;
@@ -14,49 +15,25 @@ public partial class RichTextBox
     /// <summary>The divisor that finds the middle between two band indexes.</summary>
     private const int BinaryStep = 2;
 
-    /// <summary>
-    /// Hashes what the bands of the layout that this text box built in slices show: the drawn text and the backgrounds, borders and markers of the boxes,
-    /// with positions relative to the top of the band.
-    /// </summary>
-    /// <param name="slabs">The bands, in document order.</param>
-    /// <param name="firstBand">The index of the first band to hash; the hashes of the bands before it are zero.</param>
-    /// <returns>One hash for each band, or null when this text box kept no layout.</returns>
-    internal ulong[]? ComputeBandFingerprints(ReadOnlySpan<FlowSlab> slabs, int firstBand)
+    /// <summary>Tracks a single layout while its band fingerprints are computed.</summary>
+    internal interface IBandFingerprints
     {
-        if (_continuableLayout?.Layout is not { } layout)
-        {
-            return null;
-        }
+        /// <summary>Gets the hashes, valid after the last slice.</summary>
+        ulong[] Result { get; }
 
-        var result = new ulong[slabs.Length];
-        if (firstBand >= slabs.Length)
-        {
-            return result;
-        }
-
-        var lowest = slabs[firstBand].Top;
-        var chunks = layout.Chunks;
-        var styles = new StyleMemo();
-        for (var index = 0; index < chunks.Count; index++)
-        {
-            var chunk = chunks[index];
-            var middle = chunk.Y + (chunk.Height * HalfLine);
-            if (middle < lowest)
-            {
-                continue;
-            }
-
-            var band = FindBand(slabs, firstBand, middle);
-            result[band] += HashChunk(chunk, slabs[band].Top, styles);
-        }
-
-        if (layout.Root is { } root)
-        {
-            HashBoxes(root, slabs, firstBand, lowest, result);
-        }
-
-        return result;
+        /// <summary>Continues a comparison on the same bands.</summary>
+        /// <param name="slabs">The ordered bands.</param>
+        /// <param name="deadline">When to yield to the dispatcher.</param>
+        /// <returns>Whether all hashes are available.</returns>
+        bool Advance(ReadOnlySpan<FlowSlab> slabs, long deadline);
     }
+
+    /// <summary>Starts hashing the text and boxes of a stable layout.</summary>
+    /// <param name="count">The number of bands.</param>
+    /// <param name="firstBand">The first band requiring a new hash.</param>
+    /// <returns>The resumable hash pass, or null when no layout remains.</returns>
+    internal IBandFingerprints? BeginBandFingerprints(int count, int firstBand) =>
+        _continuableLayout?.Layout is { } layout ? new StyleMemo(layout, count, firstBand) : null;
 
     /// <summary>Finds the band that holds a vertical position: the last band that starts at or above it.</summary>
     /// <param name="slabs">The bands.</param>
@@ -146,71 +123,64 @@ public partial class RichTextBox
         return FlowFingerprint.Finish(print.Value);
     }
 
-    /// <summary>Hashes the boxes that draw something into the bands they overlap.</summary>
-    /// <param name="box">The box; its children are visited too.</param>
-    /// <param name="slabs">The bands.</param>
-    /// <param name="firstBand">The first band that is hashed.</param>
-    /// <param name="lowest">The top of the first band that is hashed.</param>
-    /// <param name="result">Receives the sum of the hashes for each band.</param>
-    private static void HashBoxes(FlowBlockBox box, ReadOnlySpan<FlowSlab> slabs, int firstBand, double lowest, ulong[] result)
-    {
-        var children = box.Children;
-        for (var index = 0; index < children.Count; index++)
-        {
-            var child = children[index];
-            var area = child.MarginBounds;
-            if (area.Bottom < lowest)
-            {
-                continue;
-            }
-
-            if (child.Background is not null || child.BorderBrush is not null || child.Marker is not null || child.Child is not null)
-            {
-                HashBox(child, slabs, firstBand, result);
-            }
-
-            HashBoxes(child, slabs, firstBand, lowest, result);
-        }
-    }
-
-    /// <summary>Hashes one box that draws something into every band that it overlaps.</summary>
-    /// <param name="box">The box.</param>
-    /// <param name="slabs">The bands.</param>
-    /// <param name="firstBand">The first band that is hashed.</param>
-    /// <param name="result">Receives the sum of the hashes for each band.</param>
-    private static void HashBox(FlowBlockBox box, ReadOnlySpan<FlowSlab> slabs, int firstBand, ulong[] result)
+    /// <summary>Adds the visible decoration of one box to one overlapping band.</summary>
+    /// <param name="box">The decorated box.</param>
+    /// <param name="slabs">The ordered bands.</param>
+    /// <param name="band">The band receiving this decoration.</param>
+    /// <param name="result">The accumulated band hashes.</param>
+    private static void HashBox(FlowBlockBox box, ReadOnlySpan<FlowSlab> slabs, int band, ulong[] result)
     {
         var bounds = box.Bounds;
-        var first = FindBand(slabs, firstBand, bounds.Y);
-        for (var band = first; band < slabs.Length && (band == first || slabs[band].Top < bounds.Bottom); band++)
+        var print = FlowFingerprint.Start();
+        print.Add((long)box.Kind);
+        print.Add(bounds.X);
+        print.Add(bounds.Y - slabs[band].Top);
+        print.Add(bounds.Width);
+        print.Add(bounds.Height);
+        print.Add(box.Border);
+        print.Add(box.Padding);
+        print.Add(box.Background);
+        print.Add(box.BorderBrush);
+        if (box.Marker is { } marker)
         {
-            var print = FlowFingerprint.Start();
-            print.Add((long)box.Kind);
-            print.Add(bounds.X);
-            print.Add(bounds.Y - slabs[band].Top);
-            print.Add(bounds.Width);
-            print.Add(bounds.Height);
-            print.Add(box.Border);
-            print.Add(box.Padding);
-            print.Add(box.Background);
-            print.Add(box.BorderBrush);
-            if (box.Marker is { } marker)
-            {
-                print.Add((long)marker.Style);
-                print.Add(marker.Text);
-                print.Add(marker.Bounds.X);
-                print.Add(marker.Bounds.Y - slabs[band].Top);
-                print.Add(marker.Bounds.Width);
-                print.Add(marker.Bounds.Height);
-            }
-
-            result[band] += FlowFingerprint.Finish(print.Value);
+            print.Add((long)marker.Style);
+            print.Add(marker.Text);
+            print.Add(marker.Bounds.X);
+            print.Add(marker.Bounds.Y - slabs[band].Top);
+            print.Add(marker.Bounds.Width);
+            print.Add(marker.Bounds.Height);
         }
+
+        result[band] += FlowFingerprint.Finish(print.Value);
     }
 
     /// <summary>Remembers the hash of the style of the last piece of text, because neighbouring pieces mostly share their style.</summary>
-    private sealed class StyleMemo
+    /// <param name="layout">The retained layout.</param>
+    /// <param name="count">Number of bands in the layout.</param>
+    /// <param name="firstBand">First band to recompute.</param>
+    private sealed class StyleMemo(RichLayout layout, int count, int firstBand) : IBandFingerprints
     {
+        /// <summary>Maximum number of text chunks processed between budget checks.</summary>
+        private const int BatchSize = 64;
+
+        /// <summary>Index of the next text chunk.</summary>
+        private int _nextChunk;
+
+        /// <summary>The parent containing the next box.</summary>
+        private FlowBlockBox? _parent;
+
+        /// <summary>Index of the next sibling to visit.</summary>
+        private int _nextBox;
+
+        /// <summary>Ancestor positions retained only for layouts with nested boxes.</summary>
+        private Stack<(FlowBlockBox Parent, int Next)>? _ancestors;
+
+        /// <summary>The decorated box whose overlapping bands are being hashed.</summary>
+        private FlowBlockBox? _decoration;
+
+        /// <summary>The next band overlapped by the current decoration.</summary>
+        private int _nextBand;
+
         /// <summary>Stores the element of the last piece.</summary>
         private TextElement? _element;
 
@@ -232,6 +202,44 @@ public partial class RichTextBox
         /// <summary>Stores the hash of the style of the last piece.</summary>
         private ulong _hash;
 
+        /// <inheritdoc/>
+        public ulong[] Result { get; } = new ulong[count];
+
+        /// <inheritdoc/>
+        public bool Advance(ReadOnlySpan<FlowSlab> slabs, long deadline)
+        {
+            if (firstBand >= slabs.Length)
+            {
+                return true;
+            }
+
+            var lowest = slabs[firstBand].Top;
+            while (_nextChunk < layout.Chunks.Count)
+            {
+                HashBatch(slabs, lowest);
+                if (deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+                {
+                    return false;
+                }
+            }
+
+            if (layout.Root is not { } root)
+            {
+                return true;
+            }
+
+            _parent ??= root;
+            while (StepBox(slabs, lowest))
+            {
+                if (deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         /// <summary>Gets the hash of the style of a piece.</summary>
         /// <param name="chunk">The piece.</param>
         /// <returns>The hash.</returns>
@@ -250,6 +258,90 @@ public partial class RichTextBox
             _fontBits = BitConverter.DoubleToInt64Bits(chunk.FontSize);
             _hash = HashStyle(chunk);
             return _hash;
+        }
+
+        /// <summary>Visits one box, returns to its parent, or paints one band of a decoration.</summary>
+        /// <param name="slabs">The ordered bands.</param>
+        /// <param name="lowest">The top of the first changed band.</param>
+        /// <returns>Whether a traversal step was taken.</returns>
+        private bool StepBox(ReadOnlySpan<FlowSlab> slabs, double lowest)
+        {
+            if (_decoration is { } box)
+            {
+                HashBox(box, slabs, _nextBand, Result);
+                _nextBand++;
+                if (_nextBand >= slabs.Length || slabs[_nextBand].Top >= box.Bounds.Bottom)
+                {
+                    _decoration = null;
+                }
+
+                return true;
+            }
+
+            var parent = _parent!;
+            if (_nextBox < parent.Children.Count)
+            {
+                var child = parent.Children[_nextBox];
+                _nextBox++;
+                VisitChild(parent, child, slabs, lowest);
+                return true;
+            }
+
+            if (_ancestors is null || !_ancestors.TryPop(out var ancestor))
+            {
+                return false;
+            }
+
+            (_parent, _nextBox) = ancestor;
+            return true;
+        }
+
+        /// <summary>Schedules the decoration before the children and remembers where the next sibling starts.</summary>
+        /// <param name="parent">The parent of this box.</param>
+        /// <param name="child">The box being visited.</param>
+        /// <param name="slabs">The ordered bands.</param>
+        /// <param name="lowest">The top of the first changed band.</param>
+        private void VisitChild(FlowBlockBox parent, FlowBlockBox child, ReadOnlySpan<FlowSlab> slabs, double lowest)
+        {
+            if (child.MarginBounds.Bottom < lowest)
+            {
+                return;
+            }
+
+            if (child.Background is not null || child.BorderBrush is not null || child.Marker is not null || child.Child is not null)
+            {
+                _decoration = child;
+                _nextBand = FindBand(slabs, firstBand, child.Bounds.Y);
+            }
+
+            if (child.Children.Count != 0)
+            {
+                (_ancestors ??= new()).Push((parent, _nextBox));
+                _parent = child;
+                _nextBox = 0;
+            }
+        }
+
+        /// <summary>Hashes text in document order, retaining the previous style across batches.</summary>
+        /// <param name="slabs">The ordered bands.</param>
+        /// <param name="lowest">The top of the first changed band.</param>
+        private void HashBatch(ReadOnlySpan<FlowSlab> slabs, double lowest)
+        {
+            var chunks = layout.Chunks;
+            var end = _nextChunk + Math.Min(BatchSize, chunks.Count - _nextChunk);
+            while (_nextChunk < end)
+            {
+                var chunk = chunks[_nextChunk];
+                _nextChunk++;
+                var middle = chunk.Y + (chunk.Height * HalfLine);
+                if (middle < lowest)
+                {
+                    continue;
+                }
+
+                var band = FindBand(slabs, firstBand, middle);
+                Result[band] += HashChunk(chunk, slabs[band].Top, this);
+            }
         }
 
         /// <summary>Gets whether a piece has the style of the last piece.</summary>

@@ -303,6 +303,133 @@ public sealed class FlowPaginationSliceTests
         await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(expected));
     }
 
+    /// <summary>Editing after the first described paragraph discards the partial layout description.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EditingBetweenDescribedParagraphsRestartsTheModel()
+    {
+        var document = LongDocument();
+        var paginator = SlicedPaginator(document);
+        var before = FlowInternals.DescribedUnitCount;
+        var observed = 0L;
+        var frame = new DispatcherFrame();
+        var completed = false;
+        paginator.ComputePageCountCompleted += (_, _) =>
+        {
+            completed = true;
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+        Dispatcher.PushFrame(frame);
+
+        var reference = LongDocument();
+        reference.Blocks[1].BreakPageBefore = true;
+        var expected = Paginate(reference, HundredWide, FourLinePage);
+        await Assert.That(observed).IsEqualTo((long)ParagraphLines);
+        await Assert.That(paginator.PageCount).IsEqualTo(expected.PageCount);
+        await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(expected));
+        await Assert.That(PageText(paginator, 0)).IsEqualTo(PageText(expected, 0));
+
+        void Observe()
+        {
+            if (completed)
+            {
+                return;
+            }
+
+            observed = FlowInternals.DescribedUnitCount - before;
+            if (observed == 0)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+                return;
+            }
+
+            document.Blocks[1].BreakPageBefore = true;
+        }
+    }
+
+    /// <summary>Reusing the page buffer after clearing or refilling a document preserves its single empty page.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClearingAndRefillingReplacesAllPageRanges()
+    {
+        var document = LongDocument();
+        var paginator = SlicedPaginator(document);
+        ComputeInSlices(paginator);
+        await Assert.That(paginator.PageCount).IsGreaterThan(1);
+
+        document.Blocks.Clear();
+        ComputeInSlices(paginator);
+        await Assert.That(paginator.PageCount).IsEqualTo(1);
+        await Assert.That(PageText(paginator, 0)).IsEmpty();
+
+        document.Blocks.Add(TextParagraph("refilled"));
+        ComputeInSlices(paginator);
+        await Assert.That(paginator.PageCount).IsEqualTo(1);
+        await Assert.That(PageText(paginator, 0)).IsEqualTo("refilled");
+    }
+
+    /// <summary>A partially grouped page stays private and a revision change invalidates its ranges.</summary>
+    /// <param name="edit">Whether to change the first page break after grouping starts.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GroupsColumnsAcrossTurnsBeforePublishing(bool edit)
+    {
+        const double Width = HundredWide * 2;
+        var document = ColumnsWithBreak();
+        var paginator = Paginate(document, Width, FourLinePage);
+        FlowInternals.SetSliceBudget(paginator, TimeSpan.Zero);
+        var frame = new DispatcherFrame();
+        var observed = false;
+        var premature = false;
+        var completions = 0;
+        paginator.ComputePageCountCompleted += (_, _) =>
+        {
+            completions++;
+            frame.Continue = false;
+        };
+        paginator.ComputePageCountAsync(frame);
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+        Dispatcher.PushFrame(frame);
+
+        var reference = ColumnsWithBreak();
+        reference.Blocks[1].BreakPageBefore = !edit;
+        var expected = Paginate(reference, Width, FourLinePage);
+        await Assert.That(observed).IsTrue();
+        await Assert.That(premature).IsFalse();
+        await Assert.That(completions).IsEqualTo(1);
+        await Assert.That(paginator.PageCount).IsEqualTo(expected.PageCount);
+        await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(FlowInternals.DescribeColumns(expected));
+        for (var index = 0; index < expected.PageCount; index++)
+        {
+            await Assert.That(PageText(paginator, index)).IsEqualTo(PageText(expected, index));
+        }
+
+        void Observe()
+        {
+            if (completions != 0)
+            {
+                return;
+            }
+
+            if (FlowInternals.GetGroupedColumns(paginator) != 1)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(Observe, DispatcherPriority.Background);
+                return;
+            }
+
+            observed = true;
+            premature = paginator.IsPageCountValid;
+            if (edit)
+            {
+                document.Blocks[1].BreakPageBefore = false;
+            }
+        }
+    }
+
     /// <summary>A page that is requested asynchronously shows what the same page of the synchronous pagination shows.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -417,6 +544,17 @@ public sealed class FlowPaginationSliceTests
         var paginator = Paginate(document, HundredWide, FourLinePage);
         FlowInternals.SetSliceBudget(paginator, TimeSpan.Zero);
         return paginator;
+    }
+
+    /// <summary>Creates a two-column document with a short first page.</summary>
+    /// <returns>The document with a forced break.</returns>
+    private static FlowDocument ColumnsWithBreak()
+    {
+        var document = LongDocument();
+        document.ColumnWidth = HundredWide;
+        document.ColumnGap = 0;
+        document.Blocks[1].BreakPageBefore = true;
+        return document;
     }
 
     /// <summary>Creates a document of paragraphs with two lines of a hundred pixels, which needs several pages of four lines.</summary>

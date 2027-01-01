@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  gtk-coverage:
-    name: GTK folder coverage
+  presentation-coverage:
+    name: GTK folder and pagination coverage
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 11.0.x
-      - name: Build the GTK test host
+      - name: Build the presentation test host
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: dotnet build tests/RPF.Presentation.Tests -c Release -f net11.0
@@ -50,7 +50,7 @@ jobs:
           XDG_CACHE_HOME=$(mktemp -d /tmp/rpf-cache-XXXXXXXX)
           XDG_RUNTIME_DIR=$(mktemp -d /tmp/rpf-runtime-XXXXXXXX)
           export XDG_DATA_HOME XDG_STATE_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR
-          output="$RUNNER_TEMP/gtk-coverage"
+          output="$RUNNER_TEMP/presentation-coverage"
           mkdir -p "$output"
           timeout 180s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24' \
             dotnet tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.Presentation.Tests.dll \
@@ -60,17 +60,20 @@ jobs:
           grep -q 'outcome="Passed"' "$output"/*.trx
           if grep -q 'outcome="NotExecuted"' "$output"/*.trx; then exit 1; fi
           grep -q 'GtkFileDialog.cs' "$output"/*.cobertura.xml
+      - name: Check flow pagination and changed page notifications
+        shell: pwsh
+        run: ./scripts/Test-FlowPagination.ps1 -Coverage
       # The shared build collects tmp-coverage-* before starting SonarCloud.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: tmp-coverage-Linux-gtk
-          path: ${{ runner.temp }}/gtk-coverage/*.cobertura.xml
+          name: tmp-coverage-Linux-presentation
+          path: ${{ runner.temp }}/presentation-coverage/*.cobertura.xml
           if-no-files-found: error
           overwrite: true
           retention-days: 1
 
   build:
-    needs: gtk-coverage
+    needs: presentation-coverage
     if: ${{ !cancelled() }}
     permissions:
       contents: read # check out the code to build, test and analyse
@@ -208,7 +211,11 @@ jobs:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -c Release -f net11.0 --
-          --treenode-filter "/*/*/(TextBoxImeCompositionTests|RichTextBoxImeCompositionTests|FrameworkTextCompositionTests|FrameworkRichTextCompositionIdentityTests|ImeCompositionRouterTests|HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests|FlowPaginationSliceTests|FlowSplitTests|FlowTableCutRowTests|TextFormatterTests)/*" --report-trx
+          --treenode-filter "/*/*/(TextBoxImeCompositionTests|RichTextBoxImeCompositionTests|FrameworkTextCompositionTests|FrameworkRichTextCompositionIdentityTests|ImeCompositionRouterTests|HttpFixedSourceTests|FixedText*Tests|FixedDocument*Tests|FixedPage*Tests|FixedSequence*Tests|FixedFlow*Tests|FlowFigure*Tests|FlowFloat*Tests|FlowSplitTests|FlowTableCutRowTests|TextFormatterTests)/*" --report-trx
+      - name: Check flow pagination and changed page notifications
+        if: runner.os != 'Linux'
+        shell: pwsh
+        run: ./scripts/Test-FlowPagination.ps1
       - name: Input method routing and reconversion
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
@@ -324,7 +331,7 @@ jobs:
   ci-result:
     name: ci-result
     if: always()
-    needs: [build, imaging, automation, cocoa-folders, gtk-coverage]
+    needs: [build, imaging, automation, cocoa-folders, presentation-coverage]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
