@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup><ItemGroup><PackageReference Include="RPF.System.Xaml" Version="0.1.0-preview.0.4816"/><PackageReference Include="TUnit" Version="1.90.1"/></ItemGroup></Project>
+

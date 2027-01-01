@@ -37,10 +37,14 @@ history changes. Historical paths in the patches may no longer exist.
 | `fedora/folder-dialogs` | 03 includes GTK and AppKit place resolution, cancellation, shutdown, separate callers and native fixtures. | Compare with the merged dialog changes. Reproduce any remaining discrepancy with native path and dispatcher tests before porting it. |
 | `fedora/binding` | 04–11 are alternative iterations of initial target updates, OneTime transfers, getter reentry, notifications and ClearAllBindings. | Check existing binding tests for equivalent cases. Compare callback order, observer lifetime and final values on Windows WPF and RPF. Retain only reproducible gaps. |
 | `fedora/text-range` | 12 contains multi-run text range replacements and reentrant callback tests. | Compare live ranges, deletion boundaries and selection state with current TextRange and RichTextBox implementations. |
+| `fedora/experiments/reflection-input-0335` | A generator and runtime registry prototype with three provider tests. | Compare with the current ReflectionTypeInputRegistry. Recheck missing inputs, retry after registration and provider changes before using any older implementation. |
+| `fedora/experiments/reflection-attributes-0409` | A Skia text measurement test variant. | Check the current Skia suite for equivalent width and shaping expectations. |
+| `fedora/experiments/rpf-hidden-native` | Earlier Linux hidden-file and folder-root enumeration implementations. | Check cancellation, disposal and native path handling against the current split implementations. |
+| `fedora/experiments/rpf-consumer-v3-1207` | A standalone packaged XAML permissions consumer. | Replace historical package pins with a current local build and check type ownership before reusing the test. |
 | `windows/gtk-close-count` | A GTK custom-place probe from an earlier cleanup investigation. | Compare cancellation, close counts and ownership against the current GTK code. |
 | `windows/window-benchmark-baseline-1207` | Earlier folder-place and GTK source files with their original relative paths. | Use for comparison with current code. Repeat measurements on the same host before drawing a performance conclusion. |
 
-The Windows files have a `.snapshot` suffix to exclude them from compilation.
+The comparison files have a `.snapshot` suffix to exclude them from compilation.
 The other checkout changes were already present upstream, local SDK pins,
 generated reports or temporary macOS cross-compilation settings. No result
 from a previous build establishes that a recovered patch passes on current main.

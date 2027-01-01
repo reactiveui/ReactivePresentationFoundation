@@ -1,0 +1,200 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Text;
+using Microsoft.Win32.SafeHandles;
+
+namespace RPF.Platform;
+
+/// <summary>Reads GTK's per-directory hidden-name list without decoding arbitrary filename bytes lossily.</summary>
+internal static partial class GtkHiddenFile
+{
+    /// <summary>Strict UTF-8 prevents malformed native names from aliasing representable names.</summary>
+    private static readonly UTF8Encoding Utf8 = new(false, true);
+
+    /// <summary>Reads a regular .hidden file relative to the enumerated parent.</summary>
+    /// <param name="parent">The borrowed directory descriptor.</param>
+    /// <param name="hasLink">Whether the policy file is a symbolic link requiring periodic rechecking.</param>
+    /// <returns>The literal LF-separated names, or null when the policy file cannot be read.</returns>
+    internal static HashSet<string>? Read(int parent, out bool hasLink)
+    {
+        hasLink = false;
+        try
+        {
+            return ReadCore(parent, out hasLink);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Opens and validates a regular Linux policy file.</summary>
+    /// <param name="parent">The borrowed parent descriptor.</param>
+    /// <param name="hasLink">Whether the policy entry is a symbolic link.</param>
+    /// <returns>The literal names or null when unreadable or unsupported.</returns>
+    private static HashSet<string>? ReadCore(int parent, out bool hasLink)
+    {
+        hasLink = false;
+        const int NoFollow = 0x100;
+        const int EmptyPath = 0x1000;
+        const uint Type = 1;
+        if (NativeMethods.Statx(parent, ".hidden", NoFollow, Type, out var entry) == 0)
+        {
+            hasLink = (entry.Mode & 0xf000) == 0xa000;
+        }
+
+        // Nonblocking open prevents a FIFO from occupying a snapshot worker indefinitely.
+        const int OpenFlags = 0x800 | 0x80000;
+        var descriptor = NativeMethods.OpenAt(parent, ".hidden", OpenFlags);
+        if (descriptor < 0)
+        {
+            return null;
+        }
+
+        using var handle = new SafeFileHandle(descriptor, ownsHandle: true);
+        if (NativeMethods.Statx(descriptor, string.Empty, EmptyPath, Type, out var file) != 0 ||
+            (file.Mask & Type) == 0 || (file.Mode & 0xf000) != 0x8000)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var stream = new FileStream(handle, FileAccess.Read);
+            return ReadNames(stream);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Reads the initial length, or through EOF for zero-size regular pseudo-files, like GLib.</summary>
+    /// <param name="stream">The opened regular file.</param>
+    /// <returns>The literal representable names.</returns>
+    private static HashSet<string> ReadNames(Stream stream)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var line = new List<byte>();
+        var buffer = new byte[4096];
+        var overlong = false;
+        var remaining = stream.Length is > 0 and var length ? length : long.MaxValue;
+        int count;
+        while (remaining > 0 && (count = stream.Read(buffer, 0, (int)Math.Min(remaining, buffer.Length))) != 0)
+        {
+            remaining -= count;
+            if (!ReadBuffer(buffer.AsSpan(0, count), names, line, ref overlong))
+            {
+                return names;
+            }
+        }
+
+        AddName(names, line, overlong);
+        return names;
+    }
+
+    /// <summary>Splits on LF and stops at the first NUL, like GLib's C-string split.</summary>
+    /// <param name="buffer">The next file bytes.</param>
+    /// <param name="names">Collected literal names.</param>
+    /// <param name="line">The current token.</param>
+    /// <param name="overlong">Whether this token cannot fit a Linux filename.</param>
+    /// <returns>Whether more file bytes should be read.</returns>
+    private static bool ReadBuffer(ReadOnlySpan<byte> buffer, HashSet<string> names, List<byte> line, ref bool overlong)
+    {
+        const byte Newline = 10;
+        const int MaximumNameBytes = 255;
+        foreach (var value in buffer)
+        {
+            if (value is 0 or Newline)
+            {
+                AddName(names, line, overlong);
+                line.Clear();
+                overlong = false;
+                if (value == 0)
+                {
+                    return false;
+                }
+            }
+            else if (line.Count < MaximumNameBytes)
+            {
+                line.Add(value);
+            }
+            else
+            {
+                overlong = true;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Adds a literal filename token if it can match a representable directory entry.</summary>
+    /// <param name="names">The collected names.</param>
+    /// <param name="line">The current bytes.</param>
+    /// <param name="overlong">Whether the token exceeds Linux's filename limit.</param>
+    private static void AddName(HashSet<string> names, List<byte> line, bool overlong)
+    {
+        if (overlong || line.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            _ = names.Add(Utf8.GetString(CollectionsMarshal.AsSpan(line)));
+        }
+        catch (DecoderFallbackException)
+        {
+            // Invalid byte names cannot match any entry admitted by the strict directory decoder.
+        }
+    }
+
+    /// <summary>The stable Linux statx header used to reject nonregular policy files.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 256)]
+    private readonly struct Statx
+    {
+        /// <summary>The returned field mask.</summary>
+        [FieldOffset(0)]
+        private readonly uint _mask;
+
+        /// <summary>The entry's file mode.</summary>
+        [FieldOffset(28)]
+        private readonly ushort _mode;
+
+        /// <summary>Gets the returned field mask.</summary>
+        internal uint Mask => _mask;
+
+        /// <summary>Gets the native file mode.</summary>
+        internal ushort Mode => _mode;
+    }
+
+    /// <summary>Native Linux calls with source-generated interop.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Opens the policy file relative to its already-open parent.</summary>
+        /// <param name="parent">The parent descriptor.</param>
+        /// <param name="name">The literal child name.</param>
+        /// <param name="flags">The open flags.</param>
+        /// <returns>The owned descriptor or minus one.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "openat", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int OpenAt(int parent, string name, int flags);
+
+        /// <summary>Reads the stable Linux metadata ABI.</summary>
+        /// <param name="parent">The directory or file descriptor.</param>
+        /// <param name="name">The relative name, or empty for the descriptor itself.</param>
+        /// <param name="flags">Lookup flags.</param>
+        /// <param name="mask">Requested fields.</param>
+        /// <param name="result">The native metadata.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "statx", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int Statx(int parent, string name, int flags, uint mask, out Statx result);
+    }
+}

@@ -1,0 +1,28 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
+using TUnit.Core;
+using TUnit.Assertions;
+using TUnit.Assertions.Extensions;
+
+public class PackedPermissionsTests
+{
+    [Test]
+    public async Task XamlPermissionForwarderAndOwnedExtensionsAreAvailable()
+    {
+        var xaml = typeof(System.Xaml.XamlReader).Assembly;
+        var permission = Type.GetType("System.Xaml.Permissions.XamlLoadPermission, " + xaml.GetName().Name, throwOnError: true)!;
+        await Assert.That(permission.Assembly.GetName().Name).IsEqualTo("System.Security.Permissions");
+        using var permissionsFile = File.OpenRead(permission.Assembly.Location);
+        await Assert.That(Convert.ToHexString(SHA256.HashData(permissionsFile))).IsEqualTo("9E2EBC45D81F40C7EC8FC55CC5E583FFDA6B1BFE0F607762A024F237AD839D5D");
+        var accessType = typeof(System.Xaml.XamlObjectWriterSettings).GetProperty("AccessLevel")!.PropertyType;
+        using var extensionsFile = File.OpenRead(accessType.Assembly.Location);
+        await Assert.That(Convert.ToHexString(SHA256.HashData(extensionsFile))).IsEqualTo("47C9A7E83C4BFA7A3B51760F0F6E19F034499291A75A884A64973A64BC603539");
+        var access = accessType.GetMethod("AssemblyAccessTo", new[] { typeof(Assembly) })!.Invoke(null, new object[] { xaml });
+        var name = (AssemblyName)accessType.GetProperty("AssemblyAccessToAssemblyName")!.GetValue(access)!;
+        await Assert.That(name.FullName).IsEqualTo(xaml.GetName().FullName);
+    }
+}
+
