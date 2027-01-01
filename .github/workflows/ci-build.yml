@@ -16,7 +16,62 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  gtk-coverage:
+    name: GTK folder coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RPFWithoutAppleTargets: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Build the GTK test host
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: dotnet build tests/RPF.Presentation.Tests -c Release -f net11.0
+      - name: Check folder options and keyboard navigation under Xvfb
+        shell: bash
+        env:
+          GDK_BACKEND: x11
+          GSETTINGS_BACKEND: memory
+          NO_AT_BRIDGE: '1'
+          RPF_FILE_DIALOG_NATIVE_TESTS: '1'
+          RPF_FOLDER_ENTRY_RETURN_TESTS: '1'
+          TMPDIR: /tmp
+        run: |
+          set -euo pipefail
+          XDG_DATA_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)
+          XDG_STATE_HOME=$(mktemp -d /tmp/rpf-dialog-test-XXXXXXXX)
+          XDG_CONFIG_HOME=$(mktemp -d /tmp/rpf-config-XXXXXXXX)
+          XDG_CACHE_HOME=$(mktemp -d /tmp/rpf-cache-XXXXXXXX)
+          XDG_RUNTIME_DIR=$(mktemp -d /tmp/rpf-runtime-XXXXXXXX)
+          export XDG_DATA_HOME XDG_STATE_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR
+          output="$RUNNER_TEMP/gtk-coverage"
+          mkdir -p "$output"
+          timeout 180s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24' \
+            dotnet tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.Presentation.Tests.dll \
+            --treenode-filter '/*/*/FileDialogNativeTests/(NativeFolderEntryReturnNavigatesBeforeAcceptance|NativeFolderStartupOptionsApplyOnNextShow)' \
+            --minimum-expected-tests 5 --zero-tests-policy strict --report-trx --results-directory "$output" \
+            --coverage --coverage-output-format cobertura
+          grep -q 'outcome="Passed"' "$output"/*.trx
+          if grep -q 'outcome="NotExecuted"' "$output"/*.trx; then exit 1; fi
+          grep -q 'GtkFileDialog.cs' "$output"/*.cobertura.xml
+      # The shared build collects tmp-coverage-* before starting SonarCloud.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tmp-coverage-Linux-gtk
+          path: ${{ runner.temp }}/gtk-coverage/*.cobertura.xml
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
   build:
+    needs: gtk-coverage
+    if: ${{ !cancelled() }}
     permissions:
       contents: read # check out the code to build, test and analyse
       actions: write # delete the per-OS coverage artifacts after the merge
@@ -173,17 +228,14 @@ jobs:
         run: |
           set -euo pipefail
           for suite in RPF_CUSTOM_PLACES_FOCUSED_TESTS RPF_GTK_PLACE_MUTATION_TESTS \
-                       RPF_FOLDER_ENTRY_RETURN_TESTS RPF_FOLDER_FILE_LIST_INPUT_TESTS \
+                       RPF_FOLDER_FILE_LIST_INPUT_TESTS \
                        RPF_FOLDER_EDITED_EXISTING_TESTS RPF_FOLDER_RECENT_CAPACITY_TESTS \
                        RPF_FOLDER_RECENT_CANCELLED_CAPACITY_TESTS; do
             (
               export "$suite=1"
               method=NativeOpenAndSaveOperateCorrectly
               minimum=1
-              if [[ "$suite" == RPF_FOLDER_ENTRY_RETURN_TESTS ]]; then
-                method='(NativeFolderEntryReturnNavigatesBeforeAcceptance|NativeFolderStartupOptionsApplyOnNextShow)'
-                minimum=5
-              elif [[ "$suite" == RPF_FOLDER_EDITED_EXISTING_TESTS ]]; then
+              if [[ "$suite" == RPF_FOLDER_EDITED_EXISTING_TESTS ]]; then
                 method=NativeFolderEditedExistingFileIsRejected
                 minimum=2
               fi
@@ -283,7 +335,7 @@ jobs:
   ci-result:
     name: ci-result
     if: always()
-    needs: [build, imaging, automation, cocoa-folders]
+    needs: [build, imaging, automation, cocoa-folders, gtk-coverage]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
