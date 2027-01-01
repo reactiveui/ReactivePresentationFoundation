@@ -260,7 +260,7 @@ jobs:
           app="$project/bin/Release/net11.0-macos/osx-arm64/RPF.Platform.MacOS.Tests.app"
           results="$RUNNER_TEMP/cocoa-folders"
           "$app/Contents/MacOS/RPF.Platform.MacOS.Tests" \
-            --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 3 --zero-tests-policy strict \
+            --treenode-filter '/*/*/MacFolderPanelTests/*' --minimum-expected-tests 5 --zero-tests-policy strict \
             --report-trx --results-directory "$results"
           grep -q 'outcome="Passed"' "$results"/*.trx
           if grep -q 'outcome="NotExecuted"' "$results"/*.trx; then exit 1; fi
