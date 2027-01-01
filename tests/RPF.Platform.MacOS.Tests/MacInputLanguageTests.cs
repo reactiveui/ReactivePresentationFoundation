@@ -91,11 +91,6 @@ public sealed partial class MacInputLanguageTests
         using var key = new NSString(MacTextInputSources.StringConstant("kTISPropertyInputSourceID")
             ?? throw new InvalidOperationException("Missing input source identifier key."));
         using var filter = NSDictionary.FromObjectAndKey(value, key);
-        if (IsEnabled(filter))
-        {
-            throw new InvalidOperationException("The alternate keyboard is already enabled but reports no distinct language.");
-        }
-
         var sources = NativeMethods.CreateList(filter.Handle, true);
         try
         {
@@ -105,6 +100,11 @@ public sealed partial class MacInputLanguageTests
             }
 
             var keyboard = NativeMethods.First(sources, 0);
+            if (IsEnabled(keyboard))
+            {
+                throw new InvalidOperationException("The alternate keyboard is already enabled but reports no distinct language.");
+            }
+
             if (NativeMethods.Enable(keyboard) != 0)
             {
                 throw new InvalidOperationException("Cannot enable the alternate Apple keyboard.");
@@ -130,24 +130,15 @@ public sealed partial class MacInputLanguageTests
     }
 
     /// <summary>Protects the runner's pre-existing keyboards from removal.</summary>
-    /// <param name="filter">The identifier of the temporary keyboard.</param>
+    /// <param name="keyboard">The installed keyboard returned by Text Input Sources.</param>
     /// <returns>Whether this exact source is enabled.</returns>
-    private static bool IsEnabled(NSDictionary filter)
+    private static bool IsEnabled(nint keyboard)
     {
-        var sources = NativeMethods.CreateList(filter.Handle, false);
-        if (sources == 0)
-        {
-            throw new InvalidOperationException("Cannot query the enabled keyboard list.");
-        }
-
-        try
-        {
-            return NativeMethods.Count(sources) != 0;
-        }
-        finally
-        {
-            NativeMethods.Release(sources);
-        }
+        using var key = new NSString(MacTextInputSources.StringConstant("kTISPropertyInputSourceIsEnabled")
+            ?? throw new InvalidOperationException("Missing keyboard enabled property key."));
+        var value = NativeMethods.GetProperty(keyboard, key.Handle);
+        return ObjCRuntime.Runtime.GetNSObject<NSNumber>(value)?.BoolValue
+            ?? throw new InvalidOperationException("Cannot read the installed keyboard's enabled state.");
     }
 
     /// <summary>Reports cleanup failures.</summary>
@@ -258,6 +249,13 @@ public sealed partial class MacInputLanguageTests
         /// <returns>The retained array of matching sources.</returns>
         [LibraryImport(Carbon, EntryPoint = "TISCreateInputSourceList")]
         internal static partial nint CreateList(nint properties, [MarshalAs(UnmanagedType.U1)] bool includeAll);
+
+        /// <summary>Reads a property from the installed input source.</summary>
+        /// <param name="source">The selected candidate.</param>
+        /// <param name="key">The Text Input Sources property key.</param>
+        /// <returns>The borrowed property value.</returns>
+        [LibraryImport(Carbon, EntryPoint = "TISGetInputSourceProperty")]
+        internal static partial nint GetProperty(nint source, nint key);
 
         /// <summary>Enables the temporary keyboard.</summary>
         /// <param name="source">The keyboard to update.</param>
