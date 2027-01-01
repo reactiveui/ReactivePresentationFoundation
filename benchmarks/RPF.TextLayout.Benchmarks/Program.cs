@@ -43,9 +43,15 @@ internal static class Program
     /// <summary>Checks whether the argument selects a trace workload.</summary>
     /// <param name="args">The command arguments.</param>
     /// <returns>Whether a profiling workload was requested.</returns>
-    private static bool IsProfile(string[] args) => args is
-        ["--compare-pages" or "--forced-pages" or "--background-pages" or "--minmax-profile" or "--formatter-paragraph-profile" or
-            "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile" or "--font-location-profile"];
+    private static bool IsProfile(string[] args) => args is [var kind] && (IsPaginationProfile(kind) || kind is
+        "--minmax-profile" or "--formatter-paragraph-profile" or
+            "--formatter-control-profile" or "--imaging-profile" or "--wic-layout-profile" or "--font-location-profile");
+
+    /// <summary>Recognizes the pagination trace workloads.</summary>
+    /// <param name="kind">The profile argument.</param>
+    /// <returns>Whether a pagination workload was selected.</returns>
+    private static bool IsPaginationProfile(string kind) =>
+        kind is "--nested-copy" or "--nested-pages" or "--compare-pages" or "--forced-pages" or "--background-pages";
 
     /// <summary>Runs the selected trace workload.</summary>
     /// <param name="kind">The profile argument.</param>
@@ -53,6 +59,8 @@ internal static class Program
     {
         var result = kind switch
         {
+            "--nested-copy" => FlowPaginationBenchmarks.ProfileBackground(nested: true),
+            "--nested-pages" => FlowPaginationBenchmarks.ProfileComparison(true),
             "--compare-pages" => FlowPaginationBenchmarks.ProfileComparison(),
             "--forced-pages" => FlowPaginationBenchmarks.ProfileBackground(true),
             "--background-pages" => FlowPaginationBenchmarks.ProfileBackground(),

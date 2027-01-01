@@ -120,3 +120,68 @@ and 1,705,608 and 2,023,872 on .NET 11 to RichGlyph in AppendTextGlyphs
 the layout and result in the existing style memo. No separate cursor
 allocation was sampled. Sampling cannot resolve the size change of
 the memo or prove zero allocations.
+
+## Painted sections that span multiple pages
+
+CompareNestedPages edits the first paragraph of two nested sections with
+different backgrounds and listens for changed pages. This comparison
+uses the recursive implementation from 6ed74642 and the resumable walk
+with the same benchmark assembly. The baseline ran first. Both used
+four invocations, seven warmups and 16 iterations under the same Release
+runtime, host and GC settings as above.
+
+| Runtime | Paragraphs | Recursive ms ± error | Sliced ms ± error |
+| --- | ---: | ---: | ---: |
+| .NET 10.0.15 | 100 | 84.26 ± 6.412 | 88.62 ± 6.147 |
+| .NET 10.0.15 | 500 | 437.76 ± 30.056 | 483.08 ± 21.949 |
+| .NET 11.0.0 | 100 | 77.24 ± 5.356 | 75.22 ± 5.303 |
+| .NET 11.0.0 | 500 | 393.69 ± 25.549 | 356.10 ± 6.297 |
+
+Both .NET 10 intervals overlap. The .NET 11 intervals overlap for 100
+paragraphs and separate in favor of the change at 500. Concurrent test
+compilation varied during these runs, limiting that comparison. In the
+zero-budget test, the original candidate fingerprint pass yielded three
+dispatcher turns for 40 paragraphs on 20 pages. The iterative walk gives
+at least 80 and can abandon an unfinished change before publication.
+
+Separate --nested-pages EventPipe traces covered 40 edits to 100
+paragraphs. StyleMemo.Advance had 0 / 48 and 0 / 51 self / inclusive
+samples for .NET 10 and 0 / 41 for both .NET 11 runs. GcVerbose attributed
+77,801,032 and 79,284,688 weighted bytes to TextCluster[] at
+TextServices.ShapeFormatted on .NET 10, and 76,429,824 and 77,464,064 on
+.NET 11. These include initial layout. No samples isolated the small stack
+of parent positions created only when a box has children. It keeps a
+parent reference and next sibling index per level while suspended.
+Rescanning from the root would repeat completed work on every turn.
+
+## Copying nested sections and lists
+
+CopyNestedBlocks builds a fresh section containing a numbered list and
+computes the page count through the dispatcher. The baseline used the
+iterative fingerprint implementation with the original recursive copier.
+The candidate also suspends copying between list items and child blocks.
+The same Windows Release builds, GC settings, seven warmups, 16 measured
+iterations and four invocations per iteration were used, baseline first.
+
+| Runtime | Items | Recursive ms ± error | Sliced ms ± error |
+| --- | ---: | ---: | ---: |
+| .NET 10.0.15 | 100 | 118.1 ± 7.00 | 125.1 ± 4.82 |
+| .NET 10.0.15 | 500 | 633.5 ± 35.27 | 639.1 ± 46.29 |
+| .NET 11.0.0 | 100 | 115.6 ± 4.96 | 96.36 ± 1.632 |
+| .NET 11.0.0 | 500 | 567.9 ± 37.56 | 577.06 ± 16.788 |
+
+Only .NET 11 with 100 items had separate intervals. Concurrent compilation
+and tests varied between runs, limiting conclusions about throughput. The
+four revision and interruption tests fail against the recursive copier
+because it finishes the entire container before the observation turn.
+
+Separate EventPipe runs used --nested-copy with 40 documents of 100 items.
+ContinueCopy had 0 / 429 and 0 / 374 self / inclusive samples on .NET 10
+and 0 / 338 and 1 / 389 on .NET 11. The new cursor's Advance method
+had 2 / 357 and 1 / 373 respectively. GcVerbose sampled 2,345,200 and
+2,664,232 weighted bytes of ListItem in CloneList on the two baselines.
+CopyNextItem accounted for 1,918,800 weighted bytes on each runtime.
+The detached copy requires separate ListItem instances to preserve the
+original tree. A stack of value-type frames retains one position per
+ancestor across dispatcher calls. No frame array appeared in the sampled
+allocations, so its contribution cannot be quantified from these traces.

@@ -93,6 +93,9 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the copy of the document that the next phase puts into an editor.</summary>
     private FlowDocument? _copy;
 
+    /// <summary>Detached section and list descendants in a sliced copy.</summary>
+    private FlowDocument.PaginationCopy? _copyCursor;
+
     /// <summary>Stores the editor that holds the document being laid out.</summary>
     private RichTextBox? _host;
 
@@ -429,7 +432,7 @@ internal sealed class FlowPaginationRun
             }
 
             _copy ??= FlowDocumentPaginator.StartCopy(_document);
-            if (!FlowDocumentPaginator.ContinueCopy(_document, _copy, deadline))
+            if (!FlowDocumentPaginator.ContinueCopy(_document, _copy, deadline, ref _copyCursor))
             {
                 return false;
             }
@@ -479,6 +482,7 @@ internal sealed class FlowPaginationRun
         {
             _host = FlowDocumentPaginator.CreateHost(copy);
             _copy = null;
+            _copyCursor = null;
         }
 
         _phase = PhaseBeginLayout;

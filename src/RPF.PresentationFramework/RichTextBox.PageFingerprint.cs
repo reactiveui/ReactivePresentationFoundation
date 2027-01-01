@@ -123,64 +123,35 @@ public partial class RichTextBox
         return FlowFingerprint.Finish(print.Value);
     }
 
-    /// <summary>Hashes one subtree into the bands it overlaps.</summary>
-    /// <param name="box">The box; its children are visited too.</param>
-    /// <param name="slabs">The bands.</param>
-    /// <param name="firstBand">The first band that is hashed.</param>
-    /// <param name="lowest">The top of the first band that is hashed.</param>
-    /// <param name="result">Receives the sum of the hashes for each band.</param>
-    private static void HashBoxes(FlowBlockBox box, ReadOnlySpan<FlowSlab> slabs, int firstBand, double lowest, ulong[] result)
-    {
-        if (box.MarginBounds.Bottom < lowest)
-        {
-            return;
-        }
-
-        if (box.Background is not null || box.BorderBrush is not null || box.Marker is not null || box.Child is not null)
-        {
-            HashBox(box, slabs, firstBand, result);
-        }
-
-        var children = box.Children;
-        for (var index = 0; index < children.Count; index++)
-        {
-            HashBoxes(children[index], slabs, firstBand, lowest, result);
-        }
-    }
-
-    /// <summary>Hashes one box that draws something into every band that it overlaps.</summary>
-    /// <param name="box">The box.</param>
-    /// <param name="slabs">The bands.</param>
-    /// <param name="firstBand">The first band that is hashed.</param>
-    /// <param name="result">Receives the sum of the hashes for each band.</param>
-    private static void HashBox(FlowBlockBox box, ReadOnlySpan<FlowSlab> slabs, int firstBand, ulong[] result)
+    /// <summary>Adds the visible decoration of one box to one overlapping band.</summary>
+    /// <param name="box">The decorated box.</param>
+    /// <param name="slabs">The ordered bands.</param>
+    /// <param name="band">The band receiving this decoration.</param>
+    /// <param name="result">The accumulated band hashes.</param>
+    private static void HashBox(FlowBlockBox box, ReadOnlySpan<FlowSlab> slabs, int band, ulong[] result)
     {
         var bounds = box.Bounds;
-        var first = FindBand(slabs, firstBand, bounds.Y);
-        for (var band = first; band < slabs.Length && (band == first || slabs[band].Top < bounds.Bottom); band++)
+        var print = FlowFingerprint.Start();
+        print.Add((long)box.Kind);
+        print.Add(bounds.X);
+        print.Add(bounds.Y - slabs[band].Top);
+        print.Add(bounds.Width);
+        print.Add(bounds.Height);
+        print.Add(box.Border);
+        print.Add(box.Padding);
+        print.Add(box.Background);
+        print.Add(box.BorderBrush);
+        if (box.Marker is { } marker)
         {
-            var print = FlowFingerprint.Start();
-            print.Add((long)box.Kind);
-            print.Add(bounds.X);
-            print.Add(bounds.Y - slabs[band].Top);
-            print.Add(bounds.Width);
-            print.Add(bounds.Height);
-            print.Add(box.Border);
-            print.Add(box.Padding);
-            print.Add(box.Background);
-            print.Add(box.BorderBrush);
-            if (box.Marker is { } marker)
-            {
-                print.Add((long)marker.Style);
-                print.Add(marker.Text);
-                print.Add(marker.Bounds.X);
-                print.Add(marker.Bounds.Y - slabs[band].Top);
-                print.Add(marker.Bounds.Width);
-                print.Add(marker.Bounds.Height);
-            }
-
-            result[band] += FlowFingerprint.Finish(print.Value);
+            print.Add((long)marker.Style);
+            print.Add(marker.Text);
+            print.Add(marker.Bounds.X);
+            print.Add(marker.Bounds.Y - slabs[band].Top);
+            print.Add(marker.Bounds.Width);
+            print.Add(marker.Bounds.Height);
         }
+
+        result[band] += FlowFingerprint.Finish(print.Value);
     }
 
     /// <summary>Remembers the hash of the style of the last piece of text, because neighbouring pieces mostly share their style.</summary>
@@ -195,8 +166,20 @@ public partial class RichTextBox
         /// <summary>Index of the next text chunk.</summary>
         private int _nextChunk;
 
-        /// <summary>Index of the next top-level box.</summary>
+        /// <summary>The parent containing the next box.</summary>
+        private FlowBlockBox? _parent;
+
+        /// <summary>Index of the next sibling to visit.</summary>
         private int _nextBox;
+
+        /// <summary>Ancestor positions retained only for layouts with nested boxes.</summary>
+        private Stack<(FlowBlockBox Parent, int Next)>? _ancestors;
+
+        /// <summary>The decorated box whose overlapping bands are being hashed.</summary>
+        private FlowBlockBox? _decoration;
+
+        /// <summary>The next band overlapped by the current decoration.</summary>
+        private int _nextBand;
 
         /// <summary>Stores the element of the last piece.</summary>
         private TextElement? _element;
@@ -245,10 +228,9 @@ public partial class RichTextBox
                 return true;
             }
 
-            while (_nextBox < root.Children.Count)
+            _parent ??= root;
+            while (StepBox(slabs, lowest))
             {
-                HashBoxes(root.Children[_nextBox], slabs, firstBand, lowest, Result);
-                _nextBox++;
                 if (deadline != long.MaxValue && Stopwatch.GetTimestamp() >= deadline)
                 {
                     return false;
@@ -276,6 +258,68 @@ public partial class RichTextBox
             _fontBits = BitConverter.DoubleToInt64Bits(chunk.FontSize);
             _hash = HashStyle(chunk);
             return _hash;
+        }
+
+        /// <summary>Visits one box, returns to its parent, or paints one band of a decoration.</summary>
+        /// <param name="slabs">The ordered bands.</param>
+        /// <param name="lowest">The top of the first changed band.</param>
+        /// <returns>Whether a traversal step was taken.</returns>
+        private bool StepBox(ReadOnlySpan<FlowSlab> slabs, double lowest)
+        {
+            if (_decoration is { } box)
+            {
+                HashBox(box, slabs, _nextBand, Result);
+                _nextBand++;
+                if (_nextBand >= slabs.Length || slabs[_nextBand].Top >= box.Bounds.Bottom)
+                {
+                    _decoration = null;
+                }
+
+                return true;
+            }
+
+            var parent = _parent!;
+            if (_nextBox < parent.Children.Count)
+            {
+                var child = parent.Children[_nextBox];
+                _nextBox++;
+                VisitChild(parent, child, slabs, lowest);
+                return true;
+            }
+
+            if (_ancestors is null || !_ancestors.TryPop(out var ancestor))
+            {
+                return false;
+            }
+
+            (_parent, _nextBox) = ancestor;
+            return true;
+        }
+
+        /// <summary>Schedules the decoration before the children and remembers where the next sibling starts.</summary>
+        /// <param name="parent">The parent of this box.</param>
+        /// <param name="child">The box being visited.</param>
+        /// <param name="slabs">The ordered bands.</param>
+        /// <param name="lowest">The top of the first changed band.</param>
+        private void VisitChild(FlowBlockBox parent, FlowBlockBox child, ReadOnlySpan<FlowSlab> slabs, double lowest)
+        {
+            if (child.MarginBounds.Bottom < lowest)
+            {
+                return;
+            }
+
+            if (child.Background is not null || child.BorderBrush is not null || child.Marker is not null || child.Child is not null)
+            {
+                _decoration = child;
+                _nextBand = FindBand(slabs, firstBand, child.Bounds.Y);
+            }
+
+            if (child.Children.Count != 0)
+            {
+                (_ancestors ??= new()).Push((parent, _nextBox));
+                _parent = child;
+                _nextBox = 0;
+            }
         }
 
         /// <summary>Hashes text in document order, retaining the previous style across batches.</summary>
