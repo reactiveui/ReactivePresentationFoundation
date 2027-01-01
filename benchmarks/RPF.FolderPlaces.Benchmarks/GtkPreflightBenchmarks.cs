@@ -19,7 +19,7 @@ public class GtkPreflightBenchmarks : IDisposable
     private GtkPreflightBenchmarkAdapter _adapter = null!;
 
     /// <summary>Gets or sets the lookup fixture.</summary>
-    [Params("empty", "injected", "one", "four", "many", "rooted-missing", "rooted-existing")]
+    [Params("empty", "injected", "known", "one", "four", "many", "rooted-missing", "rooted-existing")]
     public string Input { get; set; } = string.Empty;
 
     /// <summary>Prepares and verifies the fixture.</summary>

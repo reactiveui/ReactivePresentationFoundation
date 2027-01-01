@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
@@ -97,7 +96,7 @@ public sealed partial class GtkMessageBoxIntegrationTests
     /// <returns>The response and native lifecycle observations.</returns>
     private static Observation Probe(bool shutdown, Dispatcher caller)
     {
-        var workerThread = InvokeGtk(static () => Environment.CurrentManagedThreadId);
+        var workerThread = GtkTestDispatcher.Invoke(static () => Environment.CurrentManagedThreadId);
         var callerThread = Environment.CurrentManagedThreadId;
         var destroyThread = 0;
         var ticks = 0;
@@ -118,7 +117,7 @@ public sealed partial class GtkMessageBoxIntegrationTests
             inFlight = true;
             try
             {
-                (handled, defaultResponse, direction) = InvokeGtk(() => ObserveDialog(shutdown, destroyed));
+                (handled, defaultResponse, direction) = GtkTestDispatcher.Invoke(() => ObserveDialog(shutdown, destroyed));
             }
             finally
             {
@@ -173,33 +172,6 @@ public sealed partial class GtkMessageBoxIntegrationTests
         }
 
         return (true, defaultResponse, direction);
-    }
-
-    /// <summary>Calls the internal shared worker without changing its public API.</summary>
-    /// <typeparam name="T">The operation result.</typeparam>
-    /// <param name="callback">The native operation.</param>
-    /// <returns>The worker result.</returns>
-    private static T InvokeGtk<T>(Func<T> callback)
-    {
-        var type = typeof(MessageBox).Assembly.GetType("Microsoft.Win32.GtkSharedDispatcher", throwOnError: true)!;
-        MethodInfo? method = null;
-        foreach (var candidate in type.GetMethods(BindingFlags.Static | BindingFlags.NonPublic))
-        {
-            if (candidate.Name != "Invoke" || candidate.GetParameters() is not [{ ParameterType: var parameter }] || parameter.GetGenericTypeDefinition() != typeof(Func<>))
-            {
-                continue;
-            }
-
-            if (method is not null)
-            {
-                throw new InvalidOperationException("Sequence contains more than one matching element");
-            }
-
-            method = candidate;
-        }
-
-        var selected = method ?? throw new InvalidOperationException("Sequence contains no matching element");
-        return (T)selected.MakeGenericMethod(typeof(T)).Invoke(null, [callback])!;
     }
 
     /// <summary>Finds the message box on the GTK worker and releases its temporary window list.</summary>

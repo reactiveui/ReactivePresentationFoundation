@@ -5,7 +5,10 @@
     <ItemGroup>
       <_FileNativeReference Update="@(_FileNativeReference)"
                             Condition="'%(_FileNativeReference.Filename)' == 'libHarfBuzzSharp' Or '%(_FileNativeReference.Filename)' == 'libSkiaSharp'">
+        <!-- .NET 10 reads DynamicLibraryId. .NET 11 reads UpdatedId and only
+             computes it when DynamicLibraryId is absent. Supply both for the same staged file. -->
         <DynamicLibraryId>@rpath/%(_FileNativeReference.Filename)%(_FileNativeReference.Extension)</DynamicLibraryId>
+        <UpdatedId>@rpath/%(_FileNativeReference.Filename)%(_FileNativeReference.Extension)</UpdatedId>
       </_FileNativeReference>
     </ItemGroup>
   </Target>

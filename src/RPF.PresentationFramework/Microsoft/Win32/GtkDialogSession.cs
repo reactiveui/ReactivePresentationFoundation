@@ -29,9 +29,11 @@ internal sealed class GtkDialogSession : IDisposable
     private GtkDialogParent? _parent;
 
     /// <summary>Initializes a new instance of the <see cref="GtkDialogSession"/> class.</summary>
-    /// <param name="owner">The caller-owned dialog owner.</param>
-    internal GtkDialogSession(Window? owner)
+    /// <param name="model">The caller-owned managed dialog.</param>
+    internal GtkDialogSession(CommonItemDialog model)
     {
+        Options = new(model);
+        var owner = model.DialogOwner;
         Caller = Dispatcher.CurrentDispatcher;
         Mailbox = new(Caller);
         _owner = owner;
@@ -40,6 +42,9 @@ internal sealed class GtkDialogSession : IDisposable
         HasX11Parent = host is IX11DialogParentHost;
         HasWaylandParent = host is IWaylandDialogParentHost;
     }
+
+    /// <summary>Gets the native options captured before the worker starts.</summary>
+    internal GtkDialogOptions Options { get; }
 
     /// <summary>Gets the dispatcher owning the managed dialog.</summary>
     internal Dispatcher Caller { get; }

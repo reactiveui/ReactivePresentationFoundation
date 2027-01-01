@@ -49,7 +49,17 @@ public sealed partial class WaylandGtkDialogOwnerTests
         timer.Tick += (_, _) =>
         {
             ticks++;
-            var chooser = FindChooser();
+            var cancel = visibleTicks > 0;
+            var chooser = GtkTestDispatcher.Invoke(() =>
+            {
+                var widget = FindChooser();
+                if (cancel && widget != 0)
+                {
+                    NativeMethods.Respond(widget, Cancel);
+                }
+
+                return widget;
+            });
             if (chooser == 0)
             {
                 CheckExitChooserTimeout(ticks);
@@ -65,7 +75,6 @@ public sealed partial class WaylandGtkDialogOwnerTests
             else
             {
                 sameChooser = firstChooser == chooser;
-                NativeMethods.Respond(chooser, Cancel);
             }
         };
         try

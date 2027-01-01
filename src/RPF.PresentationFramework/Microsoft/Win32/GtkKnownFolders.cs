@@ -66,9 +66,16 @@ internal static partial class GtkKnownFolders
     /// <param name="knownFolder">The captured known-folder identifier.</param>
     /// <param name="path">The captured literal path.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? Resolve(Guid knownFolder, string? path) => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
-        ? ResolveCore(knownFolder, path, GetFolder, static () => null)
-        : ResolveCore(knownFolder, path, GetFolder, GetDownloads, GetHome, GetXdgDirectory, GetXdgEnvironment);
+    internal static string? Resolve(Guid knownFolder, string? path) => ResolveCancellable(knownFolder, path, null);
+
+    /// <summary>Stops between platform lookups when the owning chooser has closed.</summary>
+    /// <param name="knownFolder">The captured known-folder identifier.</param>
+    /// <param name="path">The captured literal path.</param>
+    /// <param name="isCancelled">Reports whether the worker should stop.</param>
+    /// <returns>The configured path, or null if the lookup was cancelled.</returns>
+    internal static string? ResolveCancellable(Guid knownFolder, string? path, Func<bool>? isCancelled) => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+        ? ResolveWithLookups(knownFolder, path, new(GetFolder, static () => null, IsCancelled: isCancelled))
+        : ResolveWithLookups(knownFolder, path, new(GetFolder, GetDownloads, GetHome, GetXdgDirectory, GetXdgEnvironment, isCancelled));
 
     /// <summary>Resolves known folders using a supplied platform-directory lookup.</summary>
     /// <param name="knownFolder">The captured known-folder identifier.</param>
@@ -86,12 +93,25 @@ internal static partial class GtkKnownFolders
         Func<string?>? getDownloads = null,
         Func<string?>? getHome = null,
         Func<int, (bool Configured, string? Path)>? getXdgDirectory = null,
-        Func<int, (bool IsAbsolute, string? Path)>? getXdgEnvironment = null)
+        Func<int, (bool IsAbsolute, string? Path)>? getXdgEnvironment = null) =>
+        ResolveWithLookups(knownFolder, path, new(getFolder, getDownloads, getHome, getXdgDirectory, getXdgEnvironment));
+
+    /// <summary>Checks cancellation between native queries and managed fallbacks.</summary>
+    /// <param name="knownFolder">The Windows shortcut identifier.</param>
+    /// <param name="path">The original literal path.</param>
+    /// <param name="lookups">The platform lookups for this request.</param>
+    /// <returns>The resolved path, or null after cancellation.</returns>
+    internal static string? ResolveWithLookups(Guid knownFolder, string? path, in Lookups lookups)
     {
+        if (lookups.Cancelled)
+        {
+            return null;
+        }
+
         if (knownFolder == Downloads)
         {
-            var downloads = (getDownloads ?? GetDownloads)();
-            return ResolveXdgDirectory(downloads, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)));
+            var downloads = (lookups.Downloads ?? GetDownloads)();
+            return ResolveXdgDirectory(downloads, in lookups);
         }
 
         if (!Folders.TryGetValue(knownFolder, out var folder))
@@ -99,14 +119,14 @@ internal static partial class GtkKnownFolders
             return path;
         }
 
-        if (TryResolveProfile(knownFolder, folder, getHome, out var profilePath))
+        if (TryResolveProfile(knownFolder, folder, lookups.Home, out var profilePath))
         {
-            return profilePath;
+            return lookups.Cancelled ? null : profilePath;
         }
 
-        return TryResolveXdg(folder, getXdgDirectory, getXdgEnvironment, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath)
+        return TryResolveXdg(folder, in lookups, out var xdgPath)
             ? xdgPath
-            : ResolveManagedFallback(knownFolder, folder, getXdgDirectory, getHome, getFolder);
+            : ResolveManagedFallback(knownFolder, folder, in lookups);
     }
 
     /// <summary>Decodes a borrowed GLib path only if it is valid UTF-8.</summary>
@@ -129,19 +149,20 @@ internal static partial class GtkKnownFolders
     /// <summary>Resolves a managed fallback while preserving the Contacts convention.</summary>
     /// <param name="knownFolder">The Windows known-folder identifier.</param>
     /// <param name="folder">The requested managed folder.</param>
-    /// <param name="getDirectory">The optional XDG lookup.</param>
-    /// <param name="getHome">The optional native home lookup.</param>
-    /// <param name="getFolder">The managed special-folder lookup.</param>
+    /// <param name="lookups">Platform lookups for this request.</param>
     /// <returns>The usable fallback or null.</returns>
     private static string? ResolveManagedFallback(
         Guid knownFolder,
         Environment.SpecialFolder folder,
-        Func<int, (bool Configured, string? Path)>? getDirectory,
-        Func<string?>? getHome,
-        Func<Environment.SpecialFolder, string> getFolder)
+        in Lookups lookups)
     {
-        var result = getFolder(folder);
-        if (!IsSafeManagedFallback(folder, result, getDirectory, getHome, getFolder))
+        if (lookups.Cancelled)
+        {
+            return null;
+        }
+
+        var result = lookups.Folder(folder);
+        if (lookups.Cancelled || !IsSafeManagedFallback(folder, result, in lookups))
         {
             return null;
         }
@@ -157,29 +178,31 @@ internal static partial class GtkKnownFolders
     /// <summary>Rejects a fallback derived from an unrepresentable native home path.</summary>
     /// <param name="folder">The requested managed folder.</param>
     /// <param name="path">The managed fallback.</param>
-    /// <param name="getDirectory">The optional XDG lookup.</param>
-    /// <param name="getHome">The optional native home lookup.</param>
-    /// <param name="getFolder">The managed special-folder lookup.</param>
+    /// <param name="lookups">Platform lookups for this request.</param>
     /// <returns>Whether the fallback can be retained.</returns>
     private static bool IsSafeManagedFallback(
         Environment.SpecialFolder folder,
         string path,
-        Func<int, (bool Configured, string? Path)>? getDirectory,
-        Func<string?>? getHome,
-        Func<Environment.SpecialFolder, string> getFolder)
+        in Lookups lookups)
     {
-        if (getDirectory is null || XdgDirectory(folder) is null || getHome is null)
+        if (lookups.Directory is null || XdgDirectory(folder) is null || lookups.Home is null)
         {
             return true;
         }
 
-        var home = getHome();
+        var home = lookups.Home();
         if (home is not null && Path.IsPathFullyQualified(home))
         {
-            return true;
+            return !lookups.Cancelled;
         }
 
-        return IsIndependentPath(path, getFolder(Environment.SpecialFolder.UserProfile));
+        if (lookups.Cancelled)
+        {
+            return false;
+        }
+
+        var managedHome = lookups.Folder(Environment.SpecialFolder.UserProfile);
+        return !lookups.Cancelled && IsIndependentPath(path, managedHome);
     }
 
     /// <summary>Checks whether an absolute fallback is outside the managed home alias.</summary>
@@ -232,9 +255,9 @@ internal static partial class GtkKnownFolders
 
     /// <summary>Omits the XDG convention that disables a directory by assigning the home path.</summary>
     /// <param name="path">The configured user-directory path.</param>
-    /// <param name="getHome">Reads the GLib home directory.</param>
+    /// <param name="lookups">Platform lookups for this request.</param>
     /// <returns>The configured path, or null when unusable or disabled.</returns>
-    private static string? ResolveXdgDirectory(string? path, Func<string?> getHome)
+    private static string? ResolveXdgDirectory(string? path, in Lookups lookups)
     {
         if (path is null || !Path.IsPathFullyQualified(path))
         {
@@ -244,9 +267,14 @@ internal static partial class GtkKnownFolders
         try
         {
             var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-            var home = getHome();
-            return home is not null && Path.IsPathFullyQualified(home) &&
-                string.Equals(fullPath, Path.TrimEndingDirectorySeparator(Path.GetFullPath(home)), StringComparison.Ordinal)
+            if (lookups.Cancelled)
+            {
+                return null;
+            }
+
+            var home = lookups.ReadHome();
+            return lookups.Cancelled || (home is not null && Path.IsPathFullyQualified(home) &&
+                string.Equals(fullPath, Path.TrimEndingDirectorySeparator(Path.GetFullPath(home)), StringComparison.Ordinal))
                 ? null
                 : path;
         }
@@ -258,38 +286,39 @@ internal static partial class GtkKnownFolders
 
     /// <summary>Resolves a configured XDG folder without falling back for invalid values.</summary>
     /// <param name="folder">The managed folder.</param>
-    /// <param name="getDirectory">The optional XDG lookup.</param>
-    /// <param name="getEnvironment">The optional environment-override lookup.</param>
-    /// <param name="getHome">The XDG home-directory lookup.</param>
+    /// <param name="lookups">Platform lookups for this request.</param>
     /// <param name="path">The usable configured path, if any.</param>
     /// <returns>Whether XDG supplied a value.</returns>
     private static bool TryResolveXdg(
         Environment.SpecialFolder folder,
-        Func<int, (bool Configured, string? Path)>? getDirectory,
-        Func<int, (bool IsAbsolute, string? Path)>? getEnvironment,
-        Func<string?> getHome,
+        in Lookups lookups,
         out string? path)
     {
         path = null;
-        if (getDirectory is null || XdgDirectory(folder) is not { } directory)
+        if (lookups.Directory is null || XdgDirectory(folder) is not { } directory)
         {
             return false;
         }
 
-        var configured = getDirectory(directory);
+        var configured = lookups.Directory(directory);
         if (configured.Configured)
         {
-            path = ResolveXdgDirectory(configured.Path, getHome);
+            path = ResolveXdgDirectory(configured.Path, in lookups);
             return true;
         }
 
-        var environment = getEnvironment?.Invoke(directory) ?? default;
+        if (lookups.Cancelled)
+        {
+            return true;
+        }
+
+        var environment = lookups.EnvironmentOverride?.Invoke(directory) ?? default;
         if (!environment.IsAbsolute)
         {
             return false;
         }
 
-        path = ResolveXdgDirectory(environment.Path, getHome);
+        path = ResolveXdgDirectory(environment.Path, in lookups);
         return true;
     }
 
@@ -346,6 +375,29 @@ internal static partial class GtkKnownFolders
     private static string? GetHome()
     {
         return ReadUtf8(NativeMethods.GetHomeDirectory());
+    }
+
+    /// <summary>Combines the lookup callbacks and their shared cancellation state without a captured delegate.</summary>
+    /// <param name="Folder">Managed special-folder query.</param>
+    /// <param name="Downloads">Downloads query.</param>
+    /// <param name="Home">Native home query.</param>
+    /// <param name="Directory">XDG user-directory query.</param>
+    /// <param name="EnvironmentOverride">XDG environment query.</param>
+    /// <param name="IsCancelled">Reports whether the worker should stop.</param>
+    internal readonly record struct Lookups(
+        Func<Environment.SpecialFolder, string> Folder,
+        Func<string?>? Downloads = null,
+        Func<string?>? Home = null,
+        Func<int, (bool Configured, string? Path)>? Directory = null,
+        Func<int, (bool IsAbsolute, string? Path)>? EnvironmentOverride = null,
+        Func<bool>? IsCancelled = null)
+    {
+        /// <summary>Gets whether the request has been cancelled.</summary>
+        internal bool Cancelled => IsCancelled?.Invoke() == true;
+
+        /// <summary>Reads the native home if available, otherwise the managed profile.</summary>
+        /// <returns>The home directory or null when unavailable.</returns>
+        internal string? ReadHome() => Home is { } read ? read() : Folder(Environment.SpecialFolder.UserProfile);
     }
 
     /// <summary>Native GLib user-directory lookup.</summary>

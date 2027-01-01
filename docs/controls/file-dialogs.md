@@ -131,15 +131,16 @@ These apply to the `Portable` backend.
 | Property | What it does | Where it differs |
 | --- | --- | --- |
 | `ClientGuid` | Remembers the last folder for this ID. Use one ID for each purpose. | On Linux, RPF stores the folder itself. |
-| `AddToRecent` | Adds the choice to the system's recent list. The default is `true`. | The macOS folder panel ignores it. |
+| `AddToRecent` | Adds the choice to the system's recent list. The default is `true`. | On macOS, the folder panel registers accepted folders with AppKit after selection succeeds. Disabling this option leaves private `ClientGuid` history enabled. |
 | `ForcePreviewPane` | Shows the preview pane. | It works only on Windows. |
 | `ShowReadOnly`, `ReadOnlyChecked` | Let WPF code compile. | No system shows a read-only check box. |
 
 ## Know the limits
 
 - On GTK 3, RPF uses the sidebar's registration indexes to keep application shortcuts in order even when folder details arrive asynchronously. This depends on the GTK 3 sidebar widget and its row metadata. Choosers without that widget retain their native order.
+- GTK captures the title, selection mode, link handling, hidden-item visibility, client identifier and recent-history preference when the dialog opens. Changes to these settings during the modal wait apply the next time you show the dialog.
 - GTK snapshots `CustomPlaces` arrays, lists (`List<FileDialogCustomPlace>`) and observable collections when showing the dialog. Edits during lookup apply to the next showing. Custom list implementations still run callbacks lazily on the caller thread. Avoid changing those collections during enumeration.
-- Cancelling a GTK dialog stops pending shortcut lookups. A synchronous filesystem call may continue until the operating system returns. If both shortcut workers are still busy with closed dialogs, GTK can omit pending shortcuts for this showing so the chooser stays usable.
+- Closing a GTK dialog stops shortcut resolution between known-folder, environment, home directory and filesystem lookups. A synchronous call already in progress may run until the operating system returns. GTK discards its result. If both shortcut workers are still busy with closed dialogs, GTK can omit pending shortcuts for this showing so the chooser stays usable.
 - In the GTK folder chooser, press Enter on an existing folder to navigate into it. Choose **Select** to accept. With the default link handling, the returned folder path omits trailing separators except at the filesystem root.
 - On Windows and GTK, setting `OpenFolderDialog.ValidateNames` to `false` still requires an existing folder. An ordinary file or a missing path will not trigger `FolderOk`. For an absolute path whose last component contains `*` or `?`, GTK first checks the literal Unix name. If it is absent, GTK selects the existing parent folder as Windows does. Relative names stay literal. An existing file, dangling link or lookup error will not cause GTK to select the parent.
 - Keyboard shortcuts and recent-folder integration depend on the desktop.
@@ -160,6 +161,8 @@ The [dialog types](../reference/presentation-framework-other-namespaces.md) are 
 | macOS | GTK 3 path, so not usable | `NSOpenPanel` |
 
 Without an owner, Windows uses the active window. Linux and macOS use the active or main window of the app.
+
+On Wayland, RPF uses [xdg-foreign](https://wayland.app/protocols/xdg-foreign-unstable-v2) to tell the compositor which window owns the GTK chooser. If the compositor lacks this protocol, RPF still blocks input to the owner and restores it when the chooser closes. The compositor can place the chooser independently of its owner.
 
 ### What happens on accept
 
