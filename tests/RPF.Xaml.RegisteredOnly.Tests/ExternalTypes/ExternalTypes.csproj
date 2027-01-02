@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../FixedAssemblyIdentity.props" />
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
