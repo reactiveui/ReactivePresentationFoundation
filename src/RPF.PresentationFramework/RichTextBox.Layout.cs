@@ -21,6 +21,9 @@ public partial class RichTextBox
     /// <summary>Stores the inputs captured before building reusable geometry.</summary>
     private RichLayoutKey _cachedLayoutKey;
 
+    /// <summary>Stores the page context of the reusable geometry.</summary>
+    private Documents.FlowPageContext? _cachedLayoutPage;
+
     /// <summary>Stores the measured state of hosted inline visuals.</summary>
     private List<RichInlineMeasureState>? _cachedInlineMeasureStates;
 
@@ -68,7 +71,7 @@ public partial class RichTextBox
         if (box.Child is { } child)
         {
             states ??= [];
-            states.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
+            states.Add(new(child, box.ChildSize, child is Documents.FlowMeasureProxy ? new Size(box.ChildAvailableWidth, double.PositiveInfinity) : null));
         }
 
         foreach (var inner in box.Children)
@@ -77,19 +80,46 @@ public partial class RichTextBox
         }
     }
 
+    /// <summary>Checks whether a detached host's local values are published without expression evaluation.</summary>
+    /// <param name="owner">The editor or its document.</param>
+    /// <returns>Whether its local inputs can be checked by publication version.</returns>
+    private static bool HasPublishedLocalInputs(DependencyObject owner)
+    {
+        if (!owner.TryGetStoredLocalValues(out var values, null))
+        {
+            return false;
+        }
+
+        if (values is not null)
+        {
+            foreach (var assignment in values)
+            {
+                if (assignment.Value is Expression)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Captures the inputs that decide the layout of a document.</summary>
     /// <param name="document">The document.</param>
     /// <param name="width">The available width.</param>
     /// <returns>The inputs.</returns>
-    private RichLayoutKey CaptureLayoutKey(Documents.FlowDocument document, double width) => new(
-        document.LayoutGeneration,
-        BitConverter.DoubleToInt64Bits(width),
-        document.FontFamily,
-        BitConverter.DoubleToInt64Bits(document.FontSize),
-        document.FontWeight,
-        document.FontStyle,
-        document.FontStretch,
-        CaptureTextOptions(document));
+    private RichLayoutKey CaptureLayoutKey(Documents.FlowDocument document, double width)
+    {
+        var pixelsPerDip = GetHostPixelsPerDip();
+        return new(
+            ResourceDictionary.GetVersion(),
+            document.LayoutGeneration,
+            BitConverter.DoubleToInt64Bits(width),
+            BitConverter.DoubleToInt64Bits(pixelsPerDip),
+            document.FlowDirection,
+            new(document.FontFamily, BitConverter.DoubleToInt64Bits(document.FontSize), document.FontWeight, document.FontStyle, document.FontStretch),
+            CaptureTextOptions(document, pixelsPerDip));
+    }
 
     /// <summary>Provides BuildLayout.</summary>
     /// <param name = "width">The width value.</param>
@@ -100,6 +130,11 @@ public partial class RichTextBox
         {
             var document = Document;
             var measurer = TextServices.Measurer;
+            if (_cachedLayout is { } shared && CanReuseDetachedSourceLayout(document, measurer, width))
+            {
+                return shared;
+            }
+
             var key = CaptureLayoutKey(document, width);
             if (_cachedLayout is { } cached && CanReuseLayout(document, measurer, key))
             {
@@ -111,31 +146,72 @@ public partial class RichTextBox
                 return adopted;
             }
 
-            var invocation = ++_richLayoutInvocation;
-            bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
-            if (TryUpdateLayout(document, measurer, in key, width, IsCurrent) is { } updated)
+            if (BuildLayoutOnCacheMiss(document, measurer, key, width) is { } layout)
             {
-                CountLayoutBuild();
-                return updated;
+                return layout;
             }
-
-            var builder = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext, GetHostPixelsPerDip());
-            if (PageContext is null)
-            {
-                builder.KeepCheckpoints();
-            }
-
-            var layout = builder.Build();
-            CountLayoutBuild();
-            if (layout is null || !IsCurrent())
-            {
-                continue;
-            }
-
-            return document.HasActiveMutation ? layout : CacheLayout(document, measurer, key, layout);
         }
 
         throw new InvalidOperationException("The document continuously changed during text layout.");
+    }
+
+    /// <summary>Checks inputs of an off-tree pagination host whose properties are published directly to this editor.</summary>
+    /// <param name="document">The document being queried.</param>
+    /// <param name="measurer">The current measurement service.</param>
+    /// <param name="width">The available width.</param>
+    /// <returns>Whether the source layout is still current without resolving the inherited font and text options again.</returns>
+    private bool CanReuseDetachedSourceLayout(Documents.FlowDocument document, ITextMeasurer? measurer, double width)
+    {
+        var key = _cachedLayoutKey;
+        return _isLayoutSource && PageContext is not null && Parent is null && ParentVisual is null
+            && ReferenceEquals(document.Parent ?? document.FormattingOwner, this)
+            && CanUsePublishedSourceLayout(document, key, width)
+            && CanReuseLayout(document, measurer, key);
+    }
+
+    /// <summary>Checks the dimensions and property source of the cached layout.</summary>
+    /// <param name="document">The document whose properties were resolved.</param>
+    /// <param name="key">The captured layout inputs.</param>
+    /// <param name="width">The available width.</param>
+    /// <returns>Whether the cache can be checked without invoking property value hooks.</returns>
+    private bool CanUsePublishedSourceLayout(Documents.FlowDocument document, in RichLayoutKey key, double width) =>
+        document.GetType() == typeof(Documents.FlowDocument)
+        && key.WidthBits == BitConverter.DoubleToInt64Bits(width)
+        && key.HostPixelsPerDipBits == BitConverter.DoubleToInt64Bits(GetHostPixelsPerDip())
+        && HasPublishedLocalInputs(this) && HasPublishedLocalInputs(document);
+
+    /// <summary>Builds and publishes geometry after a cache miss so the layout callback is created only when needed.</summary>
+    /// <param name="document">The document to lay out.</param>
+    /// <param name="measurer">The current measurement service.</param>
+    /// <param name="key">The inputs captured before building.</param>
+    /// <param name="width">The available width.</param>
+    /// <returns>The geometry, or null when superseded during layout.</returns>
+    private RichLayout? BuildLayoutOnCacheMiss(Documents.FlowDocument document, ITextMeasurer? measurer, RichLayoutKey key, double width)
+    {
+        var invocation = ++_richLayoutInvocation;
+        var page = PageContext;
+        bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
+        if (TryUpdateLayout(document, measurer, in key, width, IsCurrent) is { } updated)
+        {
+            CountLayoutBuild();
+            return updated;
+        }
+
+        var builder = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, page, BitConverter.Int64BitsToDouble(key.HostPixelsPerDipBits));
+        if (page is null)
+        {
+            builder.KeepCheckpoints();
+        }
+
+        var layout = builder.Build();
+        CountLayoutBuild();
+        if (layout is null || !IsCurrent() || PageContext != page
+            || BitConverter.DoubleToInt64Bits(GetHostPixelsPerDip()) != key.HostPixelsPerDipBits)
+        {
+            return null;
+        }
+
+        return document.HasActiveMutation ? layout : CacheLayout(document, measurer, key, layout);
     }
 
     /// <summary>Keeps a layout for reuse until its inputs change.</summary>
@@ -152,7 +228,15 @@ public partial class RichTextBox
             if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
             {
                 inlineStates ??= [];
-                inlineStates.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
+                if (child is Documents.FlowMeasureProxy standIn)
+                {
+                    var (constraint, desiredSize) = standIn.LineMeasurement;
+                    inlineStates.Add(new(child, desiredSize, constraint));
+                }
+                else
+                {
+                    inlineStates.Add(new(child, child.DesiredSize, null));
+                }
             }
         }
 
@@ -173,6 +257,7 @@ public partial class RichTextBox
         _cachedLayoutDocument = document;
         _cachedLayoutMeasurer = measurer;
         _cachedLayoutKey = key;
+        _cachedLayoutPage = PageContext;
         _cachedInlineMeasureStates = inlineStates;
         _cachedLayout = layout;
         _cachedLayoutInvocation = _richLayoutInvocation;
@@ -189,10 +274,14 @@ public partial class RichTextBox
     {
         var adopted = _adoptedLayout;
         _adoptedLayout = null;
-        return adopted is null || document.HasActiveMutation || !ReferenceEquals(adopted.Layout.Document, document)
-            || !ReferenceEquals(adopted.Layout.Measurer, measurer) || adopted.Key != key
-            ? null
-            : CacheLayout(document, measurer, key, adopted.Layout);
+        if (adopted is null || document.HasActiveMutation || !ReferenceEquals(adopted.Layout.Document, document)
+            || !ReferenceEquals(adopted.Layout.Measurer, measurer) || adopted.Key != key || adopted.Page != PageContext)
+        {
+            return null;
+        }
+
+        var layout = CacheLayout(document, measurer, key, adopted.Layout);
+        return CanReuseLayout(document, measurer, key) ? layout : null;
     }
 
     /// <summary>Rejects snapshots superseded by document replacement, mutation or a new measuring service.</summary>
@@ -207,10 +296,31 @@ public partial class RichTextBox
     /// <param name="document">The document being queried.</param>
     /// <param name="measurer">The current measurement service.</param>
     /// <param name="key">The inputs captured before layout callbacks.</param>
+    /// <param name="measureProxies">Whether this request can measure pagination stand-ins.</param>
     /// <returns>Whether the retained geometry can be reused.</returns>
-    private bool CanReuseLayout(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key) =>
+    private bool CanReuseLayout(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key, bool measureProxies = true)
+    {
+        var invocation = _richLayoutInvocation;
+        if (!CachedLayoutMatches(document, measurer, key))
+        {
+            return false;
+        }
+
+        // A stand-in may measure its target when its last available size differs. Measurement can call back into layout.
+        return _cachedInlineMeasureStates is null || (AreInlineMeasurementsCurrent(measureProxies) && invocation == _richLayoutInvocation
+            && CachedLayoutMatches(document, TextServices.Measurer, key)
+            && key.HostPixelsPerDipBits == BitConverter.DoubleToInt64Bits(GetHostPixelsPerDip()));
+    }
+
+    /// <summary>Checks the cached layout's inputs without invoking measurement callbacks.</summary>
+    /// <param name="document">The document being queried.</param>
+    /// <param name="measurer">The current measurement service.</param>
+    /// <param name="key">The captured inputs.</param>
+    /// <returns>Whether the geometry is for these inputs.</returns>
+    private bool CachedLayoutMatches(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key) =>
         !document.HasActiveMutation && ReferenceEquals(document, _cachedLayoutDocument) && ReferenceEquals(measurer, _cachedLayoutMeasurer)
-        && key == _cachedLayoutKey && AreInlineMeasurementsCurrent();
+        && key == _cachedLayoutKey && PageContext == _cachedLayoutPage
+        && key.Generation == document.LayoutGeneration && key.ResourceVersion == ResourceDictionary.GetVersion();
 
     /// <summary>Discards geometry when a measure pass must observe mutable inputs.</summary>
     private void InvalidateRichLayout()
@@ -240,13 +350,15 @@ public partial class RichTextBox
         _cachedLayout = null;
         _cachedLayoutDocument = null;
         _cachedLayoutMeasurer = null;
+        _cachedLayoutPage = null;
         _cachedInlineMeasureStates = null;
         DiscardEditBase();
     }
 
     /// <summary>Checks whether hosted visuals still have their measured dimensions.</summary>
+    /// <param name="measureProxies">Whether to measure the target of a pagination stand-in.</param>
     /// <returns>Whether the retained inline measurements remain valid.</returns>
-    private bool AreInlineMeasurementsCurrent()
+    private bool AreInlineMeasurementsCurrent(bool measureProxies)
     {
         if (_cachedInlineMeasureStates is not { } states)
         {
@@ -255,8 +367,10 @@ public partial class RichTextBox
 
         foreach (var state in states)
         {
-            if (!state.Child.IsMeasureValid || BitConverter.DoubleToInt64Bits(state.Child.DesiredSize.Width) != state.WidthBits
-                || BitConverter.DoubleToInt64Bits(state.Child.DesiredSize.Height) != state.HeightBits)
+            var current = state.Child is Documents.FlowMeasureProxy standIn
+                ? measureProxies && state.ProxyConstraint is { } constraint && standIn.MeasureTarget(constraint) == state.DesiredSize && standIn.Target.IsMeasureValid
+                : state.Child.IsMeasureValid && state.Child.DesiredSize == state.DesiredSize;
+            if (!current)
             {
                 return false;
             }
@@ -266,29 +380,51 @@ public partial class RichTextBox
     }
 
     /// <summary>Captures document layout inputs independently of mutable services.</summary>
+    /// <param name="ResourceVersion">The resource generation used to resolve formatting.</param>
     /// <param name="Generation">The document content and formatting generation.</param>
     /// <param name="WidthBits">The available width bits.</param>
+    /// <param name="HostPixelsPerDipBits">The scale supplied to runs, including locally formatted display-mode runs.</param>
+    /// <param name="FlowDirection">The direction inherited by the document.</param>
+    /// <param name="Font">The font inherited by the document.</param>
+    /// <param name="RunOptions">The text formatting mode, language and number substitution of the document.</param>
+    private readonly record struct RichLayoutKey(
+        long ResourceVersion,
+        long Generation,
+        long WidthBits,
+        long HostPixelsPerDipBits,
+        FlowDirection FlowDirection,
+        RichFontKey Font,
+        RichTextOptionsKey RunOptions);
+
+    /// <summary>Captures the font using equality that does not box WPF font value types.</summary>
     /// <param name="FontFamily">The inherited font family.</param>
     /// <param name="FontSizeBits">The inherited font size bits.</param>
     /// <param name="FontWeight">The inherited font weight.</param>
     /// <param name="FontStyle">The inherited font style.</param>
     /// <param name="FontStretch">The inherited font stretch.</param>
-    /// <param name="RunOptions">The text formatting mode, language and number substitution of the document.</param>
-    private readonly record struct RichLayoutKey(
-        long Generation,
-        long WidthBits,
+    private readonly record struct RichFontKey(
         FontFamily FontFamily,
         long FontSizeBits,
         FontWeight FontWeight,
         FontStyle FontStyle,
-        FontStretch FontStretch,
-        RichTextOptionsKey RunOptions);
+        FontStretch FontStretch)
+    {
+        /// <summary>Compares the font values through their typed operators.</summary>
+        /// <param name="other">The inputs to compare.</param>
+        /// <returns>Whether both keys represent the same layout inputs.</returns>
+        public bool Equals(RichFontKey other) =>
+            FontSizeBits == other.FontSizeBits && FontWeight == other.FontWeight && FontStyle == other.FontStyle && FontStretch == other.FontStretch
+            && EqualityComparer<FontFamily>.Default.Equals(FontFamily, other.FontFamily);
 
-    /// <summary>Captures the desired dimensions of an inline visual.</summary>
+        /// <inheritdoc/>
+        public override int GetHashCode() => HashCode.Combine(FontFamily, FontSizeBits, FontWeight, FontStyle, FontStretch);
+    }
+
+    /// <summary>Captures the measurement of an embedded visual.</summary>
     /// <param name="Child">The measured visual.</param>
-    /// <param name="WidthBits">The desired width bits.</param>
-    /// <param name="HeightBits">The desired height bits.</param>
-    private readonly record struct RichInlineMeasureState(UIElement Child, long WidthBits, long HeightBits);
+    /// <param name="DesiredSize">The desired size the layout used.</param>
+    /// <param name="ProxyConstraint">The constraint used to measure the target of a pagination stand-in.</param>
+    private readonly record struct RichInlineMeasureState(UIElement Child, Size DesiredSize, Size? ProxyConstraint);
 
     /// <summary>Provides RichLayoutBuilder.</summary>
     private sealed partial class RichLayoutBuilder
@@ -1188,5 +1324,6 @@ public partial class RichTextBox
     /// <summary>A layout that was built in slices, with the inputs it was built for.</summary>
     /// <param name="Layout">The layout.</param>
     /// <param name="Key">The inputs.</param>
-    private sealed record AdoptedLayout(RichLayout Layout, RichLayoutKey Key);
+    /// <param name="Page">The page context used to build the layout.</param>
+    private sealed record AdoptedLayout(RichLayout Layout, RichLayoutKey Key, Documents.FlowPageContext? Page);
 }

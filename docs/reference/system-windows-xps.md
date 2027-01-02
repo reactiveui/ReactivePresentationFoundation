@@ -8,7 +8,7 @@ For new files that other people will open, use PDF (Portable Document Format). R
 
 `XpsDocumentWriter` is also the way to print without a dialog. See [Printing](../documents/printing.md) for that use.
 
-This page covers `System.Windows.Xps`, `System.Windows.Xps.Packaging` and `System.Windows.Xps.Serialization`. The `ReactiveUI.RPF.Sdk` package adds the assemblies to a `UseWPF` project.
+This page covers `System.Windows.Xps`, `System.Windows.Xps.Packaging` and `System.Windows.Xps.Serialization`. The `RPF.Sdk` package adds the assemblies to a `UseWPF` project.
 
 > [!IMPORTANT]
 > **Limit: XPS support is a preview feature.** Some members are partial, and files made by other programs can fail to open. Test with the files and printers you support.

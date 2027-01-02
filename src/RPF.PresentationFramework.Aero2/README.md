@@ -4,7 +4,7 @@ This package is the Aero2 theme, the default look of controls on Windows, Linux 
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. RPF applies it without any code from you.
+`RPF.Sdk` adds it to portable `UseWPF` projects. RPF applies it without any code from you.
 
 Trimmed and Native AOT publishes through the SDK keep this assembly, because RPF loads it by name.
 

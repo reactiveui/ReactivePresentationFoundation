@@ -69,7 +69,7 @@ internal static class InspectPackages
         private const string AllowPartialNativeOption = "--allow-partial-native";
 
         /// <summary>Identifies the SDK package whose payload has special validation rules.</summary>
-        private const string SdkPackageId = "ReactiveUI.RPF.Sdk";
+        private const string SdkPackageId = "RPF.Sdk";
 
         /// <summary>Contains the package IDs required in the package output directory.</summary>
         private static readonly HashSet<string> ExpectedIds =
@@ -323,6 +323,9 @@ internal static class InspectPackages
         /// <summary>Configuration dependency identity.</summary>
         private const string ConfigurationId = "System.Configuration.ConfigurationManager";
 
+        /// <summary>Binary format reading dependency identity.</summary>
+        private const string NrbfId = "System.Formats.Nrbf";
+
         /// <summary>Packaging dependency identity.</summary>
         private const string PackagingId = "System.IO.Packaging";
 
@@ -448,12 +451,10 @@ internal static class InspectPackages
             string[] required = id switch
             {
                 CanonicalFoundationId => ["RPF.Core", SystemXamlPackageId, PrimitivesId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
-                LegacyFoundationId => [CanonicalFoundationId, "RPF.PresentationFramework", PrimitivesId, AngleSharpId, ClipperId,
-                    ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
-                _ => [LegacyFoundationId, PrimitivesId, AngleSharpId, ClipperId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
+                LegacyFoundationId => [CanonicalFoundationId, "RPF.PresentationFramework", PrimitivesId, AngleSharpId, ClipperId, ConfigurationId, NrbfId, PackagingId, PkcsId, CryptoXmlId],
+                _ => [LegacyFoundationId, PrimitivesId, AngleSharpId, ClipperId, ConfigurationId, NrbfId, PackagingId, PkcsId, CryptoXmlId],
             };
 
-            var centralVersions = ReadPinnedVersions();
             var ns = metadata.Name.Namespace;
             var frameworks = new HashSet<string>(Frameworks, StringComparer.Ordinal);
             var dependencies = metadata.Element(ns + "dependencies") ?? throw new InvalidDataException($"{id} dependencies are missing.");
@@ -465,7 +466,7 @@ internal static class InspectPackages
                     throw new InvalidDataException($"Unexpected or duplicate {id} dependency framework: {framework}.");
                 }
 
-                ValidateDependencyGroup(group, required, centralVersions, id, version, framework);
+                ValidateDependencyGroup(group, required, ReadPinnedVersions(framework), id, version, framework);
             }
 
             if (frameworks.Count == 0)
@@ -476,17 +477,21 @@ internal static class InspectPackages
             throw new InvalidDataException($"{id} is missing supported dependency frameworks.");
         }
 
-        /// <summary>Reads centrally pinned third-party transitive dependencies.</summary>
+        /// <summary>Reads the centrally pinned versions of packages, including the ones that differ per framework.</summary>
+        /// <param name="framework">The target framework of the dependency group.</param>
         /// <returns>The pinned package versions.</returns>
-        private static Dictionary<string, string> ReadPinnedVersions()
+        private static Dictionary<string, string> ReadPinnedVersions(string framework)
         {
             var versions = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var item in XDocument.Load("Directory.Packages.props").Descendants("PackageVersion"))
+            var choices = XDocument.Load("build/TargetFrameworkPackageVersions.targets").Root!.Element("Choose")!;
+            var selected = choices.Element("When")!.Attribute("Condition")!.Value.Contains($"'{framework}'", StringComparison.Ordinal) ? choices.Element("When")! : choices.Element("Otherwise")!;
+            foreach (var item in (XElement[])[.. XDocument.Load("Directory.Packages.props").Descendants("PackageVersion"), .. selected.Descendants("PackageVersion")])
             {
-                var package = item.Attribute("Include")?.Value;
-                if (package is PrimitivesId or AngleSharpId or ClipperId or ConfigurationId or PackagingId or PkcsId or CryptoXmlId)
+                // First-party packages take their version from a property, which is the release version that the caller requires.
+                var pinned = item.Attribute(nameof(Version))!.Value;
+                if (!pinned.StartsWith('$'))
                 {
-                    versions.Add(package, item.Attribute(nameof(Version))!.Value);
+                    versions[item.Attribute("Include")!.Value] = pinned;
                 }
             }
 
@@ -598,7 +603,7 @@ internal static class InspectPackages
     internal static class PackagePayloadInspector
     {
         /// <summary>Identifies the SDK package with special payload rules.</summary>
-        private const string SdkPackageId = "ReactiveUI.RPF.Sdk";
+        private const string SdkPackageId = "RPF.Sdk";
 
         /// <summary>Validates all payload types applicable to the package.</summary>
         /// <param name="archive">Package archive to inspect.</param>
@@ -1379,7 +1384,7 @@ internal static class InspectPackages
         /// <param name="id">Package ID.</param>
         internal static void Validate(ZipArchive archive, string id)
         {
-            if (id == "ReactiveUI.RPF.Sdk" || id == FoundationFacadeId)
+            if (id == "RPF.Sdk" || id == FoundationFacadeId)
             {
                 return;
             }

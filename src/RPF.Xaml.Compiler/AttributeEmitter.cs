@@ -561,7 +561,7 @@ internal sealed partial class AttributeEmitter
     private static void EmitCustomAttachedStaticResource(AttributeEmitter emitter, XamlAttribute attribute, string variable, bool template, string target)
     {
         var key = emitter.ResourceKey(attribute);
-        var lookup = emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{variable}.FindResource({key})";
+        var lookup = emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : StaticResourceLookup(attribute, variable, key);
         var method = template ? SetTemplateValueMethod : SetValueMethod;
         var statements = template ? emitter._statements : emitter._deferredStatements;
         _ = statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {lookup});");
@@ -665,7 +665,7 @@ internal sealed partial class AttributeEmitter
         var frameworkScope = receiver is not null &&
             (CompiledBindingSemantics.IsFrameworkElement(receiver) || CompiledBindingSemantics.IsFrameworkContentElement(receiver));
         return frameworkScope
-            ? $"{variable}.FindResource({{0}})"
+            ? StaticResourceLookup(attribute, variable, "{0}")
             : $"global::RPF.CompiledBindings.CompiledBinding.FindResource({variable}, {{0}})";
     }
 
@@ -1225,7 +1225,7 @@ internal sealed partial class AttributeEmitter
         var statements = template ? _statements : _deferredStatements;
         var lookup = ResourceLookup is { } dictionary
             ? $"{dictionary}[{key}]"
-            : $"{variable}.FindResource({key})";
+            : StaticResourceLookup(attribute, variable, key);
         var assignment = Assignment(type, variable, property, $"({valueType}){lookup}", template);
         _ = statements.AppendLine(assignment);
     }
@@ -1284,7 +1284,7 @@ internal sealed partial class AttributeEmitter
     {
         var lookup = ResourceLookup is { } dictionary
             ? $"{dictionary}[{{0}}]"
-            : $"{variable}.FindResource({{0}})";
+            : StaticResourceLookup(attribute, variable, "{0}");
         var binding = _bindings.Parse(attribute, lookup);
         var method = template ? "SetTemplateBinding" : "SetBinding";
 

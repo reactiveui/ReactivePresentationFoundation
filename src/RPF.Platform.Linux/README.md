@@ -4,7 +4,7 @@ This package gives portable RPF apps their windows, input and clipboard on Linux
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects and calls it at startup. You write no setup code.
+`RPF.Sdk` adds it to portable executable projects and calls it at startup. You write no setup code.
 
 It takes desktop colors from GTK 3 when GTK is installed. Without GTK, RPF uses its own colors.
 

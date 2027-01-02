@@ -9,6 +9,9 @@ namespace Microsoft.Win32;
 /// <content>Processes selections before exposing them to the application.</content>
 public abstract partial class FileDialog
 {
+    /// <summary>Gets or sets the read-only choice included in a native selection.</summary>
+    private protected virtual bool NativeReadOnly { get; set; }
+
     /// <summary>Validates a tentative selection and rolls it back when rejected or when user code throws.</summary>
     /// <param name="names">The native selection.</param>
     /// <param name="filterIndex">The selected one-based filter.</param>
@@ -86,20 +89,37 @@ public abstract partial class FileDialog
         }
     }
 
+    /// <summary>Submits panel results through the same transaction as other native dialogs.</summary>
+    /// <param name="names">The selected paths.</param>
+    /// <param name="filterIndex">The selected filter.</param>
+    /// <param name="readOnly">The optional read-only choice.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The warning presenter.</param>
+    /// <returns>Whether to close the panel.</returns>
+    private bool AcceptPlatformSelection(string[] names, int filterIndex, bool? readOnly, Func<string, bool> confirm, Action<string> message)
+        => TryAcceptCore(names, filterIndex, confirm, message, suppressCallbackFailure: true, readOnly);
+
     /// <summary>Processes one tentative native selection.</summary>
     /// <param name="names">The native selection.</param>
     /// <param name="filterIndex">The selected one-based filter.</param>
     /// <param name="confirm">The confirmation presenter.</param>
     /// <param name="message">The validation-error presenter.</param>
     /// <param name="suppressCallbackFailure">Whether a managed callback failure closes the native chooser.</param>
+    /// <param name="readOnly">The optional read-only choice.</param>
     /// <returns>Whether the selection was accepted or a native callback failure closed the chooser.</returns>
-    private bool TryAcceptCore(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message, bool suppressCallbackFailure)
+    private bool TryAcceptCore(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message, bool suppressCallbackFailure, bool? readOnly = null)
     {
+        var previousReadOnly = readOnly.HasValue && NativeReadOnly;
         var previous = Items;
         var previousFilter = FilterIndex;
         var accepted = false;
         try
         {
+            if (readOnly.HasValue)
+            {
+                NativeReadOnly = readOnly.Value;
+            }
+
             Items = (string[])names.Clone();
             FilterIndex = filterIndex;
             try
@@ -126,6 +146,10 @@ public abstract partial class FileDialog
             {
                 Items = previous;
                 FilterIndex = previousFilter;
+                if (readOnly.HasValue)
+                {
+                    NativeReadOnly = previousReadOnly;
+                }
             }
         }
     }

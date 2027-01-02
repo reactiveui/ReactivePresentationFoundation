@@ -188,6 +188,9 @@ public partial class HwndSource : PresentationSource, IDisposable, IWin32Window,
         set
         {
             CheckDisposed();
+
+            // A hosted window is created while the tree connects and reads the scale then.
+            ApplyRootDpi(value, _nativeWindow?.DpiScaleX ?? 1, _nativeWindow?.DpiScaleY ?? 1);
             base.RootVisual = value;
             _hwndTarget!.RootVisual = value;
             LayoutRoot();

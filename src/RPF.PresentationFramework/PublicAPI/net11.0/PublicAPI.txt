@@ -448,6 +448,10 @@ namespace RPF.Presentation
     {
         bool? HasDialogOwnerFocus { get; }
     }
+    public interface IFileDialogService
+    {
+        bool Show(Microsoft.Win32.FileDialog dialog, System.Windows.Window? owner, System.Func<string[], int, bool?, System.Func<string, bool>, System.Action<string>, bool> acceptSelection, System.Threading.CancellationToken ownerClosed) { }
+    }
     public interface IFolderDialogService
     {
         bool Show(Microsoft.Win32.OpenFolderDialog dialog, System.Windows.Window? owner, System.Func<string[], bool> acceptSelection) { }
@@ -545,6 +549,7 @@ namespace RPF.Presentation
     }
     public interface ISystemColorSource
     {
+        bool? PrefersLightColors { get; }
         bool TryGetColor(string name, out System.Windows.Media.Color color) { }
     }
     public interface ISystemMetricsSource
@@ -698,6 +703,7 @@ namespace RPF.Presentation
         public static RPF.Presentation.ICompiledComponentLoader? ComponentLoader { get; set; }
         public static RPF.Presentation.ISystemMetricsSource DesktopMetricsSource { get; }
         public static int DispatcherFrameDepth { get; }
+        public static RPF.Presentation.IFileDialogService? FileDialogService { get; set; }
         public static RPF.Presentation.IFolderDialogService? FolderDialogService { get; set; }
         public static RPF.Presentation.IHighContrastSource? HighContrastSource { get; set; }
         public static RPF.Presentation.IPresentationHostFactory? HostFactory { get; set; }

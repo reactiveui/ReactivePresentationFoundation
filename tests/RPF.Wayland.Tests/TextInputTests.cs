@@ -449,6 +449,35 @@ public sealed class TextInputTests
         await Assert.That(cursor % ChineseCharacterBytes).IsEqualTo(0);
     }
 
+    /// <summary>A selection longer than the protocol allows is cut around the cursor, because a longer message ends the connection.</summary>
+    /// <param name="cursor">The cursor index.</param>
+    /// <param name="anchor">The anchor index.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(0, LongTextLength)]
+    [Arguments(LongTextLength, 0)]
+    public async Task LongSelectionIsCutAroundTheCursor(int cursor, int anchor)
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        input.SetEnabled(Surface, true, 0);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        connection.Writer.Consume(connection.Writer.Length);
+
+        input.SetSurroundingText(Surface, new('\u4f60', LongTextLength), cursor, anchor);
+        var message = Parse(connection.Writer.Written).Find(static m => m.Opcode == SetSurroundingText)!;
+        var byteLength = (int)BinaryPrimitives.ReadUInt32LittleEndian(message.Body) - 1;
+        var offsets = message.Body.AsMemory(WordBytes + (((byteLength + 1 + WordBytes - 1) / WordBytes) * WordBytes));
+        var sentCursor = BinaryPrimitives.ReadInt32LittleEndian(offsets.Span);
+        var sentAnchor = BinaryPrimitives.ReadInt32LittleEndian(offsets.Span[WordBytes..]);
+
+        await Assert.That(byteLength).IsGreaterThan(0);
+        await Assert.That(byteLength).IsLessThanOrEqualTo(WaylandTextInput.MaxSurroundingBytes);
+        await Assert.That(sentCursor).IsEqualTo(cursor == 0 ? 0 : byteLength);
+        await Assert.That(sentAnchor).IsEqualTo(cursor == 0 ? byteLength : 0);
+    }
+
     /// <summary>Byte offsets convert to UTF-16 indices without splitting a character, and deletions convert to code units.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

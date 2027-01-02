@@ -9,8 +9,11 @@ public sealed class DashboardNativeSourcesSecurityTests
     /// <summary>The source sample directory name.</summary>
     private const string Samples = "samples";
 
-    /// <summary>The validation sibling directory name.</summary>
-    private const string Validation = "validation";
+    /// <summary>The tests sibling directory name.</summary>
+    private const string Tests = "tests";
+
+    /// <summary>Shared test fixtures.</summary>
+    private const string Shared = "Shared";
 
     /// <summary>The destination baseline directory name.</summary>
     private const string Baseline = "baseline";
@@ -162,19 +165,19 @@ public sealed class DashboardNativeSourcesSecurityTests
         }
     }
 
-    /// <summary>The existing validation sibling remains a valid linked source and destination.</summary>
+    /// <summary>The dashboard can use shared test fixtures as linked inputs.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ValidationSiblingIsCopiedInsideWorkspace()
+    public async Task SharedTestFixtureIsCopiedInsideWorkspace()
     {
-        var fixture = await CreateFixtureAsync("../../../validation/Linked/Allowed.cs");
+        var fixture = await CreateFixtureAsync("../../../tests/Shared/Linked/Allowed.cs");
         try
         {
-            await PutAsync(Path.Combine(fixture.Repository, Validation, Linked, "Allowed.cs"), "VALID");
+            await PutAsync(Path.Combine(fixture.Repository, Tests, Shared, Linked, "Allowed.cs"), "VALID");
 
             RPF.BuildTools.DashboardNativeSources.Copy(fixture.Repository, fixture.Baseline);
 
-            var copy = Path.Combine(fixture.Scratch, Baseline, "dashboard", Validation, Linked, "Allowed.cs");
+            var copy = Path.Combine(fixture.Scratch, Baseline, "dashboard", Tests, Shared, Linked, "Allowed.cs");
             await Assert.That(await File.ReadAllTextAsync(copy)).IsEqualTo("VALID");
         }
         finally
@@ -196,9 +199,9 @@ public sealed class DashboardNativeSourcesSecurityTests
         await PutAsync(Path.Combine(repository, Samples, "CompatibilityControls", "CompatibilityControls.csproj.before"), EmptyProject);
         await PutAsync(Path.Combine(repository, Samples, "CompatibilityControls", "Themes", "Colors.xaml"), "<ResourceDictionary />");
         await PutAsync(Path.Combine(repository, Samples, "Directory.Build.props"), EmptyProject);
-        await PutAsync(Path.Combine(repository, Validation, "BitmapSignedComponentResources", "BitmapSignedComponentResources.csproj"), EmptyProject);
-        await PutAsync(Path.Combine(repository, Validation, "BitmapSignedComponentResources", "SignedBitmapMarker.cs"), "// marker");
-        await PutAsync(Path.Combine(repository, Validation, "BitmapSourcePixelOracle", "ApplicationBitmap.g.resources"), "marker");
+        await PutAsync(Path.Combine(repository, Tests, "BitmapSignedComponentResources", "BitmapSignedComponentResources.csproj"), EmptyProject);
+        await PutAsync(Path.Combine(repository, Tests, "BitmapSignedComponentResources", "SignedBitmapMarker.cs"), "// marker");
+        await PutAsync(Path.Combine(repository, Tests, Shared, "Imaging", "ApplicationBitmap.g.resources"), "marker");
         await PutAsync(Path.Combine(repository, "build", "keys", "microsoft-wpf-public.snk"), "marker");
         return (scratch, repository, baseline);
     }

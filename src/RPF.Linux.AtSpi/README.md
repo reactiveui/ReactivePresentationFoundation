@@ -4,7 +4,7 @@ This package lets Linux screen readers read an RPF app. It serves the UI Automat
 
 ## When you need it
 
-Set these properties in your project. `ReactiveUI.RPF.Sdk` then adds the package.
+Set these properties in your project. `RPF.Sdk` then adds the package.
 
 ```xml
 <PropertyGroup>

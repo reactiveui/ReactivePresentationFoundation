@@ -23,6 +23,13 @@ public sealed class OpenFileDialog : FileDialog
     /// <summary>Gets or sets the retained read-only checkbox preference.</summary>
     public bool ShowReadOnly { get; set; }
 
+    /// <inheritdoc/>
+    private protected override bool NativeReadOnly
+    {
+        get => ReadOnlyChecked;
+        set => ReadOnlyChecked = value;
+    }
+
     /// <summary>Opens the first selected file for reading.</summary>
     /// <returns>A read-only stream shared for reading.</returns>
     public Stream OpenFile()

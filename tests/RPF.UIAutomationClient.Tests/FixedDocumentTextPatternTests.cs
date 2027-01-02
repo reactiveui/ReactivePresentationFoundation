@@ -64,7 +64,7 @@ public sealed class FixedDocumentTextPatternTests
             _ = paragraph.Move(TextUnit.Paragraph, 1);
             var children = viewer.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, "Document"));
             return UiaFind.Join(
-                document.GetText(-1).Replace('\n', '/'),
+                document.GetText(-1).Replace("\r\n", "/", StringComparison.Ordinal),
                 pattern.SupportedTextSelection,
                 rectangles.Length,
                 rectangles[0].Width > 0,

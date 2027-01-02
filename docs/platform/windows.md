@@ -14,7 +14,7 @@
 Replace `VERSION` with the package version you installed.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>

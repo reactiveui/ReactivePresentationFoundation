@@ -126,6 +126,10 @@ public static partial class Clipboard
         SetData(DataFormats.Bitmap, image);
     }
 
+    /// <summary>Publishes the data of a copy or cut command, kept after exit where the platform can keep it.</summary>
+    /// <param name="data">The data to publish.</param>
+    internal static void SetCopiedData(IDataObject data) => SetDataObject(data, !OperatingSystem.IsLinux());
+
     /// <summary>Maps the text representation to its format name.</summary>
     /// <param name="format">The representation.</param>
     /// <returns>The format name.</returns>

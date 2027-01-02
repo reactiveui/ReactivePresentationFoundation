@@ -4,7 +4,7 @@ This package is the Luna theme, the Windows XP look in blue, olive green or silv
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Use the theme
 

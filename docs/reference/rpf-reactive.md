@@ -4,7 +4,7 @@
 
 `RPF.Reactive` adds `ObserveX()` methods for WPF properties and events. Each one returns an [observable](../reactive/observables-in-five-minutes.md). Read [Reactive programming in RPF](../reactive/README.md) to learn how to use them.
 
-The `ReactiveUI.RPF.Sdk` package adds `RPF.Reactive` to a project that sets `UseWPF` to `true`. It covers the main WPF assemblies. Ribbon and theme types are in [separate packages](../reactive/packages.md).
+The `RPF.Sdk` package adds `RPF.Reactive` to a project that sets `UseWPF` to `true`. It covers the main WPF assemblies. Ribbon and theme types are in [separate packages](../reactive/packages.md).
 
 ```csharp
 using ReactiveUI.Primitives;

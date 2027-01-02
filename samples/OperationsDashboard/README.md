@@ -22,6 +22,8 @@ This sample is a server monitoring dashboard built with RPF. Use it to see RPF f
    dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -f net10.0 -p:RPFBackend=Portable
    ```
 
+   On a Mac, install the macOS workload first with `dotnet workload install macos`. Use the same command and the same framework name. The SDK builds an app bundle for `net10.0-macos`. See [macOS](../../docs/platform/macos.md).
+
 3. Or run Microsoft's WPF (Windows only):
 
    ```sh

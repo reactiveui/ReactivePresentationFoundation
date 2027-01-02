@@ -1,0 +1,14 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeFontMetrics*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry.*cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeItalicSimulation.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeVariationSelectors.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeInstanceData.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeLegacyEncodings.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeMacintoshEncodings.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/RPF.PresentationCore/Media/OpenTypeMacintoshTables.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

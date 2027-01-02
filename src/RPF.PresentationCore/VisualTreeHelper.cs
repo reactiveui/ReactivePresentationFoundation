@@ -473,6 +473,14 @@ public static class VisualTreeHelper
         }
 
         useDrawingBounds = false;
+
+        // A plain rectangle walk can reuse its snapshot. An admitted resource walk
+        // must still retry a dirty outer resource after a callback publishes ink.
+        if (!root.IsAdmittedToEmptyPrecompute && !root.IsPointPrecomputeDirty && root.PrecomputedPointBounds is { } retained)
+        {
+            return retained.IsEmpty;
+        }
+
         if (!TryAdmitPrecomputeHitTestSubtree(root))
         {
             root.PrecomputedDrawingSubtreeHasContent = null;
@@ -624,7 +632,7 @@ public static class VisualTreeHelper
             : null;
     }
 
-    /// <summary>Reads only the known storage of exact built-in visuals on their owner thread.</summary>
+    /// <summary>Reads published drawing storage independently of any hit-test override.</summary>
     /// <param name="visual">The candidate node.</param>
     /// <returns>The retained array, or null if the content is unknown.</returns>
     private static DrawCommand[]? GetKnownVisualCommands(Visual visual)
@@ -640,9 +648,8 @@ public static class VisualTreeHelper
             return [];
         }
 
-        // The recorder publishes a command array. Unknown storage and derived rendering can have content.
-        return type == typeof(DrawingVisual)
-            ? ((DrawingVisual)visual).RetainedDrawingCommands as DrawCommand[]
+        return visual is DrawingVisual drawing
+            ? drawing.RetainedDrawingCommands as DrawCommand[]
             : null;
     }
 
@@ -654,11 +661,16 @@ public static class VisualTreeHelper
         double.IsFinite(point.X) && double.IsFinite(point.Y) &&
         TryGetRectangleHitTestBounds(root, out var bounds) && !bounds.Contains(point);
 
-    /// <summary>Refreshes dirty inner point bounds using only the exact retained visual types.</summary>
+    /// <summary>Refreshes dirty inner bounds using retained drawing commands.</summary>
     /// <param name="root">The visual whose local coordinates the query uses.</param>
     /// <returns>The cached root rectangle, or null when its bounds are unknown.</returns>
     private static Rect? PrecomputeRectanglePointBounds(Visual root)
     {
+        if (!root.IsPointPrecomputeDirty && root.PrecomputedPointBounds.HasValue)
+        {
+            return root.PrecomputedPointBounds;
+        }
+
         Stack<(Visual Visual, VisualCollection Children, int Index, Rect? Bounds, bool CanRetry)> ancestors = new();
         var visual = root;
         var index = 0;
@@ -803,8 +815,8 @@ public static class VisualTreeHelper
         }
 
         // A query against the root must still test its actual clip.
-        if (isRoot || clip is not RectangleGeometry { IsFrozen: true } rectangle ||
-            rectangle.Transform is not (null or MatrixTransform { IsFrozen: true, Matrix.IsIdentity: true }))
+        if (isRoot || clip is not RectangleGeometry rectangle ||
+            rectangle.Transform is not (null or MatrixTransform { Matrix.IsIdentity: true }))
         {
             return false;
         }
@@ -826,7 +838,7 @@ public static class VisualTreeHelper
             child.Intersect(clip);
         }
 
-        if (visual.LocalTransform is MatrixTransform { Matrix: { IsIdentity: false } matrix })
+        if (visual.LocalTransform is { Value: { IsIdentity: false } matrix })
         {
             child = matrix.TransformVisualBounds(child);
         }
@@ -926,7 +938,7 @@ public static class VisualTreeHelper
     /// <param name="isRoot">Whether the visual is the hit-test root.</param>
     /// <returns>Whether the transform is supported at this position in the tree.</returns>
     private static bool HasSupportedVisualTransform(Transform? transform, bool isRoot) =>
-        transform is null || (!isRoot && transform is MatrixTransform { IsFrozen: true });
+        transform is null || (!isRoot && transform is MatrixTransform { IsFrozen: true } or ScaleTransform);
 
     /// <summary>Checks for disjoint bounds while retaining inclusive edge intersections.</summary>
     /// <param name="bounds">The root-local subtree bounds.</param>
@@ -1027,6 +1039,8 @@ public static class VisualTreeHelper
         return visual switch
         {
             Viewport3DVisual viewport => HitTestViewport(viewport, point, filter, callback),
+            DrawingVisual drawing when drawing.GetType() == typeof(DrawingVisual) =>
+                drawing.HitTestPoint(point) is not { } pointHit || callback(pointHit) != HitTestResultBehavior.Stop,
             UIElement { HitsOwnBounds: false } => true,
             UIElement => !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
             _ => visual.HitTestContent(new PointHitTestParameters(point)) is not { } hit || callback(hit) != HitTestResultBehavior.Stop,
@@ -1181,8 +1195,13 @@ public static class VisualTreeHelper
     /// <param name="geometry">The local query region.</param>
     /// <param name="callback">The result consumer.</param>
     /// <returns>Whether traversal should continue.</returns>
-    private static bool HitTestGeometrySelf(Visual visual, Geometry geometry, HitTestResultCallback callback) =>
-        visual.HitTestContent(new GeometryHitTestParameters(geometry)) is not { } hit || callback(hit) != HitTestResultBehavior.Stop;
+    private static bool HitTestGeometrySelf(Visual visual, Geometry geometry, HitTestResultCallback callback)
+    {
+        var hit = visual is DrawingVisual drawing && drawing.GetType() == typeof(DrawingVisual) && drawing.TryHitRectangle(geometry, out var detail)
+            ? drawing.GetGeometryReport(detail)
+            : visual.HitTestContent(new GeometryHitTestParameters(geometry));
+        return hit is null || callback(hit) != HitTestResultBehavior.Stop;
+    }
 
     /// <summary>Maps a query geometry into children in foremost-first order.</summary>
     /// <param name="visual">The parent visual.</param>

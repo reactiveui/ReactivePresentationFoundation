@@ -5,6 +5,7 @@
     <FixtureRoot>../RPF.Presentation.Tests</FixtureRoot>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Generated.g.resources" LogicalName="RPF.FixedText.Tests.g.resources" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
     <PackageReference Include="TUnit" />
@@ -26,7 +27,7 @@
   <ItemGroup>
     <Compile Include="$(FixtureRoot)/DispatcherTestAssembly.cs;$(FixtureRoot)/DispatcherTestExecutor.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/InMemoryClipboardBackend.cs;$(FixtureRoot)/ContentPointerTextMeasurer.cs;$(FixtureRoot)/GlyphsFontFixture.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
+    <Compile Include="../Shared/Fonts/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/ReflectionFallbackCacheIsolation.cs;$(FixtureRoot)/TextFormatterTests*.cs" Link="Formatter/%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/RichTextBoxTestViews.cs;$(FixtureRoot)/FlowLayoutTestSupport.cs;$(FixtureRoot)/FlowPageTestSupport.cs;$(FixtureRoot)/FlowInternals.cs;$(FixtureRoot)/FlowPaginationSliceTests.cs;$(FixtureRoot)/FlowTableCutRowTests.cs;$(FixtureRoot)/FlowFloaterPieceTests.cs;$(FixtureRoot)/FlowSplitTests.cs" Link="Pagination/%(Filename)%(Extension)" />
     <Compile Include="$(FixtureRoot)/FixedText*AutomationTests.cs;$(FixtureRoot)/FixedSequenceUnitTests.cs;$(FixtureRoot)/FlowFigurePageTests.cs" Link="%(Filename)%(Extension)" />

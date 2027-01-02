@@ -57,17 +57,6 @@ internal sealed partial class AttributeEmitter
             (name == "ContentControl.Content" && owner != "ContentPresenter");
     }
 
-    /// <summary>Assigns a custom property using template storage when required.</summary>
-    /// <param name="type">The resolved element type.</param>
-    /// <param name="variable">The target variable.</param>
-    /// <param name="property">The custom property name.</param>
-    /// <param name="value">The converted image expression.</param>
-    /// <param name="template">Whether the element belongs to a template.</param>
-    /// <returns>The generated assignment.</returns>
-    private static string CustomColorBitmapAssignment(string type, string variable, string property, string value, bool template) => template
-        ? $"{variable}.SetTemplateValue({type}.@{property}Property, {value});"
-        : $"{variable}.@{property} = {value};";
-
     /// <summary>Gets the value cast needed by a supported writable custom property.</summary>
     /// <param name="semantics">The application's symbol context.</param>
     /// <param name="receiver">The target element type.</param>
@@ -288,13 +277,33 @@ internal sealed partial class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
-        if (!string.IsNullOrEmpty(customCast))
+        string assignment = customTarget ? CustomColorBitmapAssignment(type, variable, property, (value, customCast), template) : Assignment(type, variable, property, value, template);
+        _ = statements.AppendLine(assignment);
+    }
+
+    /// <summary>Assigns a custom property, using template or dependency-property storage where it applies.</summary>
+    /// <param name="type">The resolved element type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="property">The custom property name.</param>
+    /// <param name="image">The converted image expression and the cast its CLR property needs.</param>
+    /// <param name="template">Whether the element belongs to a template.</param>
+    /// <returns>The generated assignment.</returns>
+    /// <remarks>The property system rejects an unsuitable image with the same ArgumentException as WPF, so a cast must not fail first.</remarks>
+    private string CustomColorBitmapAssignment(string type, string variable, string property, (string Value, string? Cast) image, bool template)
+    {
+        if (template)
         {
-            value = $"({customCast})({value})";
+            return $"{variable}.SetTemplateValue({type}.@{property}Property, {image.Value});";
         }
 
-        string assignment = customTarget ? CustomColorBitmapAssignment(type, variable, property, value, template) : Assignment(type, variable, property, value, template);
-        _ = statements.AppendLine(assignment);
+        if (string.IsNullOrEmpty(image.Cast))
+        {
+            return $"{variable}.@{property} = {image.Value};";
+        }
+
+        return _syntax.Semantics is { } semantics && semantics.FindType(type) is { } receiver && semantics.DependencyProperty(receiver, property) is not null
+            ? $"{variable}.SetValue({type}.@{property}Property, {image.Value});"
+            : $"{variable}.@{property} = ({image.Cast})({image.Value});";
     }
 
     /// <summary>Checks application-defined image or object properties using compile-time symbols.</summary>
@@ -429,6 +438,6 @@ internal sealed partial class AttributeEmitter
             return resourceLookup.Replace("{0}", expression, StringComparison.Ordinal);
         }
 
-        return ResourceLookup is { } dictionary ? $"{dictionary}[{expression}]" : $"{variable}.FindResource({expression})";
+        return ResourceLookup is { } dictionary ? $"{dictionary}[{expression}]" : StaticResourceLookup(attribute, variable, expression);
     }
 }

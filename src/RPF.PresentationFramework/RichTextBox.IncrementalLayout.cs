@@ -80,6 +80,15 @@ public partial class RichTextBox
         if (_continuableLayout is { } kept)
         {
             _continuableLayout = kept with { Page = PageContext };
+            if (ReferenceEquals(_cachedLayout, kept.Layout))
+            {
+                _cachedLayoutPage = PageContext;
+            }
+
+            if (_adoptedLayout is { } adopted && ReferenceEquals(adopted.Layout, kept.Layout))
+            {
+                _adoptedLayout = adopted with { Page = PageContext };
+            }
         }
     }
 
@@ -177,7 +186,8 @@ public partial class RichTextBox
         var measurer = TextServices.Measurer;
         var key = CaptureLayoutKey(document, layoutWidth);
         var invocation = ++_richLayoutInvocation;
-        bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
+        var page = PageContext;
+        bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer) && PageContext == page;
         var pixelsPerDip = GetHostPixelsPerDip();
         var builder = new FlowBlockLayoutBuilder(document, layoutWidth, measurer, IsCurrent, PageContext, pixelsPerDip);
         builder.KeepCheckpoints();
@@ -383,7 +393,7 @@ public partial class RichTextBox
 
         // A layout that an earlier request kept was made for another page context, so the one that is handed over replaces it.
         DiscardCachedLayout();
-        _adoptedLayout = new(layout, key);
+        _adoptedLayout = new(layout, key, PageContext);
         _continuableLayout = new(layout, key, pixelsPerDip, PageContext) { Reuse = builder.GetReuse() };
         CountLayoutBuild();
         return true;

@@ -9,11 +9,24 @@ internal sealed class InMemoryClipboardBackend : IClipboardBackend
     /// <summary>The published data.</summary>
     private IDataObject _data = new DataObject();
 
+    /// <summary>Gets a value indicating whether the last publication asked to outlive the process.</summary>
+    internal bool Persisted { get; private set; }
+
     /// <inheritdoc/>
     public IDataObject GetDataObject() => _data;
 
     /// <inheritdoc/>
-    public void SetDataObject(IDataObject data, bool copy) => _data = data;
+    public void SetDataObject(IDataObject data, bool copy)
+    {
+        if (copy && OperatingSystem.IsLinux())
+        {
+            // The Linux backend refuses this request.
+            throw new PlatformNotSupportedException();
+        }
+
+        _data = data;
+        Persisted = copy;
+    }
 
     /// <inheritdoc/>
     public void Clear() => _data = new DataObject();

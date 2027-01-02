@@ -42,7 +42,7 @@ public sealed partial class X11GtkDialogOwnerTests
                 }
                 else
                 {
-                    NativeMethods.Respond(chooser, Cancel);
+                    _ = Respond(Cancel);
                 }
             };
             timer.Start();

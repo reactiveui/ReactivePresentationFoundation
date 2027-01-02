@@ -4,7 +4,7 @@ This package is the `System.Printing` assembly: print servers, print queues and 
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Find the default printer
 

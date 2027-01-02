@@ -361,7 +361,9 @@ public sealed class DocumentGridMultiPageTests
 
     /// <summary>Laying the grid out again when nothing changed allocates no more than laying out an element that has no content, however long the document is.</summary>
     /// <returns>The assertion task.</returns>
+    /// <remarks>The test runs alone: a resource dictionary that another test changes makes every element look its resources up again in its next pass.</remarks>
     [Test]
+    [NotInParallel]
     public async Task LayoutOfTheGridWithoutChangesAllocatesNoMoreThanAnEmptyElement()
     {
         var viewer = new DocumentViewer { Document = CreateDocument(VeryLongDocument) };

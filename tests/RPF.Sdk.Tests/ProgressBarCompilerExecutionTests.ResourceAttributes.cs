@@ -35,4 +35,48 @@ public sealed partial class ProgressBarCompilerExecutionTests
             """;
         await Assert.That(await ExecuteAsync(dynamic ? markup.Replace("StaticResource", "DynamicResource", StringComparison.Ordinal) : markup, verify)).IsEqualTo(0);
     }
+
+    /// <summary>Rejects a static resource that only the element itself declares, because XAML reads its attributes first.</summary>
+    /// <param name="attribute">The attribute that uses the later resource.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Background=\"{StaticResource Card}\"")]
+    [Arguments("Background=\"{StaticResource ResourceKey=Card}\"")]
+    [Arguments("Tag=\"{Binding Missing, FallbackValue={StaticResource Card}}\"")]
+    public async Task StaticResourceDeclaredByItsOwnElementIsNotFound(string attribute)
+    {
+        var markup = $"""
+            <UserControl Width="100" {attribute}>
+              <UserControl.Resources><SolidColorBrush x:Key="Card" Color="Red" /></UserControl.Resources>
+              <ProgressBar x:Name="Track" />
+            </UserControl>
+            """;
+        const string verify = """
+            try { new View().InitializeComponent(); return false; }
+            catch (global::System.Windows.ResourceReferenceKeyNotFoundException error) { return Equals(error.Key, "Card"); }
+            """;
+        await Assert.That(await ExecuteAsync(markup, verify)).IsEqualTo(0);
+    }
+
+    /// <summary>Uses the enclosing value when an element declares the same key for its children.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StaticResourceShadowedByItsOwnElementUsesTheEnclosingValue()
+    {
+        const string markup = """
+            <UserControl Width="100">
+              <UserControl.Resources><SolidColorBrush x:Key="Card" Color="Red" /></UserControl.Resources>
+              <Border x:Name="Outer" Background="{StaticResource Card}">
+                <Border.Resources><ResourceDictionary><SolidColorBrush x:Key="Card" Color="Blue" /></ResourceDictionary></Border.Resources>
+                <ProgressBar x:Name="Track" Background="{StaticResource Card}" />
+              </Border>
+            </UserControl>
+            """;
+        const string verify = """
+            var view = new View();
+            view.InitializeComponent();
+            return ReferenceEquals(view.Outer.Background, view.Resources["Card"]) && ReferenceEquals(view.Track.Background, view.Outer.Resources["Card"]);
+            """;
+        await Assert.That(await ExecuteAsync(markup, verify)).IsEqualTo(0);
+    }
 }

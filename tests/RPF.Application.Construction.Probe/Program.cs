@@ -117,7 +117,7 @@ internal static class Program
     private static Dictionary<string, bool> ConstructorFailure()
     {
         var constructorError = new InvalidOperationException("genuine derived constructor failure");
-        var closingError = new InvalidOperationException("later closing failure");
+        var closingError = new InvalidOperationException("closing handler that dispatcher shutdown never raises");
         var hostError = new InvalidOperationException("later host disposal failure");
         var factory = new AllocationFactory(hostError);
         PresentationRuntime.HostFactory = factory;
@@ -144,6 +144,7 @@ internal static class Program
             dispatcherCleanupError = error;
         }
 
+        // As in WPF, dispatcher shutdown retires windows without raising Closing, so the host failure is the first one.
         return new()
         {
             ["originalConstructorExceptionPreserved"] = ReferenceEquals(caught, constructorError),
@@ -153,7 +154,7 @@ internal static class Program
             ["allConstructorWindowsClosedByOwnerDispatcher"] = factory.AllWindowsClosed,
             ["actualHostsAllocated"] = factory.Created == ConstructorHosts,
             ["everyUnmanagedHostAllocationReleased"] = factory.Released == ConstructorHosts && factory.LiveBytes == 0,
-            ["firstDispatcherCleanupFailureRetainedSeparately"] = ReferenceEquals(dispatcherCleanupError, closingError),
+            ["firstDispatcherCleanupFailureRetainedSeparately"] = ReferenceEquals(dispatcherCleanupError, hostError),
             ["unownedTokenRetainedNoCleanupFailure"] = construction.CleanupFailure is null,
         };
     }
@@ -422,7 +423,7 @@ internal static class Program
     {
         /// <summary>Initializes a new instance of the <see cref="ThrowingApplication"/> class.</summary>
         /// <param name="constructorError">The first genuine factory error.</param>
-        /// <param name="closingError">The independent later cleanup failure.</param>
+        /// <param name="closingError">The failure of a Closing handler, which dispatcher shutdown must not raise.</param>
         public ThrowingApplication(Exception constructorError, Exception closingError)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls.Primitives;
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies editor clipboard commands using a deterministic clipboard transport.</summary>
@@ -61,6 +63,34 @@ public sealed class RichTextBoxClipboardTests
         await Assert.That(pasted).IsEqualTo($"{ClipboardText}\r\n");
         await Assert.That(undone).IsEqualTo(string.Empty);
         await Assert.That(redone).IsEqualTo($"{ClipboardText}\r\n");
+    }
+
+    /// <summary>Copy and cut ask for data that outlives the process only where the platform can keep it.</summary>
+    /// <param name="rich">Whether the editor is a rich text box.</param>
+    /// <param name="cut">Whether the text is cut instead of copied.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task CopyAndCutPersistOnlyWhereThePlatformCan(bool rich, bool cut)
+    {
+        var backend = InMemoryClipboardBackend.Install();
+        TextBoxBase box = rich ? new RichTextBox() : new TextBox();
+        box.AppendText(ClipboardText);
+        box.SelectAll();
+        if (cut)
+        {
+            box.Cut();
+        }
+        else
+        {
+            box.Copy();
+        }
+
+        await Assert.That(Clipboard.GetText()).StartsWith(ClipboardText);
+        await Assert.That(backend.Persisted).IsEqualTo(!OperatingSystem.IsLinux());
     }
 
     /// <summary>Verifies pasted text honors tab and return acceptance.</summary>

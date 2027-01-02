@@ -60,7 +60,7 @@ A backend is the implementation that runs your user interface. The `WindowsWpf` 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Roboto, Helvetica, Arial, sans-serif", "fontSize": "15px", "primaryColor": "#DCE9FF", "primaryBorderColor": "#3A7BFF", "primaryTextColor": "#0B2447", "secondaryColor": "#E3F2E8", "secondaryBorderColor": "#7FA88C", "secondaryTextColor": "#12301C", "tertiaryColor": "#F3E5F5", "tertiaryBorderColor": "#7A3DFF", "tertiaryTextColor": "#2E1437", "lineColor": "#7B8699", "textColor": "#1B1F27", "noteBkgColor": "#FFF4D6", "noteBorderColor": "#C9A94F", "noteTextColor": "#3A2A00", "actorBkg": "#DCE9FF", "actorBorder": "#3A7BFF", "actorTextColor": "#0B2447", "signalColor": "#7B8699", "signalTextColor": "#1B1F27", "labelBoxBkgColor": "#F1F3F8", "labelBoxBorderColor": "#A7AEBB", "edgeLabelBackground": "#F7F9FC", "clusterBkg": "#F7F9FC", "clusterBorder": "#C9D1DE"}}}%%
 flowchart TB
-    App(["Your project<br/>XAML and C#"]):::vm --> Sdk(["ReactiveUI.RPF.Sdk"]):::model
+    App(["Your project<br/>XAML and C#"]):::vm --> Sdk(["RPF.Sdk"]):::model
     Sdk -->|"RPFBackend=WindowsWpf"| Wpf(["Microsoft's WPF"]):::model
     Sdk -->|"RPFBackend=Portable"| Portable(["RPF portable runtime"]):::model
     Wpf --> Windows(["Windows"]):::view
@@ -159,11 +159,11 @@ RPF is a development preview. Stay with WPF for now if your application ships on
 
 You need the .NET 11 SDK and the .NET 10 runtime. The XAML compiler runs on .NET 10.
 
-1. Install the `ReactiveUI.RPF.Sdk` package and its matching runtime packages. See [installation](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/installation.md).
+1. Install the `RPF.Sdk` package and its matching runtime packages. See [installation](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/getting-started/installation.md).
 2. Create a project that names the SDK. Replace `VERSION` with the version you installed:
 
    ```xml
-   <Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+   <Project Sdk="RPF.Sdk/VERSION">
      <PropertyGroup>
        <OutputType>WinExe</OutputType>
        <TargetFramework>net11.0</TargetFramework>
@@ -212,7 +212,7 @@ To fix the choice, put it in the project file:
 When you set nothing, the SDK chooses. A `-windows` target framework built on Windows, or published for a `win-` runtime, gets `WindowsWpf`. Everything else gets `Portable`.
 
 > [!WARNING]
-> **Watch out: your own control libraries must switch too.** Build each library with `ReactiveUI.RPF.Sdk`, so it follows the backend of the app. A library compiled only against Microsoft's WPF can load on `Portable` in some cases, but that support is partial. See [precompiled WPF assemblies](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/precompiled-wpf-assemblies.md).
+> **Watch out: your own control libraries must switch too.** Build each library with `RPF.Sdk`, so it follows the backend of the app. A library compiled only against Microsoft's WPF can load on `Portable` in some cases, but that support is partial. See [precompiled WPF assemblies](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/platform/precompiled-wpf-assemblies.md).
 
 > [!IMPORTANT]
 > **Limit: the two backends do not accept the same XAML yet.** The portable XAML compiler accepts a fixed list of elements and attributes. XAML that builds on `WindowsWpf` can fail on `Portable` with `RPF1001`. Create those elements in C#.
@@ -227,11 +227,12 @@ Every setting goes in your project file, inside a `PropertyGroup`. You can also 
 | --- | --- | --- | --- |
 | `UseWPF` | Not set | `true` | Builds your XAML and adds the UI packages. Every RPF app sets it. |
 | `OutputType` | `Library` | `WinExe`, `Exe`, `Library` | `WinExe` or `Exe` makes an app. `Library` makes a control library. |
-| `TargetFramework` | None | `net10.0`, `net11.0`, with `-windows` or `-macos` | Picks the .NET version. The ending affects the backend. |
+| `TargetFramework` | None | `net10.0`, `net11.0`, with `-windows` or `-macos` | Picks the .NET version. The ending affects the backend. A Mac adds `-macos` for an app. |
 | `RPFBackend` | Chosen by the SDK | `Portable`, `WindowsWpf` | Picks what runs and draws the app. |
 | `RPFEnableMedia` | `true` | `true`, `false` | Audio and video support. |
 | `RPFEnableViewport3D` | `true` | `true`, `false` | 3D drawing with `Viewport3D`. |
 | `RPFEnableWebBrowser` | `true` | `true`, `false` | `WebBrowser` support. |
+| `RPFUseMacTargetFramework` | `true` for an app built on a Mac | `true`, `false` | Builds the app for macOS, so that it can open windows there. |
 | `RPFEnableLinuxDbus` | Off | `true` | Linux D-Bus messaging between programs. |
 | `RPFEnableLinuxAtSpi` | Off | `true` | Linux screen reader support. |
 | `ApplicationIcon` | The RPF icon | Path to an `.ico` file | The icon of your program file. |

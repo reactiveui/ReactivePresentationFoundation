@@ -55,9 +55,6 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <summary>The number of low bits a surrogate carries.</summary>
     private const int SurrogateBits = 10;
 
-    /// <summary>The windows on this thread by handle, used to route window procedure calls.</summary>
-    private static readonly Dictionary<nint, WindowsWindow> Windows = [];
-
     /// <summary>Serializes DPI initialization and registration, allowing failed registrations to be retried.</summary>
     private static readonly Lock NativeInitializationLock = new();
 
@@ -72,6 +69,10 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
 
     /// <summary>The answer to the last query to end the session.</summary>
     private static nint _lastSessionQueryAnswer;
+
+    /// <summary>The storage of <see cref="Windows"/>, created for each thread on first use.</summary>
+    [ThreadStatic]
+    private static Dictionary<nint, WindowsWindow>? _windows;
 
     /// <summary>Whether this window is a popup that must not take activation.</summary>
     private readonly bool _isPopup;
@@ -143,6 +144,10 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
             return dpi == 0 ? SystemScale() : dpi / Win32.DefaultDpi;
         }
     }
+
+    /// <summary>Gets the windows of the calling thread by handle, used to route window procedure calls.</summary>
+    /// <remarks>A window belongs to the thread that created it, so each thread has its own table and no lock is needed.</remarks>
+    private static Dictionary<nint, WindowsWindow> Windows => _windows ??= [];
 
     /// <inheritdoc />
     public void Dispose()

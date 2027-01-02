@@ -4,7 +4,7 @@ This package is the `System.Windows.Input.Manipulations` assembly. It turns movi
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. Add it by hand to use it without a UI. It has no other RPF dependency.
+`RPF.Sdk` adds it to portable `UseWPF` projects. Add it by hand to use it without a UI. It has no other RPF dependency.
 
 ## Process touch points
 

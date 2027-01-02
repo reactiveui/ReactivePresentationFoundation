@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+  </ItemGroup>
+</Project>

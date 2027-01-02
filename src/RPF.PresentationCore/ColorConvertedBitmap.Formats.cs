@@ -118,7 +118,7 @@ public sealed partial class ColorConvertedBitmap
         if (OperatingSystem.IsWindows() && RPF.Presentation.Native.InteropNative.Current is RPF.Presentation.Native.SystemInteropNative)
         {
             var target = WicLayout(format, true);
-            var input = WicLayout(source.Format, false);
+            var input = WicSourceLayout(source);
             pixels = input == PixelFormats.Bgr24 ? CopyBgr24(source, width, height) : GetStraightPixels(source, width, height);
             if (RPF.Presentation.Native.WicColorTransform.TryConvert(sourceContext.ProfileSnapshot, destinationContext.ProfileSnapshot, pixels, width, height, (input, target), out byte[] converted))
             {
@@ -147,6 +147,12 @@ public sealed partial class ColorConvertedBitmap
     /// <returns>The supported layout.</returns>
     private static PixelFormat WicLayout(PixelFormat format, bool output) =>
         format.Id is PixelFormatId.Bgr24 or PixelFormatId.Bgr32 || (output && format == PixelFormats.Pbgra32) ? format : PixelFormats.Bgra32;
+
+    /// <summary>Selects the packed layout of the source pixels; the decoder supplies an encoded source without decoded pixels as BGRA.</summary>
+    /// <param name="source">The pixel source.</param>
+    /// <returns>The supported layout.</returns>
+    private static PixelFormat WicSourceLayout(BitmapSource source) =>
+        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels ? WicLayout(source.Format, false) : PixelFormats.Bgra32;
 
     /// <summary>Preserves the source layout used by WIC to select its color transform.</summary>
     /// <param name="source">The packed BGR source.</param>

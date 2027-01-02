@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 namespace System.Windows.Media.TextFormatting;
 
@@ -83,6 +84,7 @@ internal sealed unsafe class IcuComplexScriptBreaker : IComplexScriptBreaker
 
     /// <summary>Loads the ICU library of the system, newest version first.</summary>
     /// <returns>The breaker, or null when no library with the word break functions was found.</returns>
+    [UnsupportedOSPlatform("windows")]
     internal static IcuComplexScriptBreaker? TryCreate()
     {
         for (var version = NewestVersion; version >= OldestVersion; version--)
@@ -101,6 +103,7 @@ internal sealed unsafe class IcuComplexScriptBreaker : IComplexScriptBreaker
     /// <param name="library">The name of the library.</param>
     /// <param name="suffix">The suffix of the exported names.</param>
     /// <returns>The breaker, or null when the library or one of the functions is missing.</returns>
+    [UnsupportedOSPlatform("windows")]
     private static IcuComplexScriptBreaker? TryCreate(string library, string suffix)
     {
         if (!NativeLibrary.TryLoad(library, out var handle))

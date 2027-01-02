@@ -46,12 +46,8 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-image={inlines.OfType<System.Windows.Documents.InlineUIContainer>().Any(inline => inline.Child is System.Windows.Controls.Image)}");
         values.Add($"rich-hyperlink={inlines.OfType<System.Windows.Documents.Hyperlink>().Any(link => link.NavigateUri is not null)}");
         var links = inlines.OfType<System.Windows.Documents.Hyperlink>().ToArray();
-        // The portable theme has a canonical blue; native WPF uses the current OS hot-track color.
-#if RPF_PORTABLE
-        var expectedLinkForeground = System.Windows.Media.Color.FromRgb(0, 102, 204);
-#else
+        // The theme colors a link with the hot-track color of the system.
         var expectedLinkForeground = System.Windows.SystemColors.HotTrackColor;
-#endif
         values.Add($"rich-hyperlink-foreground={links.Length > 0 && links.All(link => link.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color == expectedLinkForeground)}");
         values.Add($"rich-hyperlink-decoration={links.Length > 0 && links.All(link => link.GetValue(System.Windows.Documents.Inline.TextDecorationsProperty) is System.Windows.TextDecorationCollection decorations && decorations.Any(decoration => decoration.Location == System.Windows.TextDecorationLocation.Underline))}");
 

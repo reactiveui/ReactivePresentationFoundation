@@ -45,7 +45,7 @@ In a portable build, prefer `{x:Bind}` for the paths and options it supports. Th
 Set the backend in your project file.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>

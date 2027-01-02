@@ -87,7 +87,7 @@ On Linux and macOS, and on Windows when DirectWrite is unavailable, the installe
 | --- | --- |
 | Windows | The Windows fonts folder and your user fonts folder. These folders also supply composite fonts when DirectWrite is available. |
 | Linux | `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.fonts`, `~/.local/share/fonts` and the `XDG` data folders. |
-| macOS | `/System/Library/Fonts`, `/Library/Fonts` and `~/Library/Fonts`. |
+| macOS | `/System/Library/Fonts`, `/Library/Fonts` and `~/Library/Fonts`. RPF also finds fonts in the last folder that macOS has not activated. |
 
 ## Know how fonts are found
 

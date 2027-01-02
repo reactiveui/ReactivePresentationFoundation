@@ -154,9 +154,10 @@ public sealed class SignatureAlgorithmsTests
     public async Task DsaInteroperatesWithSignedXml()
     {
         var other = PublicKey.CreateFromSubjectPublicKeyInfo(Convert.FromBase64String(OtherDsaPublicKey), out _);
-        if (OperatingSystem.IsMacOS())
+        const int LastMacVersion = 10;
+        if (OperatingSystem.IsMacOS() && Environment.Version.Major > LastMacVersion)
         {
-            // The macOS runtime does not expose a DSA provider. A change in
+            // The macOS runtime exposes no DSA provider after .NET 10. A change in
             // support should fail this assertion and prompt an interop check.
             await Assert.That(() =>
             {

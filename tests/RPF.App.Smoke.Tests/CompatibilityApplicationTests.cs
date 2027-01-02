@@ -27,15 +27,8 @@ public sealed class CompatibilityApplicationTests
         var output = Path.Combine(directory, $"compatibility-{Guid.NewGuid():N}");
         using var process = new Process
         {
-            StartInfo = new("dotnet")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            },
+            StartInfo = ApplicationLauncher.Create(app),
         };
-        process.StartInfo.ArgumentList.Add(app);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = output;
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
@@ -79,6 +72,15 @@ public sealed class CompatibilityApplicationTests
     private static async Task VerifyPortableDistribution(string app, CancellationToken cancellationToken)
     {
         var directory = Path.GetDirectoryName(app) ?? throw new InvalidOperationException("The publish directory is required.");
+        if (OperatingSystem.IsMacOS())
+        {
+            // A bundle keeps its assemblies and libraries beside the folder of the executable.
+            directory = Path.Combine(Path.GetDirectoryName(directory) ?? directory, "MonoBundle");
+            await Assert.That(File.Exists(Path.Combine(directory, "RPF.Platform.dll"))).IsTrue();
+            await Assert.That(File.Exists(Path.Combine(directory, "RPF.Native.dll"))).IsFalse();
+            return;
+        }
+
         if (!File.Exists(Path.Combine(directory, "RPF.Platform.dll")))
         {
             return;

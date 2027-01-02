@@ -4,7 +4,7 @@ This package loads an application that was compiled against Microsoft's WPF and 
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects. To rebuild an app from source you do not need it.
+`RPF.Sdk` adds it to portable executable projects. To rebuild an app from source you do not need it.
 
 ## Run a compiled app
 

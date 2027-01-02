@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using AppKit;
 using CoreGraphics;
 
 namespace RPF.Platform.MacOS;
@@ -50,11 +49,13 @@ internal sealed partial class MacWindow
         if (isClientSize)
         {
             _window.SetContentSize(size);
+            PlaceInParent();
             return true;
         }
 
         var frame = _window.Frame;
         _window.SetFrame(new(frame.X, frame.Y + frame.Height - size.Height, size.Width, size.Height), true);
+        PlaceInParent();
         return true;
     }
 
@@ -75,11 +76,8 @@ internal sealed partial class MacWindow
             return;
         }
 
-        // A child is placed in the client area of its parent, whose top-left corner is the origin of the position.
-        var origin = parent.ClientOrigin();
         var x = creation.X == NativeHwndSourceCreation.UseDefault ? 0 : creation.X / scale;
         var y = creation.Y == NativeHwndSourceCreation.UseDefault ? 0 : creation.Y / scale;
-        created._window.SetFrameTopLeftPoint(new(origin.X + x, PrimaryScreenHeight() - (origin.Y + y)));
-        parent._window.AddChildWindow(created._window, NSWindowOrderingMode.Above);
+        created.JoinParent(parent, x, y);
     }
 }

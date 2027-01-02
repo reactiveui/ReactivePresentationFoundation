@@ -4,7 +4,7 @@ This package is the `ReachFramework` assembly: XPS documents, print tickets and 
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Set up a print ticket
 

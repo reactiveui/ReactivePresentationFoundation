@@ -18,7 +18,12 @@
     <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Deps" DepsFile="$(IntermediateDepsFilePath)" />
   </Target>
   <Target Name="RPFValidateExtensionsPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="RPFInitializeExtensionsValidation" Condition="'$(TargetFramework)' != ''">
-    <Error Condition="'$(PublishSingleFile)' == 'true' or '$(PublishAot)' == 'true' or '$(PublishTrimmed)' == 'true' or '$(PublishReadyToRun)' == 'true'" Code="RPF0011" Text="The measured Extensions owner currently requires ordinary untrimmed, non-AOT, non-ReadyToRun, non-single-file Portable publishing. These modes need separate public behavior and ownership verification." />
+    <!-- The macOS SDK sets PublishTrimmed for every application. Its trim mode "copy" keeps each assembly whole. -->
+    <PropertyGroup>
+      <_RPFTrimsAssemblies Condition="'$(PublishTrimmed)' == 'true'">true</_RPFTrimsAssemblies>
+      <_RPFTrimsAssemblies Condition="'$(TrimMode)' == 'copy' and $(TargetFramework.Contains('-macos'))">false</_RPFTrimsAssemblies>
+    </PropertyGroup>
+    <Error Condition="'$(PublishSingleFile)' == 'true' or '$(PublishAot)' == 'true' or '$(_RPFTrimsAssemblies)' == 'true' or '$(PublishReadyToRun)' == 'true'" Code="RPF0011" Text="The measured Extensions owner currently requires ordinary untrimmed, non-AOT, non-ReadyToRun, non-single-file Portable publishing. These modes need separate public behavior and ownership verification." />
     <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Publish" Files="@(ResolvedFileToPublish)" />
   </Target>
 </Project>

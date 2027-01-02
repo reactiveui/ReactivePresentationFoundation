@@ -8,7 +8,7 @@ This measures writing one dependency property value: changed, unchanged, bound, 
 dotnet run --project benchmarks/RPF.PropertySystem.Benchmarks -c Release -f net11.0 -- --filter "*" --inProcess
 ```
 
-The project targets `net10.0` and `net11.0`. For a profiler loop, pass `--trace <workload> <operations>`. The workloads are `set`, `callback`, `binding`, `inherited`, `clear`, `current`, `coerced` and `unchanged`.
+The project targets `net10.0` and `net11.0`. For a profiler loop, pass `--trace <workload> <operations>`. The workloads are `set`, `callback`, `binding`, `inherited`, `clear`, `current`, `coerced`, `unchanged` and `style`.
 
 ## What to look for
 

@@ -56,9 +56,10 @@ public static class WpfCompatibilityHost
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(entryType);
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
-        var context = new CompatibilityLoadContext(Path.GetFullPath(applicationPath));
+        var fullPath = Path.GetFullPath(applicationPath);
+        var context = CreateContext(fullPath);
         using var reflectionScope = context.EnterContextualReflection();
-        var application = context.LoadFromAssemblyPath(Path.GetFullPath(applicationPath));
+        var application = context.LoadFromAssemblyPath(fullPath);
         var type = application.GetType(entryType, throwOnError: true) ?? throw new TypeLoadException(entryType);
         var entry = type.GetMethod(method, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, Type.EmptyTypes)
             ?? throw new MissingMethodException(entryType, method);
@@ -90,9 +91,10 @@ public static class WpfCompatibilityHost
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(entryType);
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
-        var context = new CompatibilityLoadContext(Path.GetFullPath(applicationPath));
+        var fullPath = Path.GetFullPath(applicationPath);
+        var context = CreateContext(fullPath);
         using var reflectionScope = context.EnterContextualReflection();
-        var application = context.LoadFromAssemblyPath(Path.GetFullPath(applicationPath));
+        var application = context.LoadFromAssemblyPath(fullPath);
         var type = application.GetType(entryType, throwOnError: true) ?? throw new TypeLoadException(entryType);
         var entry = type.GetMethod(method, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, Type.EmptyTypes)
             ?? throw new MissingMethodException(entryType, method);
@@ -125,6 +127,13 @@ public static class WpfCompatibilityHost
             _ => throw new InvalidOperationException("The compatibility entry method returned an invalid result."),
         };
     }
+
+    /// <summary>Gets the context that makes the WPF names resolve to the portable assemblies.</summary>
+    /// <param name="fullPath">The full path of the application assembly.</param>
+    /// <returns>An isolated context, or the default context for a macOS application bundle.</returns>
+    [RequiresUnreferencedCode(LoadReason)]
+    private static AssemblyLoadContext CreateContext(string fullPath) =>
+        MacBundleContext.Contains(fullPath) ? MacBundleContext.Get() : new CompatibilityLoadContext(fullPath);
 
     /// <summary>Awaits an entry with no exit code.</summary>
     /// <param name="completion">The entry completion.</param>

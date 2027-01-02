@@ -16,9 +16,6 @@ public sealed class Aero2ScrollBarThemeTests
     /// <summary>The length of the scroll bars of the tests.</summary>
     private const double Length = 200;
 
-    /// <summary>The thickness of a scroll bar and the length of its buttons, from the system parameters.</summary>
-    private const double SystemBar = 17;
-
     /// <summary>The background of a scroll bar and its line buttons.</summary>
     private const string StaticBackground = "#FFF0F0F0";
 
@@ -55,6 +52,9 @@ public sealed class Aero2ScrollBarThemeTests
     /// <summary>The index of the second line button in the grid of the template.</summary>
     private const int SecondButtonIndex = 3;
 
+    /// <summary>The thickness of a scroll bar and the length of its buttons on a desktop that reports neither.</summary>
+    private const double PortableBar = 17;
+
     /// <summary>The name of the line up button.</summary>
     private const string LineUpName = "PART_LineUpButton";
 
@@ -71,15 +71,43 @@ public sealed class Aero2ScrollBarThemeTests
     {
         var vertical = Host(new ScrollBar { Maximum = Maximum });
         var horizontal = Host(new ScrollBar { Orientation = Orientation.Horizontal, Maximum = Maximum });
+        var width = SystemParameters.VerticalScrollBarWidth;
+        var height = SystemParameters.HorizontalScrollBarHeight;
 
         await Assert.That(DependencyPropertyHelper.GetValueSource(vertical, Control.TemplateProperty).BaseValueSource).IsEqualTo(BaseValueSource.DefaultStyle);
-        await Assert.That((vertical.Width, vertical.MinWidth, vertical.BorderThickness)).IsEqualTo((SystemBar, SystemBar, new Thickness(1, 0, 1, 0)));
+        await Assert.That((vertical.Width, vertical.MinWidth, vertical.BorderThickness)).IsEqualTo((width, width, new Thickness(1, 0, 1, 0)));
         await Assert.That(Aero2ButtonThemeTests.ColorOf(vertical.Background)).IsEqualTo(StaticBackground);
         await Assert.That(Aero2ButtonThemeTests.ColorOf(vertical.BorderBrush)).IsEqualTo(StaticBackground);
         await Assert.That(vertical.Foreground).IsSameReferenceAs(SystemColors.ControlTextBrush);
         await Assert.That(Stylus.GetIsPressAndHoldEnabled(vertical)).IsFalse();
         await Assert.That(double.IsNaN(horizontal.Width)).IsTrue();
-        await Assert.That((horizontal.Height, horizontal.MinHeight, horizontal.MinWidth, horizontal.BorderThickness)).IsEqualTo((SystemBar, SystemBar, 0.0, new Thickness(0, 1, 0, 1)));
+        await Assert.That((horizontal.Height, horizontal.MinHeight, horizontal.MinWidth, horizontal.BorderThickness)).IsEqualTo((height, height, 0.0, new Thickness(0, 1, 0, 1)));
+    }
+
+    /// <summary>A desktop that reports no scroll bar sizes gives the scroll bars, their buttons and the resize grip the Windows default of 17 units.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task PortableScrollBarsAreSeventeenUnitsThick()
+    {
+        var previous = PresentationRuntime.SystemMetricsSource;
+        PresentationRuntime.SystemMetricsSource = new SilentMetricsSource();
+        try
+        {
+            var vertical = Host(new ScrollBar { Maximum = Maximum });
+            var horizontal = Host(new ScrollBar { Orientation = Orientation.Horizontal, Maximum = Maximum });
+            var grip = Aero2ButtonThemeTests.Host(new ResizeGrip());
+            var rows = ((Grid)VisualTreeHelper.GetChild(vertical, 0)).RowDefinitions;
+
+            await Assert.That((vertical.Width, vertical.MinWidth)).IsEqualTo((PortableBar, PortableBar));
+            await Assert.That((horizontal.Height, horizontal.MinHeight)).IsEqualTo((PortableBar, PortableBar));
+            await Assert.That((rows[0].MaxHeight, rows[TrackIndex].MaxHeight)).IsEqualTo((PortableBar, PortableBar));
+            await Assert.That((grip.MinWidth, grip.MinHeight)).IsEqualTo((PortableBar, PortableBar));
+        }
+        finally
+        {
+            PresentationRuntime.SystemMetricsSource = previous;
+        }
     }
 
     /// <summary>The vertical template is a grid of the line up button, the reversed track with its page buttons and thumb, and the line down button.</summary>
@@ -95,7 +123,7 @@ public sealed class Aero2ScrollBarThemeTests
 
         await Assert.That((grid.Name, grid.SnapsToDevicePixels, grid.RowDefinitions.Count)).IsEqualTo(("Bg", true, SecondButtonIndex));
         await Assert.That((grid.RowDefinitions[0].MaxHeight, grid.RowDefinitions[1].Height, grid.RowDefinitions[TrackIndex].MaxHeight))
-            .IsEqualTo((SystemBar, new GridLength(TrackStar, GridUnitType.Star), SystemBar));
+            .IsEqualTo((SystemParameters.VerticalScrollBarButtonHeight, new GridLength(TrackStar, GridUnitType.Star), SystemParameters.VerticalScrollBarButtonHeight));
         await Assert.That(VisualTreeHelper.GetChild(grid, 0)).IsTypeOf<Border>();
         await Assert.That((up.Name, up.Command, ((ShapePath)up.Content!).Name)).IsEqualTo((LineUpName, (ICommand)ScrollBar.LineUpCommand, "ArrowTop"));
         await Assert.That((down.Name, down.Command, Grid.GetRow(down))).IsEqualTo((LineDownName, (ICommand)ScrollBar.LineDownCommand, TrackIndex));
@@ -133,7 +161,7 @@ public sealed class Aero2ScrollBarThemeTests
         var scrollBar = Host(new ScrollBar { Maximum = Maximum });
         var up = Part<RepeatButton>(scrollBar, LineUpName);
         var away = (up.IsEnabled, scrollBar.Track!.IsEnabled);
-        scrollBar.DispatchPointerMoved(new(1, SystemBar + 1));
+        scrollBar.DispatchPointerMoved(new(1, SystemParameters.VerticalScrollBarButtonHeight + 1));
         var over = (up.IsEnabled, scrollBar.Track.IsEnabled);
 
         await Assert.That(away).IsEqualTo((false, false));
@@ -231,8 +259,8 @@ public sealed class Aero2ScrollBarThemeTests
         viewer.IsEnabled = false;
 
         await Assert.That(DependencyPropertyHelper.GetValueSource(viewer, Control.TemplateProperty).BaseValueSource).IsEqualTo(BaseValueSource.Default);
-        await Assert.That(bar.ActualWidth).IsEqualTo(SystemBar);
-        await Assert.That(viewer.ViewportWidth).IsEqualTo(Length - SystemBar);
+        await Assert.That(bar.ActualWidth).IsEqualTo(SystemParameters.VerticalScrollBarWidth);
+        await Assert.That(viewer.ViewportWidth).IsEqualTo(Length - SystemParameters.VerticalScrollBarWidth);
         await Assert.That(viewer.Foreground).IsSameReferenceAs(SystemColors.GrayTextBrush);
     }
 
@@ -247,8 +275,9 @@ public sealed class Aero2ScrollBarThemeTests
         scrollBar.RenderDrawing(own);
         var face = Aero2ButtonThemeTests.Record((Border)VisualTreeHelper.GetChild(Part<RepeatButton>(scrollBar, LineUpName), 0));
 
+        var faceSize = new Size(SystemParameters.VerticalScrollBarWidth - 1, SystemParameters.VerticalScrollBarButtonHeight - 1);
         await Assert.That(own.Commands.Count).IsEqualTo(0);
-        await Assert.That(face).IsEqualTo((StaticBackground, StaticBackground, 1.0, new Rect(HalfBorder, HalfBorder, SystemBar - 1, SystemBar - 1)));
+        await Assert.That(face).IsEqualTo((StaticBackground, StaticBackground, 1.0, new Rect(new(HalfBorder, HalfBorder), faceSize)));
     }
 
     /// <summary>Puts a scroll bar in a panel, which activates its theme template, and lays it out at its length.</summary>
@@ -259,7 +288,7 @@ public sealed class Aero2ScrollBarThemeTests
         var host = new StackPanel();
         _ = host.Children.Add(scrollBar);
         _ = scrollBar.ApplyTemplate();
-        var size = scrollBar.Orientation == Orientation.Vertical ? new Size(SystemBar, Length) : new Size(Length, SystemBar);
+        var size = scrollBar.Orientation == Orientation.Vertical ? new Size(SystemParameters.VerticalScrollBarWidth, Length) : new Size(Length, SystemParameters.HorizontalScrollBarHeight);
         scrollBar.Measure(size);
         scrollBar.Arrange(new(size));
         return scrollBar;
@@ -272,4 +301,22 @@ public sealed class Aero2ScrollBarThemeTests
     /// <returns>The part.</returns>
     private static T Part<T>(ScrollBar scrollBar, string name)
         where T : class => Aero2ButtonThemeTests.Part<T>(scrollBar, name);
+
+    /// <summary>A desktop that answers no metric, so that the portable defaults apply on every host.</summary>
+    private sealed class SilentMetricsSource : ISystemMetricsSource
+    {
+        /// <inheritdoc/>
+        public bool TryGetMetric(SystemMetric metric, out double value)
+        {
+            value = 0;
+            return false;
+        }
+
+        /// <inheritdoc/>
+        public bool TryGetFont(SystemFontRole role, out SystemFontDescription font)
+        {
+            font = default;
+            return false;
+        }
+    }
 }

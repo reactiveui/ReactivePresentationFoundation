@@ -50,12 +50,12 @@ public sealed class HeaderedDashboardCompilerExecutionTests
             view.DataContext = new DashboardSource { Selected = first, Rows = rows };
             view.Measure(new global::System.Windows.Size(500, 500));
             var itemHost = view.Queue.VisualChildren[0];
-            var headerHost = (global::System.Windows.Controls.ContentControl)view.Queue.VisualChildren[1];
+            var headerHost = (global::System.Windows.Controls.ContentPresenter)view.Queue.VisualChildren[1];
             var retainedSecond = itemHost.VisualChildren[1];
             var oldHeader = headerHost.VisualChildren[0];
             if (!view.Queue.HasHeader || !view.HeaderState.IsEnabled || view.Queue.Items.Count != 2 || !ReferenceEquals(headerHost.Content, first)) return false;
             if (((global::System.Windows.Controls.TextBlock)oldHeader).Text != "Sensor A") return false;
-            if (((global::System.Windows.Controls.TextBlock)((global::System.Windows.Controls.ContentControl)retainedSecond).VisualChildren[0]).Text != "Sensor B") return false;
+            if (((global::System.Windows.Controls.TextBlock)((global::System.Windows.Controls.ContentPresenter)retainedSecond).VisualChildren[0]).Text != "Sensor B") return false;
             rows.RemoveAt(0);
             rows.Add(third);
             view.DataContext = new DashboardSource { Selected = third, Rows = rows };

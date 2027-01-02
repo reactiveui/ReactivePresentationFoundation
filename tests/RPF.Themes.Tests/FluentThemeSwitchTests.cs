@@ -135,6 +135,45 @@ public sealed class FluentThemeSwitchTests
         await Assert.That(result.switched).IsEqualTo(result.expected);
     }
 
+    /// <summary>The system theme follows the preference of the color source, even while its colors stay the same.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SystemThemeFollowsThePreferenceOfTheColorSource()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var original = PresentationRuntime.SystemColorSource;
+            var source = new PreferenceSource { PrefersLightColors = true };
+            var application = new Application();
+            FluentThemeAccess.Activate(application);
+            try
+            {
+                FluentThemeAccess.SetSystemTheme(null);
+                PresentationRuntime.SystemColorSource = source;
+                FluentThemeAccess.SetMode(application, FluentThemeAccess.Mode(SystemMode));
+                var tree = BuildTree();
+                Expand(tree);
+                var light = Snapshot(tree);
+                source.PrefersLightColors = false;
+                PresentationRuntime.NotifySystemSettingsChanged();
+                Expand(tree);
+                var dark = Snapshot(tree);
+                FluentThemeAccess.SetSystemTheme(false);
+                var fresh = BuildTree();
+                Expand(fresh);
+                return (light, dark, expected: Snapshot(fresh));
+            }
+            finally
+            {
+                FluentThemeAccess.SetSystemTheme(null);
+                PresentationRuntime.SystemColorSource = original;
+                application.Shutdown();
+            }
+        });
+        await Assert.That(result.dark).IsEqualTo(result.expected);
+        await Assert.That(result.dark).IsNotEqualTo(result.light);
+    }
+
     /// <summary>A switch of the theme refreshes the elements that read theme resources and leaves the elements that read none as they are.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -490,5 +529,19 @@ public sealed class FluentThemeSwitchTests
 
         failure?.Throw();
         return result!;
+    }
+
+    /// <summary>A color source with a preference and no colors.</summary>
+    private sealed class PreferenceSource : ISystemColorSource
+    {
+        /// <inheritdoc/>
+        public bool? PrefersLightColors { get; set; }
+
+        /// <inheritdoc/>
+        public bool TryGetColor(string name, out Color color)
+        {
+            color = default;
+            return false;
+        }
     }
 }

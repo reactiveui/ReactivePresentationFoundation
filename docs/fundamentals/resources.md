@@ -52,7 +52,7 @@ classDef model fill:#F3E5F5,stroke:#7A3DFF,color:#2E1437
 Use `StaticResource` by default. Use `DynamicResource` for values that can change while the app runs, such as theme colors.
 
 > [!WARNING]
-> **Watch out: define a `StaticResource` first.** It must be defined before the line that uses it. A `DynamicResource` with no match shows the property's default value until one appears.
+> **Watch out: define a `StaticResource` first.** It must be defined before the line that uses it. An element cannot use its own `Resources` in its own attributes, because XAML reads the attributes first. Use `DynamicResource` there. A `DynamicResource` with no match shows the property's default value until one appears.
 
 ## Change a resource at run time
 
@@ -166,6 +166,7 @@ A compiled XAML file registers each dictionary with `ResourceDictionary.Register
 | Where you write it | Where RPF looks | When |
 | --- | --- | --- |
 | An attribute on an element in a page | The full walk above | At the end of `InitializeComponent()` |
+| An attribute that uses a key from its own element's `Resources` | The full walk, starting at the parent. For the root of a page, the application and then the theme | At the end of `InitializeComponent()` |
 | Inside a style, template or dictionary in compiled XAML | That one dictionary and its merged ones | When the entry is built |
 | Markup read by `XamlReader` | Enclosing dictionaries, then the application, then the theme | While loading |
 
@@ -223,6 +224,7 @@ RPF caches the implicit style that each element selected. A dictionary change or
 - `src/RPF.PresentationFramework/ResourceDictionary.cs`
 - `src/RPF.PresentationFramework/ThemeResources.cs`
 - `src/RPF.Xaml.Compiler/ResourceEmitter.cs`
+- `src/RPF.Xaml.Compiler/AttributeEmitter.StaticResources.cs`
 
 ## See also
 

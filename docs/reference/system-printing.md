@@ -4,7 +4,7 @@
 
 `System.Printing` lets you find printers, choose print settings and manage print jobs. Most apps only need `PrintDialog`, which the [Printing page](../documents/printing.md) teaches. Use this namespace when you want more control. [Member conventions](member-conventions.md) explains the members that follow a naming pattern.
 
-The types come from the `ReachFramework` and `System.Printing` assemblies. The `ReactiveUI.RPF.Sdk` package adds both to a `UseWPF` project. To write pages to a printer, see `XpsDocumentWriter` in [System.Windows.Xps](system-windows-xps.md).
+The types come from the `ReachFramework` and `System.Printing` assemblies. The `RPF.Sdk` package adds both to a `UseWPF` project. To write pages to a printer, see `XpsDocumentWriter` in [System.Windows.Xps](system-windows-xps.md).
 
 A print server is the machine or service that owns printers. A print queue is one printer as the operating system sees it. A print job is one document waiting in a queue.
 

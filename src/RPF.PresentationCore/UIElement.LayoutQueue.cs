@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace System.Windows;
 
@@ -313,8 +314,8 @@ public partial class UIElement
     /// <param name="dispatcher">The owner-thread dispatcher shared by the pending elements.</param>
     private sealed class LayoutState(Threading.Dispatcher dispatcher)
     {
-        /// <summary>Bounds one synchronous drain before yielding to other dispatcher work.</summary>
-        private const int IterationLimit = 153;
+        /// <summary>Bounds the rounds of one synchronous drain, in which an arrangement asks for another measurement, before yielding to other dispatcher work.</summary>
+        private const int RoundLimit = 153;
 
         /// <summary>Bounds the layout passes that LayoutUpdated handlers request within one update, as WPF bounds its layout loop.</summary>
         private const int LayoutUpdatedPassLimit = 153;
@@ -646,7 +647,7 @@ public partial class UIElement
         /// <param name="currentElement">The current queue owner retained for exception recovery.</param>
         private void Drain(ref UIElement? currentElement)
         {
-            var remaining = IterationLimit;
+            var rounds = RoundLimit;
 
             // A clean tree has nothing to recover or drain, so it does not disable processing, which allocates a scope.
             if (_recoveryElement is not null)
@@ -657,13 +658,13 @@ public partial class UIElement
                 }
             }
 
-            while (remaining > 0)
+            while (rounds > 0)
             {
                 if (HasLayoutRequests)
                 {
                     using (dispatcher.DisableProcessing())
                     {
-                        DrainLayoutRequests(ref currentElement, ref remaining);
+                        DrainLayoutRequests(ref currentElement, ref rounds);
                     }
                 }
 
@@ -673,34 +674,65 @@ public partial class UIElement
                     break;
                 }
 
+                rounds--;
                 NotifySizeChanges();
             }
 
             _yielding = HasLayoutRequests;
         }
 
-        /// <summary>Drains pending measurement before each highest-ancestor arrangement.</summary>
+        /// <summary>Runs rounds of measurement and arrangement until the queues are empty or the drain must yield.</summary>
         /// <param name="currentElement">The current queue owner retained for exception recovery.</param>
-        /// <param name="remaining">The number of layout passes still allowed before yielding.</param>
-        private void DrainLayoutRequests(ref UIElement? currentElement, ref int remaining)
+        /// <param name="rounds">The number of rounds still allowed before yielding; a phase that takes too long uses up the rest.</param>
+        private void DrainLayoutRequests(ref UIElement? currentElement, ref int rounds)
         {
-            while (remaining > 0 && HasLayoutRequests)
+            while (rounds > 0 && HasLayoutRequests)
             {
-                remaining--;
-                if (_measureSelector.Select(_measures) is { } measure)
-                {
-                    currentElement = measure;
-                    measure.Measure(measure._previousAvailableSize);
-                    continue;
-                }
-
-                var arrange = _arrangeSelector.Select(_arranges)!;
-                currentElement = arrange;
-                arrange.Arrange(GetArrangeRect(arrange));
+                rounds = MeasurePending(ref currentElement) && ArrangePending(ref currentElement) ? rounds - 1 : 0;
             }
 
             _measureSelector.Release();
             _arrangeSelector.Release();
+        }
+
+        /// <summary>Measures pending elements, highest ancestors first, until none is left.</summary>
+        /// <param name="currentElement">The current queue owner retained for exception recovery.</param>
+        /// <returns>False when the phase took too long and has to yield.</returns>
+        private bool MeasurePending(ref UIElement? currentElement)
+        {
+            var budget = default(PhaseBudget);
+            while (_measureSelector.Select(_measures) is { } measure)
+            {
+                if (!budget.TryContinue())
+                {
+                    return false;
+                }
+
+                currentElement = measure;
+                measure.Measure(measure._previousAvailableSize);
+            }
+
+            return true;
+        }
+
+        /// <summary>Arranges pending elements, highest ancestors first, until none is left or one asks for measurement.</summary>
+        /// <param name="currentElement">The current queue owner retained for exception recovery.</param>
+        /// <returns>False when the phase took too long and has to yield.</returns>
+        private bool ArrangePending(ref UIElement? currentElement)
+        {
+            var budget = default(PhaseBudget);
+            while (_measures.Count == 0 && _arrangeSelector.Select(_arranges) is { } arrange)
+            {
+                if (!budget.TryContinue())
+                {
+                    return false;
+                }
+
+                currentElement = arrange;
+                arrange.Arrange(GetArrangeRect(arrange));
+            }
+
+            return true;
         }
 
         /// <summary>Delivers size changes until a callback requests further layout.</summary>
@@ -830,6 +862,45 @@ public partial class UIElement
         {
             _ = _scheduled?.Abort();
             _scheduled = null;
+        }
+
+        /// <summary>
+        /// Bounds one measurement or arrangement phase by time, as WPF does: the first elements are free, and the clock is read only once for
+        /// each further batch. Layout of many elements therefore settles in one update, and an element that always asks again still yields.
+        /// </summary>
+        private struct PhaseBudget
+        {
+            /// <summary>The number of elements between two reads of the clock.</summary>
+            private const int BatchSize = 153;
+
+            /// <summary>The time in milliseconds after which a phase yields.</summary>
+            private const int TimeLimitMilliseconds = 306;
+
+            /// <summary>The elements of the current batch.</summary>
+            private int _count;
+
+            /// <summary>The timestamp at the end of the first batch; zero before.</summary>
+            private long _start;
+
+            /// <summary>Counts one more element.</summary>
+            /// <returns>Whether the phase may go on.</returns>
+            internal bool TryContinue()
+            {
+                _count++;
+                if (_count <= BatchSize)
+                {
+                    return true;
+                }
+
+                _count = 0;
+                if (_start != 0)
+                {
+                    return Stopwatch.GetElapsedTime(_start).TotalMilliseconds <= TimeLimitMilliseconds;
+                }
+
+                _start = Stopwatch.GetTimestamp();
+                return true;
+            }
         }
 
         /// <summary>

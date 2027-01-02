@@ -113,6 +113,9 @@ public sealed partial class X11GtkDialogOwnerTests
         /// <summary>The selection polling count.</summary>
         private int _ticks;
 
+        /// <summary>Whether the selection was accepted; later polls wait for its callback.</summary>
+        private bool _accepted;
+
         /// <summary>Gets whether the chooser appeared.</summary>
         public bool Found { get; private set; }
 
@@ -170,7 +173,7 @@ public sealed partial class X11GtkDialogOwnerTests
             if (expired)
             {
                 TimedOut = true;
-                NativeMethods.Respond(chooser, Cancel);
+                _ = Respond(Cancel);
             }
             else if (phase == X11OwnerClosePhase.Visible)
             {
@@ -179,11 +182,20 @@ public sealed partial class X11GtkDialogOwnerTests
             else
             {
                 _ticks++;
-                if (_ticks >= SelectionTick && NativeMethods.SetFilename(GtkChooserLookup.Find(chooser), Path.GetTempPath()) != 0)
+                if (_ticks >= SelectionTick)
                 {
-                    NativeMethods.Respond(chooser, Accept);
+                    _ = GtkTestDispatcher.Invoke(AcceptOnce);
                 }
             }
+        }
+
+        /// <summary>Accepts the temporary folder on the GTK thread unless an earlier poll did.</summary>
+        /// <returns>Whether the folder was accepted.</returns>
+        private bool AcceptOnce()
+        {
+            var chooser = FindChooserOnGtkThread();
+            _accepted = _accepted || (chooser != 0 && TryAcceptTemporaryFolder(chooser));
+            return _accepted;
         }
     }
 

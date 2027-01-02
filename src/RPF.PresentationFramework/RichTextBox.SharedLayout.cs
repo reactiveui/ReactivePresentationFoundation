@@ -170,6 +170,16 @@ public partial class RichTextBox
         views.Add(new(view));
     }
 
+    /// <summary>Invalidates a pagination source before a changed property is published to observers.</summary>
+    /// <param name="change">The property change.</param>
+    private void InvalidateSourceLayout(DependencyPropertyChangedEventArgs change)
+    {
+        if (_isLayoutSource && change.IsValueChange)
+        {
+            InvalidateRichLayout();
+        }
+    }
+
     /// <summary>Checks whether the first line of a text element lies in the band of this column view, at the width the view is shown at.</summary>
     /// <param name="element">The text element.</param>
     /// <returns>Whether the view is shown and its band holds the first line of the element.</returns>

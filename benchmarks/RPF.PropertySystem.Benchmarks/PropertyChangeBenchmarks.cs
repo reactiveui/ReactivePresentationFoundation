@@ -44,6 +44,9 @@ public class PropertyChangeBenchmarks
     /// <summary>The border whose opacity changes.</summary>
     private Border _border = null!;
 
+    /// <summary>The parent with an inherited style setter equal to the local assignment.</summary>
+    private StackPanel _styledParent = null!;
+
     /// <summary>The border that carries the callback property.</summary>
     private CallbackBorder _callbackOwner = null!;
 
@@ -63,6 +66,12 @@ public class PropertyChangeBenchmarks
     [GlobalSetup]
     public void Setup()
     {
+        var style = new Style(typeof(StackPanel));
+        style.Setters.Add(new Setter(FrameworkElement.DataContextProperty, _first));
+        _styledParent = new StackPanel { Style = style };
+        _ = _styledParent.Children.Add(new Border());
+        ReplaceEqualStyleValue();
+
         _border = new();
         _callbackOwner = new();
         _bindingSource = new();
@@ -112,6 +121,14 @@ public class PropertyChangeBenchmarks
     /// <summary>Writes the value the border already has.</summary>
     [Benchmark]
     public void SetUnchangedValue() => _border.SetValue(UIElement.OpacityProperty, _first);
+
+    /// <summary>Replaces an inherited style setter with an equal local value and restores it.</summary>
+    [Benchmark]
+    public void ReplaceEqualStyleValue()
+    {
+        _styledParent.SetValue(FrameworkElement.DataContextProperty, _first);
+        _styledParent.ClearValue(FrameworkElement.DataContextProperty);
+    }
 
     /// <summary>Returns the two values in turn.</summary>
     /// <param name="first">The first value.</param>

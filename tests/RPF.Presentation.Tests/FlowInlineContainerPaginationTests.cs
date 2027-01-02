@@ -80,6 +80,89 @@ public sealed class FlowInlineContainerPaginationTests
         await Assert.That(element.RenderSize).IsEqualTo(expected);
     }
 
+    /// <summary>Two pages that show the same element settle: the page that was laid out last keeps it, and the other page does not take it back.</summary>
+    /// <param name="inline">Whether the element lies in the text instead of a block container.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task TwoPagesThatShowTheSameElementSettle(bool inline)
+    {
+        var element = new SizedChild(new(ElementWidth, ElementHeight));
+        Block block = inline ? new Paragraph(new InlineUIContainer(element)) : new BlockUIContainer(element);
+        var document = Document(block);
+        using var first = Paginate(document, HundredWide, FourLinePage).GetPage(0);
+        var firstView = (UIElement)VisualTreeHelper.GetParent(element)!;
+        using var second = Paginate(document, HundredWide, FourLinePage).GetPage(0);
+        var secondView = (UIElement)VisualTreeHelper.GetParent(element)!;
+        element.UpdateLayout();
+
+        await Assert.That(ReferenceEquals(firstView, secondView)).IsFalse();
+        await Assert.That(VisualTreeHelper.GetParent(element)).IsSameReferenceAs(secondView);
+        await Assert.That(firstView.IsMeasureValid).IsTrue();
+        await Assert.That(secondView.IsMeasureValid).IsTrue();
+    }
+
+    /// <summary>A transfer inside a detach callback leaves the original view measured.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NestedPageElementTransfersKeepTheOriginalViewMeasured()
+    {
+        var first = new DetachCallbackChild { Height = ElementHeight * Taller };
+        var second = new SizedChild(new(ElementWidth, ElementHeight * Taller));
+        var document = Document(new BlockUIContainer(first), new BlockUIContainer(second));
+        using var original = Paginate(document, HundredWide, FourLinePage * Taller).GetPage(0);
+        var originalView = (UIElement)VisualTreeHelper.GetParent(first)!;
+        originalView.UpdateLayout();
+        await Assert.That(VisualTreeHelper.GetParent(second)).IsSameReferenceAs(originalView);
+        await Assert.That(originalView.IsMeasureValid).IsTrue();
+
+        var nestedPaginator = Fresh(document);
+        var nestedPages = new List<DocumentPage>();
+        first.Detached = () => nestedPages.Add(nestedPaginator.GetPage(1));
+        try
+        {
+            using var next = Fresh(document).GetPage(0);
+            await Assert.That(nestedPages.Count).IsEqualTo(1);
+            await Assert.That(VisualTreeHelper.GetParent(second)).IsNotNull();
+            await Assert.That(ReferenceEquals(VisualTreeHelper.GetParent(second), originalView)).IsFalse();
+            await Assert.That(originalView.IsMeasureValid).IsTrue();
+        }
+        finally
+        {
+            first.Detached = null;
+            foreach (var page in nestedPages)
+            {
+                page.Dispose();
+            }
+        }
+    }
+
+    /// <summary>A throwing parent callback leaves the released element out of the old view's arrangement.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AThrowingPageElementTransferStopsArrangingTheReleasedElement()
+    {
+        var element = new DetachCallbackChild { Height = ElementHeight };
+        var document = Document(new BlockUIContainer(element));
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        using var original = paginator.GetPage(0);
+        var originalView = (UIElement)VisualTreeHelper.GetParent(element)!;
+        originalView.UpdateLayout();
+        element.Detached = static () => throw new InvalidOperationException("Detach callback");
+
+        await Assert.That(() =>
+        {
+            using var page = paginator.GetPage(0);
+        }).Throws<InvalidOperationException>();
+        await Assert.That(VisualTreeHelper.GetParent(element)).IsNull();
+        await Assert.That(originalView.IsMeasureValid).IsTrue();
+
+        element.InvalidateArrange();
+        originalView.Arrange(new(originalView.RenderSize));
+        await Assert.That(element.IsArrangeValid).IsFalse();
+    }
+
     /// <summary>An edit after a paragraph with an inline element keeps the editor and lays out only the edited block.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -181,5 +264,24 @@ public sealed class FlowInlineContainerPaginationTests
         }
 
         return document;
+    }
+
+    /// <summary>Invokes a test callback after detaching from its visual parent.</summary>
+    private sealed class DetachCallbackChild : FrameworkElement
+    {
+        /// <summary>Gets or sets the one-shot callback to invoke on detach.</summary>
+        internal Action? Detached { get; set; }
+
+        /// <inheritdoc/>
+        protected override void OnVisualParentChanged(DependencyObject oldParent)
+        {
+            base.OnVisualParentChanged(oldParent);
+            if (oldParent is not null && VisualTreeHelper.GetParent(this) is null)
+            {
+                var callback = Detached;
+                Detached = null;
+                callback?.Invoke();
+            }
+        }
     }
 }

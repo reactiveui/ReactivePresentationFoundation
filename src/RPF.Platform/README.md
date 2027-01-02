@@ -4,7 +4,7 @@ This package connects portable RPF apps to desktop windows on Windows and macOS.
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects and starts it for you.
+`RPF.Sdk` adds it to portable executable projects and starts it for you.
 
 To run the portable backend on Windows:
 

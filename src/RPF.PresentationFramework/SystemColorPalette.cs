@@ -23,6 +23,9 @@ internal static class SystemColorPalette
     /// <summary>The host override, or null for the native Windows/default source.</summary>
     private static ISystemColorSource? _source;
 
+    /// <summary>The published preference of the source for light colors.</summary>
+    private static bool? _prefersLightColors;
+
     /// <summary>The currently published frozen palette.</summary>
     private static Dictionary<string, SolidColorBrush> _brushes = Capture();
 
@@ -51,6 +54,18 @@ internal static class SystemColorPalette
             }
 
             Refresh();
+        }
+    }
+
+    /// <summary>Gets whether the source asks for light colors, or null when it tells no preference.</summary>
+    internal static bool? PrefersLightColors
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _prefersLightColors;
+            }
         }
     }
 
@@ -83,13 +98,15 @@ internal static class SystemColorPalette
     /// <summary>Notifies resource targets of a contrast change without querying an apartment-bound desktop source.</summary>
     internal static void NotifyHighContrastChanged() => ChangedHandlers.Raise(null, EventArgs.Empty);
 
-    /// <summary>Captures the desktop on the calling thread and publishes only actual color changes.</summary>
+    /// <summary>Captures the desktop on the calling thread and publishes only actual changes of a color or the light preference.</summary>
     internal static void Refresh()
     {
         lock (Gate)
         {
             var next = Capture();
-            var unchanged = true;
+            var prefersLightColors = _source?.PrefersLightColors;
+            var unchanged = _prefersLightColors == prefersLightColors;
+            _prefersLightColors = prefersLightColors;
             foreach (var pair in next)
             {
                 if (_brushes[pair.Key].Color != pair.Value.Color)

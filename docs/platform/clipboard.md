@@ -20,7 +20,7 @@ if (Clipboard.ContainsText())
 > [!NOTE]
 > **Use the UI thread.** Call the clipboard from it.
 
-`TextBox` and `RichTextBox` already support copy, cut and paste.
+`TextBox` and `RichTextBox` already support copy, cut and paste. On Linux, what they copy is lost when your app closes.
 
 ## Copy images and files
 
@@ -126,6 +126,8 @@ Each operating system has its own names for formats. The portable backend transl
 Two windows of your app can always share every format.
 
 RPF reads every format from your data object as soon as you copy. On Windows, it builds each system format only when another app asks for it.
+
+On Windows, `DataFormats.GetDataFormat` uses the system clipboard registry. Two processes that register the same name get the same numeric ID. Use the name when saving a format across sessions.
 
 With `WindowsWpf`, Microsoft's clipboard code is used instead.
 

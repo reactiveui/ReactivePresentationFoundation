@@ -93,22 +93,26 @@ jobs:
       # These projects need no display, printer or FFmpeg.
       testProjects: |
         tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj
+        tests/RPF.Conversion.Tests/RPF.Conversion.Tests.csproj
         tests/RPF.Core.Tests/RPF.Core.Tests.csproj
         tests/RPF.DesktopSettings.Tests/RPF.DesktopSettings.Tests.csproj
         tests/RPF.FixedText.Tests/RPF.FixedText.Tests.csproj
         tests/RPF.Gpu.Tests/RPF.Gpu.Tests.csproj
         tests/RPF.Media.Tests/RPF.Media.Tests.csproj
         tests/RPF.Platform.Tests/RPF.Platform.Tests.csproj
+        tests/RPF.Presentation.RegisteredOnly.Tests/RPF.Presentation.RegisteredOnly.Tests.csproj
         tests/RPF.Ribbon.Tests/RPF.Ribbon.Tests.csproj
         tests/RPF.Themes.Tests/RPF.Themes.Tests.csproj
+        tests/RPF.Xaml.RegisteredOnly.Tests/RPF.Xaml.RegisteredOnly.Tests.csproj
+        tests/RPF.Xaml.Registry.Tests/RPF.Xaml.Registry.Tests.csproj
       testTimeout: '30m'
       # The repository has no CODECOV_TOKEN secret, and an upload without one fails the job.
       uploadCodecov: false
       sonarProjectKey: reactiveui_ReactivePresentationFoundation
       sonarOrganization: reactiveui
-      sonarExclusions: '**/tests/**,**/tools/**,**/benchmarks/**,**/samples/**,**/validation/**,**/third-party/**,**/TestResults/**'
-      sonarCoverageExclusions: '**/tests/**,**/tools/**,**/benchmarks/**,**/samples/**,**/validation/**,**/*Tests/**,**/*Tests.cs,**/Generated/**'
-      sonarCpdExclusions: '**/tests/**,**/tools/**,**/benchmarks/**,**/samples/**,**/validation/**'
+      sonarExclusions: '**/tests/**,**/tools/**,**/benchmarks/**,**/samples/**,**/third-party/**,**/TestResults/**'
+      sonarCoverageExclusions: '**/tests/**,**/tools/**,**/benchmarks/**,**/samples/**,**/*Tests/**,**/*Tests.cs,**/Generated/**'
+      sonarCpdExclusions: '**/tests/**,**/tools/**,**/benchmarks/**,**/samples/**'
       sonarTestExclusions: '**/tests/**,**/tools/**,**/benchmarks/**'
     secrets:
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -179,7 +183,7 @@ jobs:
         env:
           RPF_WPF_LAYOUT_REFERENCE: ${{ runner.temp }}/wic-layouts-${{ github.run_attempt }}
         run: >-
-          dotnet test --project validation/BitmapSourcePixelOracle -c Release -p:RPFBitmapWpf11=true --
+          dotnet test --project tests/BitmapSourcePixelOracle -c Release -p:RPFBitmapWpf11=true --
           --treenode-filter "/*/*/(BitmapImageCmykContractTests|ColorConvertedBitmapLayoutTests|JpegXrEncoderNativeTests|Tiff*ContractTests|BitmapFrameDecodedContractTests|BitmapFrameSourceContractTests)/*" --report-trx
       - name: Bitmap conversion and metadata
         env:
@@ -280,7 +284,7 @@ jobs:
           project=tests/RPF.Platform.Linux.Tests
           dotnet build "$project" -c Release -f net11.0
           timeout -k 10s 210s dbus-run-session -- xvfb-run -a -s '-screen 0 1440x1000x24' \
-            bash validation/FileDialogs/run-wayland-owner.sh "$project/bin/Release/net11.0/RPF.Platform.Linux.Tests.dll"
+            bash tests/FileDialogs/run-wayland-owner.sh "$project/bin/Release/net11.0/RPF.Platform.Linux.Tests.dll"
 
       - name: Native AOT folder selection and veto
         if: runner.os == 'Linux'
@@ -295,7 +299,7 @@ jobs:
         run: |
           set -euo pipefail
           output="$RUNNER_TEMP/folder-aot"
-          dotnet publish validation/FileDialogs/AotSmoke -c Release -f net11.0 -r linux-x64 --self-contained true -o "$output"
+          dotnet publish tests/FileDialogs/AotSmoke -c Release -f net11.0 -r linux-x64 --self-contained true -o "$output"
           XDG_DATA_HOME=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXXXX)
           XDG_STATE_HOME=$(mktemp -d /tmp/rpf-dialog-test-state-XXXXXXXX)
           XDG_CONFIG_HOME=$(mktemp -d /tmp/rpf-config-XXXXXXXX)

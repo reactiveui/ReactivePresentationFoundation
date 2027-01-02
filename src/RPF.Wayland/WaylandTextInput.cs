@@ -376,7 +376,7 @@ internal sealed class WaylandTextInput
         return next + 1 < text.Length && char.IsHighSurrogate(text[next]) && char.IsLowSurrogate(text[next + 1]) ? SurrogatePairLength : 1;
     }
 
-    /// <summary>Cuts a surrounding text to the protocol limit around the cursor.</summary>
+    /// <summary>Cuts a surrounding text to the protocol limit around the selection, or around the cursor when the selection itself is too long.</summary>
     /// <param name="text">The text.</param>
     /// <param name="cursor">The cursor index.</param>
     /// <param name="anchor">The anchor index.</param>
@@ -392,11 +392,19 @@ internal sealed class WaylandTextInput
 
         var low = Math.Min(cursor, anchor);
         var high = Math.Max(cursor, anchor);
-        var budget = (uint)Math.Max(0, MaxSurroundingBytes - Encoding.UTF8.GetByteCount(text.AsSpan(low, high - low)));
+        var selected = Encoding.UTF8.GetByteCount(text.AsSpan(low, high - low));
+        if (selected > MaxSurroundingBytes)
+        {
+            // A longer message ends the connection, so keep the cursor and only the near part of the selection.
+            (low, high, selected) = (cursor, cursor, 0);
+        }
+
+        var budget = (uint)(MaxSurroundingBytes - selected);
         var before = CodeUnitsFor(text, low, budget / BudgetSides, true);
         var after = CodeUnitsFor(text, high, budget - (uint)Encoding.UTF8.GetByteCount(text.AsSpan(low - before, before)), false);
         var start = low - before;
-        return (text.Substring(start, high - start + after), cursor - start, anchor - start);
+        var end = high + after;
+        return (text[start..end], cursor - start, Math.Clamp(anchor, start, end) - start);
     }
 
     /// <summary>Resolves the surface whose state stands in for a surface that has text input focus.</summary>

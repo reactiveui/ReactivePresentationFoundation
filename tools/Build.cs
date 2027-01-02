@@ -86,7 +86,7 @@ namespace RPF.Tools
         private const string FrameworkVerificationProperties = "artifacts/sdk-framework-verification.props";
 
         /// <summary>The replacement WPF SDK name.</summary>
-        private const string RpfSdk = "ReactiveUI.RPF.Sdk";
+        private const string RpfSdk = "RPF.Sdk";
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
@@ -369,6 +369,37 @@ namespace RPF.Tools
             }
         }
 
+        /// <summary>Selects the host runtime and the output directory of a published application.</summary>
+        /// <param name="arguments">The publish command to extend.</param>
+        /// <param name="output">The output directory.</param>
+        private static void AddPublishedOutput(List<string> arguments, string output)
+        {
+            arguments.Add("-r");
+            arguments.Add(HostRid());
+
+            // A macOS application is a bundle that always carries its runtime. The publish directory would only receive an installer.
+            if (OperatingSystem.IsMacOS())
+            {
+                arguments.Add($"-p:OutputPath={output}{Path.DirectorySeparatorChar}");
+                arguments.Add("-p:CreatePackage=false");
+                return;
+            }
+
+            arguments.Add(SelfContainedOption);
+            arguments.Add(FrameworkDependent);
+            arguments.Add("-o");
+            arguments.Add(output);
+        }
+
+        /// <summary>Gets the file that starts a built application.</summary>
+        /// <param name="output">The output directory.</param>
+        /// <param name="name">The assembly name.</param>
+        /// <returns>The executable inside the bundle on macOS, and the assembly elsewhere.</returns>
+        private static string PublishedApplication(string output, string name) =>
+            OperatingSystem.IsMacOS()
+                ? Path.Combine(output, $"{name}.app", "Contents", "MacOS", name)
+                : Path.Combine(output, $"{name}.dll");
+
         /// <summary>Resolves a repository-relative path.</summary>
         /// <param name="path">The relative path.</param>
         /// <returns>The absolute path.</returns>
@@ -455,10 +486,10 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task ConfigureSamples()
         {
-            var packages = Directory.GetFiles(Full(PackageFeed), "ReactiveUI.RPF.Sdk.*.nupkg");
+            var packages = Directory.GetFiles(Full(PackageFeed), "RPF.Sdk.*.nupkg");
             if (packages.Length != 1)
             {
-                throw new InvalidDataException($"Expected one ReactiveUI.RPF.Sdk package; found {packages.Length}.");
+                throw new InvalidDataException($"Expected one RPF.Sdk package; found {packages.Length}.");
             }
 
             await using var archive = await ZipFile.OpenReadAsync(packages[0]);
@@ -480,7 +511,7 @@ namespace RPF.Tools
             await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(VerificationProjects.DesktopControlLab))!, version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(ReactiveFrameProject))!, version, CancellationToken.None);
 
-            await Log($"Samples resolve ReactiveUI.RPF.Sdk and first-party packages at {version}.");
+            await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
 
         /// <summary>Runs portable smoke checks and native WPF checks on Windows.</summary>
@@ -575,10 +606,10 @@ namespace RPF.Tools
             var compatibilityBuild = new List<string>
             {
                 PublishCommand, CompatibilityProject, "-c", ReleaseConfiguration,
-                "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", compatibilityOutput,
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
             };
+            AddPublishedOutput(compatibilityBuild, compatibilityOutput);
             AddVerificationFramework(compatibilityBuild, native);
             if (!native)
             {
@@ -610,8 +641,8 @@ namespace RPF.Tools
             var previousCompatibilityApp = Environment.GetEnvironmentVariable(CompatibilityApp);
             try
             {
-                Environment.SetEnvironmentVariable(SmokeApp, Path.Combine(output, "WpfSdkSwitch.dll"));
-                Environment.SetEnvironmentVariable(CompatibilityApp, Path.Combine(compatibilityOutput, "CompatibilityApp.dll"));
+                Environment.SetEnvironmentVariable(SmokeApp, PublishedApplication(output, "WpfSdkSwitch"));
+                Environment.SetEnvironmentVariable(CompatibilityApp, PublishedApplication(compatibilityOutput, Path.GetFileNameWithoutExtension(CompatibilityProject)));
                 foreach (var entry in advancedApps)
                 {
                     Environment.SetEnvironmentVariable(entry.Key, entry.Value);
@@ -655,20 +686,21 @@ namespace RPF.Tools
         /// <returns>The published fixture assembly.</returns>
         private async Task<string> PublishMigrationFixture(bool native)
         {
-            const string Project = "validation/RPF.MigrationSample/RPF.MigrationSample.csproj";
+            const string Project = "tests/RPF.MigrationSample/RPF.MigrationSample.csproj";
             await ValidateSdkOnlySwitch(Project);
             var output = Full($"artifacts/migration-{(native ? "windows" : "portable")}/Release");
             ResetPublishedOutput(output);
             var arguments = new List<string>
             {
-                PublishCommand, Project, "-c", ReleaseConfiguration, "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", output,
+                PublishCommand, Project, "-c", ReleaseConfiguration,
                 $"-p:RPFMigrationProbeSource={Full("scripts/MigrationFixtureProbe.cs")}",
                 native ? WindowsBackend : PortableBackend,
                 DisableBuildServers
             };
+            AddPublishedOutput(arguments, output);
             AddVerificationFramework(arguments, native);
             await Run(DotNet, arguments);
-            return Path.Combine(output, "RPF.MigrationSample.dll");
+            return PublishedApplication(output, "RPF.MigrationSample");
         }
 
         /// <summary>Publishes the multiwindow dashboard with an independent startup probe.</summary>
@@ -685,13 +717,13 @@ namespace RPF.Tools
             var arguments = new List<string>
             {
                 PublishCommand, Project, "-c", ReleaseConfiguration, "-f", native ? $"{framework}-windows" : framework,
-                "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", output,
                 $"-p:RPFApplicationProbeSource={Full("scripts/DashboardApplicationProbe.cs")}",
                 native ? WindowsBackend : PortableBackend,
                 DisableBuildServers
             };
+            AddPublishedOutput(arguments, output);
             await Run(DotNet, arguments);
-            return Path.Combine(output, "OperationsDashboard.App.dll");
+            return PublishedApplication(output, "OperationsDashboard.App");
         }
 
         /// <summary>Requires the application project to differ from native WPF only by its SDK name.</summary>
@@ -802,7 +834,7 @@ namespace RPF.Tools
             var project = Path.Combine(directory, "GuideLibrary.csproj");
             var version = await ReadCentralPackageVersion();
             await File.WriteAllTextAsync(project, $$"""
-                <Project Sdk="ReactiveUI.RPF.Sdk/{{version}}">
+                <Project Sdk="RPF.Sdk/{{version}}">
                   <PropertyGroup>
                     <UseWPF>true</UseWPF>
                     <TargetFramework />

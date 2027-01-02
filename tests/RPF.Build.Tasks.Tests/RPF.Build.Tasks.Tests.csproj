@@ -5,8 +5,7 @@
     <!-- The runtime MSBuild assemblies follow the repository-pinned SDK 11 host. -->
     <TargetFrameworks />
     <TargetFramework>net11.0</TargetFramework>
-    <RuntimeFrameworkVersion>11.0.0</RuntimeFrameworkVersion>
-    <RollForward>Disable</RollForward>
+    <RollForward>LatestPatch</RollForward>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="true" />

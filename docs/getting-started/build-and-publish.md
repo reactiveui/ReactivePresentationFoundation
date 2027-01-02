@@ -46,15 +46,14 @@ Publish once for each system you support. Test each result on that system.
 flowchart TB
     Publish(["dotnet publish -r RID"]):::neutral -->|"win-x64, win-arm64"| Windows(["HelloRpf.exe, libraries, Windows native files"]):::neutral
     Publish -->|"linux-x64, linux-arm64"| Linux(["HelloRpf, libraries, Linux native files"]):::neutral
-    Publish -->|"osx-x64, osx-arm64"| Mac(["Needs a macOS target framework first"]):::warn
+    Publish -->|"osx-x64, osx-arm64"| Mac(["Publish on a Mac: an app bundle and an installer"]):::neutral
     Runtime([".NET runtime"]):::model -.->|"self-contained only"| Windows
     Runtime -.->|"self-contained only"| Linux
     classDef model fill:#F3E5F5,stroke:#7A3DFF,color:#2E1437
-    classDef warn fill:#FDE7E4,stroke:#C98A82,color:#410E0B
     classDef neutral fill:#F1F3F8,stroke:#A7AEBB,color:#1B1F27
 ```
 
-A macOS app also needs a macOS target framework. See [Backends and platforms](backends-and-platforms.md).
+Publish a macOS app on a Mac. The result is an app bundle and an installer, and both always contain the .NET runtime. See [macOS](../platform/macos.md#publish-the-app).
 
 ## Copy the app to another computer
 

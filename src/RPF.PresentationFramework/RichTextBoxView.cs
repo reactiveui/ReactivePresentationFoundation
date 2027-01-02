@@ -28,6 +28,9 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentH
     /// <summary>The size of the visible region.</summary>
     private Size _viewport;
 
+    /// <summary>Whether another view is taking an embedded visual from this one.</summary>
+    private bool _releasingInline;
+
     /// <summary>Initializes a new instance of the <see cref="RichTextBoxView"/> class.</summary>
     /// <param name="owner">The rich text box the view shows the document of.</param>
     internal RichTextBoxView(RichTextBox owner) => _owner = owner;
@@ -171,6 +174,34 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentH
     /// <summary>Removes an embedded visual of the document from the children of the view.</summary>
     /// <param name="child">The embedded visual.</param>
     internal void DetachInline(UIElement child) => DetachVisual(child);
+
+    /// <summary>Gives an embedded visual to another view. The size of this view comes from its document, so it is not measured again, which would take the visual back.</summary>
+    /// <param name="child">The embedded visual.</param>
+    internal void ReleaseInline(UIElement child)
+    {
+        var wasReleasingInline = _releasingInline;
+        _releasingInline = true;
+        try
+        {
+            DetachVisual(child);
+        }
+        finally
+        {
+            _releasingInline = wasReleasingInline;
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnVisualChildrenChanged()
+    {
+        if (_releasingInline)
+        {
+            InvalidateVisual();
+            return;
+        }
+
+        base.OnVisualChildrenChanged();
+    }
 
     /// <summary>Measures the document of the owner.</summary>
     /// <param name="availableSize">The available size.</param>

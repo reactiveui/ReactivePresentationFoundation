@@ -15,7 +15,7 @@ RPF's reactive members and ReactiveUI solve different problems. The reactive mem
 Both build on [ReactiveUI.Primitives](https://github.com/reactiveui/Primitives), a library of observable tools. It has its own names for [operators](../reactive/observables-in-five-minutes.md), such as `Map`, `SyncLatest`, `Unique` and `Calm`. See [Combine streams](../reactive/combine-streams.md).
 
 > [!IMPORTANT]
-> **Limit: RPF has no ReactiveUI integration.** RPF references ReactiveUI.Primitives, not ReactiveUI. You add ReactiveUI packages yourself. The package name `ReactiveUI.RPF.Sdk` does not mean that ReactiveUI is included.
+> **Limit: RPF has no ReactiveUI integration.** RPF references ReactiveUI.Primitives, not ReactiveUI. You add ReactiveUI packages yourself. The package name `RPF.Sdk` does not mean that ReactiveUI is included.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Roboto, Helvetica, Arial, sans-serif", "fontSize": "15px", "primaryColor": "#DCE9FF", "primaryBorderColor": "#3A7BFF", "primaryTextColor": "#0B2447", "secondaryColor": "#E3F2E8", "secondaryBorderColor": "#7FA88C", "secondaryTextColor": "#12301C", "tertiaryColor": "#F3E5F5", "tertiaryBorderColor": "#7A3DFF", "tertiaryTextColor": "#2E1437", "lineColor": "#7B8699", "textColor": "#1B1F27", "noteBkgColor": "#FFF4D6", "noteBorderColor": "#C9A94F", "noteTextColor": "#3A2A00", "actorBkg": "#DCE9FF", "actorBorder": "#3A7BFF", "actorTextColor": "#0B2447", "signalColor": "#7B8699", "signalTextColor": "#1B1F27", "labelBoxBkgColor": "#F1F3F8", "labelBoxBorderColor": "#A7AEBB", "edgeLabelBackground": "#F7F9FC", "clusterBkg": "#F7F9FC", "clusterBorder": "#C9D1DE"}}}%%

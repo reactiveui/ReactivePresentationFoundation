@@ -165,6 +165,11 @@ internal static class GeometryAlgorithms
     internal static IntersectionDetail Detail(Geometry first, Geometry second, double tolerance, ToleranceType type)
     {
         ArgumentNullException.ThrowIfNull(second);
+        if (TryGetRectangle(first, out var target) && TryGetRectangle(second, out var query))
+        {
+            return RectangleDetail(target, query);
+        }
+
         var left = Normalize(Flatten(first, tolerance, type));
         var right = Normalize(Flatten(second, tolerance, type));
         if (Clipper.Intersect(left, right, ClipFillRule.NonZero, Precision).Count == 0)
@@ -178,6 +183,67 @@ internal static class GeometryAlgorithms
         }
 
         return Clipper.Difference(left, right, ClipFillRule.NonZero, Precision).Count == 0 ? IntersectionDetail.FullyInside : IntersectionDetail.Intersects;
+    }
+
+    /// <summary>Recognizes a sharp rectangle or the equivalent path produced by rectangle conversion.</summary>
+    /// <param name="geometry">The fill to inspect.</param>
+    /// <param name="rect">The local rectangle.</param>
+    /// <returns>Whether the fill is a finite, positive rectangle.</returns>
+    internal static bool TryGetRectangle(Geometry geometry, out Rect rect)
+    {
+        rect = Rect.Empty;
+        if (geometry is RectangleGeometry rectangle && !rectangle.MayHaveCurves())
+        {
+            rect = rectangle.Rect;
+        }
+        else if (geometry is PathGeometry { Figures: [{ IsClosed: true, IsFilled: true, StartPoint: var start,
+            Segments: [PolyLineSegment { Points: [var topRight, var end, var bottomLeft] }] }] } &&
+            topRight == new Point(end.X, start.Y) && bottomLeft == new Point(start.X, end.Y))
+        {
+            rect = new(start, end);
+        }
+
+        return IsFiniteRectangle(rect) &&
+            geometry.Transform is null or MatrixTransform { Matrix.IsIdentity: true };
+    }
+
+    /// <summary>Checks that both fill dimensions are positive and the far edges are finite.</summary>
+    /// <param name="rect">The candidate fill.</param>
+    /// <returns>Whether the rectangle supports direct classification.</returns>
+    internal static bool IsFiniteRectangle(Rect rect) =>
+        rect.Width > 0 && rect.Height > 0 && HasFiniteCorners(rect);
+
+    /// <summary>Classifies rectangle edges before polygon clipping can discard a zero-area contact.</summary>
+    /// <param name="target">The filled target.</param>
+    /// <param name="query">The query rectangle.</param>
+    /// <returns>The relation of the query to the target.</returns>
+    internal static IntersectionDetail RectangleDetail(Rect target, Rect query)
+    {
+        if (!target.IntersectsWith(query))
+        {
+            return IntersectionDetail.Empty;
+        }
+
+        if (target.Right <= query.Left || query.Right <= target.Left)
+        {
+            return target.Right <= query.Left
+                ? EdgeDetail(target.Bottom, query.Top, query.Bottom)
+                : EdgeDetail(query.Bottom, target.Top, target.Bottom);
+        }
+
+        if (target.Bottom <= query.Top || query.Bottom <= target.Top)
+        {
+            return target.Bottom <= query.Top
+                ? EdgeDetail(target.Right, query.Left, query.Right)
+                : EdgeDetail(query.Right, target.Left, target.Right);
+        }
+
+        if (target.Contains(query))
+        {
+            return IntersectionDetail.FullyContains;
+        }
+
+        return query.Contains(target) ? IntersectionDetail.FullyInside : IntersectionDetail.Intersects;
     }
 
     /// <summary>Turns the stroked runs into filled outlines with the caps, joins, miter limit and dashes of the pen.</summary>
@@ -261,6 +327,14 @@ internal static class GeometryAlgorithms
 
         return text.ToString();
     }
+
+    /// <summary>For adjoining fills the shared edge must reach the lower-right vertex from its interior.</summary>
+    /// <param name="end">The far endpoint on the left or upper rectangle.</param>
+    /// <param name="near">The start of the opposing edge.</param>
+    /// <param name="far">The end of the opposing edge.</param>
+    /// <returns>The observed WPF edge relation, excluding corner-only contact.</returns>
+    private static IntersectionDetail EdgeDetail(double end, double near, double far) =>
+        near < end && end <= far ? IntersectionDetail.Intersects : IntersectionDetail.Empty;
 
     /// <summary>Computes the winding contribution of one polygon.</summary>
     /// <param name="polygon">The closed contour.</param>

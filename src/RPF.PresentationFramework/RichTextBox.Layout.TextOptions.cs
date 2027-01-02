@@ -16,19 +16,20 @@ public partial class RichTextBox
         || property == TextOptions.TextFormattingModeProperty
         || property.OwnerType == typeof(NumberSubstitution);
 
-    /// <summary>Gets the device scale the text of this text box is measured at in display mode.</summary>
-    /// <returns>The pixels per device-independent unit of the display the text box is on.</returns>
-    private double GetHostPixelsPerDip() => VisualTreeHelper.GetDpi(this).PixelsPerDip;
-
     /// <summary>Captures the text options of the document, which decide whether a retained layout can be used again.</summary>
     /// <param name="document">The document.</param>
+    /// <param name="pixelsPerDip">The host's device scale.</param>
     /// <returns>The language, the number substitution and the display scale of the document.</returns>
-    private RichTextOptionsKey CaptureTextOptions(Documents.FlowDocument document) => new(
+    private static RichTextOptionsKey CaptureTextOptions(Documents.FlowDocument document, double pixelsPerDip) => new(
         document.Language.IetfLanguageTag,
-        BitConverter.DoubleToInt64Bits(DynamicPropertyReader.GetDisplayPixelsPerDip(document, GetHostPixelsPerDip())),
+        BitConverter.DoubleToInt64Bits(DynamicPropertyReader.GetDisplayPixelsPerDip(document, pixelsPerDip)),
         NumberSubstitution.GetCultureSource(document),
         NumberSubstitution.GetCultureOverride(document),
         NumberSubstitution.GetSubstitution(document));
+
+    /// <summary>Gets the device scale the text of this text box is measured at in display mode.</summary>
+    /// <returns>The pixels per device-independent unit of the display the text box is on.</returns>
+    private double GetHostPixelsPerDip() => VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
     /// <summary>Holds the text options of a document that its layout was made with.</summary>
     /// <param name="Language">The language tag.</param>

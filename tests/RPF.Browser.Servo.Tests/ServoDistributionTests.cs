@@ -30,7 +30,7 @@ public sealed class ServoDistributionTests : IDisposable
     private const string Assets = "assets";
 
     /// <summary>The isolated test directory.</summary>
-    private readonly string _root = Directory.CreateTempSubdirectory("servo-distribution-").FullName;
+    private readonly string _root = CreateRoot();
 
     /// <summary>Stages the exact inventory and emits the SDK tree item.</summary>
     /// <param name="rid">The target runtime identifier.</param>
@@ -123,6 +123,15 @@ public sealed class ServoDistributionTests : IDisposable
 
     /// <inheritdoc/>
     public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    /// <summary>Creates the fixture directory under a path without links.</summary>
+    /// <returns>The absolute directory.</returns>
+    private static string CreateRoot()
+    {
+        // macOS reports its temporary directory through the /var link, which staging rejects.
+        var root = Directory.CreateTempSubdirectory("servo-distribution-").FullName;
+        return OperatingSystem.IsMacOS() && root.StartsWith("/var/", StringComparison.Ordinal) ? $"/private{root}" : root;
+    }
 
     /// <summary>Formats a fixture as an inventory row.</summary>
     /// <param name="content">The file contents.</param>

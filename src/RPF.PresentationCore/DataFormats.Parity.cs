@@ -3,6 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 #nullable disable annotations
 
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+
 namespace System.Windows;
 
 /// <summary>Predefined data format names and the format registry of <see cref="DataFormats"/>.</summary>
@@ -80,7 +83,7 @@ public static partial class DataFormats
                 }
             }
 
-            var created = new DataFormat($"Format{id}", id);
+            var created = new DataFormat(RegisteredName(id) ?? $"Format{id}", id);
             Registry.Add(created);
             return created;
         }
@@ -107,7 +110,13 @@ public static partial class DataFormats
                 }
             }
 
-            var created = new DataFormat(format, NextRegisteredId());
+            var id = OperatingSystem.IsWindows() ? NativeMethods.RegisterClipboardFormat(format) : NextRegisteredId();
+            if (id == 0)
+            {
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+            }
+
+            var created = new DataFormat(format, id);
             Registry.Add(created);
             return created;
         }
@@ -135,6 +144,22 @@ public static partial class DataFormats
         new(Locale, (int)Predefined.Locale),
     ];
 
+    /// <summary>Looks up the name registered by another process on Windows.</summary>
+    /// <param name="id">The clipboard format identifier.</param>
+    /// <returns>The registered name, or null for an unknown identifier.</returns>
+    private static string RegisteredName(int id)
+    {
+        if (!OperatingSystem.IsWindows() || id is < FirstRegisteredId or > ushort.MaxValue)
+        {
+            return null;
+        }
+
+        const int Capacity = 256;
+        Span<char> name = stackalloc char[Capacity];
+        var length = NativeMethods.GetClipboardFormatName(id, name, name.Length);
+        return length > 0 ? new string(name[..length]) : null;
+    }
+
     /// <summary>Finds the next free application format identifier.</summary>
     /// <returns>The identifier.</returns>
     private static int NextRegisteredId()
@@ -149,5 +174,26 @@ public static partial class DataFormats
         }
 
         return next;
+    }
+
+    /// <summary>The Windows clipboard format registry.</summary>
+    [SupportedOSPlatform("windows")]
+    private static partial class NativeMethods
+    {
+        /// <summary>Registers a named clipboard format in the Windows session.</summary>
+        /// <param name="name">The format name.</param>
+        /// <returns>The format identifier or zero on failure.</returns>
+        [LibraryImport("user32.dll", EntryPoint = "RegisterClipboardFormatW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial int RegisterClipboardFormat(string name);
+
+        /// <summary>Reads a registered Windows clipboard format name.</summary>
+        /// <param name="id">The registered identifier.</param>
+        /// <param name="name">The destination buffer.</param>
+        /// <param name="capacity">The buffer size in characters.</param>
+        /// <returns>The number of characters written.</returns>
+        [LibraryImport("user32.dll", EntryPoint = "GetClipboardFormatNameW", StringMarshalling = StringMarshalling.Utf16)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial int GetClipboardFormatName(int id, Span<char> name, int capacity);
     }
 }

@@ -147,7 +147,7 @@ internal sealed partial class FixedTextEditor
             return;
         }
 
-        Clipboard.SetDataObject(FixedRichCopy.Create(container, selection), true);
+        Clipboard.SetCopiedData(FixedRichCopy.Create(container, selection));
     }
 
     /// <summary>Gets what a number of clicks in a row selects.</summary>

@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaMemberReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlSchemaMemberRegistry.cs" Link="XamlSchemaMemberRegistry.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionAttribute.cs" Link="XamlSetMarkupExtensionAttribute.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/Markup/XamlSetTypeConverterAttribute.cs" Link="XamlSetTypeConverterAttribute.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlAttributeTypeNameReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlAttributeTypeNameRegistry.cs" Link="XamlAttributeTypeNameRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionMethodReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlCollectionMethodRegistry.cs" Link="XamlCollectionMethodRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionSchemaReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlCollectionSchemaRegistry.cs" Link="XamlCollectionSchemaRegistry.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlTypeCollectionReflector.cs" Link="XamlTypeCollectionReflector.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/Schema/XamlCollectionKind.cs" Link="XamlCollectionKind.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlDependencyPropertyFieldRegistry.cs" Link="XamlDependencyPropertyFieldRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDictionaryEntryReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlDictionaryEntryRegistry.cs" Link="XamlDictionaryEntryRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlPrivateAccessReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlPrivateAccessTypeRegistry.cs" Link="XamlPrivateAccessTypeRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlShouldSerializeReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlShouldSerializeRegistry.cs" Link="XamlShouldSerializeRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistrationException.cs" Link="RuntimeTypeRegistrationException.cs" />
+    <Using Include="System.Collections.Concurrent" />
+    <Compile Include="../../src/RPF.PresentationFramework/FrameworkElementFactoryTypeRegistry.cs" Link="FrameworkElementFactoryTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/TextElementSplitTypeRegistry.cs" Link="TextElementSplitTypeRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.CollectionViewReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.PresentationFramework/CollectionViewTypeRegistry.cs" Link="CollectionViewTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/BindingListFilterRegistry.cs" Link="BindingListFilterRegistry.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.DataGridEnumDynamicCodeFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.PresentationFramework/DataGridEnumValuesRegistry.cs" Link="DataGridEnumValuesRegistry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DataGridEnumValuesRegistration.cs" Link="DataGridEnumValuesRegistration.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlValueSerializerRegistry.cs" Link="Production/XamlValueSerializerRegistry.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlValueSerializerReaderOnlyAttribute.cs" Link="Production/XamlValueSerializerReaderOnlyAttribute.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlStaticMemberRegistry.cs" Link="Production/XamlStaticMemberRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/ReflectionTypeInputRegistry.cs" Link="Production/ReflectionTypeInputRegistry.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DefaultValueConverter.cs" Link="Production/DefaultValueConverter.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/SelectionMemberPath.cs" Link="Production/SelectionMemberPath.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.Indexers.cs" Link="Production/RuntimeTypeRegistry.Indexers.cs" />
+    <Compile Remove="ExternalTypes/**/*.cs" />
+    <ProjectReference Include="ExternalTypes/BindingTypes.csproj" />
+  </ItemGroup>
+</Project>

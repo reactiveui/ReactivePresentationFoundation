@@ -19,7 +19,7 @@ internal sealed class MacFolderDialogPlaces : IDisposable
     private const int MenuHeight = 28;
 
     /// <summary>The panel receiving navigation requests.</summary>
-    private readonly NSOpenPanel _panel;
+    private readonly NSSavePanel _panel;
 
     /// <summary>The accessory control retained across panel presentations.</summary>
     private readonly NSPopUpButton _menu;
@@ -33,7 +33,7 @@ internal sealed class MacFolderDialogPlaces : IDisposable
     /// <summary>Initializes a new instance of the <see cref="MacFolderDialogPlaces"/> class without changing the current directory.</summary>
     /// <param name="panel">The folder panel.</param>
     /// <param name="paths">The resolved custom directories.</param>
-    internal MacFolderDialogPlaces(NSOpenPanel panel, string[] paths)
+    internal MacFolderDialogPlaces(NSSavePanel panel, string[] paths)
     {
         _panel = panel;
         _paths = paths;

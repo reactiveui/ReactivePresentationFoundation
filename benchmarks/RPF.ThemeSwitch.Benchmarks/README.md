@@ -2,6 +2,8 @@
 
 This measures switching `Application.ThemeMode` between light and dark for trees of up to 5,000 elements with the Fluent theme.
 
+`XamlSaveBenchmarks` measures `XamlServices.Save` for a panel and for a reference to a system color.
+
 ## Run it
 
 ```sh

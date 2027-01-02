@@ -142,11 +142,15 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _view.Dispose();
     }
 
+    /// <summary>Expands the controls of an open panel.</summary>
+    /// <param name="panel">The open panel.</param>
+    internal static void Disclose(NSOpenPanel panel) => NativeMethods.SetAccessoryViewDisclosed(panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
+
     /// <summary>Attaches the accessory before presenting or reopening the panel.</summary>
     internal void Attach()
     {
         _panel.AccessoryView = _view;
-        NativeMethods.SetAccessoryViewDisclosed(_panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
+        Disclose(_panel);
         PumpRootProbe();
 
         GC.KeepAlive(_panel);

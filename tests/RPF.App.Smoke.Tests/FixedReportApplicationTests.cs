@@ -30,9 +30,8 @@ public sealed class FixedReportApplicationTests
             var report = Path.Combine(directory.FullName, "report.txt");
             using var process = new Process
             {
-                StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
+                StartInfo = ApplicationLauncher.Create(application),
             };
-            process.StartInfo.ArgumentList.Add(application);
             process.StartInfo.Environment["RPF_FIXED_REPORT_REPORT"] = report;
             _ = process.Start();
             var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);

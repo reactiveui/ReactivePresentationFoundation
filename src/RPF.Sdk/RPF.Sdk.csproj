@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageId>ReactiveUI.RPF.Sdk</PackageId>
+    <PackageId>RPF.Sdk</PackageId>
     <Description>MSBuild project SDK for RPF apps and control libraries: builds WPF-style XAML and C# for Windows, Linux and macOS.</Description>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
@@ -10,6 +10,7 @@
     <Compile Remove="Sdk/**/*.cs" />
     <None Remove="Sdk/Sdk.props;Sdk/Sdk.targets;Sdk/DesktopNativeAssets.targets;Sdk/WpfBootstrap.cs;Sdk/rpf-icon.ico" />
     <None Include="Sdk/Sdk.targets;Sdk/DesktopNativeAssets.targets;Sdk/WpfBootstrap.cs;Sdk/rpf-icon.ico" Pack="true" PackagePath="Sdk/%(Filename)%(Extension)" />
+    <None Include="../../build/MacDesktopHost.targets" Pack="true" PackagePath="Sdk/MacDesktopHost.targets" Visible="false" />
   </ItemGroup>
   <PropertyGroup>
     <RPFPublishedCompiler>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../artifacts/compiler'))</RPFPublishedCompiler>

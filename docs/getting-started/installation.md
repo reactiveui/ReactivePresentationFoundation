@@ -2,7 +2,7 @@
 
 [Docs](../README.md) > [Getting started](README.md) > Install the SDK
 
-**In one line:** `ReactiveUI.RPF.Sdk` is the package that tells `dotnet` how to build an RPF project.
+**In one line:** `RPF.Sdk` is the package that tells `dotnet` how to build an RPF project.
 
 RPF comes as NuGet packages. A NuGet package is a library you download and add to a project.
 
@@ -13,7 +13,7 @@ To install RPF, you install the .NET tools and tell NuGet where the packages are
 flowchart TB
     net(["1. Install the .NET 11 SDK and the .NET 10 runtime"]):::neutral
     feed(["2. Tell NuGet where the RPF packages are"]):::neutral
-    name(["3. Name ReactiveUI.RPF.Sdk in your project file"]):::model
+    name(["3. Name RPF.Sdk in your project file"]):::model
     build(["4. Build: the SDK adds the runtime packages"]):::view
     net --> feed
     feed --> name
@@ -51,7 +51,7 @@ The list must include a line that starts with `Microsoft.NETCore.App 10.`.
 
 A package feed is a place NuGet downloads packages from. It can be a web address or a folder of package files.
 
-You need the `ReactiveUI.RPF.Sdk` package and the matching RPF runtime packages. If they come from a private feed or a folder, add a `NuGet.Config` file next to your project:
+You need the `RPF.Sdk` package and the matching RPF runtime packages. If they come from a private feed or a folder, add a `NuGet.Config` file next to your project:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -69,10 +69,10 @@ If your normal NuGet sources already contain the RPF packages, you do not need t
 
 ## Name the SDK in your project
 
-The first line of a project file names its SDK. A normal .NET project says `Microsoft.NET.Sdk`. An RPF project says `ReactiveUI.RPF.Sdk` and a version:
+The first line of a project file names its SDK. A normal .NET project says `Microsoft.NET.Sdk`. An RPF project says `RPF.Sdk` and a version:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -82,7 +82,7 @@ The first line of a project file names its SDK. A normal .NET project says `Micr
 </Project>
 ```
 
-Replace `VERSION` with the version of the `ReactiveUI.RPF.Sdk` package you have. `UseWPF` turns on XAML and the UI libraries.
+Replace `VERSION` with the version of the `RPF.Sdk` package you have. `UseWPF` turns on XAML and the UI libraries.
 
 > [!IMPORTANT]
 > **Limit: a portable app needs `ImplicitUsings`.** The startup code that the SDK adds does not build without it. Keep `<ImplicitUsings>enable</ImplicitUsings>` in every app project.
@@ -97,7 +97,7 @@ A solution with several projects can keep the version in one place. Add a `globa
 ```json
 {
   "msbuild-sdks": {
-    "ReactiveUI.RPF.Sdk": "VERSION"
+    "RPF.Sdk": "VERSION"
   }
 }
 ```
@@ -105,7 +105,7 @@ A solution with several projects can keep the version in one place. Add a `globa
 Each project then names the SDK without a version:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk">
+<Project Sdk="RPF.Sdk">
 ```
 
 ## Keep RPF versions the same

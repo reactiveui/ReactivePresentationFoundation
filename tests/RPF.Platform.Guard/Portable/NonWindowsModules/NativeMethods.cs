@@ -89,4 +89,10 @@ internal static partial class NativeMethods
     [LibraryImport("LIBC")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int LoadLibcUpperCase();
+
+    /// <summary>Declares a macOS framework import, whose library is named without an extension.</summary>
+    /// <returns>The import result.</returns>
+    [LibraryImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int LoadFramework();
 }

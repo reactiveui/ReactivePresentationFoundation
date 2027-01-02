@@ -94,7 +94,7 @@ namespace RPF.System.Xaml.Build
                     {
                         var item = Files.First(value => Path.GetFullPath(value.ItemSpec) == paths[0]);
                         var relative = item.GetMetadata("RelativePath").Replace('\\', '/');
-                        if (relative != FileName) throw new InvalidDataException("Published Extensions owner must be app-local " + FileName + ", got " + relative + ".");
+                        if (!IsAppLocal(relative)) throw new InvalidDataException("Published Extensions owner must be app-local " + FileName + ", got " + relative + ".");
                     }
                 }
                 else if (Phase == "Deps")
@@ -135,6 +135,10 @@ namespace RPF.System.Xaml.Build
         }
 
         private static bool IsExtensions(string path) => string.Equals(Path.GetFileName(path.Replace('\\', '/')), FileName, StringComparison.OrdinalIgnoreCase);
+
+        // A macOS application keeps its assemblies inside the bundle, beside the publish directory.
+        private bool IsAppLocal(string relative) => relative == FileName
+            || (TargetFramework.Contains("-macos", StringComparison.Ordinal) && relative.EndsWith(".app/Contents/MonoBundle/" + FileName, StringComparison.Ordinal));
 
         private static void RequireOne(IEnumerable<string> rows, string kind)
         {

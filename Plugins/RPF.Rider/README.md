@@ -16,7 +16,7 @@ The plugin includes the preview host. You do not install RPF packages for the de
 3. Select the ZIP and restart Rider if asked.
 4. Open a XAML file and select the designer view.
 
-The designer turns on for projects that use `ReactiveUI.RPF.Sdk` or `RPF.*` packages. A setting turns it on for all XAML. If Rider cannot find `dotnet`, set its path in the **RPF XAML Designer** settings.
+The designer turns on for projects that use `RPF.Sdk` or `RPF.*` packages. A setting turns it on for all XAML. If Rider cannot find `dotnet`, set its path in the **RPF XAML Designer** settings.
 
 ## Use the designer
 

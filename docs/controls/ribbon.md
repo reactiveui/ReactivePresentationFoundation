@@ -10,10 +10,10 @@ The ribbon suits an app with very many commands, such as an office program. Few 
 
 ## Add the package
 
-The `ReactiveUI.RPF.Sdk` project SDK does not include the ribbon. Add the package:
+The `RPF.Sdk` project SDK does not include the ribbon. Add the package:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>

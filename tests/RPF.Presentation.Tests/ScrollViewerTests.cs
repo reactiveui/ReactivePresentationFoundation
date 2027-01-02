@@ -18,18 +18,6 @@ public sealed class ScrollViewerTests
     /// <summary>The initial viewer height.</summary>
     private const int AllocationHeight = 80;
 
-    /// <summary>The viewport width beside the 17 pixel vertical scroll bar of the theme.</summary>
-    private const int GutterViewportWidth = 83;
-
-    /// <summary>The viewport height above the 17 pixel horizontal scroll bar of the theme.</summary>
-    private const int GutterViewportHeight = 63;
-
-    /// <summary>The horizontal range with visible scrollbars.</summary>
-    private const int GutterScrollableWidth = 217;
-
-    /// <summary>The vertical range with visible scrollbars.</summary>
-    private const int GutterScrollableHeight = 137;
-
     /// <summary>The width that overflows once the vertical scroll bar appears.</summary>
     private const int CrossAxisContentWidth = 95;
 
@@ -65,6 +53,18 @@ public sealed class ScrollViewerTests
 
     /// <summary>The initial and updated offset observation values.</summary>
     private static readonly object?[] ExpectedObservedOffsets = [0.0, ObservedOffset];
+
+    /// <summary>Gets the viewport width beside the vertical scroll bar of the theme, which has the width the desktop reports.</summary>
+    private static double GutterViewportWidth => AllocationWidth - SystemParameters.VerticalScrollBarWidth;
+
+    /// <summary>Gets the viewport height above the horizontal scroll bar of the theme, which has the height the desktop reports.</summary>
+    private static double GutterViewportHeight => AllocationHeight - SystemParameters.HorizontalScrollBarHeight;
+
+    /// <summary>Gets the horizontal range with visible scrollbars.</summary>
+    private static double GutterScrollableWidth => ContentWidth - GutterViewportWidth;
+
+    /// <summary>Gets the vertical range with visible scrollbars.</summary>
+    private static double GutterScrollableHeight => ContentHeight - GutterViewportHeight;
 
     /// <summary>Verifies default and attached visibility settings.</summary>
     /// <returns>The asynchronous assertions.</returns>

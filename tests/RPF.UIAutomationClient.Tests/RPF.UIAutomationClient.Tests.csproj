@@ -17,6 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../RPF.Presentation.Tests/GlyphsFontFixture.cs" Link="GlyphsFontFixture.cs" />
-    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../Shared/Fonts/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

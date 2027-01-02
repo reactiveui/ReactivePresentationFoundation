@@ -4,7 +4,7 @@ This package has no assembly. It only depends on `RPF.WindowsBase`, so that olde
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. New projects do not need to name it.
+`RPF.Sdk` adds it to portable `UseWPF` projects. New projects do not need to name it.
 
 For a project without a UI, reference `RPF.WindowsBase.Canonical` instead.
 

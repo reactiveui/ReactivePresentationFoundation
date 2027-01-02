@@ -40,7 +40,7 @@ internal sealed class InkCanvasClipboard
     {
         try
         {
-            Clipboard.SetDataObject(data, true);
+            Clipboard.SetCopiedData(data);
         }
         catch (Exception exception) when (exception is ExternalException or InvalidOperationException)
         {

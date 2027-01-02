@@ -6,6 +6,8 @@ internal static class WindowsWpfSmokeProbe
     [global::System.Runtime.CompilerServices.ModuleInitializer]
     internal static void Initialize()
     {
+        // Session 0 has a desktop but no display device, and WPF then skips rendering, so RenderTargetBitmap stays empty.
+        global::System.AppContext.SetSwitch("Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable", true);
         _timer = new(global::System.Windows.Threading.DispatcherPriority.Normal)
         {
             Interval = global::System.TimeSpan.FromMilliseconds(500),

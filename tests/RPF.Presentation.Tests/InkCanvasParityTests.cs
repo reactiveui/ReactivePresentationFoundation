@@ -377,7 +377,7 @@ public sealed class InkCanvasParityTests
         var backend = InMemoryClipboardBackend.Install();
         DataObject data = new();
         data.SetData(DataFormats.UnicodeText, "pasted");
-        backend.SetDataObject(data, true);
+        backend.SetDataObject(data, false);
         var canvas = new InkCanvas();
 
         await Assert.That(canvas.CanPaste()).IsFalse();

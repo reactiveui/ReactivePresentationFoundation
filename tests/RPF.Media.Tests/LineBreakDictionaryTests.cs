@@ -106,7 +106,7 @@ public sealed class LineBreakDictionaryTests
     [Test]
     public async Task TheIcuBreakerFindsTheBoundaryOfAThaiGreeting()
     {
-        var breaker = IcuComplexScriptBreaker.TryCreate();
+        var breaker = OperatingSystem.IsWindows() ? null : IcuComplexScriptBreaker.TryCreate();
         if (breaker is null)
         {
             Skip.Test("The ICU library is not installed.");

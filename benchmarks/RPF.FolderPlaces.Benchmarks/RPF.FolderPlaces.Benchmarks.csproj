@@ -7,7 +7,7 @@
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../validation/FolderLinkAot/FolderLinkAot.csproj" AdditionalProperties="PublishAot=false;IsAotCompatible=false" PrivateAssets="all" />
+    <ProjectReference Include="../../tests/FolderLinkAot/FolderLinkAot.csproj" AdditionalProperties="PublishAot=false;IsAotCompatible=false" PrivateAssets="all" />
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 </Project>

@@ -35,6 +35,11 @@ public class DataObjectSerializationBenchmarks
     [Params(16, 1024)]
     public int Items { get; set; }
 
+    /// <summary>Looks up the custom clipboard format used by a drag target.</summary>
+    /// <returns>The clipboard identifier.</returns>
+    [Benchmark]
+    public int DragFormat() => DataFormats.GetDataFormat("DragContext").Id;
+
     /// <summary>Creates the data and the bytes that are read, outside the measured operations.</summary>
     [GlobalSetup]
     public void Setup()

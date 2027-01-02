@@ -4,7 +4,7 @@ This package is the Aero theme: the Windows Vista and 7 look for controls.
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Use the theme
 

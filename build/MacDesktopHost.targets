@@ -12,9 +12,14 @@
       </_FileNativeReference>
     </ItemGroup>
   </Target>
+  <!-- The SDK signs a library again only when it is newer than the record of its last signature. A new bundle needs every signature, also when the
+       records of a deleted one remain in the intermediate folder. -->
+  <Target Name="ForgetSignaturesOfMissingBundle" AfterTargets="_GenerateBundleName" Condition="'$(AppBundleDir)' != '' and !Exists('$(AppBundleDir)')">
+    <RemoveDir Directories="$(DeviceSpecificIntermediateOutputPath)codesign" />
+  </Target>
   <!-- The SDK edits the install name in the staged collector. Clear its now-invalid
        signature on the build copy before the SDK signs the app and nested libraries. -->
   <Target Name="PrepareStagedCollectorForSigning" BeforeTargets="_CodesignAppBundle">
-    <Exec Command="codesign --remove-signature &quot;$(AppBundleDir)/Contents/MonoBundle/libclrgc.dylib&quot;" />
+    <Exec Condition="Exists('$(AppBundleDir)/Contents/MonoBundle/libclrgc.dylib')" Command="codesign --remove-signature &quot;$(AppBundleDir)/Contents/MonoBundle/libclrgc.dylib&quot;" />
   </Target>
 </Project>

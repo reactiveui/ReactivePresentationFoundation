@@ -114,14 +114,9 @@ public sealed class RichTextWindow : Window
         new TextRange(document.ContentStart, document.ContentEnd).Load(input, DataFormats.Xaml);
         var editor = new RichTextBox(document) { IsReadOnly = true, Background = Brushes.White, Foreground = Brushes.Black };
         var roundTrip = new Button { Content = "Save and reload XAML", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Left };
-        roundTrip.Click += (_, _) =>
-        {
-            using var snapshot = new MemoryStream();
-            var range = new TextRange(editor.Document.ContentStart, editor.Document.ContentEnd);
-            range.Save(snapshot, DataFormats.Xaml);
-            snapshot.Position = 0;
-            range.Load(snapshot, DataFormats.Xaml);
-        };
+
+        // Saving the document keeps list item alignment. TextRange.Save omits it in Microsoft WPF.
+        roundTrip.Click += (_, _) => editor.Document = (FlowDocument)System.Windows.Markup.XamlReader.Parse(System.Windows.Markup.XamlWriter.Save(editor.Document));
         var number = new TextBox { Name = "ListStartNumber", Text = "1", Width = 55, Margin = new Thickness(4), Foreground = Brushes.Black, Background = Brushes.White };
         var feedback = new TextBlock { Name = "ListStartFeedback", Text = "Start number: 1", Foreground = Brushes.Black, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Center };
         var apply = new Button { Content = "Set start number", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };

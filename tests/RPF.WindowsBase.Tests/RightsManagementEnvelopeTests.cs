@@ -60,6 +60,9 @@ public sealed class RightsManagementEnvelopeTests
                 info.CryptoProvider = provider;
                 restored = ReadPart(envelope.GetPackage());
                 info.DeleteUseLicense(user);
+
+                // The package of .NET 10 reads its parts again while it closes, so the provider outlives it.
+                envelope.Close();
             }
 
             using var reopened = EncryptedPackageEnvelope.Open(storage);

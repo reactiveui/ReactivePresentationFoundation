@@ -4,7 +4,7 @@ This package plays audio and video in portable RPF apps. It drives `MediaElement
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Set `RPFEnableMedia` to `false` to leave it out.
+`RPF.Sdk` adds it to portable executable projects. Set `RPFEnableMedia` to `false` to leave it out.
 
 ## Play a file
 

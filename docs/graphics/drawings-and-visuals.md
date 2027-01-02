@@ -222,6 +222,12 @@ The renderer replays the lists each time it draws the window. A command holds yo
 
 Children of a visual are drawn after its commands, in order. A child that the commands already draw is not drawn twice.
 
+For point and area hit tests, a drawing's bounds include its children. Each child contributes its clipped bounds after its transform and offset. Changing a clip or transform updates the bounds for the next query.
+
+`VisualTreeHelper.HitTest` skips empty and disjoint rectangle subtrees before calling the filter or a custom `DrawingVisual.HitTestCore`. An area query uses its bounding box for this step. Reaching the filter does not guarantee a hit.
+
+RPF can reuse the last point result and the last geometry result for a drawing. It checks the current ink on every visit. Use the result's properties to compare hits. Two calls can return the same object.
+
 ### Exceptions and edge cases
 
 | Case | Result |

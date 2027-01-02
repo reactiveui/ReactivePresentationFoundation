@@ -1136,7 +1136,7 @@ A drawing command is a record that stores one step of a drawing. `RPF.Presentati
 
 ### Host services
 
-A host service is code that the platform plugs in so that RPF can do work such as decoding. The `ReactiveUI.RPF.Sdk` package plugs them in for you when your application starts.
+A host service is code that the platform plugs in so that RPF can do work such as decoding. The `RPF.Sdk` package plugs them in for you when your application starts.
 
 | Type | Kind | What it is for | Main members |
 | --- | --- | --- | --- |

@@ -106,6 +106,8 @@ The registration generator in `RPF.Aot.Generators` writes code that registers yo
 | Condition | Result |
 | --- | --- |
 | You build with `msbuild.exe` instead of the `dotnet` command | `RPF0011`, because the check needs `dotnet` MSBuild. |
+| A macOS app builds with the default settings | No error. The macOS SDK sets `PublishTrimmed`, but its `LinkMode` of `None` keeps every assembly whole. The SDK also turns the trim analyzer off, so the build shows no trim warnings. Set `EnableTrimAnalyzer` to `true` to see them. |
+| A macOS app sets `LinkMode` to `SdkOnly` or `Full` | `RPF0011`, because those modes trim. |
 | The package's build checker is missing | `RPF0011`. Restore the package again. |
 | A `WindowsWpf` project references `RPF.System.Xaml` | Do not. The package is for portable apps. |
 

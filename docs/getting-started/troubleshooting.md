@@ -24,7 +24,7 @@ flowchart TB
 
 ## Fix a missing SDK or package
 
-### The build says it cannot resolve `ReactiveUI.RPF.Sdk`
+### The build says it cannot resolve `RPF.Sdk`
 
 NuGet cannot find the SDK package. Check these:
 
@@ -122,7 +122,7 @@ Your editor underlines a name such as `NameBox`, but you set `x:Name` in XAML. R
 
 ### "No RPF window backend is available" or "macOS window backend" errors
 
-On macOS, the app must target `net10.0-macos` or `net11.0-macos`. A plain `net11.0` app cannot open a window there. See [Backends and platforms](backends-and-platforms.md).
+On macOS, the app must be built for `net10.0-macos` or `net11.0-macos`. The SDK does this when a Mac builds the app. An app that Windows or Linux built for macOS cannot open a window. Build it on a Mac, and do not set `RPFUseMacTargetFramework` to `false`. See [Backends and platforms](backends-and-platforms.md).
 
 ### No window appears on Linux
 
@@ -202,7 +202,7 @@ Codes that start with `RPFAOT` are information messages from a source generator.
 
 | Exception and message | Cause | Fix |
 | --- | --- | --- |
-| `PlatformNotSupportedException`, "The macOS window backend ships in the net10.0-macos and net11.0-macos builds" | A plain target on macOS. | Target `net11.0-macos`. |
+| `PlatformNotSupportedException`, "The macOS window backend ships in the net10.0-macos and net11.0-macos builds" | An app built for macOS without the `-macos` target. | Build the app on a Mac. |
 | `PlatformNotSupportedException`, "No RPF window backend is available" | A system other than Windows, macOS or Linux. | Run on a supported system. |
 | `SocketException` | Linux, with no Wayland compositor at the socket. | Start a Wayland session. |
 | `WaylandProtocolException`, "XDG_RUNTIME_DIR must be an absolute path" | `XDG_RUNTIME_DIR` is unset or relative. | Set it, or give `WAYLAND_DISPLAY` a full path. |

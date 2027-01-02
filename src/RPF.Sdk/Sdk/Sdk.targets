@@ -1,4 +1,4 @@
-<Project TreatAsLocalProperty="TargetFramework;TargetPlatformIdentifier;TargetPlatformVersion;SupportedOSPlatformVersion">
+<Project TreatAsLocalProperty="TargetFramework;TargetFrameworks;TargetPlatformIdentifier;TargetPlatformVersion;SupportedOSPlatformVersion">
   <PropertyGroup>
     <ApplicationIcon Condition="'$(ApplicationIcon)' == '' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">$(MSBuildThisFileDirectory)rpf-icon.ico</ApplicationIcon>
     <RPFUseWpf>$(UseWPF)</RPFUseWpf>
@@ -48,7 +48,42 @@
     <TargetFramework Condition="'$(RPFWindowsTarget)' == 'true'">$([System.String]::Copy('$(TargetFramework)').Split('-')[0])</TargetFramework>
     <TargetPlatformIdentifier></TargetPlatformIdentifier>
     <TargetPlatformVersion></TargetPlatformVersion>
-    <SupportedOSPlatformVersion></SupportedOSPlatformVersion>
+    <!-- A version set beside a macOS target framework is a macOS version; any other belongs to Windows. -->
+    <SupportedOSPlatformVersion Condition="!$([System.String]::Copy('$(TargetFramework)').Contains('-macos'))"></SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <!-- Only the macOS target frameworks hold the AppKit window backend, so an application that a Mac builds for itself targets macOS.
+       A Mac that publishes for another system, and a library, keep the plain target framework. -->
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFUseMacTargetFramework)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
+    <RPFUseMacTargetFramework Condition="'$(RuntimeIdentifier)' == '' or $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx-'))">true</RPFUseMacTargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
+    <_RPFWrittenFrameworks>$(TargetFrameworks)</_RPFWrittenFrameworks>
+    <_RPFWrittenFrameworks Condition="'$(TargetFrameworks)' == ''">$(TargetFramework)</_RPFWrittenFrameworks>
+    <TargetFramework Condition="'$(RPFUseMacTargetFramework)' == 'true' and '$(TargetFramework)' != '' and !$([System.String]::Copy('$(TargetFramework)').Contains('-'))">$(TargetFramework)-macos</TargetFramework>
+    <!-- NuGet gives each listed framework the build files of its packages under the listed name. -->
+    <TargetFrameworks Condition="'$(RPFUseMacTargetFramework)' == 'true' and '$(TargetFramework)' == '' and '$(TargetFrameworks)' != ''">$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace('$(TargetFrameworks)', '(net[0-9]+\.[0-9]+)(?=\s*(;|$))', '$1-macos'))))</TargetFrameworks>
+    <_RPFMacApplication Condition="$([System.String]::Copy('$(TargetFramework)').Contains('-macos'))">true</_RPFMacApplication>
+  </PropertyGroup>
+  <!-- The Apple namespaces, such as MediaPlayer, hide WPF types of the same name. A project that does not name a macOS target framework is
+       written for WPF, so it reaches them only through the alias "macos". -->
+  <PropertyGroup Condition="'$(_RPFMacApplication)' == 'true' and !$([System.String]::Copy('$(_RPFWrittenFrameworks)').Contains('-macos'))">
+    <_RPFHideMacNamespaces>true</_RPFHideMacNamespaces>
+  </PropertyGroup>
+  <!-- The macOS SDK has no WinExe output type; an application bundle never opens a console. -->
+  <PropertyGroup Condition="'$(_RPFMacApplication)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <ApplicationId Condition="'$(ApplicationId)' == ''">rpf.$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectName)', '[^A-Za-z0-9.-]', '-'))</ApplicationId>
+    <!-- The .NET 11 macOS SDK supports macOS 14 and later. -->
+    <SupportedOSPlatformVersion Condition="'$(SupportedOSPlatformVersion)' == '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">14.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(SupportedOSPlatformVersion)' == ''">12.0</SupportedOSPlatformVersion>
+    <!-- The macOS SDK keeps every assembly whole unless LinkMode asks for trimming, and .NET 11 then leaves out the trimmer. This does the same for
+         .NET 10, whose trimmer package is missing when the target framework comes from the command line or a list. -->
+    <PrepareAssemblies Condition="'$(PrepareAssemblies)' == '' and ('$(LinkMode)' == '' or '$(LinkMode)' == 'None')">true</PrepareAssemblies>
+    <PostProcessAssemblies Condition="'$(PostProcessAssemblies)' == '' and '$(PrepareAssemblies)' == 'true'">true</PostProcessAssemblies>
+    <!-- The macOS SDK always runs the trim analyzer. An application that is not trimmed gets its warnings on no other system. -->
+    <EnableTrimAnalyzer Condition="'$(EnableTrimAnalyzer)' == '' and ('$(LinkMode)' == '' or '$(LinkMode)' == 'None') and '$(PublishAot)' != 'true' and '$(PublishTrimmed)' != 'true' and '$(IsTrimmable)' != 'true'">false</EnableTrimAnalyzer>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <RPFCompilerPath Condition="'$(RPFCompilerPath)' == ''">$(MSBuildThisFileDirectory)../tools/net10.0/RPF.Xaml.Compiler.dll</RPFCompilerPath>
     <RPFGeneratedDirectory Condition="'$(RPFGeneratedDirectory)' == ''">$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)</RPFGeneratedDirectory>
     <RPFGeneratedFullPath>$([System.IO.Path]::GetFullPath('$(RPFGeneratedDirectory)', '$(MSBuildProjectDirectory)'))</RPFGeneratedFullPath>
@@ -289,7 +324,7 @@
   </Target>
   <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" DependsOnTargets="RPFWriteXamlInputs"
           Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
-    <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete ReactiveUI.RPF.Sdk package." />
+    <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete RPF.Sdk package." />
     <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(RPFGeneratedFullPath)&quot; &quot;$(AssemblyName)&quot; &quot;$(RPFPageManifestFullPath)&quot; &quot;$(RPFSemanticManifestFullPath)&quot;" />
     <ItemGroup>
       <Compile Remove="@(Compile)" Condition="'%(Compile.RPFGeneratedXaml)' == 'true'" />
@@ -329,5 +364,35 @@
                              Condition="'%(ResolvedFileToPublish.AssetType)' == 'native' and '%(ResolvedFileToPublish.Extension)' == '.pdb'" />
     </ItemGroup>
   </Target>
+  <!-- The macOS SDK marks the global usings it adds with its platform; a using the application adds has no such mark. -->
+  <Target Name="RPFRemoveMacGlobalUsings" BeforeTargets="GenerateGlobalUsings" Condition="'$(_RPFHideMacNamespaces)' == 'true'">
+    <ItemGroup>
+      <Using Remove="@(Using)" Condition="'%(Using.Platform)' == 'macOS'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFHideMacNamespaces" AfterTargets="FindReferenceAssembliesForReferences" Condition="'$(_RPFHideMacNamespaces)' == 'true'">
+    <ItemGroup>
+      <ReferencePathWithRefAssemblies Condition="'%(Filename)' == 'Microsoft.macOS'">
+        <Aliases>macos</Aliases>
+      </ReferencePathWithRefAssemblies>
+    </ItemGroup>
+  </Target>
+  <!-- WPF finds a loose file beside the assemblies. The macOS SDK would put it with the bundle resources, or leave out a type it does not know,
+       so these targets take the loose files out of its list and add them again with their place in the bundle. -->
+  <Target Name="RPFTakeLooseFiles" BeforeTargets="_ComputePublishLocation" Condition="'$(_RPFMacApplication)' == 'true'">
+    <ItemGroup>
+      <_RPFLooseFile Include="@(_SourceItemsToCopyToPublishDirectory);@(_SourceItemsToCopyToPublishDirectoryAlways);@(_SourceItemsToCopyToPublishDirectoryIfDifferent)" />
+      <_RPFLooseFile Remove="@(_RPFLooseFile)" Condition="'%(_RPFLooseFile.PublishFolderType)' != '' or '%(_RPFLooseFile.TargetPath)' == '' or '%(Extension)' == '.dll' or '%(Extension)' == '.exe' or '%(Extension)' == '.pdb' or '%(Extension)' == '.dylib' or '%(Extension)' == '.so' or '%(Extension)' == '.config'" />
+      <ResolvedFileToPublish Remove="@(_RPFLooseFile)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFPlaceLooseFiles" AfterTargets="_ComputePublishLocation" Condition="'@(_RPFLooseFile)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(_RPFLooseFile)" RelativePath="$(_AssemblyPublishDir)%(_RPFLooseFile.TargetPath)" />
+    </ItemGroup>
+  </Target>
+  <!-- The package ships the target beside this file; a source checkout keeps it in the build folder. -->
+  <Import Project="MacDesktopHost.targets" Condition="'$(_RPFMacApplication)' == 'true' and Exists('$(MSBuildThisFileDirectory)MacDesktopHost.targets')" />
+  <Import Project="../../../build/MacDesktopHost.targets" Condition="'$(_RPFMacApplication)' == 'true' and !Exists('$(MSBuildThisFileDirectory)MacDesktopHost.targets')" />
   <Import Project="DesktopNativeAssets.targets" Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')" />
 </Project>

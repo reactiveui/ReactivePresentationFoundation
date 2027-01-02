@@ -24,8 +24,9 @@ A service is an object that does one job for the framework, such as showing a me
 
 | Type | Kind | What it is for | Main members |
 | --- | --- | --- | --- |
-| `PresentationRuntime` | static class | Holds the services, and lets a host report system events. | `MessageBoxService`, `FolderDialogService`, `PrintDialogService`, `SpellCheckBackendFactory`, `SystemColorSource`, `NotifySystemSettingsChanged` |
+| `PresentationRuntime` | static class | Holds the services, and lets a host report system events. | `MessageBoxService`, `FileDialogService`, `FolderDialogService`, `PrintDialogService`, `SpellCheckBackendFactory`, `SystemColorSource`, `NotifySystemSettingsChanged` |
 | `IMessageBoxService` | interface | Shows a message box and waits for the answer. | `Show` |
+| `IFileDialogService` | interface | Shows the Open or Save panel. | `Show(FileDialog, Window?, Func<string[], int, bool?, Func<string, bool>, Action<string>, bool>, CancellationToken)` returns `bool`. The macOS service throws `InvalidOperationException` off the main thread or for an incompatible owner. |
 | `IFolderDialogService` | interface | Shows the folder picker. | `Show` |
 | `ICancellableFolderDialogService` | interface | A folder picker that also notices when its owner window closes. | `Show` with a cancellation token |
 | `IPrintDialogService` | interface | Shows the print dialog. | `Show` |
@@ -50,6 +51,7 @@ Each property defaults to `null`, which keeps the built-in behavior, unless its 
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
 | `MessageBoxService` | property | `static IMessageBoxService?` | Shows message boxes on systems that need your own. |
+| `FileDialogService` | property | `static IFileDialogService?` | Supplies the open and save panels. Defaults to `null` before registration. |
 | `FolderDialogService` | property | `static IFolderDialogService?` | Shows the folder picker. |
 | `PrintDialogService` | property | `static IPrintDialogService?` | Shows the print dialog. With `null`, Windows shows its dialog and other systems show the RPF dialog. |
 | `SpellCheckBackendFactory` | property | `static ISpellCheckBackendFactory?` | Creates the system spell checker. |
@@ -102,7 +104,7 @@ PresentationRuntime.MessageBoxService = new MyMessageBoxService();
 
 | Type | Kind | What it is for | Main members |
 | --- | --- | --- | --- |
-| `ISystemColorSource` | interface | Supplies the desktop's colors. | `TryGetColor` |
+| `ISystemColorSource` | interface | Supplies the desktop's colors. | `TryGetColor`. `PrefersLightColors` (`bool?`, default `null`) tells whether the desktop asks for light colors, and `ThemeMode.System` follows it. |
 | `ISystemMetricsSource` | interface | Supplies sizes, times and fonts of the desktop. | `TryGetMetric`, `TryGetFont` |
 | `SystemMetric` | enum | Names one numeric setting. | Values: listed in the blocks below the table |
 | `SystemFontRole` | enum | Names one desktop font. | Values: `Caption`, `SmallCaption`, `Menu`, `Message`, `Status`, `Icon` |

@@ -63,9 +63,8 @@ public sealed class FileDialogApplicationTests
         var report = Path.Combine(directory, "report.txt");
         using var process = new Process
         {
-            StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
+            StartInfo = ApplicationLauncher.Create(application),
         };
-        process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FILE_LAB_REPORT"] = report;
         process.StartInfo.Environment["RPF_FILE_LAB_ROOT"] = directory;
         _ = process.Start();
