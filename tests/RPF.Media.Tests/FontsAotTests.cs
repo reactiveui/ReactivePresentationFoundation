@@ -190,13 +190,15 @@ public sealed class FontsAotTests
             await File.WriteAllBytesAsync(path, ControlledTrueTypeFont.CreateCff(program, topDictionary: ControlledTrueTypeFont.CffFontMatrix(horizontalScale, verticalScale)));
             var face = new GlyphTypeface(new Uri(path));
             var outline = face.GetGlyphOutline(glyph, size, size);
-            await Assert.That(outline.IsEmpty()).IsFalse();
+            var empty = outline.IsEmpty();
+            var width = outline.Bounds.Width;
+            await Assert.That(empty).IsFalse();
             var bold = new GlyphTypeface(new Uri(path), StyleSimulations.BoldSimulation).GetGlyphOutline(glyph, size, size);
-            await Assert.That(bold.Bounds.Width).IsGreaterThan(outline.Bounds.Width);
+            await Assert.That(bold.Bounds.Width).IsGreaterThan(width);
             var subsetPath = Path.Combine(directory, "subset.otf");
             await File.WriteAllBytesAsync(subsetPath, face.ComputeSubset([glyph]));
             var subset = new GlyphTypeface(new Uri(subsetPath));
-            await Assert.That(subset.GetGlyphOutline(glyph, size, size).Bounds.Width).IsEqualTo(outline.Bounds.Width).Within(halfUnit);
+            await Assert.That(subset.GetGlyphOutline(glyph, size, size).Bounds.Width).IsEqualTo(width).Within(halfUnit);
             var namesPath = Path.Combine(directory, "names.ttf");
             await File.WriteAllBytesAsync(namesPath, ControlledTrueTypeFont.CreateFamilyNames([new(0, notice, Language: 0)]));
             var copyrights = new GlyphTypeface(new Uri(namesPath)).Copyrights;
