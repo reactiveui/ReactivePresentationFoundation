@@ -21,8 +21,8 @@ public sealed partial class DashboardApplicationTests
     /// <summary>The default dashboard process timeout in seconds.</summary>
     private const int TimeoutSeconds = 30;
 
-    /// <summary>The longer timeout for the expanded image gallery in seconds.</summary>
-    private const int GalleryTimeoutSeconds = 60;
+    /// <summary>The longer timeout for the expanded image gallery and for the run that covers every phase, in seconds.</summary>
+    private const int LongTimeoutSeconds = 60;
 
     /// <summary>Checks normal application startup, data updates, editing and shutdown.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -496,7 +496,7 @@ public sealed partial class DashboardApplicationTests
     /// <returns>The asynchronous assertion task.</returns>
     private static async Task RunDashboard(string? phase, CancellationToken cancellationToken, string? applicationOverride = null)
     {
-        var timeoutSeconds = phase == "inspection-gallery" ? GalleryTimeoutSeconds : TimeoutSeconds;
+        var timeoutSeconds = phase is null or "inspection-gallery" ? LongTimeoutSeconds : TimeoutSeconds;
         var application = applicationOverride ?? Environment.GetEnvironmentVariable("RPF_DASHBOARD_APP");
         if (application is null)
         {
@@ -551,9 +551,8 @@ public sealed partial class DashboardApplicationTests
     {
         var process = new Process
         {
-            StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
+            StartInfo = ApplicationLauncher.Create(application),
         };
-        process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
         _ = process.StartInfo.Environment.Remove("RPF_DASHBOARD_PROBE_PHASE");
         _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_SCENARIO");

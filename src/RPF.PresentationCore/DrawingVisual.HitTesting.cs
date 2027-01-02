@@ -6,6 +6,68 @@ namespace System.Windows.Media;
 /// <summary>Dispatches canonical protected hit tests against retained local drawing ink.</summary>
 public partial class DrawingVisual
 {
+    /// <summary>The last immutable point report, owned only by this visual.</summary>
+    private PointHitTestResult? _pointReport;
+
+    /// <summary>The last immutable geometry report, independent of the query geometry.</summary>
+    private GeometryHitTestResult? _geometryReport;
+
+    /// <summary>Tests the current drawing and reuses the report only for identical coordinates.</summary>
+    /// <param name="point">The local point.</param>
+    /// <returns>The immutable report or null on a miss.</returns>
+    internal PointHitTestResult? HitTestPoint(Point point)
+    {
+        if (!HitTestDrawing(point))
+        {
+            return null;
+        }
+
+        if (_pointReport is not { PointHit: var last } ||
+            BitConverter.DoubleToInt64Bits(last.X) != BitConverter.DoubleToInt64Bits(point.X) ||
+            BitConverter.DoubleToInt64Bits(last.Y) != BitConverter.DoubleToInt64Bits(point.Y))
+        {
+            _pointReport = new(this, point);
+        }
+
+        return _pointReport;
+    }
+
+    /// <summary>Reuses the report after classifying the current fill. Never mutates a delivered result.</summary>
+    /// <param name="detail">The current relation.</param>
+    /// <returns>The immutable report or null on a miss.</returns>
+    internal GeometryHitTestResult? GetGeometryReport(IntersectionDetail detail)
+    {
+        if (detail == IntersectionDetail.Empty)
+        {
+            return null;
+        }
+
+        if (_geometryReport?.IntersectionDetail != detail)
+        {
+            _geometryReport = new(this, detail);
+        }
+
+        return _geometryReport;
+    }
+
+    /// <summary>Preserves the edges of a single fill without constructing a polygon union.</summary>
+    /// <param name="geometry">The local query.</param>
+    /// <param name="detail">The relation of the query to the fill.</param>
+    /// <returns>Whether both fills were simple rectangles.</returns>
+    internal bool TryHitRectangle(Geometry geometry, out IntersectionDetail detail)
+    {
+        detail = IntersectionDetail.Empty;
+        if (_drawing is not [RectangleDrawCommand { Brush: not null, Pen: null, RadiusX: 0, RadiusY: 0, Rect: var rect }] ||
+            !GeometryAlgorithms.IsFiniteRectangle(rect) ||
+            !GeometryAlgorithms.TryGetRectangle(geometry, out var query))
+        {
+            return false;
+        }
+
+        detail = GeometryAlgorithms.RectangleDetail(rect, query);
+        return true;
+    }
+
     /// <summary>Tests retained drawing ink at a local point.</summary>
     /// <param name="hitTestParameters">The local point parameters.</param>
     /// <returns>The local drawing hit, or null when retained ink misses.</returns>
@@ -14,7 +76,7 @@ public partial class DrawingVisual
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(hitTestParameters);
-        return HitTestDrawing(hitTestParameters.HitPoint) ? new PointHitTestResult(this, hitTestParameters.HitPoint) : null;
+        return HitTestPoint(hitTestParameters.HitPoint);
     }
 
     /// <summary>Classifies a geometry against the union of retained drawing fill and stroke.</summary>
@@ -26,6 +88,11 @@ public partial class DrawingVisual
     {
         ArgumentNullException.ThrowIfNull(hitTestParameters);
         VerifyAccess();
+        if (TryHitRectangle(hitTestParameters.HitGeometry, out var rectangleDetail))
+        {
+            return GetGeometryReport(rectangleDetail);
+        }
+
         if (!_contentBounds.IntersectsWith(hitTestParameters.HitGeometry.Bounds))
         {
             return null;
@@ -38,7 +105,7 @@ public partial class DrawingVisual
         }
 
         var detail = ink.FillContainsWithDetail(hitTestParameters.HitGeometry);
-        return detail == IntersectionDetail.Empty ? null : new GeometryHitTestResult(this, detail);
+        return GetGeometryReport(detail);
     }
 
     /// <summary>Builds the actual fill and widened stroke of one transformed, clipped ink region.</summary>

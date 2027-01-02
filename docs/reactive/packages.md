@@ -4,10 +4,10 @@
 
 **In one line:** The reactive packages hold the `ObserveX()` methods, and most apps get them automatically.
 
-Most apps need no extra setup. The `ReactiveUI.RPF.Sdk` package adds `RPF.Reactive` to a project that sets `UseWPF` to `true`.
+Most apps need no extra setup. The `RPF.Sdk` package adds `RPF.Reactive` to a project that sets `UseWPF` to `true`.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -135,7 +135,7 @@ This does not make your whole app ready for Native AOT. That also depends on you
 
 ### Differences from WPF
 
-Microsoft's WPF has no observable packages. The `RPF.Reactive` packages build for both backends. On `Portable`, `ReactiveUI.RPF.Sdk` also adds `RPF.Reactive` with the other portable packages.
+Microsoft's WPF has no observable packages. The `RPF.Reactive` packages build for both backends. On `Portable`, `RPF.Sdk` also adds `RPF.Reactive` with the other portable packages.
 
 Types in `RPF.*` namespaces have no generated methods.
 

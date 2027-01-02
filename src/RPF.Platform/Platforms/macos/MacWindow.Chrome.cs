@@ -13,14 +13,23 @@ internal sealed partial class MacWindow
     /// <summary>Whether the window has per-pixel alpha, which is fixed when it is created.</summary>
     private bool _transparent;
 
-    /// <summary>Changes the chrome of the window and keeps the size of its content.</summary>
+    /// <summary>Changes the chrome of the window and keeps the size of its content, or the work area it fills when it is maximized.</summary>
     /// <param name="chrome">The new chrome, whose transparency is ignored because it is fixed at creation.</param>
     internal void SetChrome(NativeWindowChrome chrome)
     {
         var content = _window.ContentView!.Frame.Size;
-        var tool = _window is KeyablePanel;
-        _window.StyleMask = StyleMaskOf(chrome, tool);
-        _window.SetContentSize(content);
+        var frame = _window.Frame;
+        var maximized = IsMaximized;
+        SetStyleMask(StyleMaskOf(chrome, _window is KeyablePanel));
+        if (maximized)
+        {
+            _window.SetFrame(frame, true);
+        }
+        else
+        {
+            _window.SetContentSize(content);
+        }
+
         ApplyChromeDetails(chrome);
     }
 

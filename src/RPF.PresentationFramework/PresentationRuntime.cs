@@ -26,6 +26,9 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the factory that creates independent embedded browser views.</summary>
     public static IBrowserBackendFactory? BrowserBackendFactory { get; set; }
 
+    /// <summary>Gets or sets the native open and save dialog service.</summary>
+    public static IFileDialogService? FileDialogService { get; set; }
+
     /// <summary>Gets or sets the native folder-dialog service installed by the current platform host.</summary>
     public static IFolderDialogService? FolderDialogService { get; set; }
 

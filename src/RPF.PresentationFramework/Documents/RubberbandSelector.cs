@@ -152,7 +152,7 @@ internal sealed partial class RubberbandSelector
             dataObject.SetData(DataFormats.Bitmap, RenderArea(page, SelectionRect).GetEncodedBytes(), true);
         }
 
-        Clipboard.SetDataObject(dataObject, true);
+        Clipboard.SetCopiedData(dataObject);
     }
 
     /// <summary>Enables Copy while a rectangle is selected.</summary>

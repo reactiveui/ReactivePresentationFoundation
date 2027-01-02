@@ -94,6 +94,20 @@ public partial class HwndSource
         }
     }
 
+    /// <summary>Gives a visual tree the scale of the window, which hosted windows, images and text read.</summary>
+    /// <param name="root">The root of the tree, or null.</param>
+    /// <param name="scaleX">The horizontal device pixels per logical unit.</param>
+    /// <param name="scaleY">The vertical device pixels per logical unit.</param>
+    private static void ApplyRootDpi(Visual? root, double scaleX, double scaleY)
+    {
+        if (root is null)
+        {
+            return;
+        }
+
+        VisualTreeHelper.SetRootDpi(root, new(Scale(scaleX), Scale(scaleY)));
+    }
+
     /// <summary>Gives a usable device scale.</summary>
     /// <param name="scale">The reported scale.</param>
     /// <returns>The scale, or one when it is not positive.</returns>
@@ -216,6 +230,7 @@ public partial class HwndSource
         public bool OnDpiChanged(double oldScaleX, double oldScaleY, double newScaleX, double newScaleY, Rect suggestedBounds)
         {
             owner._hwndTarget?.SetDpi(newScaleX, newScaleY);
+            ApplyRootDpi(owner.RootVisual, newScaleX, newScaleY);
             var args = new HwndDpiChangedEventArgs(new(oldScaleX, oldScaleY), new(newScaleX, newScaleY), suggestedBounds);
             owner.OnDpiChanged(args);
             owner.LayoutRoot();

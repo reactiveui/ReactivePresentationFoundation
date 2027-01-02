@@ -188,9 +188,49 @@ public sealed partial class X11GtkDialogOwnerTests
     [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
     private static int IgnoreXError(nint display, nint error) => 0;
 
-    /// <summary>Finds this test's visible GTK chooser.</summary>
+    /// <summary>Finds this test's visible GTK chooser from any thread.</summary>
     /// <returns>The borrowed widget, or zero.</returns>
-    private static nint FindChooser()
+    private static nint FindChooser() => GtkTestDispatcher.Invoke(FindChooserOnGtkThread);
+
+    /// <summary>Responds to the visible chooser on the GTK thread.</summary>
+    /// <param name="response">The GTK response.</param>
+    /// <returns>Whether the chooser was still visible.</returns>
+    private static bool Respond(int response) => GtkTestDispatcher.Invoke(() =>
+    {
+        var chooser = FindChooserOnGtkThread();
+        if (chooser == 0)
+        {
+            return false;
+        }
+
+        NativeMethods.Respond(chooser, response);
+        return true;
+    });
+
+    /// <summary>Selects the temporary folder on the GTK thread, and accepts it once GTK reports it as the selection.</summary>
+    /// <param name="dialog">The visible chooser dialog.</param>
+    /// <returns>Whether this call accepted the folder.</returns>
+    private static bool TryAcceptTemporaryFolder(nint dialog)
+    {
+        // GTK loads the folder in the background; a response sent before that has no selection to accept.
+        var chooser = GtkChooserLookup.Find(dialog);
+        var selected = NativeMethods.GetFilename(chooser);
+        var path = Marshal.PtrToStringUTF8(selected);
+        NativeMethods.Free(selected);
+        var target = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
+        if (path != target)
+        {
+            _ = NativeMethods.SetFilename(chooser, target);
+            return false;
+        }
+
+        NativeMethods.Respond(dialog, Accept);
+        return true;
+    }
+
+    /// <summary>Finds this test's visible GTK chooser on the thread that owns it.</summary>
+    /// <returns>The borrowed widget, or zero.</returns>
+    private static nint FindChooserOnGtkThread()
     {
         var list = NativeMethods.ListWindows();
         try
@@ -348,6 +388,19 @@ public sealed partial class X11GtkDialogOwnerTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         internal static partial int SetFilename(nint chooser, string path);
 
+        /// <summary>Calls the native GetFilename operation.</summary>
+        /// <param name="chooser">The chooser argument.</param>
+        /// <returns>The owned path, or zero without a selection.</returns>
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_filename")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        internal static partial nint GetFilename(nint chooser);
+
+        /// <summary>Calls the native Free operation.</summary>
+        /// <param name="memory">The memory argument.</param>
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_free")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        internal static partial void Free(nint memory);
+
         /// <summary>Calls the native Respond operation.</summary>
         /// <param name="chooser">The chooser argument.</param>
         /// <param name="response">The response argument.</param>
@@ -403,6 +456,9 @@ public sealed partial class X11GtkDialogOwnerTests
         /// <summary>The number of chooser polls.</summary>
         private int _ticks;
 
+        /// <summary>Whether the selection was accepted; later polls wait for its veto.</summary>
+        private bool _accepted;
+
         /// <summary>The chooser start timestamp.</summary>
         private long _started;
 
@@ -433,40 +489,45 @@ public sealed partial class X11GtkDialogOwnerTests
         private void OnTick(object? sender, EventArgs args)
         {
             _ticks++;
-            var chooser = FindChooser();
+            var vetoed = _vetoes > 0;
+            var expired = Stopwatch.GetElapsedTime(_started) > TimeSpan.FromSeconds(TimeoutSeconds);
+            if (!GtkTestDispatcher.Invoke(() => Drive(vetoed, expired)) && expired)
+            {
+                throw new TimeoutException("The X11 GTK chooser did not appear.");
+            }
+        }
+
+        /// <summary>Drives the live widget only on its GTK thread.</summary>
+        /// <param name="vetoed">Whether the caller has vetoed the selection.</param>
+        /// <param name="expired">Whether the chooser must be dismissed now.</param>
+        /// <returns>Whether the chooser was visible.</returns>
+        private bool Drive(bool vetoed, bool expired)
+        {
+            var chooser = FindChooserOnGtkThread();
             if (chooser == 0)
             {
-                if (Stopwatch.GetElapsedTime(_started) > TimeSpan.FromSeconds(TimeoutSeconds))
-                {
-                    throw new TimeoutException("The X11 GTK chooser did not appear.");
-                }
-
-                return;
+                return false;
             }
 
             var gdkWindow = NativeMethods.GetWidgetWindow(chooser);
             var chooserXid = gdkWindow == 0 ? 0 : NativeMethods.GetXid(gdkWindow);
             if (chooserXid == 0)
             {
-                return;
+                return true;
             }
 
             _ = NativeMethods.Sync(observer, 0);
             _ = NativeMethods.GetTransientForHint(observer, chooserXid, out var parent);
-            if (_vetoes > 0 || Stopwatch.GetElapsedTime(_started) > TimeSpan.FromSeconds(TimeoutSeconds))
+            if (vetoed || expired)
             {
                 _retryParent = (ulong)parent;
                 NativeMethods.Respond(chooser, Cancel);
-                return;
+                return true;
             }
 
             _firstParent = (ulong)parent;
-            if (_ticks < SelectionTick || NativeMethods.SetFilename(GtkChooserLookup.Find(chooser), Path.GetTempPath()) == 0)
-            {
-                return;
-            }
-
-            NativeMethods.Respond(chooser, Accept);
+            _accepted = _accepted || (_ticks >= SelectionTick && TryAcceptTemporaryFolder(chooser));
+            return true;
         }
     }
 

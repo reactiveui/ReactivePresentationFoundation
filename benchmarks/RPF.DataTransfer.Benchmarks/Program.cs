@@ -13,6 +13,7 @@ if (args is ["--trace", var workload, var count] && int.TryParse(count, NumberSt
     benchmark.Setup();
     Func<int> operation = workload switch
     {
+        "drag-format" => benchmark.DragFormat,
         "set-typed" => benchmark.SetTypedData,
         "get-typed" => benchmark.GetTypedData,
         "set-json" => benchmark.SetJsonData,

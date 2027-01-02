@@ -6,9 +6,6 @@
 
 RPF has `OpenFileDialog`, `SaveFileDialog` and `OpenFolderDialog` in the `Microsoft.Win32` namespace.
 
-> [!IMPORTANT]
-> **Limit: no file dialogs on macOS.** `OpenFileDialog` and `SaveFileDialog` have no macOS implementation yet. See [dialogs on each platform](#dialogs-on-each-platform).
-
 ## Open a file
 
 ```csharp
@@ -119,7 +116,7 @@ With the `Portable` backend:
 | --- | --- | --- |
 | Windows | Windows dialog | Windows dialog |
 | Linux | GTK 3 dialog | GTK 3 dialog |
-| macOS | Not available | macOS panel |
+| macOS | Open and Save panels | macOS panel |
 
 > [!WARNING]
 > **Watch out: GTK 3 on Linux.** Linux needs the [GTK](../platform/linux.md) 3 library. Without it, showing a dialog throws `PlatformNotSupportedException`.
@@ -131,9 +128,9 @@ These apply to the `Portable` backend.
 | Property | What it does | Where it differs |
 | --- | --- | --- |
 | `ClientGuid` | Remembers the last folder for this ID. Use one ID for each purpose. | On Linux, RPF stores the folder itself. |
-| `AddToRecent` | Adds the choice to the system's recent list. The default is `true`. | On macOS, the folder panel registers accepted folders with AppKit after selection succeeds. Disabling this option leaves private `ClientGuid` history enabled. |
+| `AddToRecent` | Adds the choice to the system's recent list. The default is `true`. | On macOS, the panels register accepted files and folders with AppKit after selection succeeds. For a folder panel, disabling this option leaves private `ClientGuid` history enabled. |
 | `ForcePreviewPane` | Shows the preview pane. | It works only on Windows. |
-| `ShowReadOnly`, `ReadOnlyChecked` | Let WPF code compile. | No system shows a read-only check box. |
+| `ShowReadOnly`, `ReadOnlyChecked` | Show a checkbox and report the choice. Both default to `false`. | Only the macOS Open panel shows the checkbox. Your app decides how to use the choice. |
 
 ## Know the limits
 
@@ -158,7 +155,7 @@ The [dialog types](../reference/presentation-framework-other-namespaces.md) are 
 | --- | --- | --- |
 | Windows | `IFileDialog` shell dialog | `IFileDialog` shell dialog |
 | Linux | GTK 3 chooser | GTK 3 chooser in an RPF dialog |
-| macOS | GTK 3 path, so not usable | `NSOpenPanel` |
+| macOS | `NSOpenPanel` and `NSSavePanel` | `NSOpenPanel` |
 
 Without an owner, Windows uses the active window. Linux and macOS use the active or main window of the app.
 
@@ -197,6 +194,19 @@ On Linux, step 1 also turns the name into a full path and follows links. Set `Va
 
 `Reset()` does not clear `CreatePrompt`, `ShowReadOnly` or `ReadOnlyChecked`.
 
+### macOS details
+
+Call `ShowDialog` on the main thread. RPF shows a sheet on the owner or an application-modal panel without one. The dispatcher keeps running. RPF displays `Title` as the panel message. The existing parent of an absolute `FileName` takes priority over `InitialDirectory`, then `DefaultDirectory`. Otherwise AppKit picks the folder. Save fills in the name field. Open may ignore a suggested name.
+
+The filter menu counts from 1. An out-of-range index selects the first row. The menu maps patterns such as `*.png;*.jpg` to macOS content types. Select `*.*` to show all files. The places menu lists available `CustomPlaces` folders. RPF resolves shortcuts and checks files synchronously. Open returns the selected paths in panel order. `FileName` is the first path, and the safe names omit the folder.
+
+RPF checks names, paths, links and save prompts before `FileOk`. Setting `ValidateNames` to `false` skips those managed checks and extension insertion. Canceling the event restores the previous names, filter index and visible read-only choice and reopens the panel. Canceling the panel returns `false`. Hosts can replace `PresentationRuntime.FileDialogService` before showing a dialog.
+
+> [!IMPORTANT]
+> **Limit on macOS.** Open selects existing files even with `CheckFileExists` off. Both panels require a real folder even with `CheckPathExists` off. AppKit can still validate names and ask before replacing a file with `OverwritePrompt` off. Open follows Finder aliases according to `DereferenceLinks`. Save has no alias switch. AppKit can resolve links during navigation.
+>
+> Content types can include related extensions. Complex wildcards and compound suffixes allow all types. Save also allows all types when a native suffix could override the managed extension rules. File panels ignore `RootDirectory` and `ClientGuid`.
+
 ### Linux details
 
 - The dialog shows local files only.
@@ -209,9 +219,10 @@ On Linux, step 1 also turns the name into a full path and follows links. Set `Va
 | Exception | Condition |
 | --- | --- |
 | `ArgumentException` | `Filter` does not have label and pattern pairs. |
-| `InvalidOperationException` | `FilterIndex` is past the last filter when an extension is added. |
+| `InvalidOperationException` | Managed extension processing encounters a filter index past the last pair. The macOS menu falls back to the first pair. |
 | `InvalidOperationException` | The dialog was created on another thread, or the session is not interactive. |
 | `InvalidOperationException` | The owner window has no native window, or Linux has no display. |
+| `InvalidOperationException` | macOS has no registered file dialog service, the owner belongs to another backend, or the caller is off the main thread. |
 | `InvalidOperationException` | `OpenFile()` is called with no file name. |
 | `PlatformNotSupportedException` | GTK 3 cannot be loaded. |
 
@@ -223,6 +234,8 @@ On Linux, all file dialogs in an app must use the same UI thread.
 - `src/RPF.PresentationFramework/Microsoft/Win32/GtkFileDialog.cs`
 - `src/RPF.PresentationFramework/Microsoft/Win32/WindowsFolderDialog.cs`
 - `src/RPF.Platform/Platforms/macos/MacFolderDialog.cs`
+- `src/RPF.Platform/Platforms/macos/MacFileDialogService.cs` and `MacFileDialogAccessory.cs`
+- `src/RPF.Platform/Platforms/macos-keys/MacFileFilter.cs`
 
 ## See also
 

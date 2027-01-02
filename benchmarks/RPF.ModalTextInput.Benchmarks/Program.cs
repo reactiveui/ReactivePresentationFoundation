@@ -23,6 +23,19 @@ if (args is ["--trace-folder-completion", var variant, var loops] && int.TryPars
         }
     }
 }
+else if (args is ["--trace-files", var operation])
+{
+    const int TraceOperations = 100_000;
+    var fixture = new MacFileDialogBenchmarks();
+    fixture.Setup();
+    for (var index = 0; index < TraceOperations; index++)
+    {
+        if (!(operation == "accept" ? fixture.Accept() : fixture.PrepareAndAccept()))
+        {
+            throw new InvalidOperationException("File selection was rejected.");
+        }
+    }
+}
 else if (args is ["--trace-clauses", var repetitions] && int.TryParse(repetitions, out int count))
 {
     const int TraceClauses = 4;

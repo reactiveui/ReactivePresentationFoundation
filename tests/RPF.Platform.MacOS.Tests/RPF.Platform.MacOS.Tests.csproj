@@ -1,18 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests carry the WPF assembly identity so that System.Printing shows them its internal print system objects. -->
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup>
-    <TargetFrameworks />
-    <RPFMacTestFramework Condition="'$(RPFMacTestFramework)' == ''">net10.0-macos26.0</RPFMacTestFramework>
-    <TargetFramework>$(RPFMacTestFramework)</TargetFramework>
+    <!-- Set RPFMacTestFramework to build one framework. -->
+    <TargetFrameworks Condition="'$(RPFMacTestFramework)' == ''">$(RPFAppleTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFMacTestFramework)' != ''" />
+    <TargetFramework Condition="'$(RPFMacTestFramework)' != ''">$(RPFMacTestFramework)</TargetFramework>
     <SupportedOSPlatformVersion>12.0</SupportedOSPlatformVersion>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')) == '11.0'">14.0</SupportedOSPlatformVersion>
+    <!-- The .NET 11 macOS SDK supports macOS 14 and later. -->
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">14.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <ApplicationId>org.reactiveui.rpf.platformtests</ApplicationId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+    <!-- ThemeMode is experimental, as in WPF. The tests check it. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj" />
+    <ProjectReference Include="../../src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" />
+    <ProjectReference Include="../../src/RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
+    <ProjectReference Include="../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
+    <Compile Include="../RPF.Printing.Tests/FakeCupsServer.cs" Link="Printing/FakeCupsServer.cs" />
+    <Compile Include="../RPF.Printing.Tests/TinyHttpServer.cs" Link="Printing/TinyHttpServer.cs" />
     <PackageReference Include="TUnit" />
     <None Update="$(MSBuildThisFileDirectory)../../testconfig.json" PublishFolderType="Assembly" />
     <Using Include="RPF.Platform.MacOS" />

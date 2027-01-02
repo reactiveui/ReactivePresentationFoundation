@@ -14,7 +14,7 @@ internal static class TextEditorClipboard
     {
         try
         {
-            Clipboard.SetDataObject(data, true);
+            Clipboard.SetCopiedData(data);
             return true;
         }
         catch (ExternalException) when (!FrameworkCompatibilityPreferences.GetShouldThrowOnCopyOrCutFailure())

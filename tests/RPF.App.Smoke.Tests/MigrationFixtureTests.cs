@@ -23,9 +23,8 @@ public sealed class MigrationFixtureTests
         var report = Path.Combine(Path.GetTempPath(), $"rpf-migration-{Guid.NewGuid():N}");
         using var process = new Process
         {
-            StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false },
+            StartInfo = ApplicationLauncher.Create(application),
         };
-        process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);

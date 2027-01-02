@@ -559,7 +559,7 @@ internal sealed class XamlObjectGraph
     private void RegisterIdentity(ObjectRecord record)
     {
         var type = record.Type;
-        if (!type.IsPublic && type.UnderlyingType?.Assembly != _localAssembly)
+        if (!type.IsPublic && type.UnderlyingType?.Assembly != _localAssembly && !IsWrittenAsMarkup(record))
         {
             throw new XamlObjectReaderException($"Type '{type.UnderlyingType}' not visible. If the type is local, please set the LocalAssembly field in XamlReaderSettings.");
         }
@@ -582,6 +582,12 @@ internal sealed class XamlObjectGraph
         record.Members.Add(new(XamlLanguage.Name, existingName));
         _ = FindPrefix(XamlLanguage.Xaml2006Namespace);
     }
+
+    /// <summary>Determines whether a markup extension stands for an object, so that its own type never appears in the XAML.</summary>
+    /// <param name="record">The object being observed.</param>
+    /// <returns>Whether the converter of the object's type writes a markup extension.</returns>
+    private bool IsWrittenAsMarkup(ObjectRecord record) =>
+        record.Type.TypeConverter?.ConverterInstance is { } converter && CanConvert(converter, record.Instance, typeof(MarkupExtension), false);
 
     /// <summary>Observes the result of a schema converter or serializer.</summary>
     /// <param name="record">The original record.</param>

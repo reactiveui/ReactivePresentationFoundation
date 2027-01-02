@@ -1,7 +1,7 @@
 <Border x:Class="StyleSetterCard.StyleSetterView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Style="{StaticResource Card}">
+        Style="{DynamicResource Card}">
   <Border.Resources>
     <Style x:Key="Card" TargetType="Border">
       <Setter Property="Width" Value="42" />

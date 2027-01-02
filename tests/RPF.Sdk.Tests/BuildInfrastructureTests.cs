@@ -78,9 +78,9 @@ public sealed class BuildInfrastructureTests
 
             string[] fixtureInputs =
             [
-                "validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj",
-                "validation/BitmapSignedComponentResources/SignedBitmapMarker.cs",
-                "validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources",
+                "tests/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj",
+                "tests/BitmapSignedComponentResources/SignedBitmapMarker.cs",
+                "tests/Shared/Imaging/ApplicationBitmap.g.resources",
                 "build/keys/microsoft-wpf-public.snk",
             ];
             foreach (var relative in fixtureInputs)

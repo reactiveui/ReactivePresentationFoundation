@@ -9,7 +9,7 @@
 You do not need a separate Linux project. This one works as it is, once you replace `VERSION` with the package version you installed.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>

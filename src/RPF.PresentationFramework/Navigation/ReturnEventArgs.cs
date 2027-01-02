@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
-// Retained source, reference and full license accompany this proposal under validation/Guidance.
+// See third-party/dotnet-wpf/LICENSE.TXT for the upstream license.
 namespace System.Windows.Navigation;
 
 #nullable disable annotations

@@ -30,7 +30,9 @@ public partial class InspectionProfile : UserControl
     {
         InitializeComponent();
         _dynamicImageBrush = (ImageBrush)(DynamicBrushHost.Background ?? throw new InvalidOperationException("The dynamic brush is unavailable."));
-        _dynamicResourceBrush = (ImageBrush)Resources["DynamicResourceBrush"];
+
+        // Microsoft WPF keeps a compiled resource tied to its dictionary after removal, so only a copy can look up resources elsewhere.
+        _dynamicResourceBrush = ((ImageBrush)Resources["DynamicResourceBrush"]).Clone();
         _dynamicOpacityBrush = (ImageBrush)(DynamicOpacityBrushHost.Background ?? throw new InvalidOperationException("The dynamic opacity brush is unavailable."));
         _dynamicOpacityObjectBrush = (ImageBrush)(DynamicOpacityObjectHost.Background ?? throw new InvalidOperationException("The dynamic opacity object brush is unavailable."));
         DynamicBrushHost.Background = null;

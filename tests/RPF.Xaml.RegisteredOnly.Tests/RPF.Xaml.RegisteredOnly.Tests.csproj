@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../RPF.Presentation.Tests/ReflectionFallbackCacheIsolation.cs" Link="ReflectionFallbackCacheIsolation.cs" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlArrayDynamicCodeFallbackEnabled" Value="false" />
+    <ProjectReference Include="../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaDynamicCodeFallbackEnabled" Value="false" />
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlValueConverterReflectionFallbackEnabled" Value="false" />
+    <Compile Remove="ExternalTypes/**/*.cs" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" />
+    <ProjectReference Include="ExternalTypes/ExternalTypes.csproj" />
+  </ItemGroup>
+</Project>

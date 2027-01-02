@@ -98,6 +98,8 @@ flowchart TB
 > [!WARNING]
 > **Watch out: a hosted child draws on top of your window.** Your RPF content cannot appear over it, even a menu or label inside the same window area.
 
+On macOS, AppKit sends the mouse and the keyboard to the hosted view: clicks on its visible part, and keys while it has the keyboard focus. Your elements do not raise events for that input. A part that `ClipToBounds` hides does not take clicks.
+
 On Linux, your code draws pixels into the surface. Wayland does not let you adopt a window of another program.
 
 ```csharp
@@ -137,6 +139,7 @@ Put interop code behind an interface, with one version per system. [Windows](win
 ## Limits
 
 - `HwndSource` message hooks do not run outside Windows.
+- On macOS, a child `HwndSource` is a window above its parent. RPF keeps it in place and hides the part outside the parent.
 - Portable interop is newer than Microsoft's. Test native hosting on each system you ship to.
 - On Wayland, a child surface takes no pointer or keyboard input of its own. Input goes to the window.
 

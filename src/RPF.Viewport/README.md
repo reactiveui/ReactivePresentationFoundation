@@ -4,7 +4,7 @@ This package draws `Viewport3D` 3D scenes in portable RPF apps. It renders on th
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Set `RPFEnableViewport3D` to `false` to leave it out. You write ordinary `Viewport3D` XAML or C#.
+`RPF.Sdk` adds it to portable executable projects. Set `RPFEnableViewport3D` to `false` to leave it out. You write ordinary `Viewport3D` XAML or C#.
 
 ## Limits
 

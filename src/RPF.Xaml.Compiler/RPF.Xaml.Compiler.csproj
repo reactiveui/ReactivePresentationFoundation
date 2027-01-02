@@ -2,9 +2,9 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <UseAppHost>false</UseAppHost>
-    <!-- ReactiveUI.RPF.Sdk carries the published compiler; it is not a package of its own. -->
+    <!-- RPF.Sdk carries the published compiler; it is not a package of its own. -->
     <IsPackable>false</IsPackable>
-    <Description>Compiles XAML files to C# for portable RPF projects. ReactiveUI.RPF.Sdk includes and runs it; it needs the .NET 10 runtime.</Description>
+    <Description>Compiles XAML files to C# for portable RPF projects. RPF.Sdk includes and runs it; it needs the .NET 10 runtime.</Description>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../RPF.System.Xaml/XamlText.cs" Link="Shared/XamlText.cs" />

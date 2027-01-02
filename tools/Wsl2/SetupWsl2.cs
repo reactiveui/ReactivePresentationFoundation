@@ -62,7 +62,7 @@ namespace RPF.Tools
         private const string Sha256 = "sha256";
 
         /// <summary>The installed verification helper.</summary>
-        private const string LinuxProfile = "/opt/rpf/setup/wsl2/profile.json";
+        private const string LinuxProfile = "/opt/rpf/setup/profile.json";
 
         /// <summary>The installed setup inventory.</summary>
         private const string LinuxInventory = "/home/rpf/rpf-setup/verification.json";
@@ -85,7 +85,7 @@ namespace RPF.Tools
         /// <summary>The distribution disk directory.</summary>
         private string _install = string.Empty;
 
-        /// <summary>The validation source directory.</summary>
+        /// <summary>The WSL setup source directory.</summary>
         private string _setupRoot = string.Empty;
 
         /// <summary>The optional exported bundle.</summary>
@@ -315,8 +315,8 @@ namespace RPF.Tools
                 throw new PlatformNotSupportedException("This reference profile requires an x64 Windows host.");
             }
 
-            _setupRoot = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(SourceFile())!, "../../validation"));
-            var profilePath = Path.Combine(_setupRoot, "wsl2/profile.json");
+            _setupRoot = Path.GetDirectoryName(SourceFile())!;
+            var profilePath = Path.Combine(_setupRoot, "profile.json");
             _profile = ReadJson(profilePath);
             _profileHash = Hash(profilePath);
             _fedora = _profile["fedora"]!.AsObject();
@@ -347,7 +347,7 @@ namespace RPF.Tools
             var defaultInstall = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RPF", "WSL", _distro);
             _install = Path.GetFullPath(Get("--install-location") ?? defaultInstall);
             Ordinary(_install);
-            if (Within(_install, Path.GetDirectoryName(_setupRoot)!))
+            if (Within(_install, Path.GetFullPath(Path.Combine(_setupRoot, "../.."))))
             {
                 throw new IOException("Keep WSL disks outside the repository checkout.");
             }
@@ -554,7 +554,7 @@ namespace RPF.Tools
             }
 
             await output.WriteLineAsync($"Ready: wsl --distribution {_distro} --user rpf");
-            await output.WriteLineAsync("Clone the repository inside /home/rpf, then run bash validation/RunLinuxSession.sh dotnet run tools/Build.cs -- verify");
+            await output.WriteLineAsync("Clone the repository inside /home/rpf, then run bash tools/Wsl2/RunLinuxSession.sh dotnet run tools/Build.cs -- verify");
         }
 
         /// <summary>Downloads a pinned image without overwriting existing downloads.</summary>
@@ -604,12 +604,12 @@ namespace RPF.Tools
         private async Task Configure()
         {
             var sources = (await Wsl(Distribution, _distro, UserOption, "root", Exec, "wslpath", "-a", "-u", _setupRoot)).Trim();
-            const string copy = "set -euo pipefail; install -d -m 755 /opt/rpf/setup/wsl2; " +
+            const string copy = "set -euo pipefail; install -d -m 755 /opt/rpf/setup; " +
                 "for file in SetupWsl2.sh ConfigureWsl2.sh VerifyWsl2.sh RunLinuxSession.sh; do " +
                 "install -m 755 \"$1/$file\" \"/opt/rpf/setup/$file\"; done; " +
-                "install -m 755 \"$1/wsl2/SealWsl2.sh\" /opt/rpf/setup/wsl2/SealWsl2.sh; " +
-                "install -m 644 \"$1/wsl2/profile.json\" /opt/rpf/setup/wsl2/profile.json; " +
-                "install -m 644 \"$1/../LICENSE\" /opt/rpf/setup/LICENSE";
+                "install -m 755 \"$1/SealWsl2.sh\" /opt/rpf/setup/SealWsl2.sh; " +
+                "install -m 644 \"$1/profile.json\" /opt/rpf/setup/profile.json; " +
+                "install -m 644 \"$1/../../LICENSE\" /opt/rpf/setup/LICENSE";
             _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "-c", copy, "rpf-setup", sources);
             _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "/opt/rpf/setup/ConfigureWsl2.sh", "--profile", LinuxProfile);
         }
@@ -654,7 +654,7 @@ namespace RPF.Tools
         {
             NewOutput(_bundle!);
             NewOutput(_manifestPath!);
-            _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "/opt/rpf/setup/wsl2/SealWsl2.sh");
+            _ = await WslOutput(Distribution, _distro, UserOption, "root", Exec, "bash", "/opt/rpf/setup/SealWsl2.sh");
             _ = await WslOutput("--terminate", _distro);
             _ = Directory.CreateDirectory(Path.GetDirectoryName(_bundle!)!);
             _ = Directory.CreateDirectory(Path.GetDirectoryName(_manifestPath!)!);

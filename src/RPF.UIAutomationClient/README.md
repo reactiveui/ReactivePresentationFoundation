@@ -4,7 +4,7 @@ This package lets code read and operate a UI through UI Automation, the tree tha
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. It is useful for tests.
+`RPF.Sdk` adds it to portable `UseWPF` projects. It is useful for tests.
 
 ## Find a button and click it
 

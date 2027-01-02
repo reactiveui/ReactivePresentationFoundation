@@ -33,6 +33,9 @@ internal sealed class MacChildViews
 
         view.Hidden = true;
         view.WantsLayer = true;
+
+        // Cocoa measures from the bottom. The flexible bottom margin keeps the distance to the top when the window changes its height.
+        view.AutoresizingMask = NSViewResizingMask.MinYMargin;
         _ = _known.Add(child);
         return NativeChildAttachResult.Attached;
     }

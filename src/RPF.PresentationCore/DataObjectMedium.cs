@@ -4,6 +4,7 @@
 // Adapted from dotnet/winforms v11.0.0, src/System.Private.Windows.Core/src/System/Private/Windows/Ole/DragDropFormat.cs.
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
+using System.Runtime.Versioning;
 
 namespace System.Windows;
 
@@ -120,6 +121,7 @@ internal sealed partial class DataObjectMedium : IDisposable
     }
 
     /// <summary>The OLE functions that copy and release a medium on Windows.</summary>
+    [SupportedOSPlatform("windows")]
     private static partial class UnsafeNativeMethods
     {
         /// <summary>Duplicates the handle of a medium (<c>OleDuplicateData</c>).</summary>

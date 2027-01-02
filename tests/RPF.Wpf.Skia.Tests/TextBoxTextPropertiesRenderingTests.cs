@@ -45,6 +45,9 @@ public sealed class TextBoxTextPropertiesRenderingTests
     /// <summary>The monospaced family.</summary>
     private const string Monospaced = "DejaVu Sans Mono";
 
+    /// <summary>A family whose widths differ from those of the other families.</summary>
+    private const string Reference = "DejaVu Serif";
+
     /// <summary>The text with letters of very different widths.</summary>
     private const string Sample = "Illum WWW iii";
 
@@ -82,11 +85,13 @@ public sealed class TextBoxTextPropertiesRenderingTests
     [Arguments(Proportional, false, false, LargeFontSize)]
     public async Task TextBoxMeasuresLikeATextBlockWithTheSameFont(string family, bool bold, bool italic, double size)
     {
+        RequireFamily(family);
+        RequireFamily(Reference);
         var box = CreateBox(family, bold, italic, size);
         var block = CreateBlock(family, bold, italic, size);
         box.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         block.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        var plain = CreateBox("DejaVu Serif", false, false, size);
+        var plain = CreateBox(Reference, false, false, size);
         plain.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         await Assert.That(box.DesiredSize.Width).IsEqualTo(block.DesiredSize.Width).Within(Tolerance);
         await Assert.That(Math.Abs(box.DesiredSize.Width - plain.DesiredSize.Width)).IsGreaterThan(1);
@@ -97,6 +102,7 @@ public sealed class TextBoxTextPropertiesRenderingTests
     [Test]
     public async Task BoldTextWrapsEarlierThanRegularText()
     {
+        RequireFamily(Proportional);
         var regular = CreateBox(Proportional, false, false, FontSize);
         var bold = CreateBox(Proportional, true, false, FontSize);
         regular.Text = TwoWords;
@@ -123,6 +129,8 @@ public sealed class TextBoxTextPropertiesRenderingTests
     public async Task CaretAndHitTestingFollowTheTypeface()
     {
         const int Column = 4;
+        RequireFamily(Proportional);
+        RequireFamily(Monospaced);
         var box = CreateBox(Monospaced, true, false, FontSize);
         Layout(box);
         var typeface = new Typeface(new(Monospaced), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
@@ -245,6 +253,19 @@ public sealed class TextBoxTextPropertiesRenderingTests
         box.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         block.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         await Assert.That(box.DesiredSize.Width).IsEqualTo(block.DesiredSize.Width).Within(Tolerance);
+    }
+
+    /// <summary>Skips the test when a family is not installed.</summary>
+    /// <param name="family">The family.</param>
+    private static void RequireFamily(string family)
+    {
+        using var face = SKTypeface.FromFamilyName(family);
+        if (face is not null && string.Equals(face.FamilyName, family, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Skip.Test($"The font family '{family}' is not installed.");
     }
 
     /// <summary>Creates a text box with zero padding and border.</summary>

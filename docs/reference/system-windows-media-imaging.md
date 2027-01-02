@@ -167,7 +167,7 @@ The constructors throw `ArgumentException` for a size of 0, `ArgumentNullExcepti
 > **Call `Freeze()` on finished pictures.** Other threads can then use them.
 
 > [!NOTE]
-> **The SDK registers the rasterizer.** `RenderTargetBitmap` needs a registered visual rasterizer. The `ReactiveUI.RPF.Sdk` package registers it at startup.
+> **The SDK registers the rasterizer.** `RenderTargetBitmap` needs a registered visual rasterizer. The `RPF.Sdk` package registers it at startup.
 
 ## Loading options
 

@@ -65,11 +65,11 @@ The rewrite happens in `Sdk.targets`, only when the effective backend is `Portab
 | --- | --- |
 | Keep the original | `RPFOriginalTargetFramework` holds the value you wrote. |
 | Rename | A target with `-windows` is cut at the first `-`. |
-| Clear | `TargetPlatformIdentifier`, `TargetPlatformVersion` and `SupportedOSPlatformVersion` become empty. |
+| Clear | `TargetPlatformIdentifier`, `TargetPlatformVersion` and `SupportedOSPlatformVersion` become empty. A `-macos` target keeps the version. |
 | Remove | The `Microsoft.WindowsDesktop.App` references go, and so does the `WindowsBase` facade from the .NET reference pack. |
 | Generate | XAML output goes to `obj/rpf-xaml/<Configuration>/<TargetFramework>/`, with the shorter name. |
 
-A `-macos` target is not renamed. The Cocoa window backend exists only in the `-macos` builds of `RPF.Platform`.
+A `-macos` target is not renamed. The Cocoa window backend exists only in the `-macos` builds of `RPF.Platform`. So on a Mac the SDK adds `-macos` to the target of an app after these steps. It does not do so for a library, for a runtime identifier of another system, or when `RPFUseMacTargetFramework` is `false`.
 
 Without `UseWPF`, the SDK leaves the target framework alone.
 
@@ -94,7 +94,7 @@ A WPF project needs a `-windows` target. A `Portable` project does not.
 Choose the list by backend instead:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
@@ -105,7 +105,7 @@ Choose the list by backend instead:
 </Project>
 ```
 
-Replace `VERSION` with your `ReactiveUI.RPF.Sdk` package version. Then pass the backend each time:
+Replace `VERSION` with your `RPF.Sdk` package version. Then pass the backend each time:
 
 ```sh
 dotnet build -p:RPFBackend=WindowsWpf

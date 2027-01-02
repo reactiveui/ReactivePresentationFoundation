@@ -28,7 +28,7 @@ RPF has a layered design, which means it is split into parts that each do one jo
 | `WindowsWpf` | Microsoft's WPF and its XAML compiler. | Windows. |
 | `Portable` | The RPF packages and compiler. | Windows, Linux and macOS. |
 
-The SDK (`ReactiveUI.RPF.Sdk`) picks the backend from the `RPFBackend` property and adds the right references. See [Backends and platforms](../getting-started/backends-and-platforms.md).
+The SDK (`RPF.Sdk`) picks the backend from the `RPFBackend` property and adds the right references. See [Backends and platforms](../getting-started/backends-and-platforms.md).
 
 ## Write code that works on both backends
 
@@ -134,7 +134,7 @@ You may see these in your build output. NuGet brings them in because another pac
 
 | Name | What it does |
 | --- | --- |
-| `ReactiveUI.RPF.Sdk` | The project SDK you name in your project file. |
+| `RPF.Sdk` | The project SDK you name in your project file. |
 | `RPF.Xaml.Compiler` | Turns XAML into C#. The SDK runs it for you. |
 
 A registration generator ships inside `RPF.WindowsBase.Canonical`. It prepares for [Native AOT](native-aot-and-trimming.md), which portable apps cannot use yet.

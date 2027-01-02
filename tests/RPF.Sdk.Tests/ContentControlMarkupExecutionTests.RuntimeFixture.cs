@@ -97,18 +97,34 @@ public sealed partial class ContentControlMarkupExecutionTests
     {
         var output = Path.GetDirectoryName(typeof(ContentControlMarkupExecutionTests).Assembly.Location)
             ?? throw new InvalidOperationException("The SDK test runtime directory is unavailable.");
-        var relative = Path.Combine("runtimes", System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier, "native");
-        var native = Path.Combine(output, relative);
+        var identifier = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+        CopyNativeRuntimeAssets(output, directory, identifier);
+
+        // Universal macOS libraries ship under the identifier without an architecture, which osx-arm64 and osx-x64 fall back to.
+        if (OperatingSystem.IsMacOS())
+        {
+            CopyNativeRuntimeAssets(output, directory, "osx");
+        }
+    }
+
+    /// <summary>Copies the native assets of one runtime identifier, if the tests have any.</summary>
+    /// <param name="source">The test output directory.</param>
+    /// <param name="destination">The owned generated process directory.</param>
+    /// <param name="identifier">The runtime identifier.</param>
+    private static void CopyNativeRuntimeAssets(string source, string destination, string identifier)
+    {
+        var relative = Path.Combine("runtimes", identifier, "native");
+        var native = Path.Combine(source, relative);
         if (!Directory.Exists(native))
         {
             return;
         }
 
-        var destination = Path.Combine(directory, relative);
-        _ = Directory.CreateDirectory(destination);
+        var target = Path.Combine(destination, relative);
+        _ = Directory.CreateDirectory(target);
         foreach (var path in Directory.EnumerateFiles(native))
         {
-            File.Copy(path, Path.Combine(destination, Path.GetFileName(path)));
+            File.Copy(path, Path.Combine(target, Path.GetFileName(path)));
         }
     }
 

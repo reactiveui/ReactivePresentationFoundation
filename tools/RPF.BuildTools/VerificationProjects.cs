@@ -7,16 +7,16 @@ namespace RPF.BuildTools;
 public static class VerificationProjects
 {
     /// <summary>The SDK-switch verification project.</summary>
-    public static readonly string WpfSdkSwitch = "validation/WpfSdkSwitch/WpfSdkSwitch.csproj";
+    public static readonly string WpfSdkSwitch = "tests/WpfSdkSwitch/WpfSdkSwitch.csproj";
 
     /// <summary>The compatibility verification project.</summary>
-    public static readonly string Compatibility = "validation/CompatibilityApp/CompatibilityApp.csproj";
+    public static readonly string Compatibility = "tests/CompatibilityApp/CompatibilityApp.csproj";
 
     /// <summary>The desktop control verification project.</summary>
-    public static readonly string DesktopControlLab = "validation/DesktopControlLab/DesktopControlLab.csproj";
+    public static readonly string DesktopControlLab = "tests/DesktopControlLab/DesktopControlLab.csproj";
 
     /// <summary>The migration verification project.</summary>
-    public static readonly string Migration = "validation/RPF.MigrationSample/RPF.MigrationSample.csproj";
+    public static readonly string Migration = "tests/RPF.MigrationSample/RPF.MigrationSample.csproj";
 
     /// <summary>The packaged reactive-frame regression fixture.</summary>
     public static readonly string ReactiveFrame = "tests/ReactiveFrame/ReactiveFrame.csproj";

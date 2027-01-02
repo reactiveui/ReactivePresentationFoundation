@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from pinned dotnet/wpf 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
-// Retained source and license: validation/CarrierDelegatePairsParityV3343/Guidance.
+// See third-party/dotnet-wpf/LICENSE.TXT for the upstream license.
 namespace System.Windows.Xps.Packaging;
 
 #nullable disable annotations

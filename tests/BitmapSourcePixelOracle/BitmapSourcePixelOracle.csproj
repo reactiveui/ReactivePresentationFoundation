@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework Condition="'$(RPFBitmapWpf11)' == 'true'">net11.0-windows</TargetFramework>
+    <RuntimeFrameworkVersion Condition="'$(RPFBitmapWpf11)' != 'true'">10.0.13</RuntimeFrameworkVersion>
+    <RollForward Condition="'$(RPFBitmapWpf11)' != 'true'">Disable</RollForward>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);WPF_ORACLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Imaging/*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../tests/RPF.Media.Tests/JpegXrEncoderNativeTests.cs" Link="JpegXrEncoderNativeTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/ColorConvertedBitmapLayoutTests.cs" Link="ColorConvertedBitmapLayoutTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/ColorConvertedBitmapExtensionSchemeTests.cs" Link="ColorConvertedBitmapExtensionSchemeTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/FakeFtpServer.cs" Link="FakeFtpServer.cs" />
+    <ProjectReference Include="../BitmapComponentResources/BitmapComponentResources.csproj" />
+    <ProjectReference Include="../BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
+    <EmbeddedResource Include="../Shared/Imaging/ApplicationBitmap.g.resources" LogicalName="BitmapSourcePixelOracle.g.resources" />
+    <Compile Include="../../src/RPF.PresentationCore/BgraPngEncoder.cs" Link="BgraPngEncoder.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />
+    <None Include="../Shared/ColorProfiles/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-rgba.tiff" Link="lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette-lzw.tiff" Link="palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/RPF.Wpf.Skia.Tests/TiffFixtures/*.tiff" Link="TiffFixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/TiffFixtures/palette-lzw-big.tiff" Link="palette-lzw-big.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/TiffFixtures/palette1-lzw.tiff;../Shared/Imaging/TiffFixtures/palette2-lzw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/TiffFixtures/palette4-packbits.tiff;../Shared/Imaging/TiffFixtures/palette4-raw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-lzw.tiff" Link="palette4-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-low-raw.tiff" Link="palette4-low-raw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/gray8-low-lzw.tiff" Link="gray8-low-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Shared/Imaging/TiffFixtures/*-low-*.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../tests/RPF.Media.Tests/Fixtures/JpegXr/fmt17.jxr" Link="TiffFixtures/fmt17.jxr" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

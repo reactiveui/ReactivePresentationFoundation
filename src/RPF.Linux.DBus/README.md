@@ -4,7 +4,7 @@ This package connects to D-Bus, the message system that Linux programs use to ta
 
 ## When you need it
 
-Set `RPFBackend` to `Portable` and `RPFEnableLinuxDbus` to `true`, and `ReactiveUI.RPF.Sdk` adds it. A Linux service without a UI can add the package by hand.
+Set `RPFBackend` to `Portable` and `RPFEnableLinuxDbus` to `true`, and `RPF.Sdk` adds it. A Linux service without a UI can add the package by hand.
 
 ## List the names on the session bus
 

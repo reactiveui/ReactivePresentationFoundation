@@ -4,7 +4,7 @@ This package is the AeroLite theme, a flat form of Aero.
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Use the theme
 

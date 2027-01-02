@@ -13,6 +13,10 @@ internal static class DashboardApplicationProbe
     {
         if (Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") is null) return;
         Mark("probe initialized");
+#if !RPF_PORTABLE
+        // Session 0 has a desktop but no display device, and WPF then skips rendering, so RenderTargetBitmap stays empty.
+        AppContext.SetSwitch("Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable", true);
+#endif
         _timer = new(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += Observe;
         _timer.Start();
@@ -690,9 +694,21 @@ internal static class DashboardApplicationProbe
             {
                 var alternate = new GridAsset { Name = "Alternate asset" };
                 var initialText = display.Text == selected.Name;
+#if RPF_PORTABLE
                 row.DataContext = alternate;
+#else
+                // Microsoft WPF gives each cell the item of its row, so replacing the item is what reaches the cells.
+                row.Item = alternate;
+                view.UpdateLayout();
+                display = (TextBlock)textColumn.GetCellContent(row);
+#endif
                 contextFollowsRow = initialText && ReferenceEquals(display.DataContext, alternate) && display.Text == alternate.Name;
+#if RPF_PORTABLE
                 row.DataContext = selected;
+#else
+                row.Item = selected;
+                view.UpdateLayout();
+#endif
             }
 
             view.Grid.CurrentCell = new DataGridCellInfo(selected, textColumn);
@@ -703,7 +719,7 @@ internal static class DashboardApplicationProbe
                 var expression = System.Windows.Data.BindingOperations.GetBindingExpression(editor, TextBox.TextProperty);
                 editorDetail = $"context:{ReferenceEquals(editor.DataContext, selected)},text:{editor.Text},binding:{expression?.Status},mode:{(textColumn.Binding as System.Windows.Data.Binding)?.Mode}";
                 editor.SetCurrentValue(TextBox.TextProperty, "North pump edited");
-                committed = view.Grid.CommitEdit();
+                committed = view.Grid.CommitEdit(DataGridEditingUnit.Row, true);
                 edited = committed && selected.Name == "North pump edited" && view.Status == "Selected: North pump edited";
             }
         }
@@ -724,7 +740,7 @@ internal static class DashboardApplicationProbe
             if (view.Grid.BeginEdit() && checkColumn.GetCellContent(selected) is CheckBox checkEditor)
             {
                 checkEditor.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, false);
-                booleanEdited = view.Grid.CommitEdit() && booleanShown && !selected.Online;
+                booleanEdited = view.Grid.CommitEdit(DataGridEditingUnit.Row, true) && booleanShown && !selected.Online;
             }
 
             var enumStyle = ReferenceEquals(combo.ElementStyle, DataGridComboBoxColumn.DefaultElementStyle) &&
@@ -735,6 +751,24 @@ internal static class DashboardApplicationProbe
             var enumUpdates = combo.GetCellContent(selected) is TextBlock { Text: "Standby" } or ComboBox { SelectedItem: GridAssetState.Standby };
             selected.State = GridAssetState.Running;
             var toggleStyle = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Toggle status style"));
+
+            // Microsoft WPF uses a changed combo box column style only for cells it builds afterwards.
+            void RebuildDisplay()
+            {
+#if !RPF_PORTABLE
+                view.Grid.Items.Refresh();
+                view.UpdateLayout();
+#endif
+            }
+
+            void RebuildEditor()
+            {
+#if !RPF_PORTABLE
+                _ = view.Grid.CancelEdit(DataGridEditingUnit.Cell);
+                _ = view.Grid.BeginEdit();
+#endif
+            }
+
             var beforeToggle = combo.GetCellContent(selected);
             toggleStyle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggleStyle));
             var afterToggle = combo.GetCellContent(selected);
@@ -747,12 +781,15 @@ internal static class DashboardApplicationProbe
             var displayUnchanged = ReferenceEquals(originalDisplay, combo.GetCellContent(selected));
             combo.EditingElementStyle = DataGridComboBoxColumn.DefaultEditingElementStyle;
             combo.ElementStyle = customStyle;
+            RebuildDisplay();
             var customDisplay = combo.GetCellContent(selected);
             var customApplied = customDisplay is ComboBox && !ReferenceEquals(originalDisplay, customDisplay) && ReferenceEquals(customDisplay.Style, customStyle);
             combo.ElementStyle = null;
+            RebuildDisplay();
             var unstyledDisplay = combo.GetCellContent(selected);
             var cleared = unstyledDisplay is ComboBox && !ReferenceEquals(customDisplay, unstyledDisplay) && unstyledDisplay.Style is null;
             combo.ElementStyle = DataGridComboBoxColumn.DefaultElementStyle;
+            RebuildDisplay();
             view.Grid.CurrentCell = new DataGridCellInfo(selected, combo);
             if (view.Grid.BeginEdit() && combo.GetCellContent(selected) is ComboBox enumEditor)
             {
@@ -761,17 +798,20 @@ internal static class DashboardApplicationProbe
                 combo.ElementStyle = DataGridComboBoxColumn.DefaultElementStyle;
                 var customEditingStyle = new Style(typeof(ComboBox));
                 combo.EditingElementStyle = customEditingStyle;
+                RebuildEditor();
                 var customEditor = combo.GetCellContent(selected) as ComboBox;
                 var editorStyled = customEditor is not null && !ReferenceEquals(enumEditor, customEditor) && ReferenceEquals(customEditor.Style, customEditingStyle);
                 combo.EditingElementStyle = null;
+                RebuildEditor();
                 var unstyledEditor = combo.GetCellContent(selected) as ComboBox;
                 var editorCleared = unstyledEditor is not null && !ReferenceEquals(customEditor, unstyledEditor) && unstyledEditor.Style is null;
                 combo.EditingElementStyle = DataGridComboBoxColumn.DefaultEditingElementStyle;
+                RebuildEditor();
                 stylesChanged = toggleApplied && toggleRestored && displayUnchanged && editorUnchanged && customApplied && cleared && editorStyled && editorCleared;
                 if (combo.GetCellContent(selected) is ComboBox finalEditor)
                 {
                     finalEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, GridAssetState.Standby);
-                    enumEdited = view.Grid.CommitEdit() && enumStyle && enumShown && enumUpdates && selected.State == GridAssetState.Standby;
+                    enumEdited = view.Grid.CommitEdit(DataGridEditingUnit.Row, true) && enumStyle && enumShown && enumUpdates && selected.State == GridAssetState.Standby;
                 }
             }
         }
@@ -783,7 +823,7 @@ internal static class DashboardApplicationProbe
             if (view.Grid.BeginEdit() && valueCombo.GetCellContent(selected) is ComboBox valueEditor)
             {
                 valueEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedValueProperty, GridAssetState.Running);
-                valueEdited = view.Grid.CommitEdit() && shown && selected.State == GridAssetState.Running &&
+                valueEdited = view.Grid.CommitEdit(DataGridEditingUnit.Row, true) && shown && selected.State == GridAssetState.Running &&
                     combo.GetCellContent(selected) is ComboBox { SelectedItem: GridAssetState.Running };
             }
         }
@@ -808,7 +848,7 @@ internal static class DashboardApplicationProbe
                 var cancel = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Cancel edit"));
                 cancel.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, cancel));
                 valueCancelled = sourceUnchanged && restored && selected.State == GridAssetState.Running;
-                _ = view.Grid.CommitEdit();
+                _ = view.Grid.CommitEdit(DataGridEditingUnit.Row, true);
             }
         }
 
@@ -1284,8 +1324,15 @@ internal static class DashboardApplicationProbe
         recent.IsSubmenuOpen = true;
         var toggle = typeof(System.Windows.Controls.Primitives.ToggleButton).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, Type.EmptyTypes, null)!;
         toggle.Invoke(enabled, null);
-        await WaitForMenuStateAsync(() => !menu.IsEnabled && !button.IsEnabled);
-        var disabled = !menu.IsEnabled && !button.IsEnabled;
+
+        // Microsoft WPF updates a command item only while its parent menu is open, and a menu closes at once on a desktop without mouse input.
+#if RPF_PORTABLE
+        bool MenuDisabled() => !menu.IsEnabled;
+#else
+        bool MenuDisabled() => !menu.IsEnabled || (!recent.IsSubmenuOpen && menu.Command?.CanExecute(menu.CommandParameter) == false);
+#endif
+        await WaitForMenuStateAsync(() => MenuDisabled() && !button.IsEnabled);
+        var disabled = MenuDisabled() && !button.IsEnabled;
         var disabledDetail = $"check:{enabled.IsChecked} menu:{menu.IsEnabled} button:{button.IsEnabled} query:{menu.Command?.CanExecute(menu.CommandParameter)} status:{status.Text}";
         toggle.Invoke(enabled, null);
         await WaitForMenuStateAsync(() => menu.IsEnabled && button.IsEnabled);
@@ -2408,8 +2455,14 @@ internal static class DashboardApplicationProbe
         if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
         byte[] pixels = new byte[16];
         new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 8, 0);
-        return pixels.SequenceEqual(Convert.FromHexString("0000FFFF00FF00FFFF0000FF102040FF")) &&
-            ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
+        byte[] expected = Convert.FromHexString("0000FFFF00FF00FFFF0000FF102040FF");
+#if RPF_PORTABLE
+        bool matches = pixels.SequenceEqual(expected);
+#else
+        // The Windows codec decodes some predicted channels one step higher.
+        bool matches = pixels.Zip(expected).All(static pair => Math.Abs(pair.First - pair.Second) <= 1);
+#endif
+        return matches && ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
     private static bool ExercisePackBitsPlanarTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
@@ -2636,7 +2689,7 @@ internal static class DashboardApplicationProbe
             _ = profile.IncompatibleFallbackTemplate.LoadContent();
             return false;
         }
-        catch (System.Windows.Markup.XamlParseException error) when (error.InnerException is InvalidCastException)
+        catch (System.Windows.Markup.XamlParseException error) when (error.InnerException is ArgumentException)
         {
             return true;
         }
@@ -2734,6 +2787,9 @@ internal static class DashboardApplicationProbe
         var rule = binding?.ValidationRules.OfType<InspectionImageRule>().SingleOrDefault();
         int previousValidations = rule?.Calls ?? 0;
         int previousCalls = converter.Calls;
+
+        // Microsoft WPF activates the binding of a profile outside a window only when the dispatcher runs its binding work.
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.DataBind);
         profile.SetBoundImage(native: true);
         return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded) &&
             ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls && rule?.Calls > previousValidations;

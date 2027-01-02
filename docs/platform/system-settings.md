@@ -96,10 +96,12 @@ How RPF decides between light and dark:
 | --- | --- |
 | Windows | The Windows app color setting. |
 | Linux | The window color of your [GTK](linux.md) theme. A dark window color means dark. |
-| macOS | A fixed light color set. |
+| macOS | The system appearance, light or dark. |
 
-> [!IMPORTANT]
-> **Limit: macOS does not follow dark mode.** `ThemeMode.System` gives light there. Set `ThemeMode.Dark` yourself if you need it.
+Your app follows a change while it runs.
+
+> [!NOTE]
+> **macOS keeps system colors light in dark mode.** `SystemColors` stays a light set there, as it does on Windows. Windows without a theme mode keep a light title bar. Only the theme mode turns dark.
 
 ## Handle scaling
 
@@ -150,7 +152,11 @@ A setting that RPF cannot read has the value of a standard Windows desktop.
 
 `WindowResizeBorderThickness` uses the vertical resize border width for the sides and the horizontal resize border height for the top and bottom. `WindowNonClientFrameThickness` adds `WindowCaptionHeight` to the top. Each component uses its own fallback when the desktop supplies only some dimensions.
 
-On macOS, RPF asks AppKit for the frame of a titled window and the regular scroller thickness in the user's preferred style. These measurements use logical points.
+On macOS, RPF asks AppKit for the frame of a titled window and the regular scroller thickness in the user's preferred style. These measurements use logical points. AppKit windows have no resize border, so the resize border keeps the portable size of 4. [Custom window chrome](../controls/window.md) uses it as the area that starts a resize.
+
+## Where macOS colors come from
+
+RPF reads the colors of AppKit, such as the accent color, the selection and the link color. It reads them in the light appearance. With **Increase contrast** on, it reads them in the current appearance. The lighter and darker accent colors are computed from the accent color, because macOS has no such shades.
 
 ## Supply your own values
 
@@ -159,7 +165,7 @@ The namespace `RPF.Presentation` has hooks for hosts and tests. Set them on the 
 | Hook | Replaces |
 | --- | --- |
 | `SystemMetricsSource` (`ISystemMetricsSource`) | Sizes, switches and fonts. |
-| `SystemColorSource` (`ISystemColorSource`) | System colors. |
+| `SystemColorSource` (`ISystemColorSource`) | System colors, and whether `ThemeMode.System` is light. |
 | `HighContrastSource` (`IHighContrastSource`) | The high contrast switch. |
 
 Call `PresentationRuntime.NotifySystemSettingsChanged()` after your source changes. These types exist only in portable builds, so put the code inside `#if RPF_PORTABLE`.
@@ -169,7 +175,6 @@ Call `PresentationRuntime.NotifySystemSettingsChanged()` after your source chang
 - Linux hosts without window manager metrics use the portable resize border, caption and scrollbar sizes. macOS also uses portable resize borders and sizes for controls without direct AppKit equivalents.
 - On Linux, settings are read for Wayland desktops. See [Linux](linux.md).
 - The desktop's own "prefer dark" switch is not read on Linux. Only the GTK theme colors are.
-- macOS system colors and accent color are not read.
 
 ## Go deeper
 
@@ -201,8 +206,7 @@ Reading a setting is cheap after the first read. A settings file is parsed again
 
 - Linux and macOS report many Windows sizes as fixed values.
 - Linux does not read the desktop's "prefer dark" switch.
-- macOS does not read system colors or the accent color.
-- `ThemeMode.System` is always light on macOS.
+- macOS has no accent shades. RPF computes `AccentColorLight1` to `AccentColorDark3` from the accent color.
 
 ### Source
 
@@ -210,6 +214,7 @@ Reading a setting is cheap after the first read. A settings file is parsed again
 - `src/RPF.PresentationFramework/LinuxDesktopSettings.cs`
 - `src/RPF.PresentationFramework/LinuxMetricsSource.cs`
 - `src/RPF.PresentationFramework/LinuxSystemColors.cs`
+- `src/RPF.Platform/Platforms/macos/MacSystemColorSource.cs`
 
 ## See also
 

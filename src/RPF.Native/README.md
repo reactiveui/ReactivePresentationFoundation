@@ -4,7 +4,7 @@ This package holds small geometry helpers, written in C#. It has no native files
 
 ## When you need it
 
-Most apps do not. Set `RPFIncludeNativeGeometry` to `true` and `ReactiveUI.RPF.Sdk` adds it to a portable executable project.
+Most apps do not. Set `RPFIncludeNativeGeometry` to `true` and `RPF.Sdk` adds it to a portable executable project.
 
 ## Test a point against a rectangle
 

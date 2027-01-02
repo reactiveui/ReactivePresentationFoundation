@@ -11,7 +11,7 @@ public sealed class PresentationUiConsumerTests
     private const int TimeoutMinutes = 10;
 
     /// <summary>The complete release package count.</summary>
-    private const int PackageCount = 40;
+    private const int PackageCount = 41;
 
     /// <summary>The external consumer project filename.</summary>
     private const string ConsumerProject = "Consumer.csproj";
@@ -47,7 +47,7 @@ public sealed class PresentationUiConsumerTests
         var feed = Environment.GetEnvironmentVariable("RPF_INSPECTION_FEED");
         if (string.IsNullOrWhiteSpace(feed))
         {
-            Skip.Test("Set RPF_INSPECTION_FEED to a complete 40-package release feed.");
+            Skip.Test("Set RPF_INSPECTION_FEED to a complete 41-package release feed.");
             return;
         }
 

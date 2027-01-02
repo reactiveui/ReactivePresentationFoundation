@@ -8,7 +8,7 @@ namespace RPF.Sdk.Tests;
 public sealed class PackageInspectionMutationTests
 {
     /// <summary>The expected number of packages in the release feed.</summary>
-    private const int PackageCount = 40;
+    private const int PackageCount = 41;
 
     /// <summary>The maximum inspector runtime in minutes.</summary>
     private const int TimeoutMinutes = 5;
@@ -35,7 +35,7 @@ public sealed class PackageInspectionMutationTests
         var feed = Environment.GetEnvironmentVariable("RPF_INSPECTION_FEED");
         if (string.IsNullOrWhiteSpace(feed))
         {
-            Skip.Test("Set RPF_INSPECTION_FEED to a complete 40-package release feed.");
+            Skip.Test("Set RPF_INSPECTION_FEED to a complete 41-package release feed.");
             return;
         }
 
@@ -78,6 +78,7 @@ public sealed class PackageInspectionMutationTests
         Copy(root, fixture, "LICENSE");
         Copy(root, fixture, "assets/branding/rpf-icon.png");
         Copy(root, fixture, "Directory.Packages.props");
+        Copy(root, fixture, "build/TargetFrameworkPackageVersions.targets");
         Copy(root, fixture, "build/keys/microsoft-wpf-public.snk");
         foreach (var source in sources)
         {

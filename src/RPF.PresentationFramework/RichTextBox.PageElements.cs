@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/PtsHost/UIElementParagraph.cs.
+using System.Windows.Diagnostics;
 using System.Windows.Documents;
 using RPF.Presentation;
 
@@ -123,13 +124,28 @@ public partial class RichTextBox
     /// <param name="element">The element.</param>
     private void ReleasePageElement(UIElement element)
     {
-        if (!_inlineChildren.Remove(element))
+        var childIndex = _inlineChildren.IndexOf(element);
+        if (childIndex < 0)
         {
             return;
         }
 
-        DetachInlineVisual(element);
-        _pageElements?.RemoveAll(entry => ReferenceEquals(entry.Element, element));
+        // Check the detach preconditions before changing either list. Detach notifications can render the old view or throw.
+        _view?.VerifyAccess();
+        VisualDiagnostics.VerifyVisualTreeChange();
+        _inlineChildren.RemoveAt(childIndex);
+        if (_pageElements is { } elements)
+        {
+            for (var index = elements.Count - 1; index >= 0; index--)
+            {
+                if (ReferenceEquals(elements[index].Element, element))
+                {
+                    elements.RemoveAt(index);
+                }
+            }
+        }
+
+        _view?.ReleaseInline(element);
     }
 
     /// <summary>Arranges the elements of the block containers at the places the layout gave them.</summary>

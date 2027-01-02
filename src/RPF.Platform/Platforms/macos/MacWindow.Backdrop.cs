@@ -54,6 +54,7 @@ internal sealed partial class MacWindow
     }
 
     /// <summary>Switches the appearance of the window to dark aqua or to aqua, which gives the title bar and the system controls their dark or light look.</summary>
+    /// <remarks>A window starts light even in the dark mode of the system, as on Windows, because the themes other than Fluent draw light content.</remarks>
     /// <param name="useDarkMode">Whether to use the dark mode.</param>
     /// <returns>Whether the appearance was set.</returns>
     internal bool SetImmersiveDarkMode(bool useDarkMode)

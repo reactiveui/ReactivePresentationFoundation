@@ -37,7 +37,7 @@ flowchart TB
 | .NET SDK | The tools that build your project. You run them with the `dotnet` command. |
 | .NET runtime | The program that runs your built application. |
 | NuGet package | A library you download and add to a project. RPF comes as NuGet packages. |
-| `ReactiveUI.RPF.Sdk` | The package that tells `dotnet` how to build an RPF project. You name it in the first line of your project file. See [installation](getting-started/installation.md). |
+| `RPF.Sdk` | The package that tells `dotnet` how to build an RPF project. You name it in the first line of your project file. See [installation](getting-started/installation.md). |
 | Target framework | The .NET version your project builds for, such as `net11.0`. See [target frameworks](getting-started/target-frameworks.md). |
 
 ## What a window is made of

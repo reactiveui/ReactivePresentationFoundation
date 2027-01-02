@@ -8,8 +8,8 @@ You will make a small greeting app. It has a text box, a button and a line of te
 
 Before you start, [install the SDK](installation.md). On Linux, also [set up Linux](linux-setup.md).
 
-> [!IMPORTANT]
-> **Limit: this project does not run on macOS.** A Mac needs a `net11.0-macos` target framework. See [backends and platforms](backends-and-platforms.md).
+> [!NOTE]
+> **On a Mac, install the macOS workload first.** Run `dotnet workload install macos`. See [macOS](../platform/macos.md).
 
 ## Create the project
 
@@ -26,7 +26,7 @@ Make an empty folder called `HelloRpf`. Add five files to it:
 ### HelloRpf.csproj
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -37,7 +37,7 @@ Make an empty folder called `HelloRpf`. Add five files to it:
 </Project>
 ```
 
-Replace `VERSION` with your `ReactiveUI.RPF.Sdk` package version. `net11.0` means RPF draws the app itself, on Windows as well as Linux.
+Replace `VERSION` with your `RPF.Sdk` package version. `net11.0` means RPF draws the app itself, on Windows as well as Linux.
 
 ### App.xaml
 
@@ -237,7 +237,7 @@ flowchart TD
     classDef neutral fill:#F1F3F8,stroke:#A7AEBB,color:#1B1F27
 ```
 
-[`WpfCompatibilityHost`](../reference/other-packages.md) loads your assembly into its own load context. That context makes names such as `PresentationFramework` resolve to the RPF files. When the runtime cannot generate code, `Main` calls `RunPortable()` directly.
+[`WpfCompatibilityHost`](../reference/other-packages.md) loads your assembly into its own load context. That context makes names such as `PresentationFramework` resolve to the RPF files. A macOS app holds the RPF files only, so there the host uses the default load context. When the runtime cannot generate code, `Main` calls `RunPortable()` directly.
 
 See [`Application`](../reference/system-windows-framework.md) for its members.
 

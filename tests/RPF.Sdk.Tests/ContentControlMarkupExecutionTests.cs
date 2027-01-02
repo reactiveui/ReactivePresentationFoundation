@@ -45,7 +45,13 @@ public sealed partial class ContentControlMarkupExecutionTests
             if (text is null) return false;
             using var drawing = new global::RPF.Presentation.DrawingRecorder(); text.RenderDrawing(drawing);
             var drawn = false;
-            foreach (var command in drawing.Commands) if (command is global::System.Windows.Media.FormattedTextDrawCommand) drawn = true;
+            foreach (var command in drawing.Commands)
+            {
+                // Text in an installed font is recorded as a glyph run, and text without a font file as one text command.
+                if (command is global::System.Windows.Media.FormattedTextDrawCommand { Text.Text: "actual text content" }) drawn = true;
+                if (command is global::System.Windows.Media.GeometryDrawCommand { GlyphRun: { } run, Brush: not null }
+                    && string.Concat(run.Characters) == "actual text content") drawn = true;
+            }
             return Equals(view.Host.Content, "actual text content") && text.Text == "actual text content"
                 && text.RenderSize.Width > 0 && text.RenderSize.Height > 0 && drawn;
             """;

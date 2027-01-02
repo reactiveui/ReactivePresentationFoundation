@@ -17,7 +17,7 @@ object copy = XamlServices.Parse(xaml);
 
 ## Limits
 
-- These run-time services are separate from the build-time XAML compiler in `ReactiveUI.RPF.Sdk`.
+- These run-time services are separate from the build-time XAML compiler in `RPF.Sdk`.
 - They use reflection by default. Trimmed and Native AOT apps must keep the types their XAML names.
 
 ## Documentation

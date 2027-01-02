@@ -4,7 +4,7 @@ This package holds the interfaces a control implements to describe itself to UI 
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. You use it when a custom control's automation peer supports a pattern. An automation peer is the object that describes one control.
+`RPF.Sdk` adds it to portable `UseWPF` projects. You use it when a custom control's automation peer supports a pattern. An automation peer is the object that describes one control.
 
 ## Name the pattern your peer supports
 

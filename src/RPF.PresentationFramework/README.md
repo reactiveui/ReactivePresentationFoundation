@@ -4,10 +4,10 @@ This package is RPF's `PresentationFramework` assembly: applications, windows, c
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. Use the SDK rather than adding the package by hand, so XAML is compiled too.
+`RPF.Sdk` adds it to portable `UseWPF` projects. Use the SDK rather than adding the package by hand, so XAML is compiled too.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>

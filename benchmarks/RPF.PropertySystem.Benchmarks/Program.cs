@@ -29,6 +29,7 @@ internal static class Program
                 "current" => benchmarks.SetCurrentChangingValue,
                 "coerced" => benchmarks.SetCoercedValue,
                 "unchanged" => benchmarks.SetUnchangedValue,
+                "style" => benchmarks.ReplaceEqualStyleValue,
                 _ => throw new ArgumentException("Unknown workload.", nameof(args)),
             };
 

@@ -138,7 +138,7 @@ public sealed class SkiaTextFormatterLineTests
         await Assert.That(inside.FirstCharacterIndex).IsEqualTo(0);
     }
 
-    /// <summary>A base letter with a combining mark is one caret stop.</summary>
+    /// <summary>A base letter with a combining mark is one caret stop, and the position of the mark has the trailing edge of the letter, as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CombiningMarkStaysWithItsBase()
@@ -148,7 +148,9 @@ public sealed class SkiaTextFormatterLineTests
         var first = line.GetNextCaretCharacterHit(new(0, 0));
         await Assert.That(first).IsEqualTo(new(0, AccentedCluster));
         await Assert.That(line.GetNextCaretCharacterHit(first)).IsEqualTo(new(AccentedCluster, 1));
-        await Assert.That(line.GetDistanceFromCharacterHit(new(1, 0))).IsEqualTo(line.GetDistanceFromCharacterHit(new(0, 0))).Within(1 / IdealPerDip);
+        var trailing = line.GetDistanceFromCharacterHit(new(AccentedCluster, 0));
+        await Assert.That(trailing).IsGreaterThan(line.GetDistanceFromCharacterHit(new(0, 0)));
+        await Assert.That(line.GetDistanceFromCharacterHit(new(1, 0))).IsEqualTo(trailing).Within(1 / IdealPerDip);
         await Assert.That(line.GetPreviousCaretCharacterHit(new(AccentedCluster, 0))).IsEqualTo(new(0, 0));
     }
 

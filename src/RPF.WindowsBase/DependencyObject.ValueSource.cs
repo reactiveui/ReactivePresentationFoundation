@@ -475,12 +475,8 @@ public partial class DependencyObject
     /// <param name="publication">The exact accepting authority.</param>
     private void NotifyUnchangedSource(DependencyPropertyChangedEventArgs change, in ValuePublication publication)
     {
-        if (!CanPublishValue(change.Property, publication))
-        {
-            return;
-        }
-
-        SynchronizeFreezableChild(change.Property, publication);
+        // EffectiveCommit.Compare already synchronized the accepted child, even for equal values.
+        // A second virtual GetValue can refresh a stale style and invalidate this source transition.
         if (publication.Phase?.InheritedSourceChanged != true || !CanPublishValue(change.Property, publication))
         {
             return;

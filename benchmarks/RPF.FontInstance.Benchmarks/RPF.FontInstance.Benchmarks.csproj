@@ -7,8 +7,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
-    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
+    <Compile Include="../../tests/Shared/Fonts/ControlledTrueTypeFont*.cs" Link="Fonts/%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The synthetic font builders of the media tests, which build the variable fonts in memory. -->

@@ -4,7 +4,7 @@ This package keeps the old unsigned `RPF.WindowsBase.dll` for assemblies compile
 
 ## When you need it
 
-Only for existing binaries or references that name it. `ReactiveUI.RPF.Sdk` projects get it through `RPF.WindowsBase.Facade`.
+Only for existing binaries or references that name it. `RPF.Sdk` projects get it through `RPF.WindowsBase.Facade`.
 
 New projects use `RPF.WindowsBase.Canonical`.
 

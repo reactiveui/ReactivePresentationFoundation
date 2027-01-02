@@ -4,7 +4,7 @@ This package loads BAML, the binary form of XAML inside an assembly that Microso
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Your own XAML is compiled to C# and does not use it.
+`RPF.Sdk` adds it to portable executable projects. Your own XAML is compiled to C# and does not use it.
 
 ## Limits
 

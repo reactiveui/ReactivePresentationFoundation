@@ -25,10 +25,11 @@ public sealed class VerificationProjectsTests
             VerificationProjects.DesktopControlLab, VerificationProjects.Migration, VerificationProjects.ReactiveFrame];
         foreach (var relativePath in projects)
         {
+            await Assert.That(relativePath.StartsWith("tests/", StringComparison.Ordinal)).IsTrue();
             var path = Path.Combine(directory!.FullName, relativePath);
             await Assert.That(File.Exists(path)).IsTrue();
             var sdk = XDocument.Load(path).Root?.Attribute("Sdk")?.Value;
-            await Assert.That(sdk?.StartsWith("ReactiveUI.RPF.Sdk", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(sdk?.StartsWith("RPF.Sdk", StringComparison.Ordinal)).IsTrue();
         }
     }
 }

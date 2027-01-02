@@ -18,16 +18,9 @@ public partial class RichTextBox
             return false;
         }
 
-        RichLayoutKey key = new(
-            document.LayoutGeneration,
-            shared ? owner._cachedLayoutKey.WidthBits : BitConverter.DoubleToInt64Bits(Math.Max(1, _richViewport.Width)),
-            document.FontFamily,
-            BitConverter.DoubleToInt64Bits(document.FontSize),
-            document.FontWeight,
-            document.FontStyle,
-            document.FontStretch,
-            owner.CaptureTextOptions(document));
-        return owner.CanReuseLayout(document, TextServices.Measurer, key);
+        var width = shared ? BitConverter.Int64BitsToDouble(owner._cachedLayoutKey.WidthBits) : Math.Max(1, _richViewport.Width);
+        var key = owner.CaptureLayoutKey(document, width);
+        return owner.CanReuseLayout(document, TextServices.Measurer, key, measureProxies: false);
     }
 
     /// <summary>Gets a zero-width caret rectangle on a shaped cluster edge.</summary>

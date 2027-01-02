@@ -1,4 +1,4 @@
-# ReactiveUI.RPF.Sdk
+# RPF.Sdk
 
 This is the project SDK for RPF apps and control libraries. An SDK is a set of build rules and default packages for a project. It builds WPF-style XAML and C# for Windows, Linux and macOS.
 
@@ -7,7 +7,7 @@ This is the project SDK for RPF apps and control libraries. An SDK is a set of b
 Name it in the first line of your project file. Do not add it as a `PackageReference`.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>

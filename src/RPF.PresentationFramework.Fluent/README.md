@@ -4,7 +4,7 @@ This package is the Fluent theme, a modern look with light and dark modes. It ha
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Turn on the theme
 

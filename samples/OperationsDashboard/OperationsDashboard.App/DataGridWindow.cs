@@ -63,6 +63,11 @@ internal sealed class DataGridWindow : Window
                 if (column is DataGridComboBoxColumn status && Equals(status.Header, nameof(GridAsset.State)))
                 {
                     status.ElementStyle = ReferenceEquals(status.ElementStyle, accent) ? DataGridComboBoxColumn.DefaultElementStyle : accent;
+
+                    // Microsoft WPF does not rebuild existing combo box cells when their column style changes.
+                    _ = _grid.CommitEdit(DataGridEditingUnit.Row, true);
+                    _grid.Items.Refresh();
+                    _grid.UpdateLayout();
                     break;
                 }
             }
@@ -118,7 +123,7 @@ internal sealed class DataGridWindow : Window
         };
         rowActions.Children.Add(editOnline);
         var commitRow = new Button { Content = "Commit row", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
-        commitRow.Click += (_, _) => _ = _grid.CommitEdit();
+        commitRow.Click += (_, _) => _ = _grid.CommitEdit(DataGridEditingUnit.Row, true);
         rowActions.Children.Add(commitRow);
         var convertFlag = new Button { Content = "Convert optional flag", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
         var converter = new NullableBoolConverter();

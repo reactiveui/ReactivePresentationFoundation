@@ -80,7 +80,7 @@ internal sealed partial class MacWindow : IDisposable
     private MacWindow(NSWindow window)
     {
         _window = window;
-        _closeDelegate = new(_dialogClose);
+        _closeDelegate = new(_dialogClose, PlaceChildSources);
         _window.Delegate = _closeDelegate;
         Windows[window.Handle] = this;
     }
@@ -113,6 +113,7 @@ internal sealed partial class MacWindow : IDisposable
     public void Dispose()
     {
         _ = Windows.Remove(_window.Handle);
+        LeaveParent();
         try
         {
             _window.Close();
@@ -148,6 +149,7 @@ internal sealed partial class MacWindow : IDisposable
         window.ReleaseWhenClosed(false);
         window.Center();
         MacWindow created = new(window) { _transparent = requested.AllowsTransparency };
+        _ = created.SetImmersiveDarkMode(false);
         created.ApplyChromeDetails(requested);
         created.PrepareContent();
         if (show)
@@ -560,11 +562,15 @@ internal sealed partial class MacWindow : IDisposable
         Button = button,
     };
 
-    /// <summary>Adapts the close guard to AppKit's user-close delegate callback.</summary>
+    /// <summary>Adapts the close guard and the placement of child sources to the callbacks of the AppKit window delegate.</summary>
     /// <param name="guard">The per-window modal state.</param>
-    private sealed class CloseDelegate(FolderDialogCloseGuard guard) : NSWindowDelegate
+    /// <param name="resized">Runs after the window changed its size.</param>
+    private sealed class CloseDelegate(FolderDialogCloseGuard guard, Action resized) : NSWindowDelegate
     {
         /// <inheritdoc />
         public override bool WindowShouldClose(NSObject sender) => guard.AllowsUserClose;
+
+        /// <inheritdoc />
+        public override void DidResize(NSNotification notification) => resized();
     }
 }

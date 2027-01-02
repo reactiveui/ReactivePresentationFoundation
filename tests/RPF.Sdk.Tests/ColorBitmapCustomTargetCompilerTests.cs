@@ -52,7 +52,7 @@ public sealed class ColorBitmapCustomTargetCompilerTests
     [Arguments("Value", false, ".@Value =")]
     [Arguments("Picture", true, ".SetTemplateValue(global::Fixture.ImageHost.@PictureProperty")]
     [Arguments("Bitmap", false, "(global::System.Windows.Media.Imaging.BitmapSource)")]
-    [Arguments("Converted", false, "(global::System.Windows.Media.Imaging.ColorConvertedBitmap)")]
+    [Arguments("Converted", false, ".SetValue(global::Fixture.ImageHost.@ConvertedProperty")]
     [Arguments("Converted", true, ".SetTemplateValue(global::Fixture.ImageHost.@ConvertedProperty")]
     public async Task CustomImageTargetCompiles(string property, bool template, string expected)
     {
@@ -66,7 +66,8 @@ public sealed class ColorBitmapCustomTargetCompilerTests
             return;
         }
 
-        await Assert.That(source).Contains("(global::System.Windows.Media.Imaging.ColorConvertedBitmap)");
+        // The property system reports an unsuitable image. A cast would fail first with a different exception than WPF.
+        await Assert.That(source).DoesNotContain("(global::System.Windows.Media.Imaging.ColorConvertedBitmap)");
     }
 
     /// <summary>Rejects unsafe or unproven custom properties.</summary>

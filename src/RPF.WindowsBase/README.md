@@ -4,7 +4,7 @@ This package is RPF's `WindowsBase` assembly: dependency properties, `Freezable`
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. Add it by hand for a project that needs these types without a UI.
+`RPF.Sdk` adds it to portable `UseWPF` projects. Add it by hand for a project that needs these types without a UI.
 
 ## Declare a dependency property
 

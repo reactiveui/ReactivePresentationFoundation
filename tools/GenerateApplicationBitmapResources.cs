@@ -22,9 +22,9 @@ internal static class GenerateApplicationBitmapResources
         }
 
         var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(SourcePath())!, ".."));
-        var directory = Path.Combine(root, "validation", "BitmapSourcePixelOracle");
+        var directory = Path.Combine(root, "tests", "Shared", "Imaging");
         var output = args.Length == 0 ? Path.Combine(directory, "ApplicationBitmap.g.resources") : args[0];
-        var profile = Path.Combine(root, "validation", "IccMatrixProfile", "Genuine", "sRGB-v2-nano.icc");
+        var profile = Path.Combine(root, "tests", "Shared", "ColorProfiles", "sRGB-v2-nano.icc");
         var image = Convert.FromBase64String("Qk0+AAAAAAAAADYAAAAoAAAAAgAAAAEAAAABABgAAAAAAAgAAADEDgAAxA4AAAAAAAAAAAAAAAD/AAD/AAA=");
 
         using var writer = new ResourceWriter(output);

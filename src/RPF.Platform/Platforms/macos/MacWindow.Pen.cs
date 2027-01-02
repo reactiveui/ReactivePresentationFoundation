@@ -38,7 +38,15 @@ internal sealed partial class MacWindow
     /// <summary>Queues the input an event carries: tablet events become pen packets and the others take the mouse and keyboard path.</summary>
     /// <param name="nativeEvent">The event.</param>
     /// <returns>Whether the event was input this window consumes.</returns>
-    private bool Handle(NSEvent nativeEvent) => IsTabletEvent(nativeEvent) ? HandleTablet(nativeEvent) : HandleInput(nativeEvent);
+    private bool Handle(NSEvent nativeEvent)
+    {
+        if (BelongsToHostedView(nativeEvent))
+        {
+            return false;
+        }
+
+        return IsTabletEvent(nativeEvent) ? HandleTablet(nativeEvent) : HandleInput(nativeEvent);
+    }
 
     /// <summary>Queues the pen packets of a tablet event.</summary>
     /// <param name="nativeEvent">The event.</param>

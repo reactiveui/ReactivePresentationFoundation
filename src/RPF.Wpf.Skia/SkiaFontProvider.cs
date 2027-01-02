@@ -343,9 +343,28 @@ internal static partial class SkiaFontProvider
         }
 
         using var style = new SKFontStyle(face.Weight.ToOpenTypeWeight(), face.Stretch.ToOpenTypeStretch(), italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright);
-        return new(SKTypeface.FromFamilyName(face.FontFamily.Source, style)
+        return new(LoadInstalledFont(face.FontFamily.Source, style)
             ?? SKTypeface.FromFamilyName("Arial", style)
             ?? throw new InvalidOperationException("No matching font face is available."));
+    }
+
+    /// <summary>Loads a family from the fonts of Windows or macOS, including macOS fonts that the system left inactive.</summary>
+    /// <param name="family">The requested family.</param>
+    /// <param name="style">The requested native style.</param>
+    /// <returns>An owned face of the family, or the default face of the system when no installed font has the name.</returns>
+    private static SKTypeface? LoadInstalledFont(string family, SKFontStyle style)
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            if (SKFontManager.Default.MatchFamily(family, style) is { } active)
+            {
+                return active;
+            }
+
+            _ = MacUserFonts.EnsureRegistered();
+        }
+
+        return SKTypeface.FromFamilyName(family, style);
     }
 
     /// <summary>Loads an actual regular, bold, italic, or bold italic face on Linux.</summary>

@@ -21,8 +21,8 @@
     <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <ProjectReference Include="../../CompatibilityControls/CompatibilityControls.csproj" />
-    <ProjectReference Include="../../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj"
-                      SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="../../../tests/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj"
+                      SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier" SetTargetFramework="TargetFramework=$(TargetFramework.Replace('-macos', ''))" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs;../../LayoutControlLab/IContentLayoutProbe.cs;../../LayoutControlLab/ContentLayoutProbe.cs;../../LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
@@ -84,9 +84,9 @@
     <None Update="Assets/gray8-low-lzw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets/Lato-Regular.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets/Lato-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="../../../validation/IccMatrixProfile/Genuine/sRGB-v2-nano.icc" Link="Assets/sRGB-v2-nano.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="../../../validation/IccMatrixProfile/Genuine/AdobeCompat-v2.icc" Link="Assets/AdobeCompat-v2.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="../../../validation/IccMatrixProfile/Genuine/CGATS001Compat-synthetic-bidirectional.icc" Link="Assets/CGATS001Compat-synthetic-bidirectional.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../tests/Shared/ColorProfiles/sRGB-v2-nano.icc" Link="Assets/sRGB-v2-nano.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../tests/Shared/ColorProfiles/AdobeCompat-v2.icc" Link="Assets/AdobeCompat-v2.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../tests/Shared/ColorProfiles/CGATS001Compat-synthetic-bidirectional.icc" Link="Assets/CGATS001Compat-synthetic-bidirectional.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Using Include="System.Globalization" />
     <Using Include="System.IO" />
     <Using Include="System.Windows" />

@@ -206,8 +206,7 @@ public sealed class NativeDialogTests
     {
         var result = await AppKitThread.RunAsync(static () =>
         {
-            var application = new Application();
-            PresentationRuntime.ActivateApplication(application);
+            var application = WpfSession.Application;
             ReasonSessionEnding? reason = null;
             void Cancel(object _, SessionEndingCancelEventArgs args)
             {
@@ -234,7 +233,7 @@ public sealed class NativeDialogTests
     /// <summary>Stops only the test application's current modal session.</summary>
     /// <param name="response">The simulated AppKit response.</param>
     /// <returns>The timer owned by the calling test.</returns>
-    private static NSTimer RespondToModalWindow(int response)
+    internal static NSTimer RespondToModalWindow(int response)
     {
         const int PollMilliseconds = 100;
         var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PollMilliseconds), tick =>

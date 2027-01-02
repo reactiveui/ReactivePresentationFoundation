@@ -35,7 +35,7 @@ flowchart TB
 Most apps set only these.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -52,7 +52,7 @@ Most apps set only these.
 | `UseWPF` | Set it to `true` to build XAML and add the UI packages. |
 | `ImplicitUsings` | Set it to `enable` in every portable app. It adds the common `using` lines. |
 
-Replace `VERSION` with your `ReactiveUI.RPF.Sdk` package version.
+Replace `VERSION` with your `RPF.Sdk` package version.
 
 > [!IMPORTANT]
 > **Limit: a portable app needs `ImplicitUsings`.** The startup code that the SDK adds does not build without it.
@@ -67,6 +67,7 @@ In these tables, "portable app" means a `Portable` build with `UseWPF` set to `t
 | `RPFEnableMedia` | `true` | `true`, `false` | Adds audio and video support to a portable app. |
 | `RPFEnableViewport3D` | `true` | `true`, `false` | Adds 3D drawing with `Viewport3D` to a portable app. |
 | `RPFEnableWebBrowser` | `true` | `true`, `false` | Adds `WebBrowser` support to a portable app. The [engine](../platform/web-browser-engine.md) is separate. |
+| `RPFUseMacTargetFramework` | `true` for a portable app that a Mac builds with no `RuntimeIdentifier` or an `osx-` one | `true`, `false` | Builds the app for `net10.0-macos` or `net11.0-macos`, which hold the [macOS](../platform/macos.md) window code. `false` keeps the target framework you wrote, and the app cannot open a window on macOS. |
 | `RPFEnableLinuxDbus` | Off | `true` | Adds Linux D-Bus messaging between programs. Works for apps and libraries. |
 | `RPFEnableLinuxAtSpi` | Off | `true` | Adds Linux screen reader support. Works for apps and libraries. |
 
@@ -84,8 +85,10 @@ These are ordinary .NET properties. The SDK gives some of them an extra meaning.
 
 | Property | Default | Values | What it does in RPF |
 | --- | --- | --- | --- |
-| `TargetFramework`, `TargetFrameworks` | None | `net10.0`, `net11.0`, each also with `-windows` or `-macos` | A `-windows` ending makes `WindowsWpf` the default on Windows. macOS needs `-macos`. |
+| `TargetFramework`, `TargetFrameworks` | None | `net10.0`, `net11.0`, each also with `-windows` or `-macos` | A `-windows` ending makes `WindowsWpf` the default on Windows. On a Mac the SDK adds `-macos` for an app. |
 | `RuntimeIdentifier` | Not set | Such as `win-x64`, `linux-arm64`, `osx-arm64` | Picks the operating system and processor. A `win-` value keeps `WindowsWpf` for a `-windows` target. |
+| `ApplicationId` | `rpf.` and the project name, for a macOS app | Such as `com.example.app` | The bundle identifier of a macOS app. Set your own before you ship. |
+| `SupportedOSPlatformVersion` | `12.0` for `net10.0-macos`, `14.0` for `net11.0-macos` | A macOS version | The oldest macOS the app runs on. |
 | `ApplicationIcon` | The RPF icon, for apps | Path to an `.ico` file | The icon of your program file. |
 | `EnableDefaultItems` | `true` | `true`, `false` | Finds your XAML files for you. |
 | `EnableDefaultApplicationDefinition` | `true` | `true`, `false` | Treats `App.xaml` in the project folder as the application file. |
@@ -207,7 +210,7 @@ Read these in your own MSBuild conditions. Do not set them.
 | `RPFOriginalTargetFramework` | Your target framework before the SDK removed `-windows`. |
 
 > [!WARNING]
-> **Watch out: conditions see changed values.** In a portable build the SDK sets `UseWPF` to `false` and removes `-windows` from the target framework. Test `RPFEffectiveBackend` in an `ItemGroup` or a target instead. A `PropertyGroup` in your project file runs too early to see it.
+> **Watch out: conditions see changed values.** In a portable build the SDK sets `UseWPF` to `false` and removes `-windows` from the target framework. On a Mac it adds `-macos` for an app and sets `OutputType` to `Exe`. Test `RPFEffectiveBackend` in an `ItemGroup` or a target instead. A `PropertyGroup` in your project file runs too early to see it.
 
 ### Run-time switches
 

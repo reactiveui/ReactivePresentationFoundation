@@ -96,6 +96,60 @@ internal static class MacFolderDialog
         }
     }
 
+    /// <summary>Runs a panel without starving the managed dispatcher.</summary>
+    /// <param name="panel">The configured panel.</param>
+    /// <param name="owner">The optional sheet owner.</param>
+    /// <param name="checkFailure">Checks for native callback errors.</param>
+    /// <param name="updateAccessory">Updates the panel controls.</param>
+    /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
+    /// <returns>Whether the user selected the accept button.</returns>
+    internal static bool Run(NSSavePanel panel, NSWindow? owner, Action checkFailure, Action updateAccessory, CancellationToken ownerClosed)
+    {
+        if (owner is null)
+        {
+            return RunApplicationModal(panel, checkFailure, updateAccessory, ownerClosed);
+        }
+
+        using var sheetFrame = new FolderDialogSheetFrame();
+        var frame = sheetFrame.Frame;
+        var completion = new FolderDialogCompletion(() => frame.Continue = false);
+        using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
+        void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
+        var pump = new FolderDialogModalPump(
+            static () => true,
+            CreateSheetWork(checkFailure, updateAccessory, completion, ownerClosed),
+            () => frame.Continue = false,
+            ownerClosed);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
+        var started = false;
+        void Begin()
+        {
+            started = true;
+            panel.BeginSheet(owner, Complete);
+        }
+
+        timer.Tick += (_, _) => pump.Tick();
+        try
+        {
+            if (!sheetFrame.TryBegin(Begin, ownerClosed))
+            {
+                return false;
+            }
+
+            sheetFrame.Run(timer);
+
+            // AppKit may still show a completed sheet until it is explicitly ordered out.
+            var accepted = completion.Finish(() => panel.OrderOut(null));
+            pump.ThrowIfFailed();
+            return accepted && !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
+        }
+        finally
+        {
+            timer.Stop();
+            completion.Cleanup(started, () => panel.Cancel(panel), () => panel.OrderOut(null));
+        }
+    }
+
     /// <summary>Shows the panel using startup values captured before dispatcher reentry.</summary>
     /// <param name="model">The dialog whose accepted selection is finalized.</param>
     /// <param name="options">The captured managed options.</param>
@@ -122,7 +176,7 @@ internal static class MacFolderDialog
         while (!ownerClosed.IsCancellationRequested)
         {
             accessory.Attach();
-            var accepted = Run(panel, owner, accessory, ownerClosed);
+            var accepted = Run(panel, owner, accessory.ThrowIfFailed, accessory.PumpRootProbe, ownerClosed);
             accessory.ThrowIfFailed();
             if (!accepted || ownerClosed.IsCancellationRequested)
             {
@@ -271,76 +325,24 @@ internal static class MacFolderDialog
         pump.ThrowIfFailed();
     }
 
-    /// <summary>Runs a panel without starving the managed dispatcher.</summary>
-    /// <param name="panel">The configured panel.</param>
-    /// <param name="owner">The optional sheet owner.</param>
-    /// <param name="accessory">The accessory whose native callbacks can report failures.</param>
-    /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
-    /// <returns>Whether the user selected the accept button.</returns>
-    private static bool Run(NSOpenPanel panel, NSWindow? owner, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
-    {
-        if (owner is null)
-        {
-            return RunApplicationModal(panel, accessory, ownerClosed);
-        }
-
-        using var sheetFrame = new FolderDialogSheetFrame();
-        var frame = sheetFrame.Frame;
-        var completion = new FolderDialogCompletion(() => frame.Continue = false);
-        using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
-        void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
-        var pump = new FolderDialogModalPump(
-            static () => true,
-            CreateSheetWork(accessory, completion, ownerClosed),
-            () => frame.Continue = false,
-            ownerClosed);
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
-        var started = false;
-        void Begin()
-        {
-            started = true;
-            panel.BeginSheet(owner, Complete);
-        }
-
-        timer.Tick += (_, _) => pump.Tick();
-        try
-        {
-            if (!sheetFrame.TryBegin(Begin, ownerClosed))
-            {
-                return false;
-            }
-
-            sheetFrame.Run(timer);
-
-            // AppKit may still show a completed sheet until it is explicitly ordered out.
-            var accepted = completion.Finish(() => panel.OrderOut(null));
-            pump.ThrowIfFailed();
-            return accepted && !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
-        }
-        finally
-        {
-            timer.Stop();
-            completion.Cleanup(started, () => panel.Cancel(panel), () => panel.OrderOut(null));
-        }
-    }
-
     /// <summary>Creates the scoped work slice used by an owned sheet.</summary>
-    /// <param name="accessory">The accessory whose callbacks can report failures.</param>
+    /// <param name="checkFailure">Checks for native callback errors.</param>
+    /// <param name="updateAccessory">Updates the panel controls.</param>
     /// <param name="completion">The sheet completion state.</param>
     /// <param name="ownerClosed">The owner closure signal.</param>
     /// <returns>The guarded work callback.</returns>
-    private static Action CreateSheetWork(MacFolderDialogAccessory accessory, FolderDialogCompletion completion, CancellationToken ownerClosed)
+    private static Action CreateSheetWork(Action checkFailure, Action updateAccessory, FolderDialogCompletion completion, CancellationToken ownerClosed)
     {
         bool ShouldStop()
         {
-            accessory.ThrowIfFailed();
+            checkFailure();
             return completion.Completed || ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping;
         }
 
         var work = new FolderDialogModalPanelWork(
-            accessory.ThrowIfFailed,
+            checkFailure,
             static () => PresentationRuntime.PumpApplicationWindows(),
-            accessory.PumpRootProbe,
+            updateAccessory,
             ownerClosed,
             ShouldStop,
             static () => MacWindow.PumpEvents());
@@ -355,10 +357,11 @@ internal static class MacFolderDialog
 
     /// <summary>Runs an ownerless panel in AppKit's application-modal event loop.</summary>
     /// <param name="panel">The configured panel.</param>
-    /// <param name="accessory">The panel accessory.</param>
+    /// <param name="checkFailure">Checks for native callback errors.</param>
+    /// <param name="updateAccessory">Updates the panel controls.</param>
     /// <param name="ownerClosed">The cancellation signal.</param>
     /// <returns>Whether the panel was accepted.</returns>
-    private static bool RunApplicationModal(NSOpenPanel panel, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
+    private static bool RunApplicationModal(NSSavePanel panel, Action checkFailure, Action updateAccessory, CancellationToken ownerClosed)
     {
         if (ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping)
         {
@@ -367,9 +370,9 @@ internal static class MacFolderDialog
 
         var application = NSApplication.SharedApplication;
         var work = new FolderDialogModalPanelWork(
-            accessory.ThrowIfFailed,
-            () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, accessory.ThrowIfFailed, ownerClosed),
-            accessory.PumpRootProbe,
+            checkFailure,
+            () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, checkFailure, ownerClosed),
+            updateAccessory,
             ownerClosed,
             static () => PresentationRuntime.IsDispatcherStopping);
         var pump = new FolderDialogModalPump(

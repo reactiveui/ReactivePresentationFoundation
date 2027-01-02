@@ -4,7 +4,7 @@ This package adds a typed `IObservable<T>` for the dependency properties and eve
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to `UseWPF` projects. You add nothing.
+`RPF.Sdk` adds it to `UseWPF` projects. You add nothing.
 
 ## Watch properties and events
 

@@ -214,7 +214,7 @@ These are the file and folder dialogs. A dialog is a window that asks the user f
 | `CommonDialog` | class | Is the base of the dialogs. | `ShowDialog`, `Reset`, `Tag`; all are in the block below |
 | `CommonItemDialog` | class | Holds settings shared by file and folder dialogs. | `Title`, `InitialDirectory`, `DefaultDirectory`, `CustomPlaces`, `ShowHiddenItems`; all are in the block below |
 | `FileDialog` | class | Is the base of the file dialogs. | `FileName`, `FileNames`, `Filter`, `DefaultExt`, `CheckFileExists`, `FileOk`; all are in the block below |
-| `OpenFileDialog` | class | Lets the user pick files to open. | `Multiselect`, `OpenFile`, `OpenFiles`, `ForcePreviewPane` (Windows only), `ShowReadOnly` and `ReadOnlyChecked` (Limit: kept for old code, no dialog reads them) |
+| `OpenFileDialog` | class | Lets the user pick files to open. | `Multiselect`, `OpenFile`, `OpenFiles`, `ForcePreviewPane` (Windows only), `ShowReadOnly` and `ReadOnlyChecked` (macOS checkbox) |
 | `SaveFileDialog` | class | Lets the user pick a name to save to. | `OverwritePrompt`, `CreatePrompt`, `OpenFile`, `CreateTestFile` (tests that the file can be written; default `true`) |
 | `OpenFolderDialog` | class | Lets the user pick folders. | `FolderName`, `FolderNames`, `SafeFolderName`, `SafeFolderNames` (names without the path), `Multiselect`, `FolderOk` |
 | `FileDialogCustomPlace` | class | Adds a folder shortcut to a dialog. | `Path`, `KnownFolder` |
@@ -227,7 +227,7 @@ Showing a dialog from another thread throws `InvalidOperationException`. So does
 
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
-| `ShowDialog` | method | `bool? ()`<br>`bool? (Window owner)` | Shows the dialog. Returns `true` when the user accepts. An owner with no window yet throws `InvalidOperationException`. On Windows, it throws `Win32Exception` if it cannot create a temporary owner window. |
+| `ShowDialog` | method | `bool? ()`<br>`bool? (Window owner)` | Shows the dialog. Returns `true` when the user accepts. An owner with no window yet throws `InvalidOperationException`. On macOS the same exception applies to a missing service, an incompatible owner or a call off the main thread. On Windows, it throws `Win32Exception` if it cannot create a temporary owner window. |
 | `Reset` | method | `void ()` | Puts the settings back to their defaults. |
 | `Tag` | property | `object` | Any object of your own. Default `null`. |
 | `CheckPermissionsToShowDialog` | method | `protected void ()` | Protected: throws `InvalidOperationException` on the wrong thread. |
@@ -258,14 +258,12 @@ Showing a dialog from another thread throws `InvalidOperationException`. So does
 <details>
 <summary><code>FileDialog</code> members: file selection</summary>
 
-A `Filter` with an odd number of `\
-
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
 | `FileName` | property | `string` | The first chosen file. |
 | `FileNames` | property | `string[]`, get only | All chosen files, as a copy. |
 | `SafeFileName`, `SafeFileNames` | property | `SafeFileName`: `string`, get only<br>`SafeFileNames`: `string[]`, get only | The names without the folder. |
-| `Filter` | property | `string` | Pairs of description and pattern, split by `\|`. |
+| `Filter` | property | `string` | Throws `ArgumentException` for incomplete description and pattern pairs. Split pairs with `\|`. |
 | `FilterIndex` | property | `int` | The chosen pair, counted from 1. Default `1`. |
 | `DefaultExt` | property | `string` | The extension to add. |
 | `AddExtension` | property | `bool` | Adds the extension when the user gives none. Default `true`. |
@@ -281,12 +279,13 @@ A `Filter` with an odd number of `\
 
 | Member | Kind | Type or signature | What it does |
 | --- | --- | --- | --- |
+| `ShowReadOnly`, `ReadOnlyChecked` | property | `bool` | Show the macOS read-only checkbox and get or set its state. Both default to `false`. |
 | `OpenFiles` | method | `Stream[] ()` | Opens every chosen file for reading. Throws `InvalidOperationException` when a chosen name is empty. |
 
 </details>
 
 > [!IMPORTANT]
-> **Limit: macOS file dialogs.** `OpenFileDialog` and `SaveFileDialog` have no macOS implementation yet. On Linux, dialogs need the GTK 3 library.
+> **Limit on file selection.** The [macOS Open panel](../controls/file-dialogs.md#macos-details) requires existing files. Linux dialogs need GTK 3.
 
 ## System.Windows.Interop
 

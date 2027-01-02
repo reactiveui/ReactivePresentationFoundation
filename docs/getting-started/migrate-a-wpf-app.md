@@ -41,7 +41,7 @@ A WPF project usually starts like this:
 Change the first line, and add `ImplicitUsings`:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -51,7 +51,7 @@ Change the first line, and add `ImplicitUsings`:
 </Project>
 ```
 
-Replace `VERSION` with your `ReactiveUI.RPF.Sdk` package version. See [Install the SDK](installation.md) if the SDK is not found.
+Replace `VERSION` with your `RPF.Sdk` package version. See [Install the SDK](installation.md) if the SDK is not found.
 
 Keep `UseWPF`. Keep the `-windows` part of the target framework for now.
 
@@ -77,7 +77,7 @@ Then try the portable backend:
 dotnet run -p:RPFBackend=Portable
 ```
 
-On Linux, `dotnet run` picks the portable backend by itself. On macOS you also need a different target framework. See [Backends and platforms](backends-and-platforms.md).
+On Linux and macOS, `dotnet run` picks the portable backend by itself. A Mac also needs the .NET macOS workload. See [macOS](../platform/macos.md).
 
 ## Check what depends on Windows
 
@@ -109,7 +109,7 @@ Use it only where you must. Most app code should be the same in both builds.
 A control library is a project that holds controls for other projects to use. Change its SDK the same way:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>

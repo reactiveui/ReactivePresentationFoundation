@@ -7,8 +7,6 @@
     <CustomBeforeMicrosoftCommonTargets Condition="'$(CustomBeforeMicrosoftCommonTargets)' == ''">$(MSBuildThisFileDirectory)build/TargetFrameworkPackageVersions.targets</CustomBeforeMicrosoftCommonTargets>
     <RoslynAnalyserVersion>5.6.2</RoslynAnalyserVersion>
     <RPFPermissionsVersion>10.0.15</RPFPermissionsVersion>
-    <!-- Keep the standalone genuine-WPF oracle reproducible when test tooling is upgraded. -->
-    <RPFRelativeSourceOracle>$([System.String]::Copy('$(MSBuildProjectFullPath)').Replace('\', '/').Contains('/validation/RelativeSourceReparentingOracle/'))</RPFRelativeSourceOracle>
     <!-- Release builds select one cohort version for all first-party packages. -->
     <RPFPackageVersion Condition="'$(MinVerVersionOverride)' != ''">$(MinVerVersionOverride)</RPFPackageVersion>
     <RPFPackageVersion Condition="'$(RPFPackageVersion)' == ''">0.1.0-preview.0.2202</RPFPackageVersion>
@@ -22,8 +20,7 @@
     <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="11.2.0" />
     <PackageVersion Include="AngleSharp" Version="1.11.4" />
-    <PackageVersion Include="TUnit" Version="1.96.0" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
-    <PackageVersion Include="TUnit" Version="1.96.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
+    <PackageVersion Include="TUnit" Version="1.96.0" />
     <PackageVersion Include="SafeSign.Signing" Version="1.5.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.5.0" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
@@ -69,7 +66,7 @@
     <PackageVersion Include="RPF.Rendering" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Rendering.Skia" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Ribbon" Version="$(RPFPackageVersion)" />
-    <PackageVersion Include="ReactiveUI.RPF.Sdk" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.Sdk" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.System.Printing" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.System.Xaml" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.UIAutomationClient" Version="$(RPFPackageVersion)" />

@@ -201,7 +201,7 @@ public sealed class BitmapPalettesTests
         {
             for (var directory = new DirectoryInfo(start); directory is not null; directory = directory.Parent)
             {
-                var path = Path.Combine(directory.FullName, "validation", "BitmapPalettesOracle", "wpf-10.0.13-palettes.json");
+                var path = Path.Combine(directory.FullName, "tests", "RPF.Presentation.Tests", "wpf-10.0.13-palettes.json");
                 if (File.Exists(path))
                 {
                     return JsonDocument.Parse(await File.ReadAllTextAsync(path));

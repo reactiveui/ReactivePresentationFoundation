@@ -143,7 +143,7 @@ Each dispatcher keeps one queue of elements to measure and one to arrange. A lay
 
 `Measure` returns early when the element is valid and the offered size is the same. `Arrange` does the same for an equal rectangle. `FrameworkElement` handles `Margin`, size limits, alignment and rounding around your `MeasureOverride` and `ArrangeOverride`.
 
-One update processes up to 153 requests. The rest run later at `Background` priority.
+One update, such as a call to `UpdateLayout`, runs until every element is laid out. Elements that keep asking for layout would hold it for ever. So an update stops after 153 rounds, or when one measure or arrange step has run for about 300 milliseconds. The rest then runs later at `Background` priority.
 
 ### What invalidates layout
 

@@ -4,7 +4,7 @@ This package lets the `WebBrowser` control show web pages in portable RPF apps. 
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Set `RPFEnableWebBrowser` to `false` to leave it out.
+`RPF.Sdk` adds it to portable executable projects. Set `RPFEnableWebBrowser` to `false` to leave it out.
 
 The package does not include Servo. You deploy the engine yourself, built with RPF's extra functions. A plain Servo build does not work.
 

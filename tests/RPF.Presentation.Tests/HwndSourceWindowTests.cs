@@ -205,6 +205,24 @@ public sealed class HwndSourceWindowTests
         await Assert.That(source.CompositionTarget.TransformToDevice.M11).IsEqualTo(1);
     }
 
+    /// <summary>The visual tree reads the scale of the window while it connects, and hears about a change.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task VisualTreeHasTheScaleOfTheWindow()
+    {
+        using var scope = new FakeScope();
+        using var source = new HwndSource(new HwndSourceParameters("scale"));
+        var child = new Border();
+        var root = new Grid();
+        _ = root.Children.Add(child);
+        var connected = 0D;
+        PresentationSource.AddSourceChangedHandler(child, (_, _) => connected = VisualTreeHelper.GetDpi(child).DpiScaleX);
+        source.RootVisual = root;
+        await Assert.That(connected).IsEqualTo(Scale);
+        _ = scope.Factory.Client!.OnDpiChanged(Scale, Scale, 1, 1, default);
+        await Assert.That(VisualTreeHelper.GetDpi(child).DpiScaleX).IsEqualTo(1);
+    }
+
     /// <summary>The render mode and the background color of the target reach the window.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

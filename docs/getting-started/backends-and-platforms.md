@@ -21,7 +21,7 @@ RPF has two backends. Your XAML and C# are the same for both.
 For an existing WPF app that runs only on Windows, keep `WindowsWpf` until you have tested it on `Portable`. Also keep `WindowsWpf` if you need WPF behavior that `Portable` does not match yet.
 
 > [!IMPORTANT]
-> **Limit: window systems.** Linux windows need Wayland, and X11 is not supported. On macOS, a plain `net11.0` or `net11.0-windows` project stops at startup. This happens even when you publish with an `osx-` [runtime identifier](build-and-publish.md) (RID).
+> **Limit: window systems.** Linux windows need Wayland, and X11 is not supported. A macOS app must be built on a Mac with the .NET macOS workload. An app that Windows or Linux builds for an `osx-` [runtime identifier](build-and-publish.md) (RID) stops at startup.
 
 ## Choose a backend yourself
 
@@ -85,7 +85,7 @@ flowchart TB
 | --- | --- | --- |
 | Windows | `net11.0` or `net11.0-windows` | Plain targets use RPF. Windows targets use Microsoft's WPF unless you choose `Portable`. |
 | Linux | `net11.0` or `net11.0-windows` | Needs a Wayland session. See [Set up Linux](linux-setup.md). |
-| macOS | `net11.0-macos` | Needs the .NET macOS workload. |
+| macOS | `net11.0`, `net11.0-windows` or `net11.0-macos` | Needs the .NET macOS workload. On a Mac the SDK builds an app for `net11.0-macos`. See [macOS](../platform/macos.md). |
 
 `net10.0` works the same way as `net11.0`.
 
@@ -185,7 +185,7 @@ Set `RPF_RENDERER` to `cpu` to skip the graphics card. Set it to `gpu` to also a
 
 | Exception | When |
 | --- | --- |
-| `PlatformNotSupportedException` | macOS without a `-macos` target. Also a system that is not Windows, macOS or Linux. |
+| `PlatformNotSupportedException` | macOS, in an app built without the `-macos` target. That is an app built on another system, or one with [`RPFUseMacTargetFramework`](project-options.md) set to `false`. Also a system that is not Windows, macOS or Linux. |
 | `System.Net.Sockets.SocketException` | Linux, and no Wayland socket answers. |
 | `RPF.Wayland.WaylandProtocolException` | Linux, and `XDG_RUNTIME_DIR` is not an absolute path while the socket name is relative. |
 

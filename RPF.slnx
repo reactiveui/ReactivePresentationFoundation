@@ -88,6 +88,10 @@
     <Project Path="samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <Project Path="tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj" />
     <Project Path="tests/RPF.Aot.Generators.Tests/RPF.Aot.Generators.Tests.csproj" />
+    <Project Path="tests/RPF.Conversion.Tests/RPF.Conversion.Tests.csproj" />
+    <Project Path="tests/RPF.Presentation.RegisteredOnly.Tests/RPF.Presentation.RegisteredOnly.Tests.csproj" />
+    <Project Path="tests/RPF.Xaml.Registry.Tests/RPF.Xaml.Registry.Tests.csproj" />
+    <Project Path="tests/RPF.Xaml.RegisteredOnly.Tests/RPF.Xaml.RegisteredOnly.Tests.csproj" />
     <Project Path="tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj" />
     <Project Path="tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj" />
     <Project Path="tests/RPF.Core.Tests/RPF.Core.Tests.csproj" />

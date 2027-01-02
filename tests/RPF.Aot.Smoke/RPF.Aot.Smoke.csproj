@@ -4,6 +4,7 @@
     <TargetFramework />
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
     <PublishAot>true</PublishAot>
     <IsAotCompatible>true</IsAotCompatible>
     <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>

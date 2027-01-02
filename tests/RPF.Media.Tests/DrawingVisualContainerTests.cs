@@ -219,6 +219,13 @@ public sealed class DrawingVisualContainerTests
     public async Task PublicHitTestingDispatchesDrawingVisualOverrides()
     {
         var visual = new OverrideDrawingVisual();
+        await Assert.That(visual.HitTest(new(1, 1))).IsNull();
+        await Assert.That(QueryGeometry(visual, new RectangleGeometry(ChildRectangle)).Count).IsEqualTo(0);
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawRectangle(Brushes.Red, null, ChildRectangle);
+        }
+
         await Assert.That(visual.HitTest(new(1, 1))?.VisualHit).IsSameReferenceAs(visual);
         var hits = QueryGeometry(visual, new RectangleGeometry(ChildRectangle));
         await Assert.That(hits.Count).IsEqualTo(1);

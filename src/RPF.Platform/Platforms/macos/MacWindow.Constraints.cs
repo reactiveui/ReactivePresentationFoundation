@@ -36,7 +36,7 @@ internal sealed partial class MacWindow
     /// <returns>Whether the resize began.</returns>
     internal bool BeginResize(ResizeGripDirection direction)
     {
-        if (direction == ResizeGripDirection.None || !LeftButtonDown || _window.IsZoomed || _window.IsMiniaturized)
+        if (direction == ResizeGripDirection.None || !LeftButtonDown || IsMaximized || _window.IsMiniaturized)
         {
             return false;
         }
@@ -85,7 +85,7 @@ internal sealed partial class MacWindow
     /// <summary>Resizes a window that is outside its limits, keeping its top left corner.</summary>
     private void ConstrainCurrentSize()
     {
-        if (_window.IsZoomed || _window.IsMiniaturized)
+        if (IsMaximized || _window.IsMiniaturized)
         {
             return;
         }

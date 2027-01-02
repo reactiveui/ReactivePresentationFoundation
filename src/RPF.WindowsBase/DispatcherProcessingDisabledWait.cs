@@ -27,5 +27,6 @@ internal static partial class DispatcherProcessingDisabledWait
     /// <returns>The wait result.</returns>
     [LibraryImport("kernel32.dll", EntryPoint = "WaitForMultipleObjectsEx")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [SupportedOSPlatform("windows")]
     private static partial int WaitForMultipleObjectsEx(int count, [In] IntPtr[] handles, int waitAll, int milliseconds, int alertable);
 }

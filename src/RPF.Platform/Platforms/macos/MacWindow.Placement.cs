@@ -79,7 +79,7 @@ internal sealed partial class MacWindow
         var current = _window.Frame;
         var frame = NormalFrame(current);
         var origin = new CGPoint(left, PrimaryScreenHeight() - top - frame.Height);
-        if (_window.IsZoomed || _window.IsMiniaturized)
+        if (IsMaximized || _window.IsMiniaturized)
         {
             _normalFrame = new(origin, frame.Size);
             return;
@@ -88,16 +88,16 @@ internal sealed partial class MacWindow
         _window.SetFrameOrigin(origin);
     }
 
-    /// <summary>Sets the outer size of the window while its top left corner stays where it is.</summary>
+    /// <summary>Sets the outer size of the window while its top left corner stays where it is. Cocoa applies the limits only to resizing by the user, so they apply here.</summary>
     /// <param name="width">The outer width in points, or NaN to keep it.</param>
     /// <param name="height">The outer height in points, or NaN to keep it.</param>
     internal void SetRequestedSize(double width, double height)
     {
         var frame = NormalFrame(_window.Frame);
-        var newWidth = double.IsNaN(width) ? frame.Width : width;
-        var newHeight = double.IsNaN(height) ? frame.Height : height;
+        var newWidth = double.IsNaN(width) ? frame.Width : _limits.ConstrainWidth(width);
+        var newHeight = double.IsNaN(height) ? frame.Height : _limits.ConstrainHeight(height);
         var target = new CGRect(frame.X, frame.Y + frame.Height - newHeight, newWidth, newHeight);
-        if (_window.IsZoomed || _window.IsMiniaturized)
+        if (IsMaximized || _window.IsMiniaturized)
         {
             _normalFrame = target;
             return;
@@ -124,7 +124,7 @@ internal sealed partial class MacWindow
     /// <returns>The normal frame.</returns>
     private CGRect NormalFrame(CGRect current)
     {
-        if (_window.IsZoomed || _window.IsMiniaturized)
+        if (IsMaximized || _window.IsMiniaturized)
         {
             return _normalFrame ?? current;
         }

@@ -14,11 +14,12 @@ public static class LinuxSystemColors
     /// <summary>The GTK palette retained for the application's dispatcher lifetime.</summary>
     private static GtkSystemColorSource? _source;
 
-    /// <summary>Prevents concurrent or dispatcher-reentrant initialization attempts.</summary>
+    /// <summary>Prevents concurrent initialization attempts.</summary>
     private static int _initializing;
 
     /// <summary>Installs desktop colors if GTK and a display are available.</summary>
-    /// <remarks>Call on the application's UI thread before constructing windows. GTK work shares the native dialog worker.</remarks>
+    /// <remarks>Call on the application's UI thread before constructing windows. GTK work shares the native dialog worker. Work queued on the dispatcher does not run during the call.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1315", Justification = "Startup is synchronous, and pumping would run work before the application exists.")]
     public static void Initialize()
     {
         if (!OperatingSystem.IsLinux() || Volatile.Read(ref _source) is not null || PresentationRuntime.SystemColorSource is not null ||
@@ -38,7 +39,9 @@ public static class LinuxSystemColors
             GtkSystemColorSource source;
             try
             {
-                source = GtkSharedDispatcher.Invoke(() => new GtkSystemColorSource(dispatcher));
+                // Blocks instead of pumping: application work posted before startup must not run until the
+                // application exists, and a failure of that work must not look like a missing display.
+                source = GtkSharedDispatcher.InvokeAsync(() => new GtkSystemColorSource(dispatcher)).GetAwaiter().GetResult();
             }
             catch (PlatformNotSupportedException)
             {
@@ -50,8 +53,7 @@ public static class LinuxSystemColors
                 return;
             }
 
-            // Waiting for the native worker pumps the application dispatcher. Reentrant startup may
-            // install a host source or shut the application down before this attempt returns.
+            // Another thread may install a host source or shut the application down during the wait.
             if (PresentationRuntime.IsDispatcherStopping || PresentationRuntime.SystemColorSource is not null)
             {
                 source.Stop();

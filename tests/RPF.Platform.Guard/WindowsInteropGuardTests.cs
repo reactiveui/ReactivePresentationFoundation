@@ -73,6 +73,20 @@ public class WindowsInteropGuardTests
         });
     }
 
+    /// <summary>The scanner accepts native loads that are declared unsupported on Windows, on the type or on the member, and reports one that is unsupported elsewhere.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerAcceptsLoadsThatAreUnsupportedOnWindows()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            [typeof(Portable.UnsupportedTypeLoads), typeof(Portable.UnsupportedMemberLoads)]);
+
+        await Assert.That(findings).IsEquivalentTo(new[]
+        {
+            $"{typeof(Portable.UnsupportedMemberLoads).FullName}.TryLoadOutsideLinux",
+        });
+    }
+
     /// <summary>The scanner reports a Marshal function-pointer conversion unless its method is declared Windows-only.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -200,6 +214,17 @@ public class WindowsInteropGuardTests
             WithNestedTypes(typeof(Portable.NativeMethods), typeof(Portable.NonWindowsModules.NativeMethods)));
 
         await Assert.That(findings).IsEmpty();
+    }
+
+    /// <summary>The scanner accepts interop declared for other platforms, but still reports one that names a Windows module.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerAcceptsInteropDeclaredForOtherPlatforms()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            WithNestedTypes(typeof(Portable.OtherPlatforms.NativeMethods), typeof(Unguarded.OtherPlatforms.NativeMethods)));
+
+        await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.OtherPlatforms.NativeMethods).FullName}.MessageBeep" });
     }
 
     /// <summary>The scanner keeps an import whose library name is a directory with no base name unreported, because such a name names no module.</summary>

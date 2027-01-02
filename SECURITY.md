@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest released versions of the `ReactiveUI.RPF.Sdk` and `RPF.*` packages on
-[NuGet](https://www.nuget.org/packages/ReactiveUI.RPF.Sdk/) are supported. Fixes ship in a new
+Only the latest released versions of the `RPF.Sdk` and `RPF.*` packages on
+[NuGet](https://www.nuget.org/packages/RPF.Sdk/) are supported. Fixes ship in a new
 release; no patches are issued for earlier versions. Upgrade to the latest version before
 reporting an issue.
 

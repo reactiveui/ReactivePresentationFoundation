@@ -41,13 +41,13 @@ public sealed class SampleMigrationTests
     [Test]
     public async Task BackendSelectableSamplesChangeOnlyProjectSdk()
     {
-        const string ValidationDirectory = "validation";
+        const string TestsDirectory = "tests";
         var mismatches = new List<string>();
         foreach (var directory in new[]
         {
-            "samples", Path.Combine(ValidationDirectory, "WpfSdkSwitch"),
-            Path.Combine(ValidationDirectory, "CompatibilityApp"), Path.Combine(ValidationDirectory, "RPF.MigrationSample"),
-            Path.Combine(ValidationDirectory, "DesktopControlLab"),
+            "samples", Path.Combine(TestsDirectory, "WpfSdkSwitch"),
+            Path.Combine(TestsDirectory, "CompatibilityApp"), Path.Combine(TestsDirectory, "RPF.MigrationSample"),
+            Path.Combine(TestsDirectory, "DesktopControlLab"),
         })
         {
             foreach (var baselinePath in Directory.EnumerateFiles(Path.Combine(FindRoot(), directory), "*.csproj.before", SearchOption.AllDirectories))
@@ -74,10 +74,10 @@ public sealed class SampleMigrationTests
             var project = Path.Combine(directory, "Fixture.csproj");
             var baseline = $"{project}.before";
             await File.WriteAllTextAsync(baseline, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
-            await File.WriteAllTextAsync(project, "<Project Sdk=\"ReactiveUI.RPF.Sdk/0.1.0\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+            await File.WriteAllTextAsync(project, "<Project Sdk=\"RPF.Sdk/0.1.0\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
             await Assert.That(GetMigrationMismatch(baseline)).IsNull();
 
-            await File.WriteAllTextAsync(project, "<Project Sdk=\"ReactiveUI.RPF.Sdk/0.1.0\"><PropertyGroup><UseWPF>false</UseWPF></PropertyGroup></Project>");
+            await File.WriteAllTextAsync(project, "<Project Sdk=\"RPF.Sdk/0.1.0\"><PropertyGroup><UseWPF>false</UseWPF></PropertyGroup></Project>");
             await Assert.That(GetMigrationMismatch(baseline)).IsNotNull();
         }
         finally
@@ -121,7 +121,7 @@ public sealed class SampleMigrationTests
     /// <param name="sdk">The SDK declaration.</param>
     /// <returns>Whether the declaration names the RPF SDK.</returns>
     private static bool IsRpfSdk(string? sdk) =>
-        sdk == "ReactiveUI.RPF.Sdk" || (sdk?.StartsWith("ReactiveUI.RPF.Sdk/", StringComparison.Ordinal) == true && sdk.Length > "ReactiveUI.RPF.Sdk/".Length);
+        sdk == "RPF.Sdk" || (sdk?.StartsWith("RPF.Sdk/", StringComparison.Ordinal) == true && sdk.Length > "RPF.Sdk/".Length);
 
     /// <summary>Finds the repository root containing the RPF solution.</summary>
     /// <returns>The repository root path.</returns>

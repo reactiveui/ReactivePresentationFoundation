@@ -11,13 +11,17 @@ namespace RPF.Platform.Guard;
 
 /// <summary>
 /// Finds native interop with Windows libraries whose declaration carries no Windows platform attribute. Interop is a
-/// DLL import, a NativeLibrary load or lookup, or a Marshal function-pointer conversion.
+/// DLL import, a NativeLibrary load or lookup, or a Marshal function-pointer conversion. Interop declared for other platforms
+/// only is accepted, unless it names a Windows module outright.
 /// </summary>
 internal static class WindowsInteropScanner
 {
     /// <summary>The members declared directly on a type, of every visibility and kind.</summary>
     private const BindingFlags DeclaredMembers =
         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    /// <summary>The directory suffix of a macOS framework, whose library is named without an extension.</summary>
+    private const string FrameworkDirectory = ".framework/";
 
     /// <summary>The characters that separate directories in a library path.</summary>
     private static readonly char[] PathSeparators = ['/', '\\'];
@@ -35,7 +39,7 @@ internal static class WindowsInteropScanner
         "__Internal", "libc", "libc++", "libdl", "libgcc_s", "libm", "libobjc", "libpthread", "librt", "libstdc++", "libSystem",
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Lists each member that makes native interop and is neither Windows-only itself, nor inside a Windows-only type, nor generated from a Windows-only member.</summary>
+    /// <summary>Lists each member that makes native interop and is neither Windows-only, nor unsupported on Windows, nor generated from a Windows-only member. A containing type counts too.</summary>
     /// <param name="types">The types to scan, including nested types.</param>
     /// <returns>The unguarded members as Type.Member names, in scan order.</returns>
     internal static IReadOnlyList<string> FindUnguardedWindowsImports(IEnumerable<Type> types)
@@ -45,7 +49,7 @@ internal static class WindowsInteropScanner
         {
             foreach (var member in ConstructorsAndMethodsOf(type))
             {
-                if (!IsWindowsScoped(member) && IsNativeInterop(member))
+                if (!IsWindowsScoped(member) && IsNativeInterop(member) && !IsOtherPlatformInterop(member))
                 {
                     findings.Add($"{type.FullName}.{member.Name}");
                 }
@@ -82,26 +86,29 @@ internal static class WindowsInteropScanner
     /// <summary>
     /// Checks whether a library name can name a Windows module. A Windows image extension or an API-set name does. A name
     /// without an extension does too, unless it is a known non-Windows library such as libc. An empty or white-space base
-    /// name, such as an empty name or one that ends in a separator, names no module, so it is not Windows.
+    /// name, such as an empty name or one that ends in a separator, names no module, so it is not Windows. A library inside a
+    /// macOS framework is not Windows either.
     /// </summary>
     /// <param name="library">The library name from a DLL import.</param>
     /// <returns>true when the name can refer to a Windows module.</returns>
     internal static bool IsWindowsLibrary(string library)
     {
         var name = library[(library.LastIndexOfAny(PathSeparators) + 1)..];
-        if (string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(name) || library.Contains(FrameworkDirectory, StringComparison.Ordinal))
         {
             return false;
         }
 
-        if (name.StartsWith("api-ms-win-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("ext-ms-win-", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        var extension = Path.GetExtension(name);
-        return extension.Length == 0 ? !NonWindowsModules.Contains(name) : WindowsImageExtensions.Contains(extension);
+        return NamesWindowsModule(name) || (Path.GetExtension(name).Length == 0 && !NonWindowsModules.Contains(name));
     }
+
+    /// <summary>Checks whether a base name carries a Windows image extension or an API-set prefix, so it can name nothing but a Windows module.</summary>
+    /// <param name="name">The library name without its directories.</param>
+    /// <returns>true when the name is a Windows module name.</returns>
+    private static bool NamesWindowsModule(string name) =>
+        name.StartsWith("api-ms-win-", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith("ext-ms-win-", StringComparison.OrdinalIgnoreCase)
+        || WindowsImageExtensions.Contains(Path.GetExtension(name));
 
     /// <summary>Lists the constructors, including the static constructor, and the methods declared directly on a type.</summary>
     /// <param name="type">The type to list.</param>
@@ -123,6 +130,43 @@ internal static class WindowsInteropScanner
         var library = method.GetCustomAttribute<DllImportAttribute>()?.Value
             ?? method.GetCustomAttribute<LibraryImportAttribute>()?.LibraryName;
         return library is not null && IsWindowsLibrary(library) ? library : null;
+    }
+
+    /// <summary>Checks whether interop belongs to other platforms: a declaration rules Windows out, and the library is not named as a Windows module.</summary>
+    /// <param name="member">The member that makes native interop.</param>
+    /// <returns>true when the interop is never Windows interop.</returns>
+    private static bool IsOtherPlatformInterop(MethodBase member)
+    {
+        if (WindowsLibraryName(member) is { } library && NamesWindowsModule(library[(library.LastIndexOfAny(PathSeparators) + 1)..]))
+        {
+            return false;
+        }
+
+        for (MemberInfo? scope = member; scope is not null; scope = scope.DeclaringType)
+        {
+            if (ExcludesWindows(scope))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a declaration names Windows as unsupported, or names supported platforms without Windows.</summary>
+    /// <param name="member">The member or type to inspect.</param>
+    /// <returns>true when the declaration rules Windows out.</returns>
+    private static bool ExcludesWindows(MemberInfo member)
+    {
+        foreach (var attribute in member.GetCustomAttributes<UnsupportedOSPlatformAttribute>())
+        {
+            if (attribute.PlatformName.Equals("windows", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return member.IsDefined(typeof(SupportedOSPlatformAttribute)) && !IsWindowsOnly(member);
     }
 
     /// <summary>Checks whether a member is declared Windows-only by a SupportedOSPlatform attribute.</summary>

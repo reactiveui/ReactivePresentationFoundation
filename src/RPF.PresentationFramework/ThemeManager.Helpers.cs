@@ -41,8 +41,8 @@ internal static partial class ThemeManager
 
     /// <summary>Gets or sets the source that tells whether the system prefers light colors, or null to read the system.</summary>
     /// <remarks>
-    /// This is the seam for the dark and light preference. Windows is read from the personalization key of the registry as WPF does. Elsewhere
-    /// no preference is read yet, so the luminance of the system window color is used, which the desktop palette source of the host fills in.
+    /// This is the seam for the dark and light preference. A desktop palette source can tell it, as the one of macOS does. Otherwise Windows
+    /// is read from the personalization key of the registry as WPF does, and the luminance of the system window color is used elsewhere.
     /// A host or a test sets this to supply the preference. Setting it does not apply the theme: call <see cref="OnSystemThemeChanged"/>.
     /// </remarks>
     internal static Func<bool>? SystemThemeLightSource { get; set; }
@@ -58,7 +58,7 @@ internal static partial class ThemeManager
 
     /// <summary>Gets whether the system theme is light, from the seam or the system.</summary>
     /// <returns>Whether the system theme is light.</returns>
-    internal static bool IsSystemThemeLight() => SystemThemeLightSource?.Invoke() ?? ReadSystemThemeLight();
+    internal static bool IsSystemThemeLight() => SystemThemeLightSource?.Invoke() ?? SystemColorPalette.PrefersLightColors ?? ReadSystemThemeLight();
 
     /// <summary>Tells whether a resource dictionary source is one of the Fluent theme dictionaries.</summary>
     /// <param name="source">The source.</param>

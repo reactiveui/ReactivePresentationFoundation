@@ -123,7 +123,7 @@ These types connect RPF to one operating system for windows, input and the clipb
 > **Limit: Linux is a separate package.** `PlatformBootstrap.TryInitialize` returns `false` on Linux. Linux uses `LinuxWpfBootstrap` from [RPF.Platform.Linux](other-packages.md#linux).
 
 > [!WARNING]
-> **Watch out: macOS target framework.** On macOS, `TryInitialize` throws `PlatformNotSupportedException` if the app does not target `net10.0-macos` or `net11.0-macos`.
+> **Watch out: macOS target framework.** On macOS, `TryInitialize` throws `PlatformNotSupportedException` if the app was not built for `net10.0-macos` or `net11.0-macos`. The SDK does that when a Mac builds the app.
 
 ## 3D rendering (`RPF.Viewport`)
 

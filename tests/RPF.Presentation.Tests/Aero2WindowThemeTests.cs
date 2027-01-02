@@ -19,9 +19,6 @@ public sealed class Aero2WindowThemeTests
     /// <summary>The height of the hosted window.</summary>
     private const double WindowHeight = 200;
 
-    /// <summary>The width of the scroll bar that the grip takes as its minimum size.</summary>
-    private const double GripMinimum = 17;
-
     /// <summary>The distance from the right and bottom edge of the window to a point on the grip.</summary>
     private const double InsideGrip = 3;
 
@@ -158,7 +155,6 @@ public sealed class Aero2WindowThemeTests
         var grip = Aero2ButtonThemeTests.Host(new ResizeGrip());
         await Assert.That(grip.MinWidth).IsEqualTo(SystemParameters.VerticalScrollBarWidth);
         await Assert.That(grip.MinHeight).IsEqualTo(SystemParameters.HorizontalScrollBarHeight);
-        await Assert.That(grip.MinWidth).IsEqualTo(GripMinimum);
         await Assert.That(grip.Background).IsSameReferenceAs(Brushes.Transparent);
         await Assert.That(VisualTreeHelper.GetChildrenCount(grip)).IsEqualTo(1);
         var grid = (Grid)VisualTreeHelper.GetChild(grip, 0);

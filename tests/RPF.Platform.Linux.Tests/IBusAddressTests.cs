@@ -36,9 +36,9 @@ public sealed class IBusAddressTests
     [Test]
     public async Task AddressFileOfAWaylandDisplay()
     {
-        var environment = Environment(("XDG_CONFIG_HOME", "/home/u/.config"), ("WAYLAND_DISPLAY", "wayland-1"), (DisplayVariable, ":0"));
-        const string path = $"{Home}/.config/ibus/bus/{MachineId}-unix-wayland-1";
-        var found = IBusAddress.Find(environment, static file => file switch
+        var environment = Environment(("XDG_CONFIG_HOME", Path.Join(Home, ".config")), ("WAYLAND_DISPLAY", "wayland-1"), (DisplayVariable, ":0"));
+        var path = AddressFile("unix-wayland-1");
+        var found = IBusAddress.Find(environment, file => file switch
         {
             "/etc/machine-id" => $"{MachineId}\n",
             _ when file == path => $"# comment\nIBUS_ADDRESS={Address}\nIBUS_DAEMON_PID=12\n",
@@ -53,9 +53,9 @@ public sealed class IBusAddressTests
     public async Task AddressFileOfAnX11Display()
     {
         var readMachine = static (string file) => file == "/var/lib/dbus/machine-id" ? MachineId : null;
-        await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home), (DisplayVariable, ":1.0")), readMachine)).IsEqualTo($"{Home}/.config/ibus/bus/{MachineId}-unix-1");
-        await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home), (DisplayVariable, "remote:2")), readMachine)).IsEqualTo($"{Home}/.config/ibus/bus/{MachineId}-remote-2");
-        await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home)), readMachine)).IsEqualTo($"{Home}/.config/ibus/bus/{MachineId}-unix-0");
+        await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home), (DisplayVariable, ":1.0")), readMachine)).IsEqualTo(AddressFile("unix-1"));
+        await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home), (DisplayVariable, "remote:2")), readMachine)).IsEqualTo(AddressFile("remote-2"));
+        await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home)), readMachine)).IsEqualTo(AddressFile("unix-0"));
         await Assert.That(IBusAddress.FilePath(Environment(("IBUS_ADDRESS_FILE", "/tmp/a")), readMachine)).IsEqualTo("/tmp/a");
         await Assert.That(IBusAddress.FilePath(Environment(("HOME", Home)), static _ => null)).IsNull();
         await Assert.That(IBusAddress.Parse("IBUS_DAEMON_PID=1\n")).IsNull();
@@ -73,6 +73,11 @@ public sealed class IBusAddressTests
         await Assert.That(LinuxInputMethodChoice.UsesIBus(Environment(), static () => true)).IsFalse();
         await Assert.That(LinuxInputMethodChoice.UsesIBus(Environment((GtkVariable, "fcitx")), static () => false)).IsTrue();
     }
+
+    /// <summary>Gets the path of an address file with the separators of the host.</summary>
+    /// <param name="display">The display part of the file name.</param>
+    /// <returns>The path.</returns>
+    private static string AddressFile(string display) => Path.Join(Path.Join(Home, ".config"), "ibus", "bus", $"{MachineId}-{display}");
 
     /// <summary>Creates an environment.</summary>
     /// <param name="variables">The variables.</param>

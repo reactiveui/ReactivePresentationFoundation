@@ -4,7 +4,7 @@ This is the compiler that turns XAML files into C# when you build a portable RPF
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` includes it and runs it for you. Do not reference this package from your app.
+`RPF.Sdk` includes it and runs it for you. Do not reference this package from your app.
 
 ## Limits
 

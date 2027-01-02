@@ -85,6 +85,51 @@ public sealed class RuntimeXamlServicesTests
         await AssertGraph(result);
     }
 
+    /// <summary>The theme template of a button refers to a system color, which is saved as the static property that holds its key.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task SaveWritesTheSystemKeyOfAThemeTemplateAsAStaticMember()
+    {
+        var button = new Button { Content = "Save" };
+        _ = button.ApplyTemplate();
+
+        await Assert.That(XamlServices.Save(button)).Contains("{x:Static Member=SystemColors.HighlightBrushKey}");
+    }
+
+    /// <summary>A saved reference to a system color finds the same key again.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task SavedSystemKeyParsesToTheSameKey()
+    {
+        var xaml = XamlServices.Save(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.HighlightBrushKey)));
+        var parsed = (Setter)XamlServices.Parse(xaml);
+        var reference = (DynamicResourceExtension)parsed.Value!;
+
+        await Assert.That(ReferenceEquals(reference.ResourceKey, SystemColors.HighlightBrushKey)).IsTrue().Because(xaml);
+    }
+
+    /// <summary>Every public system key is written as the static property that holds it.</summary>
+    /// <param name="owner">The type that declares the keys.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(typeof(SystemColors))]
+    [Arguments(typeof(SystemFonts))]
+    [Arguments(typeof(SystemParameters))]
+    public async Task SystemKeysConvertToTheirStaticProperty(Type owner)
+    {
+        foreach (var property in owner.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+        {
+            if (property.PropertyType != typeof(ResourceKey))
+            {
+                continue;
+            }
+
+            var key = property.GetValue(null)!;
+            var extension = TypeDescriptor.GetConverter(key).ConvertTo(key, typeof(System.Windows.Markup.MarkupExtension)) as System.Windows.Markup.StaticExtension;
+            await Assert.That(extension?.Member).IsEqualTo($"{owner.Name}.{property.Name}");
+        }
+    }
+
     /// <summary>Explicit collection values and direct items both load into a text-effects property.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]

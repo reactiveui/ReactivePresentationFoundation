@@ -4,7 +4,7 @@ This package holds the shared UI Automation types: control types, property and p
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects. The client and provider packages build on it.
+`RPF.Sdk` adds it to portable `UseWPF` projects. The client and provider packages build on it.
 
 ```csharp
 using System.Windows.Automation;

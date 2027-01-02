@@ -132,6 +132,15 @@ public abstract partial class FileDialog : CommonItemDialog
             return WindowsFolderDialog.Show(this, hwndOwner);
         }
 
+        if (OperatingSystem.IsMacOS())
+        {
+            var service = RPF.Presentation.PresentationRuntime.FileDialogService
+                ?? throw new InvalidOperationException("Register a file-dialog service before showing a file dialog on macOS.");
+            using var owner = DialogOwner is null ? null : new FolderDialogOwnerCancellation(DialogOwner);
+            var token = owner?.Token ?? CancellationToken.None;
+            return !token.IsCancellationRequested && service.Show(this, DialogOwner, AcceptPlatformSelection, token) && !token.IsCancellationRequested;
+        }
+
         using var session = new GtkDialogSession(this);
         return session.Run(token => ShowGtk(session, token));
     }

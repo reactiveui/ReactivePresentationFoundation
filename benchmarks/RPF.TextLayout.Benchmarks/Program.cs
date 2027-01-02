@@ -13,9 +13,8 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
-        if (IsProfile(args))
+        if (TryRunProfile(args))
         {
-            RunProfile(args[0]);
             return;
         }
 
@@ -38,6 +37,35 @@ internal static class Program
         }
 
         _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    }
+
+    /// <summary>Runs a profile workload when the arguments select one.</summary>
+    /// <param name="args">The command arguments.</param>
+    /// <returns>Whether a profile workload ran.</returns>
+    private static bool TryRunProfile(string[] args)
+    {
+        if (!IsProfile(args))
+        {
+            return TryRunHostedElementsProfile(args);
+        }
+
+        RunProfile(args[0]);
+        return true;
+    }
+
+    /// <summary>Runs a hosted-element workload when requested for profiling.</summary>
+    /// <param name="args">The command arguments.</param>
+    /// <returns>Whether the hosted-element workload ran.</returns>
+    private static bool TryRunHostedElementsProfile(string[] args)
+    {
+        if (args is not ["--hosted-elements-profile", "pages" or "editor", var countText, var repeatText]
+            || !int.TryParse(countText, out var elementCount) || !int.TryParse(repeatText, out var repetitions))
+        {
+            return false;
+        }
+
+        RichTextBoxHostedElementBenchmarks.Profile(args[1] == "pages", elementCount, repetitions);
+        return true;
     }
 
     /// <summary>Checks whether the argument selects a trace workload.</summary>

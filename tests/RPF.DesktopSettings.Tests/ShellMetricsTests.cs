@@ -117,11 +117,12 @@ public sealed class ShellMetricsTests
         await Assert.That(Metric(source, SystemMetric.SmallIconHeight)).IsEqualTo(KdeSmallIcon);
     }
 
-    /// <summary>Reads the same layout with distinct activity state files and both slider generations.</summary>
+    /// <summary>Checks that one metrics source follows activity changes, slider migration and global fallback.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PlasmaFilesSelectActiveLayoutAndRespectMigration()
     {
+        const int fallback = 88;
         const int legacy = 256;
         const int expanded = 160;
         const int other = 48;
@@ -146,16 +147,25 @@ public sealed class ShellMetricsTests
                 [Containments][13][General]
                 iconSize=2
                 """);
-            var legacySource = new LinuxDesktopSettings(config, state, isKde: true);
-            await Assert.That(legacySource.PlasmaIconSize).IsEqualTo(other);
-            await File.WriteAllTextAsync(state, activity);
+            await File.WriteAllTextAsync(Path.Combine(config, KdeGlobals), "[DesktopIcons]\nSize=88\n");
             var source = new LinuxMetricsSource(new LinuxDesktopSettings(config, state, isKde: true));
+            await Assert.That(Metric(source, SystemMetric.IconWidth)).IsEqualTo(other);
+            await Assert.That(Metric(source, SystemMetric.IconHeight)).IsEqualTo(other);
+            await File.WriteAllTextAsync(state, activity);
+
+            // Sample another directory to expire the shared stamp without sleeping.
+            _ = LinuxChangeStamp.Read(root.FullName, state);
             await Assert.That(Metric(source, SystemMetric.IconWidth)).IsEqualTo(legacy);
             await Assert.That(Metric(source, SystemMetric.IconHeight)).IsEqualTo(legacy);
 
             await File.WriteAllTextAsync(Path.Combine(config, "plasmashellrc"), "[Updates]\nperformed=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/maintain_max_icon_size.js\n");
-            var migrated = new LinuxDesktopSettings(config, state, isKde: true);
-            await Assert.That(migrated.PlasmaIconSize).IsEqualTo(expanded);
+            _ = LinuxChangeStamp.Read(root.FullName, state);
+            await Assert.That(Metric(source, SystemMetric.IconHeight)).IsEqualTo(expanded);
+
+            await File.WriteAllTextAsync(state, "[main]\ncurrentActivity=unrelated\n");
+            File.SetLastWriteTimeUtc(state, File.GetLastWriteTimeUtc(state).AddMinutes(-1));
+            _ = LinuxChangeStamp.Read(root.FullName, state);
+            await Assert.That(Metric(source, SystemMetric.IconWidth)).IsEqualTo(fallback);
             var missingState = new LinuxDesktopSettings(config, Path.Combine(root.FullName, "missing"), isKde: true);
             await Assert.That(missingState.PlasmaIconSize).IsEqualTo(other);
         }

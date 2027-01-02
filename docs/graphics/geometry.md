@@ -170,6 +170,8 @@ photo.Clip = new EllipseGeometry(new Point(50, 50), 50, 50);
 
 `Geometry.Parse` returns a [`StreamGeometry`](../reference/system-windows-media.md). Area, containment and set operations first turn curves into straight lines. `Geometry.StandardFlatteningTolerance` is `0.25`. Most methods also take your own tolerance.
 
+For two sharp rectangles, `FillContainsWithDetail` can report `Intersects` even when the shared area is zero. For example, place two unit squares side by side with their top edges aligned. They share a full edge. If you move the second square down by one unit, only the corners touch and the result is `Empty`.
+
 The renderer draws an untransformed `RectangleGeometry` or `EllipseGeometry` as a Skia rounded rectangle or oval. All other geometries become Skia paths.
 
 It keeps those paths between frames for:

@@ -4,7 +4,7 @@ This package is the Classic theme, the gray Windows look. RPF uses it when the s
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Use the theme
 

@@ -7,7 +7,7 @@
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../validation/FileDialogs/FocusedTests/FocusedTests.csproj" />
+    <ProjectReference Include="../../tests/FileDialogs/FocusedTests/FocusedTests.csproj" />
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 </Project>

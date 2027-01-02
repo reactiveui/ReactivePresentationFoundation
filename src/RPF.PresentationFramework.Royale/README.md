@@ -4,7 +4,7 @@ This package is the Royale theme, the Windows XP Media Center look.
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable `UseWPF` projects.
+`RPF.Sdk` adds it to portable `UseWPF` projects.
 
 ## Use the theme
 

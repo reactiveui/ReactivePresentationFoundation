@@ -29,15 +29,8 @@ public sealed class WpfApplicationTests
         var output = Path.Combine(directory, $"smoke-{Guid.NewGuid():N}");
         using var process = new Process
         {
-            StartInfo = new("dotnet")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            },
+            StartInfo = ApplicationLauncher.Create(app),
         };
-        process.StartInfo.ArgumentList.Add(app);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = output;
         process.StartInfo.Environment["RPF_SMOKE_EXIT_CODE"] = expectedExitCode.ToString(CultureInfo.InvariantCulture);
         _ = process.Start();
@@ -80,7 +73,7 @@ public sealed class WpfApplicationTests
         const int fixtureWidth = 480;
         const int fixtureHeight = 320;
         const int accentSampleX = 100;
-        const int accentSampleY = 250;
+        const int accentSampleY = 220;
         const int labelTop = 60;
         const int labelBottom = 100;
         const int labelLeft = 65;

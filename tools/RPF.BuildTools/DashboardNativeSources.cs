@@ -16,7 +16,7 @@ public static class DashboardNativeSources
     private const string Themes = "Themes";
 
     /// <summary>Copies linked sources and native project dependencies, refreshing existing destination files.</summary>
-    /// <remarks>The destination mirrors the repository's samples directory; validation and signing inputs are copied to sibling directories under its parent.</remarks>
+    /// <remarks>The destination mirrors the repository's samples directory. Shared test fixtures and signing inputs are copied to sibling directories under its parent.</remarks>
     /// <param name="repositoryRoot">The repository root.</param>
     /// <param name="baselineRoot">The native-baseline sample directory inside an isolated baseline workspace.</param>
     public static void Copy(string repositoryRoot, string baselineRoot)
@@ -67,10 +67,10 @@ public static class DashboardNativeSources
     {
         var source = Path.GetFullPath(Path.Combine(projectDirectory, include));
         var directory = Path.GetDirectoryName(source) ?? throw new InvalidDataException("Linked source has no directory.");
-        var validation = Path.Combine(repositoryRoot, "validation");
-        if (!IsWithin(samples, directory) && !IsWithin(validation, directory))
+        var shared = Path.Combine(repositoryRoot, "tests", "Shared");
+        if (!IsWithin(samples, directory) && !IsWithin(shared, directory))
         {
-            throw new InvalidDataException("Linked source is outside the allowed sample and validation directories.");
+            throw new InvalidDataException("Linked source is outside the samples and shared test fixtures.");
         }
 
         EnsureNoReparsePoints(repositoryRoot, directory);
@@ -89,9 +89,9 @@ public static class DashboardNativeSources
         CopyFiles(repositoryRoot, baselineRoot, CompatibilityControls, ["*.cs", "*.xaml"], workspaceRoot);
         string[] fixtureInputs =
         [
-            "validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj",
-            "validation/BitmapSignedComponentResources/SignedBitmapMarker.cs",
-            "validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources",
+            "tests/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj",
+            "tests/BitmapSignedComponentResources/SignedBitmapMarker.cs",
+            "tests/Shared/Imaging/ApplicationBitmap.g.resources",
             "build/keys/microsoft-wpf-public.snk",
         ];
         foreach (var relative in fixtureInputs)

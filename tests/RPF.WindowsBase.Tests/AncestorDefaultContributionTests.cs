@@ -121,6 +121,45 @@ public sealed class AncestorDefaultContributionTests
         await Assert.That(parent.LastHookIsValueChange).IsFalse();
     }
 
+    /// <summary>A resource edit on another dispatcher cannot cancel an accepted source change.</summary>
+    /// <param name="onClear">Whether to edit during clear instead of assignment.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ResourceChangeDuringEqualLocalReplacementPreservesBothHooks(bool onClear)
+    {
+        const int hooksAfterAssignment = 2;
+        const int hooksAfterClear = 3;
+        var parent = new Root();
+        var child = new Middle();
+        _ = parent.Children.Add(child);
+        var style = new Style(typeof(Root));
+        style.Setters.Add(new Setter(Root.ValueProperty, RootDefault));
+        parent.Style = style;
+
+        parent.ChangeResources = !onClear;
+        parent.SetValue(Root.ValueProperty, RootDefault);
+        var localHooks = parent.PropertyHooks;
+        var pendingAfterSet = parent.ChangeResources;
+        parent.ChangeResources = onClear;
+        parent.ClearValue(Root.ValueProperty);
+        var pendingAfterClear = parent.ChangeResources;
+        var restoredHooks = parent.PropertyHooks;
+        var inherited = child.GetValue(Root.ValueProperty);
+        parent.Style = null;
+
+        await Assert.That(pendingAfterSet).IsFalse();
+        await Assert.That(pendingAfterClear).IsFalse();
+        await Assert.That(localHooks).IsEqualTo(hooksAfterAssignment);
+        await Assert.That(restoredHooks).IsEqualTo(hooksAfterClear);
+        await Assert.That(parent.PropertyHooks).IsEqualTo(ReplacementHookCount);
+        await Assert.That(parent.MetadataCalls).IsEqualTo(0);
+        await Assert.That(parent.LastHookIsValueChange).IsFalse();
+        await Assert.That(inherited).IsEqualTo(RootDefault);
+        await Assert.That(child.GetValue(Root.ValueProperty)).IsEqualTo(ChildDefault);
+    }
+
     /// <summary>Default coercion and current modifiers contribute, but their flags are not copied to descendants.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -262,6 +301,9 @@ public sealed class AncestorDefaultContributionTests
             _ = ValueProperty.AddOwner(typeof(Node), new FrameworkPropertyMetadata(NodeDefault, FrameworkPropertyMetadataOptions.Inherits));
         }
 
+        /// <summary>Gets or sets whether to edit resources on another dispatcher during the next coercion.</summary>
+        internal bool ChangeResources { get; set; }
+
         /// <summary>Gets or sets whether metadata transforms the default.</summary>
         internal bool Transform { get; set; }
 
@@ -325,6 +367,14 @@ public sealed class AncestorDefaultContributionTests
             if (owner is not Root root)
             {
                 return value;
+            }
+
+            if (root.ChangeResources)
+            {
+                root.ChangeResources = false;
+                var worker = new Thread(static () => new StackPanel().Resources["unrelated"] = true);
+                worker.Start();
+                worker.Join();
             }
 
             root.CoerceCalls++;

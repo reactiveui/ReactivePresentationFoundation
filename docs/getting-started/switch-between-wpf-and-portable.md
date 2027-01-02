@@ -48,7 +48,7 @@ The same works for `dotnet build`, `dotnet test` and `dotnet publish`.
 `WindowsWpf` needs a target framework that ends in `-windows`. `Portable` does not. So let the target framework follow the backend:
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -86,12 +86,12 @@ To always use one backend, set it in a file named `Directory.Build.props` in the
 
 A control library is compiled against one set of libraries. It must match the app that uses it.
 
-1. Build each library with `ReactiveUI.RPF.Sdk`, and set `UseWPF` to `true`.
+1. Build each library with `RPF.Sdk`, and set `UseWPF` to `true`.
 2. Give it the same target framework condition as the app.
 3. Switch with the command line or `Directory.Build.props`.
 
 ```xml
-<Project Sdk="ReactiveUI.RPF.Sdk/VERSION">
+<Project Sdk="RPF.Sdk/VERSION">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <TargetFramework Condition="'$(RPFBackend)' == 'WindowsWpf'">net11.0-windows</TargetFramework>

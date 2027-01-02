@@ -14,8 +14,8 @@ public class DashboardNativeSourcesBenchmarks
     /// <summary>The repository sample directory name.</summary>
     private const string Samples = "samples";
 
-    /// <summary>The repository validation directory name.</summary>
-    private const string Validation = "validation";
+    /// <summary>The repository tests directory name.</summary>
+    private const string Tests = "tests";
 
     /// <summary>The content of synthetic project files.</summary>
     private const string EmptyProject = "<Project />";
@@ -26,7 +26,7 @@ public class DashboardNativeSourcesBenchmarks
     /// <summary>The synthetic native dashboard's sample directory.</summary>
     private string _baselineSamples = null!;
 
-    /// <summary>Gets or sets the number of linked C# inputs in addition to a validation asset.</summary>
+    /// <summary>Gets or sets the number of linked C# inputs in addition to a test asset.</summary>
     [Params(1, 26)]
     public int LinkedSources { get; set; }
 
@@ -46,18 +46,18 @@ public class DashboardNativeSourcesBenchmarks
             Write(Path.Combine(_repositoryRoot, Samples, "Linked", name), $"internal static class Item{index:D2} {{ }}");
         }
 
-        _ = document.Append("<None Include=\"../../../validation/IccMatrixProfile/Genuine/Profile.icc\" />");
+        _ = document.Append("<None Include=\"../../../tests/Shared/ColorProfiles/Profile.icc\" />");
         _ = document.Append("</ItemGroup></Project>");
         Write(project, document.ToString());
-        Write(Path.Combine(_repositoryRoot, Validation, "IccMatrixProfile", "Genuine", "Profile.icc"), "synthetic-profile");
+        Write(Path.Combine(_repositoryRoot, Tests, "Shared", "ColorProfiles", "Profile.icc"), "synthetic-profile");
 
         // DashboardNativeSources.Copy also copies these fixed native-baseline dependencies.
         Write(Path.Combine(_repositoryRoot, Samples, "CompatibilityControls", "CompatibilityControls.csproj.before"), EmptyProject);
         Write(Path.Combine(_repositoryRoot, Samples, "CompatibilityControls", "Themes", "Colors.xaml"), "<ResourceDictionary />");
         Write(Path.Combine(_repositoryRoot, Samples, "Directory.Build.props"), EmptyProject);
-        Write(Path.Combine(_repositoryRoot, Validation, "BitmapSignedComponentResources", "BitmapSignedComponentResources.csproj"), EmptyProject);
-        Write(Path.Combine(_repositoryRoot, Validation, "BitmapSignedComponentResources", "SignedBitmapMarker.cs"), "// synthetic");
-        Write(Path.Combine(_repositoryRoot, Validation, "BitmapSourcePixelOracle", "ApplicationBitmap.g.resources"), "synthetic-resource");
+        Write(Path.Combine(_repositoryRoot, Tests, "BitmapSignedComponentResources", "BitmapSignedComponentResources.csproj"), EmptyProject);
+        Write(Path.Combine(_repositoryRoot, Tests, "BitmapSignedComponentResources", "SignedBitmapMarker.cs"), "// synthetic");
+        Write(Path.Combine(_repositoryRoot, Tests, "Shared", "Imaging", "ApplicationBitmap.g.resources"), "synthetic-resource");
         Write(Path.Combine(_repositoryRoot, "build", "keys", "microsoft-wpf-public.snk"), "synthetic-key");
     }
 

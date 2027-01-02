@@ -4,7 +4,7 @@ This package draws RPF visuals with SkiaSharp. It also measures text, decodes im
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it to portable executable projects. Add it by hand to render visuals in your own host.
+`RPF.Sdk` adds it to portable executable projects. Add it by hand to render visuals in your own host.
 
 ## Render a visual to pixels
 

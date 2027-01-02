@@ -4,7 +4,7 @@ This package is RPF's `PresentationCore` assembly: visuals, input, drawing, imag
 
 ## When you need it
 
-`ReactiveUI.RPF.Sdk` adds it through `RPF.PresentationFramework` in portable `UseWPF` projects.
+`RPF.Sdk` adds it through `RPF.PresentationFramework` in portable `UseWPF` projects.
 
 ## Draw a rectangle
 

@@ -506,6 +506,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="e">The changed editor property.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
+        InvalidateSourceLayout(e);
         base.OnPropertyChanged(e);
         NotifyContentView(e.Property);
         OnImePropertyChanged(e.Property);

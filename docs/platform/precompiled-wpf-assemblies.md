@@ -7,7 +7,7 @@
 You may depend on a control library that someone else built for Microsoft's WPF, and have only its DLL file. This page calls that a **precompiled WPF library**. RPF can load some of them as they are, but this is an advanced feature that works only in part.
 
 > [!TIP]
-> **Rebuild from source if you can.** Use the RPF SDK. Change its project to `ReactiveUI.RPF.Sdk/VERSION`, where `VERSION` is the package version you installed. See [Migrate a WPF app](../getting-started/migrate-a-wpf-app.md).
+> **Rebuild from source if you can.** Use the RPF SDK. Change its project to `RPF.Sdk/VERSION`, where `VERSION` is the package version you installed. See [Migrate a WPF app](../getting-started/migrate-a-wpf-app.md).
 
 > [!IMPORTANT]
 > **Limit: only part of WPF behavior is supported.** A library can load and still look or act differently.
@@ -103,6 +103,8 @@ The host creates a `CompatibilityLoadContext` for your application's folder and 
 2. WPF names and `RPF.*` assemblies are taken from the application folder first.
 3. Other references are resolved from the `.deps.json` file.
 4. The entry method runs.
+
+A macOS app is a bundle that holds the RPF assemblies only. There the host loads the application into the default context. A reference to another version of a bundled assembly still resolves, because the host then looks for the name alone.
 
 `RPF.Baml` reads each compiled resource record by record and builds the objects.
 
