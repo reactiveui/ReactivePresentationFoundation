@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using RPF.Presentation;
+
 namespace RPF.Platform.Tests;
 
 /// <summary>Verifies that the native window pump preserves keyboard and pointer message order.</summary>
@@ -22,6 +24,9 @@ public sealed partial class NativeWindowInputOrderTests
 
     /// <summary>The Win32 physical-key-up message.</summary>
     private const uint KeyUp = 0x0101;
+
+    /// <summary>The Win32 activation-change message.</summary>
+    private const int ActivationChanged = 0x0006;
 
     /// <summary>The Win32 virtual-key identity for Home.</summary>
     private const uint VirtualKeyHome = 0x24;
@@ -115,6 +120,9 @@ public sealed partial class NativeWindowInputOrderTests
         try
         {
             System.Windows.Media.TextServices.Measurer = new RPF.Wpf.Skia.SkiaTextMeasurer();
+
+            // Another process can take the foreground between showing and pumping, which clears focus before the queued key is routed.
+            ((IHwndMessageHookWindowHost)host).SetMessageHook(IgnoreActivationChanges);
             host.Show();
             _ = combo.Focus();
             var nativeWindow = NativeWindowMethods.FindWindow(null, title);
@@ -133,6 +141,19 @@ public sealed partial class NativeWindowInputOrderTests
             host.Dispose();
             System.Windows.Media.TextServices.Measurer = previousMeasurer;
         }
+    }
+
+    /// <summary>Keeps the activation state of the desktop session away from the host; every other message reaches it unchanged.</summary>
+    /// <param name="window">The native window.</param>
+    /// <param name="message">The message identifier.</param>
+    /// <param name="wordParameter">The first message parameter.</param>
+    /// <param name="longParameter">The second message parameter.</param>
+    /// <param name="handled">Whether the host must not see the message.</param>
+    /// <returns>Zero, the result for a processed activation message.</returns>
+    private static nint IgnoreActivationChanges(nint window, int message, nint wordParameter, nint longParameter, ref bool handled)
+    {
+        handled = message == ActivationChanged;
+        return 0;
     }
 
     /// <summary>Posts an ordered Win32 input sequence to a uniquely titled native window and pumps it once.</summary>
