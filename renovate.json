@@ -5,6 +5,13 @@
     ],
     "packageRules": [
         {
+            "description": "RPF packages are built from this repository. RPFPackageVersion in Directory.Packages.props is the version of local test packages, and a release sets its own. A published version there would give a local package the same identity as the one on NuGet.",
+            "matchPackageNames": [
+                "/^RPF\\./"
+            ],
+            "enabled": false
+        },
+        {
             "description": "System.Windows.Extensions is a hash-pinned, reviewed build input (build/SystemWindowsExtensions.Official.targets). Its version, hashes and third-party provenance must be migrated together by hand.",
             "matchPackageNames": [
                 "System.Windows.Extensions"
